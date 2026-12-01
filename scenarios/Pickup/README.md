@@ -83,5 +83,5 @@ When the simulator reaches a condition such as `inbound` or `voicemailAllowed`, 
 |---|---|
 | [`PickupSm.puml`](PickupSm.puml) | the diagram. Edit this one |
 | [`PickupSm.sim.html`](PickupSm.sim.html) | the simulator |
-| [`PickupSm.cs`](PickupSm.cs) | the generated machine, C# |
+| [`PickupSm.cs`](PickupSm.cs) | the generated machine, a C# struct made by `ess r` |
 | [`PickupSm.md`](PickupSm.md) | StateSmith's description of every state and transition |

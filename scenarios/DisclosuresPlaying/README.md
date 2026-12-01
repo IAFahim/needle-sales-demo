@@ -8,7 +8,7 @@ A part counts only if it plays to the end. If the caller talks over a part, that
 |---|---|
 | [`DisclosuresPlayingSm.puml`](DisclosuresPlayingSm.puml) | the diagram. Edit this one |
 | [`DisclosuresPlayingSm.sim.html`](DisclosuresPlayingSm.sim.html) | the simulator. Download it, open it in a browser, click the events |
-| [`DisclosuresPlayingSm.cs`](DisclosuresPlayingSm.cs) | the generated machine, C# |
+| [`DisclosuresPlayingSm.cs`](DisclosuresPlayingSm.cs) | the generated machine, a C# struct made by `ess r` |
 | [`DisclosuresPlayingSm.md`](DisclosuresPlayingSm.md) | StateSmith's description of every state and transition |
 
 ## Events
