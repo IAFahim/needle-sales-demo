@@ -1,0 +1,59 @@
+@startuml VoicemailSm
+' Leaves a message on an answering machine, if we are allowed to.
+
+[*] --> StartAt
+state StartAt <<choice>>
+
+state LeftMessage
+state CallBackLater
+state ReadyForOpening
+state ToOneWayAudio
+state PassUp
+
+state VoicemailAllowed <<choice>>
+VoicemailAllowed --> Voicemail : [voicemailAllowed]
+VoicemailAllowed --> CallBackLater : else
+
+state Voicemail {
+    [*] --> WaitingForBeep
+    state WaitingForBeep
+    state LeavingMessage
+    WaitingForBeep --> LeavingMessage : BEEP
+    WaitingForBeep --> WaitingForBeep : SILENCE_TICK [vmQuietTicks < 1] / vmQuietTicks += 1;
+    WaitingForBeep --> LeavingMessage : SILENCE_TICK
+    WaitingForBeep : MACHINE_GREETING / vmQuietTicks = 0;
+    WaitingForBeep : PICKUP_TIMEOUT [beepWaits < maxBeepWaits] / beepWaits += 1;
+    LeavingMessage : PICKUP_TIMEOUT
+    LeavingMessage : BEEP [messageRestarts < 1] / messageRestarts += 1;
+    LeavingMessage --> LeftMessage : MESSAGE_DONE
+}
+Voicemail : enter / maxBeepWaits = 2;
+Voicemail --> ReadyForOpening : (PERSON_SPEAKS, LEAD_CONFIRMED) / pickedUpDuringMessage = true;
+Voicemail --> ToOneWayAudio : HELLO_REPEATED / pickedUpDuringMessage = true;
+Voicemail --> CallBackLater : HANGUP
+Voicemail --> PassUp : (PICKUP_TIMEOUT, LEAD_FETCHING, LEAD_UNAVAILABLE, WRONG_NUMBER, STOP, NOT_IN_SERVICE, UNREACHABLE)
+
+state BareBeep <<choice>>
+BareBeep --> LeavingMessage : [voicemailAllowed]
+BareBeep --> CallBackLater : else
+
+StartAt --> BareBeep : [startAt == 1]
+StartAt --> VoicemailAllowed : else
+
+/'! $CONFIG : toml
+[RenderConfig]
+AutoExpandedVars = """
+    public int startAt;
+    public bool voicemailAllowed;
+    public bool pickedUpDuringMessage;
+    public int vmQuietTicks;
+    public int messageRestarts;
+    public int beepWaits;
+    public int maxBeepWaits;
+"""
+[RenderConfig.CSharp]
+NameSpace = "Machines"
+[SmRunnerSettings]
+transpilerId = "CSharp"
+'/
+@enduml

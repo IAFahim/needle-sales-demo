@@ -1,0 +1,65 @@
+@startuml GatekeeperSm
+' Someone else answered. Asks for the lead, holds, or learns they are away.
+
+[*] --> StartAt
+state StartAt <<choice>>
+
+state ToRelay
+state ToOneWayAudio
+state ToVoicemail
+state ToBareBeep
+state ToScreener
+state ToBot
+state CallBackLater
+state PassUp
+
+state Gatekeeping {
+    state StillIdentifying {
+        state AskingForLead
+        AskingForLead : enter / askedForLead = true;
+        AskingForLead --> AskingForLead : PERSON_SPEAKS [leadAsks < maxLeadAsks] / leadAsks += 1;
+        AskingForLead : BUSINESS_GREETING
+
+        state HoldingForLead
+        HoldingForLead : PICKUP_TIMEOUT [leadWaits < maxLeadWaits] / leadWaits += 1;
+        HoldingForLead : (BUSINESS_GREETING, BOT_DETECTED, BEEP)
+        HoldingForLead --> AskingForLead : PERSON_SPEAKS / leadAsks = 0;
+    }
+    StillIdentifying --> ToRelay : RELAY_OPERATOR
+    StillIdentifying --> ToOneWayAudio : HELLO_REPEATED
+    StillIdentifying --> ToVoicemail : MACHINE_GREETING
+    StillIdentifying --> ToBareBeep : BEEP
+    StillIdentifying --> ToScreener : SCREENER_PROMPT
+    StillIdentifying --> ToBot : BOT_DETECTED
+
+    state LeadAway
+    LeadAway : enter / leadAway = true;
+    LeadAway : PICKUP_TIMEOUT
+    LeadAway --> CallBackLater : GOODBYE_DONE
+    LeadAway : LEAD_UNAVAILABLE
+    AskingForLead --> LeadAway : PERSON_SPEAKS
+}
+Gatekeeping : enter / maxLeadAsks = 2; maxLeadWaits = 3;
+Gatekeeping --> PassUp : (PICKUP_TIMEOUT, LEAD_CONFIRMED, LEAD_FETCHING, LEAD_UNAVAILABLE, WRONG_NUMBER, STOP, HANGUP, NOT_IN_SERVICE, UNREACHABLE)
+
+StartAt --> HoldingForLead : [startAt == 1]
+StartAt --> LeadAway : [startAt == 2]
+StartAt --> AskingForLead : else
+
+/'! $CONFIG : toml
+[RenderConfig]
+AutoExpandedVars = """
+    public int startAt;
+    public bool askedForLead;
+    public int leadAsks;
+    public int maxLeadAsks;
+    public int leadWaits;
+    public int maxLeadWaits;
+    public bool leadAway;
+"""
+[RenderConfig.CSharp]
+NameSpace = "Machines"
+[SmRunnerSettings]
+transpilerId = "CSharp"
+'/
+@enduml

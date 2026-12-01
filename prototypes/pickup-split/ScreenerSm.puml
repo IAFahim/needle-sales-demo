@@ -1,0 +1,42 @@
+@startuml ScreenerSm
+' Talks to a call-screening assistant until the owner, a machine or a no.
+
+[*] --> Screening
+
+state ToBareBeep
+state ToOneWayAudio
+state ToVoicemail
+state ReadyForOpening
+state CallBackLater
+state PassUp
+
+state Screening {
+    state ScreeningAssistant
+    ScreeningAssistant : enter / screenerAnswers += 1;
+    ScreeningAssistant : PICKUP_TIMEOUT [screenerWaits < maxScreenerWaits] / screenerWaits += 1;
+    ScreeningAssistant : SCREENER_PROMPT / screenerAnswers += 1;
+    ScreeningAssistant --> ToBareBeep : BEEP [screenerBeeps >= 1]
+    ScreeningAssistant --> ScreeningAssistant : BEEP / screenerBeeps += 1;
+    ScreeningAssistant --> ToOneWayAudio : HELLO_REPEATED
+    ScreeningAssistant --> ReadyForOpening : PERSON_SPEAKS
+    ScreeningAssistant --> ToVoicemail : MACHINE_GREETING
+    ScreeningAssistant --> CallBackLater : SCREENER_DECLINED
+    [*] --> ScreeningAssistant
+}
+Screening : enter / maxScreenerWaits = 1;
+Screening --> PassUp : (PICKUP_TIMEOUT, LEAD_CONFIRMED, LEAD_FETCHING, LEAD_UNAVAILABLE, WRONG_NUMBER, STOP, HANGUP, NOT_IN_SERVICE, UNREACHABLE)
+
+/'! $CONFIG : toml
+[RenderConfig]
+AutoExpandedVars = """
+    public int screenerWaits;
+    public int maxScreenerWaits;
+    public int screenerBeeps;
+    public int screenerAnswers;
+"""
+[RenderConfig.CSharp]
+NameSpace = "Machines"
+[SmRunnerSettings]
+transpilerId = "CSharp"
+'/
+@enduml

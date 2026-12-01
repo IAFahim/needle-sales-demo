@@ -1,0 +1,106 @@
+@startuml AnswerSm
+' Works out what answered the phone. Hands the call on when it is not a person.
+
+[*] --> StartAt
+state StartAt <<choice>>
+
+state ToVoicemail
+state ToBareBeep
+state ToScreener
+state ToGatekeeper
+state ReadyForOpening
+state CallBackLater
+state DoNotCallBack
+state PassUp
+
+state Answering {
+    state Identifying {
+        state APersonIsThere {
+            state RelayOrCaptions
+            RelayOrCaptions : enter / relayMode = true;
+            RelayOrCaptions --> ReadyForOpening : PERSON_SPEAKS
+            RelayOrCaptions : PICKUP_TIMEOUT [relayWaits < maxRelayWaits] / relayWaits += 1;
+
+            state OneWayAudio
+            OneWayAudio : enter / hearAsks += 1;
+            OneWayAudio --> OneWayAudio : HELLO_REPEATED [hearAsks < maxHearAsks]
+            OneWayAudio --> CallBackLater : HELLO_REPEATED
+            OneWayAudio --> ToGatekeeper : (AGENT_HEARD, PERSON_SPEAKS) [askedForLead]
+            OneWayAudio --> ReadyForOpening : (AGENT_HEARD, PERSON_SPEAKS)
+        }
+
+        state Listening {
+            [*] --> WhoStarted
+            state WhoStarted <<choice>>
+            WhoStarted --> InboundCall : [inbound]
+            WhoStarted --> SilentPickup : else
+
+            state SilentPickup
+            state AgentSaysHello
+            SilentPickup --> AgentSaysHello : SILENCE_TICK
+            AgentSaysHello : enter / helloCount += 1;
+            AgentSaysHello : SILENCE_TICK [helloCount < maxHellos] / helloCount += 1;
+
+            state InboundCall
+            InboundCall : enter / agentGreeted = true;
+            InboundCall --> AgentSaysHello : SILENCE_TICK
+
+            state AlreadyTalking
+            AlreadyTalking --> AgentSaysHello : PICKUP_TIMEOUT
+            AlreadyTalking : SILENCE_TICK
+            AlreadyTalking --> ReadyForOpening : CALLER_DONE
+        }
+        Listening --> CallBackLater : SILENCE_TICK
+        Listening --> ReadyForOpening : PERSON_SPEAKS
+        Listening --> AlreadyTalking : SPEECH_AT_PICKUP
+        [*] --> Listening
+    }
+
+    state NotOurCall {
+        state BotAnswers
+        state BusinessAnswers
+    }
+    NotOurCall : enter / goodbyeSaid = true;
+    NotOurCall : PICKUP_TIMEOUT
+    NotOurCall : WRONG_NUMBER
+    NotOurCall --> DoNotCallBack : (GOODBYE_DONE, HANGUP)
+
+    Identifying --> RelayOrCaptions : RELAY_OPERATOR
+    Identifying --> OneWayAudio : HELLO_REPEATED
+    Identifying --> ToVoicemail : MACHINE_GREETING
+    Identifying --> ToBareBeep : BEEP
+    Identifying --> ToScreener : SCREENER_PROMPT
+    Identifying --> BotAnswers : BOT_DETECTED
+    Identifying --> ToGatekeeper : BUSINESS_GREETING
+}
+Answering : enter / maxHellos = 2; maxRelayWaits = 2; maxHearAsks = 2;
+Answering --> PassUp : (PICKUP_TIMEOUT, LEAD_CONFIRMED, LEAD_FETCHING, LEAD_UNAVAILABLE, WRONG_NUMBER, STOP, HANGUP, NOT_IN_SERVICE, UNREACHABLE)
+
+StartAt --> OneWayAudio : [startAt == 1]
+StartAt --> RelayOrCaptions : [startAt == 2]
+StartAt --> BotAnswers : [startAt == 3]
+StartAt --> BusinessAnswers : [startAt == 4]
+StartAt --> Identifying : else
+
+/'! $CONFIG : toml
+[RenderConfig]
+AutoExpandedVars = """
+    public int startAt;
+    public bool inbound;
+    public bool askedForLead;
+    public int helloCount;
+    public int maxHellos;
+    public int relayWaits;
+    public int maxRelayWaits;
+    public bool agentGreeted;
+    public int hearAsks;
+    public int maxHearAsks;
+    public bool relayMode;
+    public bool goodbyeSaid;
+"""
+[RenderConfig.CSharp]
+NameSpace = "Machines"
+[SmRunnerSettings]
+transpilerId = "CSharp"
+'/
+@enduml

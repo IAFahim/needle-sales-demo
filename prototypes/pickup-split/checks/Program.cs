@@ -1,0 +1,191 @@
+using System;
+using Machines;
+using P = Machines.Ev;
+static string Run(bool inbound, bool vm, params P[] es){ var m=new PickupCall(); m.vars.inbound=inbound; m.vars.voicemailAllowed=vm; m.Start(); foreach(var e in es) m.DispatchEvent(e); return m.stateId.ToString(); }
+void Check(string name, string got, string want){ Console.WriteLine((got==want?"ok   ":"FAIL ")+name+" -> "+got); }
+Check("1 ordinary", Run(false,false,P.PERSON_SPEAKS), "READYFOROPENING");
+Check("2 silent line", Run(false,false,P.SILENCE_TICK,P.SILENCE_TICK,P.SILENCE_TICK), "CALLBACKLATER");
+Check("2b two ticks still hello", Run(false,false,P.SILENCE_TICK,P.SILENCE_TICK), "AGENTSAYSHELLO");
+Check("3 answers after hello", Run(false,false,P.SILENCE_TICK,P.PERSON_SPEAKS), "READYFOROPENING");
+Check("4 voicemail not allowed", Run(false,false,P.MACHINE_GREETING), "CALLBACKLATER");
+Check("5 voicemail allowed", Run(false,true,P.MACHINE_GREETING,P.BEEP,P.MESSAGE_DONE), "LEFTMESSAGE");
+Check("5b no beep", Run(false,true,P.MACHINE_GREETING,P.PICKUP_TIMEOUT,P.PICKUP_TIMEOUT,P.PICKUP_TIMEOUT), "CALLBACKLATER");
+Check("5c timeout during message ignored", Run(false,true,P.MACHINE_GREETING,P.BEEP,P.PICKUP_TIMEOUT), "LEAVINGMESSAGE");
+Check("6 heard after asking", Run(false,false,P.HELLO_REPEATED,P.AGENT_HEARD), "READYFOROPENING");
+Check("6b asks twice", Run(false,false,P.HELLO_REPEATED,P.HELLO_REPEATED), "ONEWAYAUDIO");
+Check("6c still can't hear", Run(false,false,P.HELLO_REPEATED,P.HELLO_REPEATED,P.HELLO_REPEATED), "CALLBACKLATER");
+Check("7 business", Run(false,false,P.BUSINESS_GREETING,P.WRONG_NUMBER,P.GOODBYE_DONE), "DONOTCALLBACK");
+Check("7b bot", Run(false,false,P.BOT_DETECTED,P.GOODBYE_DONE), "DONOTCALLBACK");
+Check("8 screener then owner", Run(false,false,P.SCREENER_PROMPT,P.PERSON_SPEAKS), "READYFOROPENING");
+Check("8b screener to voicemail", Run(false,true,P.SCREENER_PROMPT,P.MACHINE_GREETING), "WAITINGFORBEEP");
+Check("9 relay two waits", Run(false,false,P.RELAY_OPERATOR,P.PICKUP_TIMEOUT,P.PICKUP_TIMEOUT), "RELAYORCAPTIONS");
+Check("9b relay third wait", Run(false,false,P.RELAY_OPERATOR,P.PICKUP_TIMEOUT,P.PICKUP_TIMEOUT,P.PICKUP_TIMEOUT), "CALLBACKLATER");
+Check("10 inbound", Run(true,false,P.PERSON_SPEAKS), "READYFOROPENING");
+Check("11 already talking", Run(false,false,P.SPEECH_AT_PICKUP,P.CALLER_DONE), "READYFOROPENING");
+Check("12 stop", Run(false,true,P.MACHINE_GREETING,P.STOP), "STOPCALLING");
+Check("13 hangup", Run(false,false,P.HANGUP), "CALLERHUNGUP");
+Check("14 long talk gets a hello", Run(false,false,P.SPEECH_AT_PICKUP,P.PICKUP_TIMEOUT), "AGENTSAYSHELLO");
+Check("15 timeout during goodbye ignored", Run(false,false,P.BOT_DETECTED,P.PICKUP_TIMEOUT), "BOTANSWERS");
+Check("16 can't hear then silence", Run(false,false,P.HELLO_REPEATED,P.PICKUP_TIMEOUT), "CALLBACKLATER");
+Check("17 inbound silent", Run(true,false,P.PICKUP_TIMEOUT), "CALLBACKLATER");
+Check("18 screener one extra wait", Run(false,false,P.SCREENER_PROMPT,P.PICKUP_TIMEOUT), "SCREENINGASSISTANT");
+Check("18b screener silent", Run(false,false,P.SCREENER_PROMPT,P.PICKUP_TIMEOUT,P.PICKUP_TIMEOUT), "CALLBACKLATER");
+// round 1
+Check("R1.1 talk then voicemail", Run(false,false,P.SPEECH_AT_PICKUP,P.MACHINE_GREETING), "CALLBACKLATER");
+Check("R1.1b talk then voicemail allowed", Run(false,true,P.SPEECH_AT_PICKUP,P.MACHINE_GREETING), "WAITINGFORBEEP");
+Check("R1.1c talk then screener", Run(false,false,P.SPEECH_AT_PICKUP,P.SCREENER_PROMPT), "SCREENINGASSISTANT");
+Check("R1.1d talk then business", Run(false,false,P.SPEECH_AT_PICKUP,P.BUSINESS_GREETING), "ASKINGFORLEAD");
+Check("R1.1e talk then can't hear", Run(false,false,P.SPEECH_AT_PICKUP,P.HELLO_REPEATED), "ONEWAYAUDIO");
+Check("R1.1f talk, pause, done", Run(false,false,P.SPEECH_AT_PICKUP,P.SILENCE_TICK,P.CALLER_DONE), "READYFOROPENING");
+Check("R1.2 picks up after beep", Run(false,true,P.MACHINE_GREETING,P.BEEP,P.PERSON_SPEAKS), "READYFOROPENING");
+Check("R1.2b picks up during greeting", Run(false,true,P.MACHINE_GREETING,P.PERSON_SPEAKS), "READYFOROPENING");
+Check("R1.3 screener asks again", Run(false,false,P.SCREENER_PROMPT,P.SCREENER_PROMPT,P.PERSON_SPEAKS), "READYFOROPENING");
+Check("R1.3b owner after a long hold", Run(false,false,P.SCREENER_PROMPT,P.PICKUP_TIMEOUT,P.PERSON_SPEAKS), "READYFOROPENING");
+Check("R1.4 inbound talks first", Run(true,false,P.SPEECH_AT_PICKUP,P.CALLER_DONE), "READYFOROPENING");
+Check("R1.4b inbound can't hear", Run(true,false,P.HELLO_REPEATED,P.AGENT_HEARD), "READYFOROPENING");
+{ var m=new PickupCall(); m.vars.inbound=true; m.Start(); m.DispatchEvent(P.RELAY_OPERATOR); m.DispatchEvent(P.PERSON_SPEAKS); Check("R1.4c inbound relay", m.stateId+" relay="+m.vars.relayMode, "READYFOROPENING relay=True"); }
+Check("R1.4d inbound silent", Run(true,false,P.SILENCE_TICK), "AGENTSAYSHELLO");
+Check("R1.5 voicemail no beep", Run(false,true,P.MACHINE_GREETING,P.SILENCE_TICK,P.SILENCE_TICK), "LEAVINGMESSAGE");
+Check("R1.5b bare beep", Run(false,true,P.BEEP), "LEAVINGMESSAGE");
+Check("R1.5c bare beep not allowed", Run(false,false,P.BEEP), "CALLBACKLATER");
+Check("R1.7 heard after second ask", Run(false,false,P.HELLO_REPEATED,P.HELLO_REPEATED,P.AGENT_HEARD), "READYFOROPENING");
+Check("R1.7b says something else", Run(false,false,P.HELLO_REPEATED,P.PERSON_SPEAKS), "READYFOROPENING");
+// round 2
+Check("R2.1 pause in greeting", Run(false,true,P.MACHINE_GREETING,P.SILENCE_TICK), "WAITINGFORBEEP");
+Check("R2.1b pause then more greeting", Run(false,true,P.MACHINE_GREETING,P.SILENCE_TICK,P.MACHINE_GREETING,P.SILENCE_TICK), "WAITINGFORBEEP");
+{ var m=new PickupCall(); m.vars.voicemailAllowed=true; m.Start(); foreach(var e in new[]{P.MACHINE_GREETING,P.SILENCE_TICK,P.SILENCE_TICK,P.BEEP}) m.DispatchEvent(e); Check("R2.1c late beep restarts", m.stateId+" restarts="+m.vars.messageRestarts, "LEAVINGMESSAGE restarts=1"); m.DispatchEvent(P.BEEP); Check("R2.1d second late beep", m.stateId+" restarts="+m.vars.messageRestarts, "LEAVINGMESSAGE restarts=1"); }
+Check("R2.2 hello during message", Run(false,true,P.MACHINE_GREETING,P.BEEP,P.HELLO_REPEATED,P.AGENT_HEARD), "READYFOROPENING");
+Check("R2.2b hello after screener", Run(false,false,P.SCREENER_PROMPT,P.HELLO_REPEATED,P.PERSON_SPEAKS), "READYFOROPENING");
+Check("R2.3 sole trader", Run(false,false,P.BUSINESS_GREETING,P.LEAD_CONFIRMED), "READYFOROPENING");
+Check("R2.3b business silent", Run(false,false,P.BUSINESS_GREETING,P.PICKUP_TIMEOUT), "CALLBACKLATER");
+Check("R2.5 long greeting", Run(false,true,P.MACHINE_GREETING,P.PICKUP_TIMEOUT,P.PICKUP_TIMEOUT,P.BEEP), "LEAVINGMESSAGE");
+Check("R2.6 endless talk", Run(false,false,P.SPEECH_AT_PICKUP,P.PICKUP_TIMEOUT,P.SILENCE_TICK,P.SILENCE_TICK), "CALLBACKLATER");
+Check("R2.6b endless talk then they answer", Run(false,false,P.SPEECH_AT_PICKUP,P.PICKUP_TIMEOUT,P.PERSON_SPEAKS), "READYFOROPENING");
+Check("R2.7 name after the tone", Run(false,false,P.SCREENER_PROMPT,P.BEEP,P.PERSON_SPEAKS), "READYFOROPENING");
+{ var m=new PickupCall(); m.Start(); m.DispatchEvent(P.SCREENER_PROMPT); m.DispatchEvent(P.BEEP); Check("R2.7b answered after tone", m.stateId+" beeps="+m.vars.screenerBeeps, "SCREENINGASSISTANT beeps=1"); }
+Check("R2.7c second beep is voicemail", Run(false,true,P.SCREENER_PROMPT,P.BEEP,P.BEEP), "LEAVINGMESSAGE");
+Check("R2.8 mailbox full", Run(false,true,P.MACHINE_GREETING,P.SILENCE_TICK,P.HANGUP), "CALLBACKLATER");
+// round 3 fixes (judge)
+string R(bool inb, bool vm, params P[] es){ var m=new PickupCall(); m.vars.inbound=inb; m.vars.voicemailAllowed=vm; m.Start(); foreach(var e in es) m.DispatchEvent(e); return m.stateId+" cb="+m.vars.callBack; }
+Check("R3.1 sole trader vm", R(false,true,P.BUSINESS_GREETING,P.MACHINE_GREETING,P.BEEP,P.MESSAGE_DONE), "LEFTMESSAGE cb=False");
+Check("R3.1b biz vm not allowed", R(false,false,P.BUSINESS_GREETING,P.MACHINE_GREETING), "CALLBACKLATER cb=True");
+Check("R3.1c biz ivr", R(false,false,P.BUSINESS_GREETING,P.BOT_DETECTED,P.GOODBYE_DONE), "DONOTCALLBACK cb=False");
+Check("R3.1d biz bare beep", R(false,true,P.BUSINESS_GREETING,P.BEEP), "LEAVINGMESSAGE cb=False");
+Check("R3.2 who's calling", R(false,false,P.BUSINESS_GREETING,P.PERSON_SPEAKS,P.SILENCE_TICK,P.LEAD_CONFIRMED), "READYFOROPENING cb=False");
+// changed in R4.5: third gatekeeper turn now closes politely
+Check("R3.2b gatekeeper keeps talking", R(false,false,P.BUSINESS_GREETING,P.PERSON_SPEAKS,P.PERSON_SPEAKS,P.PERSON_SPEAKS), "LEADAWAY cb=False");
+Check("R3.2c silence in ask not ended", R(false,false,P.BUSINESS_GREETING,P.SILENCE_TICK,P.SILENCE_TICK,P.SILENCE_TICK), "ASKINGFORLEAD cb=False");
+Check("R3.2d greeting continues ignored", R(false,false,P.BUSINESS_GREETING,P.BUSINESS_GREETING,P.LEAD_CONFIRMED), "READYFOROPENING cb=False");
+Check("R3.3 hold", R(false,false,P.BUSINESS_GREETING,P.LEAD_FETCHING,P.PICKUP_TIMEOUT,P.PICKUP_TIMEOUT,P.PICKUP_TIMEOUT,P.LEAD_CONFIRMED), "READYFOROPENING cb=False");
+Check("R3.3b hold forever", R(false,false,P.BUSINESS_GREETING,P.LEAD_FETCHING,P.PICKUP_TIMEOUT,P.PICKUP_TIMEOUT,P.PICKUP_TIMEOUT,P.PICKUP_TIMEOUT), "CALLBACKLATER cb=True");
+// changed in R4.4: whoever comes back after a hold is asked "Is this Mike?" first
+Check("R3.3c hold silence", R(false,false,P.BUSINESS_GREETING,P.LEAD_FETCHING,P.SILENCE_TICK,P.SILENCE_TICK,P.SILENCE_TICK,P.PERSON_SPEAKS), "ASKINGFORLEAD cb=False");
+Check("R3.3c2 hold silence then Mike", R(false,false,P.BUSINESS_GREETING,P.LEAD_FETCHING,P.SILENCE_TICK,P.SILENCE_TICK,P.SILENCE_TICK,P.PERSON_SPEAKS,P.LEAD_CONFIRMED), "READYFOROPENING cb=False");
+Check("R3.3d transferred to vm", R(false,true,P.BUSINESS_GREETING,P.LEAD_FETCHING,P.MACHINE_GREETING,P.BEEP,P.MESSAGE_DONE), "LEFTMESSAGE cb=False");
+Check("R3.3e back: he's busy", R(false,false,P.BUSINESS_GREETING,P.LEAD_FETCHING,P.LEAD_UNAVAILABLE,P.GOODBYE_DONE), "CALLBACKLATER cb=True");
+Check("R3.4 lead out", R(false,false,P.BUSINESS_GREETING,P.LEAD_UNAVAILABLE,P.GOODBYE_DONE), "CALLBACKLATER cb=True");
+Check("R3.4b lead out timeout ignored", R(false,false,P.BUSINESS_GREETING,P.LEAD_UNAVAILABLE,P.PICKUP_TIMEOUT), "LEADAWAY cb=False");
+Check("R3.4c walked in during goodbye", R(false,false,P.BUSINESS_GREETING,P.LEAD_UNAVAILABLE,P.LEAD_CONFIRMED), "READYFOROPENING cb=False");
+Check("R3.4d wrong number walked in", R(false,false,P.BUSINESS_GREETING,P.WRONG_NUMBER,P.LEAD_CONFIRMED), "READYFOROPENING cb=False");
+Check("R3.4e wrong number still banned", R(false,false,P.BUSINESS_GREETING,P.WRONG_NUMBER,P.PERSON_SPEAKS,P.GOODBYE_DONE), "DONOTCALLBACK cb=False");
+Check("R3.4f goodbye ignores greetings", R(false,true,P.BUSINESS_GREETING,P.WRONG_NUMBER,P.MACHINE_GREETING,P.HELLO_REPEATED,P.GOODBYE_DONE), "DONOTCALLBACK cb=False");
+Check("R3.5 oneway hangup", R(false,false,P.HELLO_REPEATED,P.HANGUP), "CALLERHUNGUP cb=True");
+Check("R3.5b vm pickup hangup", R(false,true,P.MACHINE_GREETING,P.BEEP,P.HELLO_REPEATED,P.HANGUP), "CALLERHUNGUP cb=True");
+Check("R3.5c screener hello hangup", R(false,false,P.SCREENER_PROMPT,P.HELLO_REPEATED,P.HANGUP), "CALLERHUNGUP cb=True");
+Check("R3.5d dead air hangup", R(false,false,P.SILENCE_TICK,P.HANGUP), "CALLERHUNGUP cb=True");
+Check("R3.5e bot hangup still banned", R(false,false,P.BOT_DETECTED,P.HANGUP), "DONOTCALLBACK cb=False");
+Check("R3.5f stop still stops", R(false,false,P.HELLO_REPEATED,P.STOP), "STOPCALLING cb=False");
+Check("R3.6 trader can't hear", R(false,false,P.BUSINESS_GREETING,P.HELLO_REPEATED,P.AGENT_HEARD), "ASKINGFORLEAD cb=False");
+Check("R3.6b then confirms", R(false,false,P.BUSINESS_GREETING,P.HELLO_REPEATED,P.AGENT_HEARD,P.LEAD_CONFIRMED), "READYFOROPENING cb=False");
+Check("R3.6c never hears", R(false,false,P.BUSINESS_GREETING,P.HELLO_REPEATED,P.HELLO_REPEATED,P.HELLO_REPEATED), "CALLBACKLATER cb=True");
+Check("R3.6d biz then screener", R(false,false,P.BUSINESS_GREETING,P.SCREENER_PROMPT), "SCREENINGASSISTANT cb=False");
+Check("R3.7 prank hello greeting", R(false,true,P.HELLO_REPEATED,P.MACHINE_GREETING,P.BEEP,P.MESSAGE_DONE), "LEFTMESSAGE cb=False");
+Check("R3.7b prank not allowed", R(false,false,P.HELLO_REPEATED,P.MACHINE_GREETING), "CALLBACKLATER cb=True");
+Check("R3.8 relay vm", R(false,true,P.RELAY_OPERATOR,P.MACHINE_GREETING,P.BEEP,P.MESSAGE_DONE), "LEFTMESSAGE cb=False");
+Check("R3.8b relay silence kept", R(false,false,P.RELAY_OPERATOR,P.SILENCE_TICK,P.SILENCE_TICK,P.SILENCE_TICK,P.PERSON_SPEAKS), "READYFOROPENING cb=False");
+Check("R3.x msg not restarted by greeting", R(false,true,P.MACHINE_GREETING,P.BEEP,P.MACHINE_GREETING), "LEAVINGMESSAGE cb=False");
+Check("R3.x vm ignores business greeting", R(false,true,P.MACHINE_GREETING,P.BUSINESS_GREETING,P.BEEP), "LEAVINGMESSAGE cb=False");
+Check("R3.x screener not banned as bot", R(false,false,P.SCREENER_PROMPT,P.BOT_DETECTED), "SCREENINGASSISTANT cb=False");
+Check("R3.x oneway then screener", R(false,false,P.HELLO_REPEATED,P.SCREENER_PROMPT), "SCREENINGASSISTANT cb=False");
+Check("R3.x inbound business", R(true,false,P.BUSINESS_GREETING,P.LEAD_CONFIRMED), "READYFOROPENING cb=False");
+Check("R3.x vm pickup hello heard", R(false,true,P.MACHINE_GREETING,P.BEEP,P.HELLO_REPEATED,P.AGENT_HEARD), "READYFOROPENING cb=False");
+// ===== round 4 judge fixes =====
+string Q(bool inb, bool vm, params P[] es){ var m=new PickupCall(); m.vars.inbound=inb; m.vars.voicemailAllowed=vm; m.Start(); foreach(var e in es) m.DispatchEvent(e); return m.stateId+" cb="+m.vars.callBack+" pu="+m.vars.pickedUpDuringMessage; }
+// R4.1 lead events anywhere in Pickup
+Check("R4.1 can't hear, then 'this is Mike'", R(false,false,P.BUSINESS_GREETING,P.HELLO_REPEATED,P.LEAD_CONFIRMED), "READYFOROPENING cb=False");
+Check("R4.1b can't hear, then 'he's out'", R(false,false,P.BUSINESS_GREETING,P.HELLO_REPEATED,P.LEAD_UNAVAILABLE,P.GOODBYE_DONE), "CALLBACKLATER cb=True");
+Check("R4.1c can't hear, then 'hold on'", R(false,false,P.BUSINESS_GREETING,P.HELLO_REPEATED,P.LEAD_FETCHING,P.PICKUP_TIMEOUT), "HOLDINGFORLEAD cb=False");
+Check("R4.1d can't hear, then wrong number", R(false,false,P.BUSINESS_GREETING,P.HELLO_REPEATED,P.WRONG_NUMBER,P.PICKUP_TIMEOUT,P.GOODBYE_DONE), "DONOTCALLBACK cb=False");
+Check("R4.1e screener then Mike", R(false,false,P.SCREENER_PROMPT,P.LEAD_CONFIRMED), "READYFOROPENING cb=False");
+Check("R4.1f Mike picks up during message", Q(false,true,P.MACHINE_GREETING,P.BEEP,P.LEAD_CONFIRMED,P.MESSAGE_DONE), "READYFOROPENING cb=False pu=True");
+Check("R4.1g wrong number picks up during message", R(false,true,P.MACHINE_GREETING,P.BEEP,P.WRONG_NUMBER,P.GOODBYE_DONE), "DONOTCALLBACK cb=False");
+Check("R4.1h plain call 'this is Mike'", R(false,false,P.LEAD_CONFIRMED), "READYFOROPENING cb=False");
+Check("R4.1i silent then 'Mike speaking'", R(false,false,P.SILENCE_TICK,P.LEAD_CONFIRMED), "READYFOROPENING cb=False");
+Check("R4.1j screener then 'he's not here'", R(false,false,P.SCREENER_PROMPT,P.LEAD_UNAVAILABLE,P.GOODBYE_DONE), "CALLBACKLATER cb=True");
+Check("R4.1k wrong number repeated: no second goodbye", R(false,false,P.BUSINESS_GREETING,P.WRONG_NUMBER,P.WRONG_NUMBER,P.GOODBYE_DONE), "DONOTCALLBACK cb=False");
+{ var m=new PickupCall(); m.Start(); foreach(var e in new[]{P.BUSINESS_GREETING,P.WRONG_NUMBER}) m.DispatchEvent(e); var before=m.stateId; m.DispatchEvent(P.WRONG_NUMBER); Check("R4.1k2 still in goodbye", before+">"+m.stateId, "BUSINESSANSWERS>BUSINESSANSWERS"); }
+Check("R4.1l 'he's out' repeated: one goodbye", R(false,false,P.BUSINESS_GREETING,P.LEAD_UNAVAILABLE,P.LEAD_UNAVAILABLE,P.GOODBYE_DONE), "CALLBACKLATER cb=True");
+Check("R4.1m 'he's out... oh he just walked in, hold on'", R(false,false,P.BUSINESS_GREETING,P.LEAD_UNAVAILABLE,P.LEAD_FETCHING,P.LEAD_CONFIRMED), "READYFOROPENING cb=False");
+Check("R4.1n hold counters kept across Pickup routes", T2(), "waits=3");
+string T2(){ var m=new PickupCall(); m.Start(); foreach(var e in new[]{P.BUSINESS_GREETING,P.LEAD_FETCHING,P.PICKUP_TIMEOUT,P.PICKUP_TIMEOUT,P.PICKUP_TIMEOUT,P.LEAD_FETCHING}) m.DispatchEvent(e); return "waits="+m.vars.leadWaits; }
+Check("R4.1o hold re-said, budget still ends", R(false,false,P.BUSINESS_GREETING,P.LEAD_FETCHING,P.PICKUP_TIMEOUT,P.PICKUP_TIMEOUT,P.PICKUP_TIMEOUT,P.LEAD_FETCHING,P.PICKUP_TIMEOUT), "CALLBACKLATER cb=True");
+Check("R4.1p stop still wins", R(false,false,P.BUSINESS_GREETING,P.LEAD_FETCHING,P.STOP), "STOPCALLING cb=False");
+// R4.2 hold recordings ignored
+Check("R4.2 hold recording as bot", R(false,false,P.BUSINESS_GREETING,P.LEAD_FETCHING,P.BOT_DETECTED,P.LEAD_CONFIRMED), "READYFOROPENING cb=False");
+Check("R4.2b hold recording as business greeting", R(false,false,P.BUSINESS_GREETING,P.LEAD_FETCHING,P.PICKUP_TIMEOUT,P.BUSINESS_GREETING,P.PICKUP_TIMEOUT), "HOLDINGFORLEAD cb=False");
+Check("R4.2c IVR before a hold still banned", R(false,false,P.BUSINESS_GREETING,P.BOT_DETECTED,P.GOODBYE_DONE), "DONOTCALLBACK cb=False");
+Check("R4.2d transfer to vm during hold still works", R(false,true,P.BUSINESS_GREETING,P.LEAD_FETCHING,P.BUSINESS_GREETING,P.MACHINE_GREETING,P.BEEP,P.MESSAGE_DONE), "LEFTMESSAGE cb=False");
+// R4.3 hold beep ignored
+Check("R4.3 hold beep, vm allowed", R(false,true,P.BUSINESS_GREETING,P.LEAD_FETCHING,P.BEEP,P.LEAD_CONFIRMED), "READYFOROPENING cb=False");
+Check("R4.3b hold beep, vm not allowed", R(false,false,P.BUSINESS_GREETING,P.LEAD_FETCHING,P.BEEP), "HOLDINGFORLEAD cb=False");
+Check("R4.3c sole trader vm beep kept (R3.1d)", R(false,true,P.BUSINESS_GREETING,P.BEEP), "LEAVINGMESSAGE cb=False");
+// R4.4 someone back from hold
+Check("R4.4 receptionist checks in", R(false,false,P.BUSINESS_GREETING,P.LEAD_FETCHING,P.PERSON_SPEAKS), "ASKINGFORLEAD cb=False");
+Check("R4.4b 'still looking, hold on'", R(false,false,P.BUSINESS_GREETING,P.LEAD_FETCHING,P.PERSON_SPEAKS,P.LEAD_FETCHING,P.LEAD_CONFIRMED), "READYFOROPENING cb=False");
+Check("R4.4c Mike 'hello?' after gatekeeper used both asks", R(false,false,P.BUSINESS_GREETING,P.PERSON_SPEAKS,P.PERSON_SPEAKS,P.LEAD_FETCHING,P.PERSON_SPEAKS,P.PERSON_SPEAKS,P.LEAD_CONFIRMED), "READYFOROPENING cb=False");
+// R4.5 third gatekeeper turn closes politely
+Check("R4.5 third question: polite close", R(false,false,P.BUSINESS_GREETING,P.PERSON_SPEAKS,P.PERSON_SPEAKS,P.PERSON_SPEAKS,P.GOODBYE_DONE), "CALLBACKLATER cb=True");
+Check("R4.5b 'oh hold on' during the close", R(false,false,P.BUSINESS_GREETING,P.PERSON_SPEAKS,P.PERSON_SPEAKS,P.PERSON_SPEAKS,P.LEAD_FETCHING,P.LEAD_CONFIRMED), "READYFOROPENING cb=False");
+Check("R4.5c two questions still answered", R(false,false,P.BUSINESS_GREETING,P.PERSON_SPEAKS,P.PERSON_SPEAKS), "ASKINGFORLEAD cb=False");
+// not-real ones: behaviour unchanged
+Check("R4.6 hold, can't hear, heard: asks for lead", R(false,false,P.BUSINESS_GREETING,P.LEAD_FETCHING,P.HELLO_REPEATED,P.AGENT_HEARD,P.LEAD_FETCHING,P.PICKUP_TIMEOUT), "HOLDINGFORLEAD cb=False");
+Check("R4.7 two dropouts", R(false,false,P.BUSINESS_GREETING,P.HELLO_REPEATED,P.AGENT_HEARD,P.HELLO_REPEATED,P.HELLO_REPEATED), "CALLBACKLATER cb=True");
+// ===== round 5 judge fixes =====
+string F(bool inb, bool vm, params P[] es){ var m=new PickupCall(); m.vars.inbound=inb; m.vars.voicemailAllowed=vm; m.Start(); foreach(var e in es) m.DispatchEvent(e); return m.stateId+" cb="+m.vars.callBack+" dead="+m.vars.numberDead; }
+// R5.2 carrier messages (SIT tones / "not in service" recordings)
+Check("R5.2 not in service at pickup", F(false,false,P.NOT_IN_SERVICE), "DONOTCALLBACK cb=False dead=True");
+Check("R5.2b intercept taken for voicemail, message started", F(false,true,P.MACHINE_GREETING,P.SILENCE_TICK,P.SILENCE_TICK,P.NOT_IN_SERVICE), "DONOTCALLBACK cb=False dead=True");
+Check("R5.2c intercept heard as speech at pickup", F(false,false,P.SPEECH_AT_PICKUP,P.NOT_IN_SERVICE), "DONOTCALLBACK cb=False dead=True");
+Check("R5.2d intercept first taken for a bot", F(false,false,P.BOT_DETECTED,P.NOT_IN_SERVICE), "DONOTCALLBACK cb=False dead=True");
+Check("R5.2e temporary carrier message", F(false,false,P.UNREACHABLE), "CALLBACKLATER cb=True dead=False");
+Check("R5.2f temporary message first taken for a bot", F(false,false,P.BOT_DETECTED,P.UNREACHABLE), "CALLBACKLATER cb=True dead=False");
+Check("R5.2g temporary message taken for voicemail", F(false,true,P.MACHINE_GREETING,P.UNREACHABLE), "CALLBACKLATER cb=True dead=False");
+Check("R5.2h temporary message after speech at pickup", F(false,false,P.SPEECH_AT_PICKUP,P.UNREACHABLE), "CALLBACKLATER cb=True dead=False");
+Check("R5.2i real bot still banned, not marked dead", F(false,false,P.BOT_DETECTED,P.GOODBYE_DONE), "DONOTCALLBACK cb=False dead=False");
+Check("R5.2j plain hangup still retried", F(false,false,P.HANGUP), "CALLERHUNGUP cb=True dead=False");
+Check("R5.2k stop still stops", F(false,false,P.STOP), "STOPCALLING cb=False dead=False");
+// R5.3 (not real) a call blocker's "add us to your do-not-call list" is STOP, which already works from every pickup state
+Check("R5.3 blocker as screener, then stop", F(false,false,P.SCREENER_PROMPT,P.STOP), "STOPCALLING cb=False dead=False");
+Check("R5.3b blocker as speech at pickup, then stop", F(false,false,P.SPEECH_AT_PICKUP,P.STOP), "STOPCALLING cb=False dead=False");
+Check("R5.3c blocker as voicemail, then stop", F(false,true,P.MACHINE_GREETING,P.SILENCE_TICK,P.SILENCE_TICK,P.STOP), "STOPCALLING cb=False dead=False");
+Check("R5.3d blocker as bot, then stop", F(false,false,P.BOT_DETECTED,P.STOP), "STOPCALLING cb=False dead=False");
+// R5.4 "No, this is his wife" is not WRONG_NUMBER; as PERSON_SPEAKS the agent asks after the lead
+Check("R5.4 assistant, then 'he's out'", F(false,false,P.BUSINESS_GREETING,P.PERSON_SPEAKS,P.LEAD_UNAVAILABLE,P.GOODBYE_DONE), "CALLBACKLATER cb=True dead=False");
+Check("R5.4b home hold, wife comes back, then 'he's out'", F(false,false,P.SPEECH_AT_PICKUP,P.LEAD_FETCHING,P.PERSON_SPEAKS,P.PERSON_SPEAKS,P.LEAD_UNAVAILABLE,P.GOODBYE_DONE), "CALLBACKLATER cb=True dead=False");
+Check("R5.4c wife says no more: polite close, call back", F(false,false,P.BUSINESS_GREETING,P.PERSON_SPEAKS,P.PERSON_SPEAKS,P.PERSON_SPEAKS,P.GOODBYE_DONE), "CALLBACKLATER cb=True dead=False");
+Check("R5.4d wife fetches him", F(false,false,P.BUSINESS_GREETING,P.PERSON_SPEAKS,P.LEAD_FETCHING,P.PERSON_SPEAKS,P.LEAD_CONFIRMED), "READYFOROPENING cb=False dead=False");
+Check("R5.4e real wrong number still banned", F(false,false,P.BUSINESS_GREETING,P.WRONG_NUMBER,P.GOODBYE_DONE), "DONOTCALLBACK cb=False dead=False");
+// not-real ones: behaviour unchanged
+Check("R5.1 home pickup goes to the opening (identity comes after the preamble)", R(false,false,P.PERSON_SPEAKS), "READYFOROPENING cb=False");
+Check("R5.5 silence after asking: call back at the timeout", R(false,false,P.BUSINESS_GREETING,P.PICKUP_TIMEOUT), "CALLBACKLATER cb=True");
+// README click-throughs (scenarios/Pickup/README.md)
+Check("README 1", Run(false,false,P.PERSON_SPEAKS), "READYFOROPENING");
+Check("README 2", Run(false,false,P.SILENCE_TICK,P.SILENCE_TICK,P.SILENCE_TICK), "CALLBACKLATER");
+Check("README 3", Run(false,true,P.MACHINE_GREETING,P.BEEP,P.MESSAGE_DONE), "LEFTMESSAGE");
+Check("README 4", Run(false,true,P.MACHINE_GREETING,P.BEEP,P.PERSON_SPEAKS), "READYFOROPENING");
+Check("README 5", Run(false,false,P.HELLO_REPEATED,P.HELLO_REPEATED,P.AGENT_HEARD), "READYFOROPENING");
+Check("README 6", Run(false,false,P.BUSINESS_GREETING,P.LEAD_CONFIRMED), "READYFOROPENING");
+Check("README 7", Run(false,false,P.BUSINESS_GREETING,P.LEAD_FETCHING,P.PICKUP_TIMEOUT,P.PICKUP_TIMEOUT,P.LEAD_CONFIRMED), "READYFOROPENING");
+Check("README 8", Run(false,false,P.BUSINESS_GREETING,P.WRONG_NUMBER,P.GOODBYE_DONE), "DONOTCALLBACK");
+Check("README 9", Run(false,false,P.SCREENER_PROMPT,P.PICKUP_TIMEOUT,P.PERSON_SPEAKS), "READYFOROPENING");
+Check("README 10", Run(false,false,P.NOT_IN_SERVICE), "DONOTCALLBACK");

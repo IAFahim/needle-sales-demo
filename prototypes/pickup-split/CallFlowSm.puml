@@ -1,0 +1,63 @@
+@startuml CallFlowSm
+' Which small machine is running, and where the call ends.
+
+[*] --> Pickup
+
+state ReadyForOpening
+
+state CallEnded {
+    state LeftMessage
+    state CallBackLater
+    state DoNotCallBack
+    state StopCalling
+    state CallerHungUp
+}
+
+state Pickup {
+    state Answer
+    state Voicemail
+    state Screener
+    state Gatekeeper
+    [*] --> Answer
+}
+Pickup --> Answer : TO_ONE_WAY_AUDIO / startAt = 1;
+Pickup --> Answer : TO_RELAY / startAt = 2;
+Pickup --> Answer : TO_BOT / startAt = 3;
+Pickup --> Answer : WRONG_NUMBER / startAt = 4;
+Pickup --> Voicemail : TO_VOICEMAIL / startAt = 0;
+Pickup --> Voicemail : TO_BARE_BEEP / startAt = 1;
+Pickup --> Screener : TO_SCREENER / startAt = 0;
+Pickup --> Gatekeeper : TO_GATEKEEPER / startAt = 0;
+Pickup --> Gatekeeper : LEAD_FETCHING / startAt = 1;
+Pickup --> Gatekeeper : LEAD_UNAVAILABLE / startAt = 2;
+Pickup --> ReadyForOpening : (READY_FOR_OPENING, LEAD_CONFIRMED)
+Pickup --> LeftMessage : LEFT_MESSAGE
+Pickup --> CallBackLater : (CALL_BACK_LATER, PICKUP_TIMEOUT, UNREACHABLE)
+Pickup --> DoNotCallBack : DO_NOT_CALL_BACK
+Pickup --> DoNotCallBack : NOT_IN_SERVICE / numberDead = true;
+Pickup --> StopCalling : STOP
+Pickup --> CallerHungUp : HANGUP
+
+ReadyForOpening : enter / personOnLine = true;
+LeftMessage : enter / messageLeft = true;
+DoNotCallBack : enter / callBack = false;
+CallBackLater : enter / callBack = true;
+CallerHungUp : enter / callBack = true;
+StopCalling : enter / stopRequested = true;
+
+/'! $CONFIG : toml
+[RenderConfig]
+AutoExpandedVars = """
+    public int startAt;
+    public bool personOnLine;
+    public bool messageLeft;
+    public bool callBack;
+    public bool stopRequested;
+    public bool numberDead;
+"""
+[RenderConfig.CSharp]
+NameSpace = "Machines"
+[SmRunnerSettings]
+transpilerId = "CSharp"
+'/
+@enduml
