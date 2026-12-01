@@ -6,7 +6,7 @@ The call flow of the Needle sales agent as StateSmith state machines. Each scena
 
 | Scenario | Diagram | Simulator | Code | What it does |
 |---|---|---|---|---|
-| [Pickup](scenarios/Pickup/) | [puml](scenarios/Pickup/PickupSm.puml) | [sim.html](scenarios/Pickup/PickupSm.sim.html) | [cs](scenarios/Pickup/PickupSm.cs) | the first seconds: works out whether a person, voicemail, a screener, a bot, a relay or a business answered |
+| [Pickup](scenarios/Pickup/) | [puml](scenarios/Pickup/PickupSm.puml) | [sim.html](scenarios/Pickup/PickupSm.sim.html) | [cs](scenarios/Pickup/PickupSm.cs) | the first seconds: listens, says hello if nobody speaks, and works out whether a person, voicemail, a screener, a relay, a bot or a business answered |
 | [Disclosures playing](scenarios/DisclosuresPlaying/) | [puml](scenarios/DisclosuresPlaying/DisclosuresPlayingSm.puml) | [sim.html](scenarios/DisclosuresPlaying/DisclosuresPlayingSm.sim.html) | [cs](scenarios/DisclosuresPlaying/DisclosuresPlayingSm.cs) | plays the fixed opening; talking over a part replays it; the third interruption gives up |
 
 ## Open a simulator
@@ -34,6 +34,7 @@ scenarios/
   <Scenario>/
     <Scenario>Sm.puml       the diagram, with its settings and variables
     <Scenario>Sm.sim.html   the simulator
+    <Scenario>Sm.png        a picture of the diagram
     <Scenario>Sm.cs         the generated machine
     <Scenario>Sm.md         StateSmith's description of the machine
     README.md               what it does, its events and variables

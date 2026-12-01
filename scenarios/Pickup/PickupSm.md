@@ -1,39 +1,60 @@
 AFTER TRANSFORMATIONS
 ===========================================================
 
+Vertex: AgentSaysHello
+-----------------------------------------
+- Parent: Listening
+- Type: State
+- Diagram Id: AgentSaysHello
+
+### Behaviors
+    enter / { helloCount += 1; }
+
+    SILENCE_TICK [helloCount < maxHellos] TransitionTo(AgentSaysHello)
+
+
 Vertex: AlreadyTalking
 -----------------------------------------
-- Parent: Pickup
+- Parent: APersonIsThere
 - Type: State
 - Diagram Id: AlreadyTalking
 
 ### Behaviors
+    PICKUP_TIMEOUT
+
     CALLER_DONE TransitionTo(ReadyForOpening)
+
+
+Vertex: APersonIsThere
+-----------------------------------------
+- Parent: Pickup
+- Type: State
+- Diagram Id: APersonIsThere
+
+### Behaviors
 
 
 Vertex: BotAnswers
 -----------------------------------------
-- Parent: Pickup
+- Parent: NotOurCall
 - Type: State
 - Diagram Id: BotAnswers
 
 ### Behaviors
-    GOODBYE_DONE TransitionTo(DoNotCallBack)
 
 
 Vertex: BusinessAnswers
 -----------------------------------------
-- Parent: Pickup
+- Parent: NotOurCall
 - Type: State
 - Diagram Id: BusinessAnswers
 
 ### Behaviors
-    GOODBYE_DONE TransitionTo(DoNotCallBack)
 
 
 Vertex: CallBackLater
 -----------------------------------------
-- Parent: ROOT
+- Parent: CallEnded
 - Type: State
 - Diagram Id: CallBackLater
 
@@ -41,9 +62,18 @@ Vertex: CallBackLater
     enter / { callBack = true; }
 
 
-Vertex: CallerHungUp
+Vertex: CallEnded
 -----------------------------------------
 - Parent: ROOT
+- Type: State
+- Diagram Id: CallEnded
+
+### Behaviors
+
+
+Vertex: CallerHungUp
+-----------------------------------------
+- Parent: CallEnded
 - Type: State
 - Diagram Id: CallerHungUp
 
@@ -52,7 +82,7 @@ Vertex: CallerHungUp
 
 Vertex: DoNotCallBack
 -----------------------------------------
-- Parent: ROOT
+- Parent: CallEnded
 - Type: State
 - Diagram Id: DoNotCallBack
 
@@ -62,32 +92,36 @@ Vertex: DoNotCallBack
 
 Vertex: InboundCall
 -----------------------------------------
-- Parent: Pickup
+- Parent: APersonIsThere
 - Type: State
 - Diagram Id: InboundCall
 
 ### Behaviors
+    enter / { agentGreeted = true; }
+
     PERSON_SPEAKS TransitionTo(ReadyForOpening)
+
+
+Vertex: LeavingMessage
+-----------------------------------------
+- Parent: Voicemail
+- Type: State
+- Diagram Id: LeavingMessage
+
+### Behaviors
+    PICKUP_TIMEOUT
+
+    MESSAGE_DONE TransitionTo(LeftMessage)
 
 
 Vertex: LeftMessage
 -----------------------------------------
-- Parent: ROOT
+- Parent: CallEnded
 - Type: State
 - Diagram Id: LeftMessage
 
 ### Behaviors
     enter / { messageLeft = true; }
-
-
-Vertex: Pickup.\<InitialState>
------------------------------------------
-- Parent: Pickup
-- Type: InitialState
-- Diagram Id: line_13_column_4
-
-### Behaviors
-    TransitionTo(Pickup.<ChoicePoint>(WhoStarted))
 
 
 Vertex: ROOT.\<InitialState>
@@ -100,20 +134,98 @@ Vertex: ROOT.\<InitialState>
     TransitionTo(Pickup)
 
 
-Vertex: OneWayAudio
+Vertex: Voicemail.\<InitialState>
+-----------------------------------------
+- Parent: Voicemail
+- Type: InitialState
+- Diagram Id: line_42_column_12
+
+### Behaviors
+    TransitionTo(WaitingForBeep)
+
+
+Vertex: Listening.\<InitialState>
+-----------------------------------------
+- Parent: Listening
+- Type: InitialState
+- Diagram Id: line_66_column_8
+
+### Behaviors
+    TransitionTo(SilentPickup)
+
+
+Vertex: Pickup.\<InitialState>
 -----------------------------------------
 - Parent: Pickup
+- Type: InitialState
+- Diagram Id: line_83_column_4
+
+### Behaviors
+    TransitionTo(Pickup.<ChoicePoint>(WhoStarted))
+
+
+Vertex: Listening
+-----------------------------------------
+- Parent: Pickup
+- Type: State
+- Diagram Id: Listening
+- Initial State: Listening.\<InitialState>
+
+### Behaviors
+    SILENCE_TICK TransitionTo(CallBackLater)
+
+    PERSON_SPEAKS TransitionTo(ReadyForOpening)
+
+    SPEECH_AT_PICKUP TransitionTo(AlreadyTalking)
+
+    RELAY_OPERATOR TransitionTo(RelayOrCaptions)
+
+    HELLO_REPEATED TransitionTo(OneWayAudio)
+
+    MACHINE_GREETING TransitionTo(NoPersonYet.<ChoicePoint>(VoicemailAllowed))
+
+    SCREENER_PROMPT TransitionTo(ScreeningAssistant)
+
+    BOT_DETECTED TransitionTo(BotAnswers)
+
+    BUSINESS_GREETING TransitionTo(BusinessAnswers)
+
+
+Vertex: NoPersonYet
+-----------------------------------------
+- Parent: Pickup
+- Type: State
+- Diagram Id: NoPersonYet
+
+### Behaviors
+
+
+Vertex: NotOurCall
+-----------------------------------------
+- Parent: Pickup
+- Type: State
+- Diagram Id: NotOurCall
+
+### Behaviors
+    enter / { goodbyeSaid = true; }
+
+    PICKUP_TIMEOUT
+
+    GOODBYE_DONE TransitionTo(DoNotCallBack)
+
+
+Vertex: OneWayAudio
+-----------------------------------------
+- Parent: APersonIsThere
 - Type: State
 - Diagram Id: OneWayAudio
 
 ### Behaviors
-    enter / { audioTries += 1; }
-
-    SILENCE_TICK [audioTries < maxAudioTries] TransitionTo(OneWayAudio)
-
-    SILENCE_TICK [audioTries >= maxAudioTries] TransitionTo(CallBackLater)
+    enter / { canYouHearMeAsked = true; }
 
     AGENT_HEARD TransitionTo(ReadyForOpening)
+
+    HELLO_REPEATED TransitionTo(CallBackLater)
 
 
 Vertex: Pickup
@@ -124,7 +236,9 @@ Vertex: Pickup
 - Initial State: Pickup.\<InitialState>
 
 ### Behaviors
-    enter / { audioTries = 0; maxSilenceTicks = 3; maxAudioTries = 2; }
+    enter / { helloCount = 0; maxHellos = 2; relayWaits = 0; maxRelayWaits = 2; }
+
+    PICKUP_TIMEOUT TransitionTo(CallBackLater)
 
     STOP TransitionTo(StopCalling)
 
@@ -152,7 +266,7 @@ Vertex: ReadyForOpening
 
 Vertex: RelayOrCaptions
 -----------------------------------------
-- Parent: Pickup
+- Parent: APersonIsThere
 - Type: State
 - Diagram Id: RelayOrCaptions
 
@@ -161,10 +275,12 @@ Vertex: RelayOrCaptions
 
     PERSON_SPEAKS TransitionTo(ReadyForOpening)
 
+    PICKUP_TIMEOUT [relayWaits < maxRelayWaits] / { relayWaits += 1; } TransitionTo(RelayOrCaptions)
+
 
 Vertex: ScreeningAssistant
 -----------------------------------------
-- Parent: Pickup
+- Parent: NoPersonYet
 - Type: State
 - Diagram Id: ScreeningAssistant
 
@@ -173,42 +289,24 @@ Vertex: ScreeningAssistant
 
     PERSON_SPEAKS TransitionTo(ReadyForOpening)
 
+    MACHINE_GREETING TransitionTo(NoPersonYet.<ChoicePoint>(VoicemailAllowed))
+
     SCREENER_DECLINED TransitionTo(CallBackLater)
 
 
 Vertex: SilentPickup
 -----------------------------------------
-- Parent: Pickup
+- Parent: Listening
 - Type: State
 - Diagram Id: SilentPickup
 
 ### Behaviors
-    enter / { silenceTicks = 0; }
-
-    SILENCE_TICK [silenceTicks < maxSilenceTicks] / { silenceTicks += 1; }
-
-    SILENCE_TICK [silenceTicks >= maxSilenceTicks] TransitionTo(CallBackLater)
-
-    PERSON_SPEAKS TransitionTo(ReadyForOpening)
-
-    SPEECH_AT_PICKUP TransitionTo(AlreadyTalking)
-
-    MACHINE_GREETING TransitionTo(Voicemail)
-
-    SCREENER_PROMPT TransitionTo(ScreeningAssistant)
-
-    BOT_DETECTED TransitionTo(BotAnswers)
-
-    RELAY_OPERATOR TransitionTo(RelayOrCaptions)
-
-    BUSINESS_GREETING TransitionTo(BusinessAnswers)
-
-    HELLO_REPEATED TransitionTo(OneWayAudio)
+    SILENCE_TICK TransitionTo(AgentSaysHello)
 
 
 Vertex: StopCalling
 -----------------------------------------
-- Parent: ROOT
+- Parent: CallEnded
 - Type: State
 - Diagram Id: StopCalling
 
@@ -218,14 +316,34 @@ Vertex: StopCalling
 
 Vertex: Voicemail
 -----------------------------------------
-- Parent: Pickup
+- Parent: NoPersonYet
 - Type: State
 - Diagram Id: Voicemail
+- Initial State: Voicemail.\<InitialState>
 
 ### Behaviors
-    BEEP [voicemailAllowed] TransitionTo(LeftMessage)
 
-    BEEP [!voicemailAllowed] TransitionTo(CallBackLater)
+
+Vertex: NoPersonYet.\<ChoicePoint>(VoicemailAllowed)
+-----------------------------------------
+- Parent: NoPersonYet
+- Type: ChoicePoint
+- Diagram Id: VoicemailAllowed
+
+### Behaviors
+    [voicemailAllowed] TransitionTo(Voicemail)
+
+    else TransitionTo(CallBackLater)
+
+
+Vertex: WaitingForBeep
+-----------------------------------------
+- Parent: Voicemail
+- Type: State
+- Diagram Id: WaitingForBeep
+
+### Behaviors
+    BEEP TransitionTo(LeavingMessage)
 
 
 Vertex: Pickup.\<ChoicePoint>(WhoStarted)
@@ -237,4 +355,4 @@ Vertex: Pickup.\<ChoicePoint>(WhoStarted)
 ### Behaviors
     [inbound] TransitionTo(InboundCall)
 
-    else TransitionTo(SilentPickup)
+    else TransitionTo(Listening)

@@ -20,59 +20,77 @@ namespace Machines
             HANGUP = 6,
             HELLO_REPEATED = 7,
             MACHINE_GREETING = 8,
-            PERSON_SPEAKS = 9,
-            RELAY_OPERATOR = 10,
-            SCREENER_DECLINED = 11,
-            SCREENER_PROMPT = 12,
-            SILENCE_TICK = 13,
-            SPEECH_AT_PICKUP = 14,
-            STOP = 15,
+            MESSAGE_DONE = 9,
+            PERSON_SPEAKS = 10,
+            PICKUP_TIMEOUT = 11,
+            RELAY_OPERATOR = 12,
+            SCREENER_DECLINED = 13,
+            SCREENER_PROMPT = 14,
+            SILENCE_TICK = 15,
+            SPEECH_AT_PICKUP = 16,
+            STOP = 17,
         }
 
-        public const int EventIdCount = 16;
+        public const int EventIdCount = 18;
 
         public enum StateId
         {
             ROOT = 0,
-            CALLBACKLATER = 1,
-            CALLERHUNGUP = 2,
-            DONOTCALLBACK = 3,
-            LEFTMESSAGE = 4,
-            PICKUP = 5,
-            ALREADYTALKING = 6,
-            BOTANSWERS = 7,
-            BUSINESSANSWERS = 8,
-            INBOUNDCALL = 9,
-            ONEWAYAUDIO = 10,
-            RELAYORCAPTIONS = 11,
-            SCREENINGASSISTANT = 12,
-            SILENTPICKUP = 13,
-            VOICEMAIL = 14,
-            READYFOROPENING = 15,
-            STOPCALLING = 16,
+            CALLENDED = 1,
+            CALLBACKLATER = 2,
+            CALLERHUNGUP = 3,
+            DONOTCALLBACK = 4,
+            LEFTMESSAGE = 5,
+            STOPCALLING = 6,
+            PICKUP = 7,
+            APERSONISTHERE = 8,
+            ALREADYTALKING = 9,
+            INBOUNDCALL = 10,
+            ONEWAYAUDIO = 11,
+            RELAYORCAPTIONS = 12,
+            LISTENING = 13,
+            AGENTSAYSHELLO = 14,
+            SILENTPICKUP = 15,
+            NOPERSONYET = 16,
+            SCREENINGASSISTANT = 17,
+            VOICEMAIL = 18,
+            LEAVINGMESSAGE = 19,
+            WAITINGFORBEEP = 20,
+            NOTOURCALL = 21,
+            BOTANSWERS = 22,
+            BUSINESSANSWERS = 23,
+            READYFOROPENING = 24,
         }
 
-        public const int StateIdCount = 17;
+        public const int StateIdCount = 25;
 
         // Subtree meta data generation can be disabled in settings.
         // Details: https://github.com/StateSmith/StateSmith/issues/538
-        public const int ROOT_SubtreeEndId = 16;  // State 'PickupSm' subtree extends from itself (id: 0) to state 'StopCalling' (id: 16)
-        public const int CALLBACKLATER_SubtreeEndId = 1;  // State 'CallBackLater' subtree extends from itself (id: 1) to state 'CallBackLater' (id: 1)
-        public const int CALLERHUNGUP_SubtreeEndId = 2;  // State 'CallerHungUp' subtree extends from itself (id: 2) to state 'CallerHungUp' (id: 2)
-        public const int DONOTCALLBACK_SubtreeEndId = 3;  // State 'DoNotCallBack' subtree extends from itself (id: 3) to state 'DoNotCallBack' (id: 3)
-        public const int LEFTMESSAGE_SubtreeEndId = 4;  // State 'LeftMessage' subtree extends from itself (id: 4) to state 'LeftMessage' (id: 4)
-        public const int PICKUP_SubtreeEndId = 14;  // State 'Pickup' subtree extends from itself (id: 5) to state 'Voicemail' (id: 14)
-        public const int ALREADYTALKING_SubtreeEndId = 6;  // State 'AlreadyTalking' subtree extends from itself (id: 6) to state 'AlreadyTalking' (id: 6)
-        public const int BOTANSWERS_SubtreeEndId = 7;  // State 'BotAnswers' subtree extends from itself (id: 7) to state 'BotAnswers' (id: 7)
-        public const int BUSINESSANSWERS_SubtreeEndId = 8;  // State 'BusinessAnswers' subtree extends from itself (id: 8) to state 'BusinessAnswers' (id: 8)
-        public const int INBOUNDCALL_SubtreeEndId = 9;  // State 'InboundCall' subtree extends from itself (id: 9) to state 'InboundCall' (id: 9)
-        public const int ONEWAYAUDIO_SubtreeEndId = 10;  // State 'OneWayAudio' subtree extends from itself (id: 10) to state 'OneWayAudio' (id: 10)
-        public const int RELAYORCAPTIONS_SubtreeEndId = 11;  // State 'RelayOrCaptions' subtree extends from itself (id: 11) to state 'RelayOrCaptions' (id: 11)
-        public const int SCREENINGASSISTANT_SubtreeEndId = 12;  // State 'ScreeningAssistant' subtree extends from itself (id: 12) to state 'ScreeningAssistant' (id: 12)
-        public const int SILENTPICKUP_SubtreeEndId = 13;  // State 'SilentPickup' subtree extends from itself (id: 13) to state 'SilentPickup' (id: 13)
-        public const int VOICEMAIL_SubtreeEndId = 14;  // State 'Voicemail' subtree extends from itself (id: 14) to state 'Voicemail' (id: 14)
-        public const int READYFOROPENING_SubtreeEndId = 15;  // State 'ReadyForOpening' subtree extends from itself (id: 15) to state 'ReadyForOpening' (id: 15)
-        public const int STOPCALLING_SubtreeEndId = 16;  // State 'StopCalling' subtree extends from itself (id: 16) to state 'StopCalling' (id: 16)
+        public const int ROOT_SubtreeEndId = 24;  // State 'PickupSm' subtree extends from itself (id: 0) to state 'ReadyForOpening' (id: 24)
+        public const int CALLENDED_SubtreeEndId = 6;  // State 'CallEnded' subtree extends from itself (id: 1) to state 'StopCalling' (id: 6)
+        public const int CALLBACKLATER_SubtreeEndId = 2;  // State 'CallBackLater' subtree extends from itself (id: 2) to state 'CallBackLater' (id: 2)
+        public const int CALLERHUNGUP_SubtreeEndId = 3;  // State 'CallerHungUp' subtree extends from itself (id: 3) to state 'CallerHungUp' (id: 3)
+        public const int DONOTCALLBACK_SubtreeEndId = 4;  // State 'DoNotCallBack' subtree extends from itself (id: 4) to state 'DoNotCallBack' (id: 4)
+        public const int LEFTMESSAGE_SubtreeEndId = 5;  // State 'LeftMessage' subtree extends from itself (id: 5) to state 'LeftMessage' (id: 5)
+        public const int STOPCALLING_SubtreeEndId = 6;  // State 'StopCalling' subtree extends from itself (id: 6) to state 'StopCalling' (id: 6)
+        public const int PICKUP_SubtreeEndId = 23;  // State 'Pickup' subtree extends from itself (id: 7) to state 'BusinessAnswers' (id: 23)
+        public const int APERSONISTHERE_SubtreeEndId = 12;  // State 'APersonIsThere' subtree extends from itself (id: 8) to state 'RelayOrCaptions' (id: 12)
+        public const int ALREADYTALKING_SubtreeEndId = 9;  // State 'AlreadyTalking' subtree extends from itself (id: 9) to state 'AlreadyTalking' (id: 9)
+        public const int INBOUNDCALL_SubtreeEndId = 10;  // State 'InboundCall' subtree extends from itself (id: 10) to state 'InboundCall' (id: 10)
+        public const int ONEWAYAUDIO_SubtreeEndId = 11;  // State 'OneWayAudio' subtree extends from itself (id: 11) to state 'OneWayAudio' (id: 11)
+        public const int RELAYORCAPTIONS_SubtreeEndId = 12;  // State 'RelayOrCaptions' subtree extends from itself (id: 12) to state 'RelayOrCaptions' (id: 12)
+        public const int LISTENING_SubtreeEndId = 15;  // State 'Listening' subtree extends from itself (id: 13) to state 'SilentPickup' (id: 15)
+        public const int AGENTSAYSHELLO_SubtreeEndId = 14;  // State 'AgentSaysHello' subtree extends from itself (id: 14) to state 'AgentSaysHello' (id: 14)
+        public const int SILENTPICKUP_SubtreeEndId = 15;  // State 'SilentPickup' subtree extends from itself (id: 15) to state 'SilentPickup' (id: 15)
+        public const int NOPERSONYET_SubtreeEndId = 20;  // State 'NoPersonYet' subtree extends from itself (id: 16) to state 'WaitingForBeep' (id: 20)
+        public const int SCREENINGASSISTANT_SubtreeEndId = 17;  // State 'ScreeningAssistant' subtree extends from itself (id: 17) to state 'ScreeningAssistant' (id: 17)
+        public const int VOICEMAIL_SubtreeEndId = 20;  // State 'Voicemail' subtree extends from itself (id: 18) to state 'WaitingForBeep' (id: 20)
+        public const int LEAVINGMESSAGE_SubtreeEndId = 19;  // State 'LeavingMessage' subtree extends from itself (id: 19) to state 'LeavingMessage' (id: 19)
+        public const int WAITINGFORBEEP_SubtreeEndId = 20;  // State 'WaitingForBeep' subtree extends from itself (id: 20) to state 'WaitingForBeep' (id: 20)
+        public const int NOTOURCALL_SubtreeEndId = 23;  // State 'NotOurCall' subtree extends from itself (id: 21) to state 'BusinessAnswers' (id: 23)
+        public const int BOTANSWERS_SubtreeEndId = 22;  // State 'BotAnswers' subtree extends from itself (id: 22) to state 'BotAnswers' (id: 22)
+        public const int BUSINESSANSWERS_SubtreeEndId = 23;  // State 'BusinessAnswers' subtree extends from itself (id: 23) to state 'BusinessAnswers' (id: 23)
+        public const int READYFOROPENING_SubtreeEndId = 24;  // State 'ReadyForOpening' subtree extends from itself (id: 24) to state 'ReadyForOpening' (id: 24)
 
         // Used internally by state machine. Feel free to inspect, but don't modify.
         public StateId stateId;
@@ -82,12 +100,15 @@ namespace Machines
         {
             public bool inbound;
             public bool voicemailAllowed;
-            public int silenceTicks;
-            public int maxSilenceTicks;
-            public int audioTries;
-            public int maxAudioTries;
+            public int helloCount;
+            public int maxHellos;
+            public int relayWaits;
+            public int maxRelayWaits;
+            public bool agentGreeted;
+            public bool canYouHearMeAsked;
             public bool screenerAnswered;
             public bool relayMode;
+            public bool goodbyeSaid;
             public bool personOnLine;
             public bool messageLeft;
             public bool callBack;
@@ -140,6 +161,7 @@ namespace Machines
                             // Step 2: Transition action: ``.
 
                             // Step 3: Enter/move towards transition target `InboundCall`.
+                            APERSONISTHERE_enter();
                             INBOUNDCALL_enter();
 
                             // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
@@ -147,17 +169,28 @@ namespace Machines
                         } // end of behavior for Pickup.<ChoicePoint>(WhoStarted)
 
                         // Pickup.<ChoicePoint>(WhoStarted) behavior
-                        // uml: else TransitionTo(SilentPickup)
+                        // uml: else TransitionTo(Listening)
                         {
                             // Step 1: Exit states until we reach `Pickup` state (Least Common Ancestor for transition). Already at LCA, no exiting required.
 
                             // Step 2: Transition action: ``.
 
-                            // Step 3: Enter/move towards transition target `SilentPickup`.
-                            SILENTPICKUP_enter();
+                            // Step 3: Enter/move towards transition target `Listening`.
+                            LISTENING_enter();
 
-                            // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
-                            return;
+                            // Listening.<InitialState> behavior
+                            // uml: TransitionTo(SilentPickup)
+                            {
+                                // Step 1: Exit states until we reach `Listening` state (Least Common Ancestor for transition). Already at LCA, no exiting required.
+
+                                // Step 2: Transition action: ``.
+
+                                // Step 3: Enter/move towards transition target `SilentPickup`.
+                                SILENTPICKUP_enter();
+
+                                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                                return;
+                            } // end of behavior for Listening.<InitialState>
                         } // end of behavior for Pickup.<ChoicePoint>(WhoStarted)
                     } // end of behavior for Pickup.<InitialState>
                 } // end of behavior for ROOT.<InitialState>
@@ -172,6 +205,11 @@ namespace Machines
             {
                 // STATE: PickupSm
                 case StateId.ROOT:
+                    // No events handled by this state (or its ancestors).
+                    break;
+
+                // STATE: CallEnded
+                case StateId.CALLENDED:
                     // No events handled by this state (or its ancestors).
                     break;
 
@@ -195,12 +233,28 @@ namespace Machines
                     // No events handled by this state (or its ancestors).
                     break;
 
+                // STATE: StopCalling
+                case StateId.STOPCALLING:
+                    // No events handled by this state (or its ancestors).
+                    break;
+
                 // STATE: Pickup
                 case StateId.PICKUP:
                     switch (eventId)
                     {
+                        case EventId.PICKUP_TIMEOUT: PICKUP_pickup_timeout(); break;
                         case EventId.STOP: PICKUP_stop(); break;
                         case EventId.HANGUP: PICKUP_hangup(); break;
+                    }
+                    break;
+
+                // STATE: APersonIsThere
+                case StateId.APERSONISTHERE:
+                    switch (eventId)
+                    {
+                        case EventId.PICKUP_TIMEOUT: PICKUP_pickup_timeout(); break; // First ancestor handler for this event
+                        case EventId.STOP: PICKUP_stop(); break; // First ancestor handler for this event
+                        case EventId.HANGUP: PICKUP_hangup(); break; // First ancestor handler for this event
                     }
                     break;
 
@@ -208,27 +262,8 @@ namespace Machines
                 case StateId.ALREADYTALKING:
                     switch (eventId)
                     {
+                        case EventId.PICKUP_TIMEOUT: ALREADYTALKING_pickup_timeout(); break;
                         case EventId.CALLER_DONE: ALREADYTALKING_caller_done(); break;
-                        case EventId.STOP: PICKUP_stop(); break; // First ancestor handler for this event
-                        case EventId.HANGUP: PICKUP_hangup(); break; // First ancestor handler for this event
-                    }
-                    break;
-
-                // STATE: BotAnswers
-                case StateId.BOTANSWERS:
-                    switch (eventId)
-                    {
-                        case EventId.GOODBYE_DONE: BOTANSWERS_goodbye_done(); break;
-                        case EventId.STOP: PICKUP_stop(); break; // First ancestor handler for this event
-                        case EventId.HANGUP: PICKUP_hangup(); break; // First ancestor handler for this event
-                    }
-                    break;
-
-                // STATE: BusinessAnswers
-                case StateId.BUSINESSANSWERS:
-                    switch (eventId)
-                    {
-                        case EventId.GOODBYE_DONE: BUSINESSANSWERS_goodbye_done(); break;
                         case EventId.STOP: PICKUP_stop(); break; // First ancestor handler for this event
                         case EventId.HANGUP: PICKUP_hangup(); break; // First ancestor handler for this event
                     }
@@ -239,6 +274,7 @@ namespace Machines
                     switch (eventId)
                     {
                         case EventId.PERSON_SPEAKS: INBOUNDCALL_person_speaks(); break;
+                        case EventId.PICKUP_TIMEOUT: PICKUP_pickup_timeout(); break; // First ancestor handler for this event
                         case EventId.STOP: PICKUP_stop(); break; // First ancestor handler for this event
                         case EventId.HANGUP: PICKUP_hangup(); break; // First ancestor handler for this event
                     }
@@ -248,8 +284,9 @@ namespace Machines
                 case StateId.ONEWAYAUDIO:
                     switch (eventId)
                     {
-                        case EventId.SILENCE_TICK: ONEWAYAUDIO_silence_tick(); break;
                         case EventId.AGENT_HEARD: ONEWAYAUDIO_agent_heard(); break;
+                        case EventId.HELLO_REPEATED: ONEWAYAUDIO_hello_repeated(); break;
+                        case EventId.PICKUP_TIMEOUT: PICKUP_pickup_timeout(); break; // First ancestor handler for this event
                         case EventId.STOP: PICKUP_stop(); break; // First ancestor handler for this event
                         case EventId.HANGUP: PICKUP_hangup(); break; // First ancestor handler for this event
                     }
@@ -260,6 +297,74 @@ namespace Machines
                     switch (eventId)
                     {
                         case EventId.PERSON_SPEAKS: RELAYORCAPTIONS_person_speaks(); break;
+                        case EventId.PICKUP_TIMEOUT: RELAYORCAPTIONS_pickup_timeout(); break;
+                        case EventId.STOP: PICKUP_stop(); break; // First ancestor handler for this event
+                        case EventId.HANGUP: PICKUP_hangup(); break; // First ancestor handler for this event
+                    }
+                    break;
+
+                // STATE: Listening
+                case StateId.LISTENING:
+                    switch (eventId)
+                    {
+                        case EventId.SILENCE_TICK: LISTENING_silence_tick(); break;
+                        case EventId.PERSON_SPEAKS: LISTENING_person_speaks(); break;
+                        case EventId.SPEECH_AT_PICKUP: LISTENING_speech_at_pickup(); break;
+                        case EventId.RELAY_OPERATOR: LISTENING_relay_operator(); break;
+                        case EventId.HELLO_REPEATED: LISTENING_hello_repeated(); break;
+                        case EventId.MACHINE_GREETING: LISTENING_machine_greeting(); break;
+                        case EventId.SCREENER_PROMPT: LISTENING_screener_prompt(); break;
+                        case EventId.BOT_DETECTED: LISTENING_bot_detected(); break;
+                        case EventId.BUSINESS_GREETING: LISTENING_business_greeting(); break;
+                        case EventId.PICKUP_TIMEOUT: PICKUP_pickup_timeout(); break; // First ancestor handler for this event
+                        case EventId.STOP: PICKUP_stop(); break; // First ancestor handler for this event
+                        case EventId.HANGUP: PICKUP_hangup(); break; // First ancestor handler for this event
+                    }
+                    break;
+
+                // STATE: AgentSaysHello
+                case StateId.AGENTSAYSHELLO:
+                    switch (eventId)
+                    {
+                        case EventId.SILENCE_TICK: AGENTSAYSHELLO_silence_tick(); break;
+                        case EventId.PICKUP_TIMEOUT: PICKUP_pickup_timeout(); break; // First ancestor handler for this event
+                        case EventId.STOP: PICKUP_stop(); break; // First ancestor handler for this event
+                        case EventId.HANGUP: PICKUP_hangup(); break; // First ancestor handler for this event
+                        case EventId.PERSON_SPEAKS: LISTENING_person_speaks(); break; // First ancestor handler for this event
+                        case EventId.HELLO_REPEATED: LISTENING_hello_repeated(); break; // First ancestor handler for this event
+                        case EventId.MACHINE_GREETING: LISTENING_machine_greeting(); break; // First ancestor handler for this event
+                        case EventId.SPEECH_AT_PICKUP: LISTENING_speech_at_pickup(); break; // First ancestor handler for this event
+                        case EventId.RELAY_OPERATOR: LISTENING_relay_operator(); break; // First ancestor handler for this event
+                        case EventId.SCREENER_PROMPT: LISTENING_screener_prompt(); break; // First ancestor handler for this event
+                        case EventId.BOT_DETECTED: LISTENING_bot_detected(); break; // First ancestor handler for this event
+                        case EventId.BUSINESS_GREETING: LISTENING_business_greeting(); break; // First ancestor handler for this event
+                    }
+                    break;
+
+                // STATE: SilentPickup
+                case StateId.SILENTPICKUP:
+                    switch (eventId)
+                    {
+                        case EventId.SILENCE_TICK: SILENTPICKUP_silence_tick(); break;
+                        case EventId.PICKUP_TIMEOUT: PICKUP_pickup_timeout(); break; // First ancestor handler for this event
+                        case EventId.STOP: PICKUP_stop(); break; // First ancestor handler for this event
+                        case EventId.HANGUP: PICKUP_hangup(); break; // First ancestor handler for this event
+                        case EventId.PERSON_SPEAKS: LISTENING_person_speaks(); break; // First ancestor handler for this event
+                        case EventId.HELLO_REPEATED: LISTENING_hello_repeated(); break; // First ancestor handler for this event
+                        case EventId.MACHINE_GREETING: LISTENING_machine_greeting(); break; // First ancestor handler for this event
+                        case EventId.SPEECH_AT_PICKUP: LISTENING_speech_at_pickup(); break; // First ancestor handler for this event
+                        case EventId.RELAY_OPERATOR: LISTENING_relay_operator(); break; // First ancestor handler for this event
+                        case EventId.SCREENER_PROMPT: LISTENING_screener_prompt(); break; // First ancestor handler for this event
+                        case EventId.BOT_DETECTED: LISTENING_bot_detected(); break; // First ancestor handler for this event
+                        case EventId.BUSINESS_GREETING: LISTENING_business_greeting(); break; // First ancestor handler for this event
+                    }
+                    break;
+
+                // STATE: NoPersonYet
+                case StateId.NOPERSONYET:
+                    switch (eventId)
+                    {
+                        case EventId.PICKUP_TIMEOUT: PICKUP_pickup_timeout(); break; // First ancestor handler for this event
                         case EventId.STOP: PICKUP_stop(); break; // First ancestor handler for this event
                         case EventId.HANGUP: PICKUP_hangup(); break; // First ancestor handler for this event
                     }
@@ -270,25 +375,9 @@ namespace Machines
                     switch (eventId)
                     {
                         case EventId.PERSON_SPEAKS: SCREENINGASSISTANT_person_speaks(); break;
+                        case EventId.MACHINE_GREETING: SCREENINGASSISTANT_machine_greeting(); break;
                         case EventId.SCREENER_DECLINED: SCREENINGASSISTANT_screener_declined(); break;
-                        case EventId.STOP: PICKUP_stop(); break; // First ancestor handler for this event
-                        case EventId.HANGUP: PICKUP_hangup(); break; // First ancestor handler for this event
-                    }
-                    break;
-
-                // STATE: SilentPickup
-                case StateId.SILENTPICKUP:
-                    switch (eventId)
-                    {
-                        case EventId.SILENCE_TICK: SILENTPICKUP_silence_tick(); break;
-                        case EventId.PERSON_SPEAKS: SILENTPICKUP_person_speaks(); break;
-                        case EventId.SPEECH_AT_PICKUP: SILENTPICKUP_speech_at_pickup(); break;
-                        case EventId.MACHINE_GREETING: SILENTPICKUP_machine_greeting(); break;
-                        case EventId.SCREENER_PROMPT: SILENTPICKUP_screener_prompt(); break;
-                        case EventId.BOT_DETECTED: SILENTPICKUP_bot_detected(); break;
-                        case EventId.RELAY_OPERATOR: SILENTPICKUP_relay_operator(); break;
-                        case EventId.BUSINESS_GREETING: SILENTPICKUP_business_greeting(); break;
-                        case EventId.HELLO_REPEATED: SILENTPICKUP_hello_repeated(); break;
+                        case EventId.PICKUP_TIMEOUT: PICKUP_pickup_timeout(); break; // First ancestor handler for this event
                         case EventId.STOP: PICKUP_stop(); break; // First ancestor handler for this event
                         case EventId.HANGUP: PICKUP_hangup(); break; // First ancestor handler for this event
                     }
@@ -298,19 +387,69 @@ namespace Machines
                 case StateId.VOICEMAIL:
                     switch (eventId)
                     {
-                        case EventId.BEEP: VOICEMAIL_beep(); break;
+                        case EventId.PICKUP_TIMEOUT: PICKUP_pickup_timeout(); break; // First ancestor handler for this event
                         case EventId.STOP: PICKUP_stop(); break; // First ancestor handler for this event
                         case EventId.HANGUP: PICKUP_hangup(); break; // First ancestor handler for this event
                     }
                     break;
 
-                // STATE: ReadyForOpening
-                case StateId.READYFOROPENING:
-                    // No events handled by this state (or its ancestors).
+                // STATE: LeavingMessage
+                case StateId.LEAVINGMESSAGE:
+                    switch (eventId)
+                    {
+                        case EventId.PICKUP_TIMEOUT: LEAVINGMESSAGE_pickup_timeout(); break;
+                        case EventId.MESSAGE_DONE: LEAVINGMESSAGE_message_done(); break;
+                        case EventId.STOP: PICKUP_stop(); break; // First ancestor handler for this event
+                        case EventId.HANGUP: PICKUP_hangup(); break; // First ancestor handler for this event
+                    }
                     break;
 
-                // STATE: StopCalling
-                case StateId.STOPCALLING:
+                // STATE: WaitingForBeep
+                case StateId.WAITINGFORBEEP:
+                    switch (eventId)
+                    {
+                        case EventId.BEEP: WAITINGFORBEEP_beep(); break;
+                        case EventId.PICKUP_TIMEOUT: PICKUP_pickup_timeout(); break; // First ancestor handler for this event
+                        case EventId.STOP: PICKUP_stop(); break; // First ancestor handler for this event
+                        case EventId.HANGUP: PICKUP_hangup(); break; // First ancestor handler for this event
+                    }
+                    break;
+
+                // STATE: NotOurCall
+                case StateId.NOTOURCALL:
+                    switch (eventId)
+                    {
+                        case EventId.PICKUP_TIMEOUT: NOTOURCALL_pickup_timeout(); break;
+                        case EventId.GOODBYE_DONE: NOTOURCALL_goodbye_done(); break;
+                        case EventId.STOP: PICKUP_stop(); break; // First ancestor handler for this event
+                        case EventId.HANGUP: PICKUP_hangup(); break; // First ancestor handler for this event
+                    }
+                    break;
+
+                // STATE: BotAnswers
+                case StateId.BOTANSWERS:
+                    switch (eventId)
+                    {
+                        case EventId.PICKUP_TIMEOUT: NOTOURCALL_pickup_timeout(); break; // First ancestor handler for this event
+                        case EventId.STOP: PICKUP_stop(); break; // First ancestor handler for this event
+                        case EventId.HANGUP: PICKUP_hangup(); break; // First ancestor handler for this event
+                        case EventId.GOODBYE_DONE: NOTOURCALL_goodbye_done(); break; // First ancestor handler for this event
+                    }
+                    break;
+
+                // STATE: BusinessAnswers
+                case StateId.BUSINESSANSWERS:
+                    switch (eventId)
+                    {
+                        case EventId.PICKUP_TIMEOUT: NOTOURCALL_pickup_timeout(); break; // First ancestor handler for this event
+                        case EventId.STOP: PICKUP_stop(); break; // First ancestor handler for this event
+                        case EventId.HANGUP: PICKUP_hangup(); break; // First ancestor handler for this event
+                        case EventId.GOODBYE_DONE: NOTOURCALL_goodbye_done(); break; // First ancestor handler for this event
+                    }
+                    break;
+
+                // STATE: ReadyForOpening
+                case StateId.READYFOROPENING:
                     // No events handled by this state (or its ancestors).
                     break;
             }
@@ -325,6 +464,8 @@ namespace Machines
             {
                 switch (this.stateId)
                 {
+                    case StateId.CALLENDED: CALLENDED_exit(); break;
+
                     case StateId.CALLBACKLATER: CALLBACKLATER_exit(); break;
 
                     case StateId.CALLERHUNGUP: CALLERHUNGUP_exit(); break;
@@ -333,13 +474,13 @@ namespace Machines
 
                     case StateId.LEFTMESSAGE: LEFTMESSAGE_exit(); break;
 
+                    case StateId.STOPCALLING: STOPCALLING_exit(); break;
+
                     case StateId.PICKUP: PICKUP_exit(); break;
 
+                    case StateId.APERSONISTHERE: APERSONISTHERE_exit(); break;
+
                     case StateId.ALREADYTALKING: ALREADYTALKING_exit(); break;
-
-                    case StateId.BOTANSWERS: BOTANSWERS_exit(); break;
-
-                    case StateId.BUSINESSANSWERS: BUSINESSANSWERS_exit(); break;
 
                     case StateId.INBOUNDCALL: INBOUNDCALL_exit(); break;
 
@@ -347,15 +488,29 @@ namespace Machines
 
                     case StateId.RELAYORCAPTIONS: RELAYORCAPTIONS_exit(); break;
 
-                    case StateId.SCREENINGASSISTANT: SCREENINGASSISTANT_exit(); break;
+                    case StateId.LISTENING: LISTENING_exit(); break;
+
+                    case StateId.AGENTSAYSHELLO: AGENTSAYSHELLO_exit(); break;
 
                     case StateId.SILENTPICKUP: SILENTPICKUP_exit(); break;
 
+                    case StateId.NOPERSONYET: NOPERSONYET_exit(); break;
+
+                    case StateId.SCREENINGASSISTANT: SCREENINGASSISTANT_exit(); break;
+
                     case StateId.VOICEMAIL: VOICEMAIL_exit(); break;
 
-                    case StateId.READYFOROPENING: READYFOROPENING_exit(); break;
+                    case StateId.LEAVINGMESSAGE: LEAVINGMESSAGE_exit(); break;
 
-                    case StateId.STOPCALLING: STOPCALLING_exit(); break;
+                    case StateId.WAITINGFORBEEP: WAITINGFORBEEP_exit(); break;
+
+                    case StateId.NOTOURCALL: NOTOURCALL_exit(); break;
+
+                    case StateId.BOTANSWERS: BOTANSWERS_exit(); break;
+
+                    case StateId.BUSINESSANSWERS: BUSINESSANSWERS_exit(); break;
+
+                    case StateId.READYFOROPENING: READYFOROPENING_exit(); break;
 
                     default: return;  // Just to be safe. Prevents infinite loop if state ID memory is somehow corrupted.
                 }
@@ -368,6 +523,21 @@ namespace Machines
         ////////////////////////////////////////////////////////////////////////////////
 
         private void ROOT_enter()
+        {
+            this.stateId = StateId.ROOT;
+        }
+
+
+        ////////////////////////////////////////////////////////////////////////////////
+        // event handlers for state CALLENDED
+        ////////////////////////////////////////////////////////////////////////////////
+
+        private void CALLENDED_enter()
+        {
+            this.stateId = StateId.CALLENDED;
+        }
+
+        private void CALLENDED_exit()
         {
             this.stateId = StateId.ROOT;
         }
@@ -391,7 +561,7 @@ namespace Machines
 
         private void CALLBACKLATER_exit()
         {
-            this.stateId = StateId.ROOT;
+            this.stateId = StateId.CALLENDED;
         }
 
 
@@ -406,7 +576,7 @@ namespace Machines
 
         private void CALLERHUNGUP_exit()
         {
-            this.stateId = StateId.ROOT;
+            this.stateId = StateId.CALLENDED;
         }
 
 
@@ -428,7 +598,7 @@ namespace Machines
 
         private void DONOTCALLBACK_exit()
         {
-            this.stateId = StateId.ROOT;
+            this.stateId = StateId.CALLENDED;
         }
 
 
@@ -450,7 +620,29 @@ namespace Machines
 
         private void LEFTMESSAGE_exit()
         {
-            this.stateId = StateId.ROOT;
+            this.stateId = StateId.CALLENDED;
+        }
+
+
+        ////////////////////////////////////////////////////////////////////////////////
+        // event handlers for state STOPCALLING
+        ////////////////////////////////////////////////////////////////////////////////
+
+        private void STOPCALLING_enter()
+        {
+            this.stateId = StateId.STOPCALLING;
+
+            // StopCalling behavior
+            // uml: enter / { stopRequested = true; }
+            {
+                // Step 1: execute action `stopRequested = true;`
+                this.vars.stopRequested = true;
+            } // end of behavior for StopCalling
+        }
+
+        private void STOPCALLING_exit()
+        {
+            this.stateId = StateId.CALLENDED;
         }
 
 
@@ -463,10 +655,10 @@ namespace Machines
             this.stateId = StateId.PICKUP;
 
             // Pickup behavior
-            // uml: enter / { audioTries = 0; maxSilenceTicks = 3; maxAudioTries = 2; }
+            // uml: enter / { helloCount = 0; maxHellos = 2; relayWaits = 0; maxRelayWaits = 2; }
             {
-                // Step 1: execute action `audioTries = 0; maxSilenceTicks = 3; maxAudioTries = 2;`
-                this.vars.audioTries = 0; this.vars.maxSilenceTicks = 3; this.vars.maxAudioTries = 2;
+                // Step 1: execute action `helloCount = 0; maxHellos = 2; relayWaits = 0; maxRelayWaits = 2;`
+                this.vars.helloCount = 0; this.vars.maxHellos = 2; this.vars.relayWaits = 0; this.vars.maxRelayWaits = 2;
             } // end of behavior for Pickup
         }
 
@@ -486,7 +678,29 @@ namespace Machines
                 // Step 2: Transition action: ``.
 
                 // Step 3: Enter/move towards transition target `CallerHungUp`.
+                CALLENDED_enter();
                 CALLERHUNGUP_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Pickup
+
+            // No ancestor handles this event.
+        }
+
+        private void PICKUP_pickup_timeout()
+        {
+            // Pickup behavior
+            // uml: PICKUP_TIMEOUT TransitionTo(CallBackLater)
+            {
+                // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.ROOT);
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `CallBackLater`.
+                CALLENDED_enter();
+                CALLBACKLATER_enter();
 
                 // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
                 return;
@@ -506,6 +720,7 @@ namespace Machines
                 // Step 2: Transition action: ``.
 
                 // Step 3: Enter/move towards transition target `StopCalling`.
+                CALLENDED_enter();
                 STOPCALLING_enter();
 
                 // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
@@ -513,6 +728,21 @@ namespace Machines
             } // end of behavior for Pickup
 
             // No ancestor handles this event.
+        }
+
+
+        ////////////////////////////////////////////////////////////////////////////////
+        // event handlers for state APERSONISTHERE
+        ////////////////////////////////////////////////////////////////////////////////
+
+        private void APERSONISTHERE_enter()
+        {
+            this.stateId = StateId.APERSONISTHERE;
+        }
+
+        private void APERSONISTHERE_exit()
+        {
+            this.stateId = StateId.PICKUP;
         }
 
 
@@ -527,7 +757,7 @@ namespace Machines
 
         private void ALREADYTALKING_exit()
         {
-            this.stateId = StateId.PICKUP;
+            this.stateId = StateId.APERSONISTHERE;
         }
 
         private void ALREADYTALKING_caller_done()
@@ -550,74 +780,23 @@ namespace Machines
             // No ancestor handles this event.
         }
 
-
-        ////////////////////////////////////////////////////////////////////////////////
-        // event handlers for state BOTANSWERS
-        ////////////////////////////////////////////////////////////////////////////////
-
-        private void BOTANSWERS_enter()
+        private void ALREADYTALKING_pickup_timeout()
         {
-            this.stateId = StateId.BOTANSWERS;
-        }
+            bool consume_event = false;
 
-        private void BOTANSWERS_exit()
-        {
-            this.stateId = StateId.PICKUP;
-        }
-
-        private void BOTANSWERS_goodbye_done()
-        {
-            // BotAnswers behavior
-            // uml: GOODBYE_DONE TransitionTo(DoNotCallBack)
+            // AlreadyTalking behavior
+            // uml: PICKUP_TIMEOUT
             {
-                // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
-                ExitUpToStateHandler(StateId.ROOT);
+                // Consume event `pickup_timeout`.
+                consume_event = true;
+                // Step 1: execute action ``
+            } // end of behavior for AlreadyTalking
 
-                // Step 2: Transition action: ``.
-
-                // Step 3: Enter/move towards transition target `DoNotCallBack`.
-                DONOTCALLBACK_enter();
-
-                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
-                return;
-            } // end of behavior for BotAnswers
-
-            // No ancestor handles this event.
-        }
-
-
-        ////////////////////////////////////////////////////////////////////////////////
-        // event handlers for state BUSINESSANSWERS
-        ////////////////////////////////////////////////////////////////////////////////
-
-        private void BUSINESSANSWERS_enter()
-        {
-            this.stateId = StateId.BUSINESSANSWERS;
-        }
-
-        private void BUSINESSANSWERS_exit()
-        {
-            this.stateId = StateId.PICKUP;
-        }
-
-        private void BUSINESSANSWERS_goodbye_done()
-        {
-            // BusinessAnswers behavior
-            // uml: GOODBYE_DONE TransitionTo(DoNotCallBack)
+            // Check if event has been consumed before calling ancestor handler.
+            if (!consume_event)
             {
-                // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
-                ExitUpToStateHandler(StateId.ROOT);
-
-                // Step 2: Transition action: ``.
-
-                // Step 3: Enter/move towards transition target `DoNotCallBack`.
-                DONOTCALLBACK_enter();
-
-                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
-                return;
-            } // end of behavior for BusinessAnswers
-
-            // No ancestor handles this event.
+                PICKUP_pickup_timeout();
+            }
         }
 
 
@@ -628,11 +807,18 @@ namespace Machines
         private void INBOUNDCALL_enter()
         {
             this.stateId = StateId.INBOUNDCALL;
+
+            // InboundCall behavior
+            // uml: enter / { agentGreeted = true; }
+            {
+                // Step 1: execute action `agentGreeted = true;`
+                this.vars.agentGreeted = true;
+            } // end of behavior for InboundCall
         }
 
         private void INBOUNDCALL_exit()
         {
-            this.stateId = StateId.PICKUP;
+            this.stateId = StateId.APERSONISTHERE;
         }
 
         private void INBOUNDCALL_person_speaks()
@@ -665,16 +851,16 @@ namespace Machines
             this.stateId = StateId.ONEWAYAUDIO;
 
             // OneWayAudio behavior
-            // uml: enter / { audioTries += 1; }
+            // uml: enter / { canYouHearMeAsked = true; }
             {
-                // Step 1: execute action `audioTries += 1;`
-                this.vars.audioTries += 1;
+                // Step 1: execute action `canYouHearMeAsked = true;`
+                this.vars.canYouHearMeAsked = true;
             } // end of behavior for OneWayAudio
         }
 
         private void ONEWAYAUDIO_exit()
         {
-            this.stateId = StateId.PICKUP;
+            this.stateId = StateId.APERSONISTHERE;
         }
 
         private void ONEWAYAUDIO_agent_heard()
@@ -697,27 +883,10 @@ namespace Machines
             // No ancestor handles this event.
         }
 
-        private void ONEWAYAUDIO_silence_tick()
+        private void ONEWAYAUDIO_hello_repeated()
         {
             // OneWayAudio behavior
-            // uml: SILENCE_TICK [audioTries < maxAudioTries] TransitionTo(OneWayAudio)
-            if (this.vars.audioTries < this.vars.maxAudioTries)
-            {
-                // Step 1: Exit states until we reach `Pickup` state (Least Common Ancestor for transition).
-                ONEWAYAUDIO_exit();
-
-                // Step 2: Transition action: ``.
-
-                // Step 3: Enter/move towards transition target `OneWayAudio`.
-                ONEWAYAUDIO_enter();
-
-                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
-                return;
-            } // end of behavior for OneWayAudio
-
-            // OneWayAudio behavior
-            // uml: SILENCE_TICK [audioTries >= maxAudioTries] TransitionTo(CallBackLater)
-            if (this.vars.audioTries >= this.vars.maxAudioTries)
+            // uml: HELLO_REPEATED TransitionTo(CallBackLater)
             {
                 // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
                 ExitUpToStateHandler(StateId.ROOT);
@@ -725,6 +894,7 @@ namespace Machines
                 // Step 2: Transition action: ``.
 
                 // Step 3: Enter/move towards transition target `CallBackLater`.
+                CALLENDED_enter();
                 CALLBACKLATER_enter();
 
                 // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
@@ -753,7 +923,7 @@ namespace Machines
 
         private void RELAYORCAPTIONS_exit()
         {
-            this.stateId = StateId.PICKUP;
+            this.stateId = StateId.APERSONISTHERE;
         }
 
         private void RELAYORCAPTIONS_person_speaks()
@@ -776,6 +946,388 @@ namespace Machines
             // No ancestor handles this event.
         }
 
+        private void RELAYORCAPTIONS_pickup_timeout()
+        {
+            bool consume_event = false;
+
+            // RelayOrCaptions behavior
+            // uml: PICKUP_TIMEOUT [relayWaits < maxRelayWaits] / { relayWaits += 1; } TransitionTo(RelayOrCaptions)
+            if (this.vars.relayWaits < this.vars.maxRelayWaits)
+            {
+                // Step 1: Exit states until we reach `APersonIsThere` state (Least Common Ancestor for transition).
+                RELAYORCAPTIONS_exit();
+
+                // Step 2: Transition action: `relayWaits += 1;`.
+                this.vars.relayWaits += 1;
+
+                // Step 3: Enter/move towards transition target `RelayOrCaptions`.
+                RELAYORCAPTIONS_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for RelayOrCaptions
+
+            // Check if event has been consumed before calling ancestor handler.
+            if (!consume_event)
+            {
+                PICKUP_pickup_timeout();
+            }
+        }
+
+
+        ////////////////////////////////////////////////////////////////////////////////
+        // event handlers for state LISTENING
+        ////////////////////////////////////////////////////////////////////////////////
+
+        private void LISTENING_enter()
+        {
+            this.stateId = StateId.LISTENING;
+        }
+
+        private void LISTENING_exit()
+        {
+            this.stateId = StateId.PICKUP;
+        }
+
+        private void LISTENING_bot_detected()
+        {
+            // Listening behavior
+            // uml: BOT_DETECTED TransitionTo(BotAnswers)
+            {
+                // Step 1: Exit states until we reach `Pickup` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.PICKUP);
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `BotAnswers`.
+                NOTOURCALL_enter();
+                BOTANSWERS_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Listening
+
+            // No ancestor handles this event.
+        }
+
+        private void LISTENING_business_greeting()
+        {
+            // Listening behavior
+            // uml: BUSINESS_GREETING TransitionTo(BusinessAnswers)
+            {
+                // Step 1: Exit states until we reach `Pickup` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.PICKUP);
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `BusinessAnswers`.
+                NOTOURCALL_enter();
+                BUSINESSANSWERS_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Listening
+
+            // No ancestor handles this event.
+        }
+
+        private void LISTENING_hello_repeated()
+        {
+            // Listening behavior
+            // uml: HELLO_REPEATED TransitionTo(OneWayAudio)
+            {
+                // Step 1: Exit states until we reach `Pickup` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.PICKUP);
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `OneWayAudio`.
+                APERSONISTHERE_enter();
+                ONEWAYAUDIO_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Listening
+
+            // No ancestor handles this event.
+        }
+
+        private void LISTENING_machine_greeting()
+        {
+            // Listening behavior
+            // uml: MACHINE_GREETING TransitionTo(NoPersonYet.<ChoicePoint>(VoicemailAllowed))
+            {
+                // Step 1: Exit states until we reach `Pickup` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.PICKUP);
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `NoPersonYet.<ChoicePoint>(VoicemailAllowed)`.
+                NOPERSONYET_enter();
+                // NoPersonYet.<ChoicePoint>(VoicemailAllowed) is a pseudo state and cannot have an `enter` trigger.
+
+                // Finish transition by calling pseudo state transition function.
+                NoPersonYet_ChoicePoint_VoicemailAllowed__transition();
+                return; // event processing immediately stops when a transition finishes. No other behaviors for this state are checked.
+            } // end of behavior for Listening
+
+            // No ancestor handles this event.
+        }
+
+        private void LISTENING_person_speaks()
+        {
+            // Listening behavior
+            // uml: PERSON_SPEAKS TransitionTo(ReadyForOpening)
+            {
+                // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.ROOT);
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `ReadyForOpening`.
+                READYFOROPENING_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Listening
+
+            // No ancestor handles this event.
+        }
+
+        private void LISTENING_relay_operator()
+        {
+            // Listening behavior
+            // uml: RELAY_OPERATOR TransitionTo(RelayOrCaptions)
+            {
+                // Step 1: Exit states until we reach `Pickup` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.PICKUP);
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `RelayOrCaptions`.
+                APERSONISTHERE_enter();
+                RELAYORCAPTIONS_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Listening
+
+            // No ancestor handles this event.
+        }
+
+        private void LISTENING_screener_prompt()
+        {
+            // Listening behavior
+            // uml: SCREENER_PROMPT TransitionTo(ScreeningAssistant)
+            {
+                // Step 1: Exit states until we reach `Pickup` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.PICKUP);
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `ScreeningAssistant`.
+                NOPERSONYET_enter();
+                SCREENINGASSISTANT_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Listening
+
+            // No ancestor handles this event.
+        }
+
+        private void LISTENING_silence_tick()
+        {
+            // Listening behavior
+            // uml: SILENCE_TICK TransitionTo(CallBackLater)
+            {
+                // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.ROOT);
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `CallBackLater`.
+                CALLENDED_enter();
+                CALLBACKLATER_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Listening
+
+            // No ancestor handles this event.
+        }
+
+        private void LISTENING_speech_at_pickup()
+        {
+            // Listening behavior
+            // uml: SPEECH_AT_PICKUP TransitionTo(AlreadyTalking)
+            {
+                // Step 1: Exit states until we reach `Pickup` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.PICKUP);
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `AlreadyTalking`.
+                APERSONISTHERE_enter();
+                ALREADYTALKING_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Listening
+
+            // No ancestor handles this event.
+        }
+
+
+        ////////////////////////////////////////////////////////////////////////////////
+        // event handlers for state AGENTSAYSHELLO
+        ////////////////////////////////////////////////////////////////////////////////
+
+        private void AGENTSAYSHELLO_enter()
+        {
+            this.stateId = StateId.AGENTSAYSHELLO;
+
+            // AgentSaysHello behavior
+            // uml: enter / { helloCount += 1; }
+            {
+                // Step 1: execute action `helloCount += 1;`
+                this.vars.helloCount += 1;
+            } // end of behavior for AgentSaysHello
+        }
+
+        private void AGENTSAYSHELLO_exit()
+        {
+            this.stateId = StateId.LISTENING;
+        }
+
+        private void AGENTSAYSHELLO_silence_tick()
+        {
+            bool consume_event = false;
+
+            // AgentSaysHello behavior
+            // uml: SILENCE_TICK [helloCount < maxHellos] TransitionTo(AgentSaysHello)
+            if (this.vars.helloCount < this.vars.maxHellos)
+            {
+                // Step 1: Exit states until we reach `Listening` state (Least Common Ancestor for transition).
+                AGENTSAYSHELLO_exit();
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `AgentSaysHello`.
+                AGENTSAYSHELLO_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for AgentSaysHello
+
+            // Check if event has been consumed before calling ancestor handler.
+            if (!consume_event)
+            {
+                LISTENING_silence_tick();
+            }
+        }
+
+
+        ////////////////////////////////////////////////////////////////////////////////
+        // event handlers for state SILENTPICKUP
+        ////////////////////////////////////////////////////////////////////////////////
+
+        private void SILENTPICKUP_enter()
+        {
+            this.stateId = StateId.SILENTPICKUP;
+        }
+
+        private void SILENTPICKUP_exit()
+        {
+            this.stateId = StateId.LISTENING;
+        }
+
+        private void SILENTPICKUP_silence_tick()
+        {
+            bool consume_event = false;
+
+            // SilentPickup behavior
+            // uml: SILENCE_TICK TransitionTo(AgentSaysHello)
+            {
+                // Step 1: Exit states until we reach `Listening` state (Least Common Ancestor for transition).
+                SILENTPICKUP_exit();
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `AgentSaysHello`.
+                AGENTSAYSHELLO_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for SilentPickup
+
+            // Check if event has been consumed before calling ancestor handler.
+            if (!consume_event)
+            {
+                LISTENING_silence_tick();
+            }
+        }
+
+
+        ////////////////////////////////////////////////////////////////////////////////
+        // event handlers for state NOPERSONYET
+        ////////////////////////////////////////////////////////////////////////////////
+
+        private void NOPERSONYET_enter()
+        {
+            this.stateId = StateId.NOPERSONYET;
+        }
+
+        private void NOPERSONYET_exit()
+        {
+            this.stateId = StateId.PICKUP;
+        }
+
+        private void NoPersonYet_ChoicePoint_VoicemailAllowed__transition()
+        {
+            // NoPersonYet.<ChoicePoint>(VoicemailAllowed) behavior
+            // uml: [voicemailAllowed] TransitionTo(Voicemail)
+            if (this.vars.voicemailAllowed)
+            {
+                // Step 1: Exit states until we reach `NoPersonYet` state (Least Common Ancestor for transition). Already at LCA, no exiting required.
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `Voicemail`.
+                VOICEMAIL_enter();
+
+                // Voicemail.<InitialState> behavior
+                // uml: TransitionTo(WaitingForBeep)
+                {
+                    // Step 1: Exit states until we reach `Voicemail` state (Least Common Ancestor for transition). Already at LCA, no exiting required.
+
+                    // Step 2: Transition action: ``.
+
+                    // Step 3: Enter/move towards transition target `WaitingForBeep`.
+                    WAITINGFORBEEP_enter();
+
+                    // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                    return;
+                } // end of behavior for Voicemail.<InitialState>
+            } // end of behavior for NoPersonYet.<ChoicePoint>(VoicemailAllowed)
+
+            // NoPersonYet.<ChoicePoint>(VoicemailAllowed) behavior
+            // uml: else TransitionTo(CallBackLater)
+            {
+                // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.ROOT);
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `CallBackLater`.
+                CALLENDED_enter();
+                CALLBACKLATER_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for NoPersonYet.<ChoicePoint>(VoicemailAllowed)
+        }
+
 
         ////////////////////////////////////////////////////////////////////////////////
         // event handlers for state SCREENINGASSISTANT
@@ -795,7 +1347,28 @@ namespace Machines
 
         private void SCREENINGASSISTANT_exit()
         {
-            this.stateId = StateId.PICKUP;
+            this.stateId = StateId.NOPERSONYET;
+        }
+
+        private void SCREENINGASSISTANT_machine_greeting()
+        {
+            // ScreeningAssistant behavior
+            // uml: MACHINE_GREETING TransitionTo(NoPersonYet.<ChoicePoint>(VoicemailAllowed))
+            {
+                // Step 1: Exit states until we reach `NoPersonYet` state (Least Common Ancestor for transition).
+                SCREENINGASSISTANT_exit();
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `NoPersonYet.<ChoicePoint>(VoicemailAllowed)`.
+                // NoPersonYet.<ChoicePoint>(VoicemailAllowed) is a pseudo state and cannot have an `enter` trigger.
+
+                // Finish transition by calling pseudo state transition function.
+                NoPersonYet_ChoicePoint_VoicemailAllowed__transition();
+                return; // event processing immediately stops when a transition finishes. No other behaviors for this state are checked.
+            } // end of behavior for ScreeningAssistant
+
+            // No ancestor handles this event.
         }
 
         private void SCREENINGASSISTANT_person_speaks()
@@ -829,222 +1402,12 @@ namespace Machines
                 // Step 2: Transition action: ``.
 
                 // Step 3: Enter/move towards transition target `CallBackLater`.
+                CALLENDED_enter();
                 CALLBACKLATER_enter();
 
                 // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
                 return;
             } // end of behavior for ScreeningAssistant
-
-            // No ancestor handles this event.
-        }
-
-
-        ////////////////////////////////////////////////////////////////////////////////
-        // event handlers for state SILENTPICKUP
-        ////////////////////////////////////////////////////////////////////////////////
-
-        private void SILENTPICKUP_enter()
-        {
-            this.stateId = StateId.SILENTPICKUP;
-
-            // SilentPickup behavior
-            // uml: enter / { silenceTicks = 0; }
-            {
-                // Step 1: execute action `silenceTicks = 0;`
-                this.vars.silenceTicks = 0;
-            } // end of behavior for SilentPickup
-        }
-
-        private void SILENTPICKUP_exit()
-        {
-            this.stateId = StateId.PICKUP;
-        }
-
-        private void SILENTPICKUP_bot_detected()
-        {
-            // SilentPickup behavior
-            // uml: BOT_DETECTED TransitionTo(BotAnswers)
-            {
-                // Step 1: Exit states until we reach `Pickup` state (Least Common Ancestor for transition).
-                SILENTPICKUP_exit();
-
-                // Step 2: Transition action: ``.
-
-                // Step 3: Enter/move towards transition target `BotAnswers`.
-                BOTANSWERS_enter();
-
-                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
-                return;
-            } // end of behavior for SilentPickup
-
-            // No ancestor handles this event.
-        }
-
-        private void SILENTPICKUP_business_greeting()
-        {
-            // SilentPickup behavior
-            // uml: BUSINESS_GREETING TransitionTo(BusinessAnswers)
-            {
-                // Step 1: Exit states until we reach `Pickup` state (Least Common Ancestor for transition).
-                SILENTPICKUP_exit();
-
-                // Step 2: Transition action: ``.
-
-                // Step 3: Enter/move towards transition target `BusinessAnswers`.
-                BUSINESSANSWERS_enter();
-
-                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
-                return;
-            } // end of behavior for SilentPickup
-
-            // No ancestor handles this event.
-        }
-
-        private void SILENTPICKUP_hello_repeated()
-        {
-            // SilentPickup behavior
-            // uml: HELLO_REPEATED TransitionTo(OneWayAudio)
-            {
-                // Step 1: Exit states until we reach `Pickup` state (Least Common Ancestor for transition).
-                SILENTPICKUP_exit();
-
-                // Step 2: Transition action: ``.
-
-                // Step 3: Enter/move towards transition target `OneWayAudio`.
-                ONEWAYAUDIO_enter();
-
-                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
-                return;
-            } // end of behavior for SilentPickup
-
-            // No ancestor handles this event.
-        }
-
-        private void SILENTPICKUP_machine_greeting()
-        {
-            // SilentPickup behavior
-            // uml: MACHINE_GREETING TransitionTo(Voicemail)
-            {
-                // Step 1: Exit states until we reach `Pickup` state (Least Common Ancestor for transition).
-                SILENTPICKUP_exit();
-
-                // Step 2: Transition action: ``.
-
-                // Step 3: Enter/move towards transition target `Voicemail`.
-                VOICEMAIL_enter();
-
-                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
-                return;
-            } // end of behavior for SilentPickup
-
-            // No ancestor handles this event.
-        }
-
-        private void SILENTPICKUP_person_speaks()
-        {
-            // SilentPickup behavior
-            // uml: PERSON_SPEAKS TransitionTo(ReadyForOpening)
-            {
-                // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
-                ExitUpToStateHandler(StateId.ROOT);
-
-                // Step 2: Transition action: ``.
-
-                // Step 3: Enter/move towards transition target `ReadyForOpening`.
-                READYFOROPENING_enter();
-
-                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
-                return;
-            } // end of behavior for SilentPickup
-
-            // No ancestor handles this event.
-        }
-
-        private void SILENTPICKUP_relay_operator()
-        {
-            // SilentPickup behavior
-            // uml: RELAY_OPERATOR TransitionTo(RelayOrCaptions)
-            {
-                // Step 1: Exit states until we reach `Pickup` state (Least Common Ancestor for transition).
-                SILENTPICKUP_exit();
-
-                // Step 2: Transition action: ``.
-
-                // Step 3: Enter/move towards transition target `RelayOrCaptions`.
-                RELAYORCAPTIONS_enter();
-
-                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
-                return;
-            } // end of behavior for SilentPickup
-
-            // No ancestor handles this event.
-        }
-
-        private void SILENTPICKUP_screener_prompt()
-        {
-            // SilentPickup behavior
-            // uml: SCREENER_PROMPT TransitionTo(ScreeningAssistant)
-            {
-                // Step 1: Exit states until we reach `Pickup` state (Least Common Ancestor for transition).
-                SILENTPICKUP_exit();
-
-                // Step 2: Transition action: ``.
-
-                // Step 3: Enter/move towards transition target `ScreeningAssistant`.
-                SCREENINGASSISTANT_enter();
-
-                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
-                return;
-            } // end of behavior for SilentPickup
-
-            // No ancestor handles this event.
-        }
-
-        private void SILENTPICKUP_silence_tick()
-        {
-            // SilentPickup behavior
-            // uml: SILENCE_TICK [silenceTicks < maxSilenceTicks] / { silenceTicks += 1; }
-            if (this.vars.silenceTicks < this.vars.maxSilenceTicks)
-            {
-                // Step 1: execute action `silenceTicks += 1;`
-                this.vars.silenceTicks += 1;
-            } // end of behavior for SilentPickup
-
-            // SilentPickup behavior
-            // uml: SILENCE_TICK [silenceTicks >= maxSilenceTicks] TransitionTo(CallBackLater)
-            if (this.vars.silenceTicks >= this.vars.maxSilenceTicks)
-            {
-                // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
-                ExitUpToStateHandler(StateId.ROOT);
-
-                // Step 2: Transition action: ``.
-
-                // Step 3: Enter/move towards transition target `CallBackLater`.
-                CALLBACKLATER_enter();
-
-                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
-                return;
-            } // end of behavior for SilentPickup
-
-            // No ancestor handles this event.
-        }
-
-        private void SILENTPICKUP_speech_at_pickup()
-        {
-            // SilentPickup behavior
-            // uml: SPEECH_AT_PICKUP TransitionTo(AlreadyTalking)
-            {
-                // Step 1: Exit states until we reach `Pickup` state (Least Common Ancestor for transition).
-                SILENTPICKUP_exit();
-
-                // Step 2: Transition action: ``.
-
-                // Step 3: Enter/move towards transition target `AlreadyTalking`.
-                ALREADYTALKING_enter();
-
-                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
-                return;
-            } // end of behavior for SilentPickup
 
             // No ancestor handles this event.
         }
@@ -1061,14 +1424,28 @@ namespace Machines
 
         private void VOICEMAIL_exit()
         {
-            this.stateId = StateId.PICKUP;
+            this.stateId = StateId.NOPERSONYET;
         }
 
-        private void VOICEMAIL_beep()
+
+        ////////////////////////////////////////////////////////////////////////////////
+        // event handlers for state LEAVINGMESSAGE
+        ////////////////////////////////////////////////////////////////////////////////
+
+        private void LEAVINGMESSAGE_enter()
         {
-            // Voicemail behavior
-            // uml: BEEP [voicemailAllowed] TransitionTo(LeftMessage)
-            if (this.vars.voicemailAllowed)
+            this.stateId = StateId.LEAVINGMESSAGE;
+        }
+
+        private void LEAVINGMESSAGE_exit()
+        {
+            this.stateId = StateId.VOICEMAIL;
+        }
+
+        private void LEAVINGMESSAGE_message_done()
+        {
+            // LeavingMessage behavior
+            // uml: MESSAGE_DONE TransitionTo(LeftMessage)
             {
                 // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
                 ExitUpToStateHandler(StateId.ROOT);
@@ -1076,29 +1453,160 @@ namespace Machines
                 // Step 2: Transition action: ``.
 
                 // Step 3: Enter/move towards transition target `LeftMessage`.
+                CALLENDED_enter();
                 LEFTMESSAGE_enter();
 
                 // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
                 return;
-            } // end of behavior for Voicemail
+            } // end of behavior for LeavingMessage
 
-            // Voicemail behavior
-            // uml: BEEP [!voicemailAllowed] TransitionTo(CallBackLater)
-            if (!this.vars.voicemailAllowed)
+            // No ancestor handles this event.
+        }
+
+        private void LEAVINGMESSAGE_pickup_timeout()
+        {
+            bool consume_event = false;
+
+            // LeavingMessage behavior
+            // uml: PICKUP_TIMEOUT
+            {
+                // Consume event `pickup_timeout`.
+                consume_event = true;
+                // Step 1: execute action ``
+            } // end of behavior for LeavingMessage
+
+            // Check if event has been consumed before calling ancestor handler.
+            if (!consume_event)
+            {
+                PICKUP_pickup_timeout();
+            }
+        }
+
+
+        ////////////////////////////////////////////////////////////////////////////////
+        // event handlers for state WAITINGFORBEEP
+        ////////////////////////////////////////////////////////////////////////////////
+
+        private void WAITINGFORBEEP_enter()
+        {
+            this.stateId = StateId.WAITINGFORBEEP;
+        }
+
+        private void WAITINGFORBEEP_exit()
+        {
+            this.stateId = StateId.VOICEMAIL;
+        }
+
+        private void WAITINGFORBEEP_beep()
+        {
+            // WaitingForBeep behavior
+            // uml: BEEP TransitionTo(LeavingMessage)
+            {
+                // Step 1: Exit states until we reach `Voicemail` state (Least Common Ancestor for transition).
+                WAITINGFORBEEP_exit();
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `LeavingMessage`.
+                LEAVINGMESSAGE_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for WaitingForBeep
+
+            // No ancestor handles this event.
+        }
+
+
+        ////////////////////////////////////////////////////////////////////////////////
+        // event handlers for state NOTOURCALL
+        ////////////////////////////////////////////////////////////////////////////////
+
+        private void NOTOURCALL_enter()
+        {
+            this.stateId = StateId.NOTOURCALL;
+
+            // NotOurCall behavior
+            // uml: enter / { goodbyeSaid = true; }
+            {
+                // Step 1: execute action `goodbyeSaid = true;`
+                this.vars.goodbyeSaid = true;
+            } // end of behavior for NotOurCall
+        }
+
+        private void NOTOURCALL_exit()
+        {
+            this.stateId = StateId.PICKUP;
+        }
+
+        private void NOTOURCALL_goodbye_done()
+        {
+            // NotOurCall behavior
+            // uml: GOODBYE_DONE TransitionTo(DoNotCallBack)
             {
                 // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
                 ExitUpToStateHandler(StateId.ROOT);
 
                 // Step 2: Transition action: ``.
 
-                // Step 3: Enter/move towards transition target `CallBackLater`.
-                CALLBACKLATER_enter();
+                // Step 3: Enter/move towards transition target `DoNotCallBack`.
+                CALLENDED_enter();
+                DONOTCALLBACK_enter();
 
                 // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
                 return;
-            } // end of behavior for Voicemail
+            } // end of behavior for NotOurCall
 
             // No ancestor handles this event.
+        }
+
+        private void NOTOURCALL_pickup_timeout()
+        {
+            bool consume_event = false;
+
+            // NotOurCall behavior
+            // uml: PICKUP_TIMEOUT
+            {
+                // Consume event `pickup_timeout`.
+                consume_event = true;
+                // Step 1: execute action ``
+            } // end of behavior for NotOurCall
+
+            // Check if event has been consumed before calling ancestor handler.
+            if (!consume_event)
+            {
+                PICKUP_pickup_timeout();
+            }
+        }
+
+
+        ////////////////////////////////////////////////////////////////////////////////
+        // event handlers for state BOTANSWERS
+        ////////////////////////////////////////////////////////////////////////////////
+
+        private void BOTANSWERS_enter()
+        {
+            this.stateId = StateId.BOTANSWERS;
+        }
+
+        private void BOTANSWERS_exit()
+        {
+            this.stateId = StateId.NOTOURCALL;
+        }
+
+
+        ////////////////////////////////////////////////////////////////////////////////
+        // event handlers for state BUSINESSANSWERS
+        ////////////////////////////////////////////////////////////////////////////////
+
+        private void BUSINESSANSWERS_enter()
+        {
+            this.stateId = StateId.BUSINESSANSWERS;
+        }
+
+        private void BUSINESSANSWERS_exit()
+        {
+            this.stateId = StateId.NOTOURCALL;
         }
 
 
@@ -1123,50 +1631,36 @@ namespace Machines
             this.stateId = StateId.ROOT;
         }
 
-
-        ////////////////////////////////////////////////////////////////////////////////
-        // event handlers for state STOPCALLING
-        ////////////////////////////////////////////////////////////////////////////////
-
-        private void STOPCALLING_enter()
-        {
-            this.stateId = StateId.STOPCALLING;
-
-            // StopCalling behavior
-            // uml: enter / { stopRequested = true; }
-            {
-                // Step 1: execute action `stopRequested = true;`
-                this.vars.stopRequested = true;
-            } // end of behavior for StopCalling
-        }
-
-        private void STOPCALLING_exit()
-        {
-            this.stateId = StateId.ROOT;
-        }
-
         // Thread safe. This function can be disabled with `outputStateIdToStringFunction` setting.
         public static string StateIdToString(StateId id)
         {
             switch (id)
             {
                 case StateId.ROOT: return "ROOT";
+                case StateId.CALLENDED: return "CALLENDED";
                 case StateId.CALLBACKLATER: return "CALLBACKLATER";
                 case StateId.CALLERHUNGUP: return "CALLERHUNGUP";
                 case StateId.DONOTCALLBACK: return "DONOTCALLBACK";
                 case StateId.LEFTMESSAGE: return "LEFTMESSAGE";
+                case StateId.STOPCALLING: return "STOPCALLING";
                 case StateId.PICKUP: return "PICKUP";
+                case StateId.APERSONISTHERE: return "APERSONISTHERE";
                 case StateId.ALREADYTALKING: return "ALREADYTALKING";
-                case StateId.BOTANSWERS: return "BOTANSWERS";
-                case StateId.BUSINESSANSWERS: return "BUSINESSANSWERS";
                 case StateId.INBOUNDCALL: return "INBOUNDCALL";
                 case StateId.ONEWAYAUDIO: return "ONEWAYAUDIO";
                 case StateId.RELAYORCAPTIONS: return "RELAYORCAPTIONS";
-                case StateId.SCREENINGASSISTANT: return "SCREENINGASSISTANT";
+                case StateId.LISTENING: return "LISTENING";
+                case StateId.AGENTSAYSHELLO: return "AGENTSAYSHELLO";
                 case StateId.SILENTPICKUP: return "SILENTPICKUP";
+                case StateId.NOPERSONYET: return "NOPERSONYET";
+                case StateId.SCREENINGASSISTANT: return "SCREENINGASSISTANT";
                 case StateId.VOICEMAIL: return "VOICEMAIL";
+                case StateId.LEAVINGMESSAGE: return "LEAVINGMESSAGE";
+                case StateId.WAITINGFORBEEP: return "WAITINGFORBEEP";
+                case StateId.NOTOURCALL: return "NOTOURCALL";
+                case StateId.BOTANSWERS: return "BOTANSWERS";
+                case StateId.BUSINESSANSWERS: return "BUSINESSANSWERS";
                 case StateId.READYFOROPENING: return "READYFOROPENING";
-                case StateId.STOPCALLING: return "STOPCALLING";
                 default: return "?";
             }
         }
@@ -1185,7 +1679,9 @@ namespace Machines
                 case EventId.HANGUP: return "HANGUP";
                 case EventId.HELLO_REPEATED: return "HELLO_REPEATED";
                 case EventId.MACHINE_GREETING: return "MACHINE_GREETING";
+                case EventId.MESSAGE_DONE: return "MESSAGE_DONE";
                 case EventId.PERSON_SPEAKS: return "PERSON_SPEAKS";
+                case EventId.PICKUP_TIMEOUT: return "PICKUP_TIMEOUT";
                 case EventId.RELAY_OPERATOR: return "RELAY_OPERATOR";
                 case EventId.SCREENER_DECLINED: return "SCREENER_DECLINED";
                 case EventId.SCREENER_PROMPT: return "SCREENER_PROMPT";
@@ -1203,22 +1699,30 @@ namespace Machines
             switch (id)
             {
                 case StateId.ROOT: return StateId.ROOT;
-                case StateId.CALLBACKLATER: return StateId.ROOT;
-                case StateId.CALLERHUNGUP: return StateId.ROOT;
-                case StateId.DONOTCALLBACK: return StateId.ROOT;
-                case StateId.LEFTMESSAGE: return StateId.ROOT;
+                case StateId.CALLENDED: return StateId.ROOT;
+                case StateId.CALLBACKLATER: return StateId.CALLENDED;
+                case StateId.CALLERHUNGUP: return StateId.CALLENDED;
+                case StateId.DONOTCALLBACK: return StateId.CALLENDED;
+                case StateId.LEFTMESSAGE: return StateId.CALLENDED;
+                case StateId.STOPCALLING: return StateId.CALLENDED;
                 case StateId.PICKUP: return StateId.ROOT;
-                case StateId.ALREADYTALKING: return StateId.PICKUP;
-                case StateId.BOTANSWERS: return StateId.PICKUP;
-                case StateId.BUSINESSANSWERS: return StateId.PICKUP;
-                case StateId.INBOUNDCALL: return StateId.PICKUP;
-                case StateId.ONEWAYAUDIO: return StateId.PICKUP;
-                case StateId.RELAYORCAPTIONS: return StateId.PICKUP;
-                case StateId.SCREENINGASSISTANT: return StateId.PICKUP;
-                case StateId.SILENTPICKUP: return StateId.PICKUP;
-                case StateId.VOICEMAIL: return StateId.PICKUP;
+                case StateId.APERSONISTHERE: return StateId.PICKUP;
+                case StateId.ALREADYTALKING: return StateId.APERSONISTHERE;
+                case StateId.INBOUNDCALL: return StateId.APERSONISTHERE;
+                case StateId.ONEWAYAUDIO: return StateId.APERSONISTHERE;
+                case StateId.RELAYORCAPTIONS: return StateId.APERSONISTHERE;
+                case StateId.LISTENING: return StateId.PICKUP;
+                case StateId.AGENTSAYSHELLO: return StateId.LISTENING;
+                case StateId.SILENTPICKUP: return StateId.LISTENING;
+                case StateId.NOPERSONYET: return StateId.PICKUP;
+                case StateId.SCREENINGASSISTANT: return StateId.NOPERSONYET;
+                case StateId.VOICEMAIL: return StateId.NOPERSONYET;
+                case StateId.LEAVINGMESSAGE: return StateId.VOICEMAIL;
+                case StateId.WAITINGFORBEEP: return StateId.VOICEMAIL;
+                case StateId.NOTOURCALL: return StateId.PICKUP;
+                case StateId.BOTANSWERS: return StateId.NOTOURCALL;
+                case StateId.BUSINESSANSWERS: return StateId.NOTOURCALL;
                 case StateId.READYFOROPENING: return StateId.ROOT;
-                case StateId.STOPCALLING: return StateId.ROOT;
                 default: return StateId.ROOT;
             }
         }
