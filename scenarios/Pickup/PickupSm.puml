@@ -13,26 +13,57 @@ state CallEnded {
 }
 
 state Pickup {
-    state APersonIsThere {
-        state InboundCall
-        InboundCall : enter / agentGreeted = true;
-        InboundCall --> ReadyForOpening : PERSON_SPEAKS
+    state Identifying {
+        state APersonIsThere {
+            state RelayOrCaptions
+            RelayOrCaptions : enter / relayMode = true;
+            RelayOrCaptions --> ReadyForOpening : PERSON_SPEAKS
+            RelayOrCaptions : PICKUP_TIMEOUT [relayWaits < maxRelayWaits] / relayWaits += 1;
 
-        state AlreadyTalking
-        AlreadyTalking : PICKUP_TIMEOUT
-        AlreadyTalking --> ReadyForOpening : CALLER_DONE
+            state OneWayAudio
+            OneWayAudio : enter / hearAsks += 1;
+            OneWayAudio --> OneWayAudio : HELLO_REPEATED [hearAsks < maxHearAsks]
+            OneWayAudio --> CallBackLater : HELLO_REPEATED
+            OneWayAudio --> AskingForLead : (AGENT_HEARD, PERSON_SPEAKS) [askedForLead]
+            OneWayAudio --> ReadyForOpening : (AGENT_HEARD, PERSON_SPEAKS)
 
-        state RelayOrCaptions
-        RelayOrCaptions : enter / relayMode = true;
-        RelayOrCaptions --> ReadyForOpening : PERSON_SPEAKS
-        RelayOrCaptions --> RelayOrCaptions : PICKUP_TIMEOUT [relayWaits < maxRelayWaits] / relayWaits += 1;
+            state AskingForLead
+            AskingForLead : enter / askedForLead = true;
+            AskingForLead --> AskingForLead : PERSON_SPEAKS [leadAsks < maxLeadAsks] / leadAsks += 1;
+            AskingForLead : BUSINESS_GREETING
 
-        state OneWayAudio
-        OneWayAudio : enter / canYouHearMeAsked = true;
-        OneWayAudio --> ReadyForOpening : AGENT_HEARD
-        OneWayAudio --> CallBackLater : HELLO_REPEATED
+            state HoldingForLead
+            HoldingForLead : PICKUP_TIMEOUT [leadWaits < maxLeadWaits] / leadWaits += 1;
+            HoldingForLead : (BUSINESS_GREETING, BOT_DETECTED, BEEP)
+            HoldingForLead --> AskingForLead : PERSON_SPEAKS / leadAsks = 0;
+        }
+
+        state Listening {
+            [*] --> WhoStarted
+            state WhoStarted <<choice>>
+            WhoStarted --> InboundCall : [inbound]
+            WhoStarted --> SilentPickup : else
+
+            state SilentPickup
+            state AgentSaysHello
+            SilentPickup --> AgentSaysHello : SILENCE_TICK
+            AgentSaysHello : enter / helloCount += 1;
+            AgentSaysHello : SILENCE_TICK [helloCount < maxHellos] / helloCount += 1;
+
+            state InboundCall
+            InboundCall : enter / agentGreeted = true;
+            InboundCall --> AgentSaysHello : SILENCE_TICK
+
+            state AlreadyTalking
+            AlreadyTalking --> AgentSaysHello : PICKUP_TIMEOUT
+            AlreadyTalking : SILENCE_TICK
+            AlreadyTalking --> ReadyForOpening : CALLER_DONE
+        }
+        Listening --> CallBackLater : SILENCE_TICK
+        Listening --> ReadyForOpening : PERSON_SPEAKS
+        Listening --> AlreadyTalking : SPEECH_AT_PICKUP
+        [*] --> Listening
     }
-
     state NoPersonYet {
         state VoicemailAllowed <<choice>>
         VoicemailAllowed --> Voicemail : [voicemailAllowed]
@@ -43,12 +74,29 @@ state Pickup {
             state WaitingForBeep
             state LeavingMessage
             WaitingForBeep --> LeavingMessage : BEEP
+            WaitingForBeep --> WaitingForBeep : SILENCE_TICK [vmQuietTicks < 1] / vmQuietTicks += 1;
+            WaitingForBeep --> LeavingMessage : SILENCE_TICK
+            WaitingForBeep : MACHINE_GREETING / vmQuietTicks = 0;
+            WaitingForBeep : PICKUP_TIMEOUT [beepWaits < maxBeepWaits] / beepWaits += 1;
             LeavingMessage : PICKUP_TIMEOUT
+            LeavingMessage : BEEP [messageRestarts < 1] / messageRestarts += 1;
             LeavingMessage --> LeftMessage : MESSAGE_DONE
         }
+        Voicemail --> ReadyForOpening : (PERSON_SPEAKS, LEAD_CONFIRMED) / pickedUpDuringMessage = true;
+        Voicemail --> OneWayAudio : HELLO_REPEATED / pickedUpDuringMessage = true;
+        Voicemail --> CallBackLater : HANGUP
+
+        state BareBeep <<choice>>
+        BareBeep --> LeavingMessage : [voicemailAllowed]
+        BareBeep --> CallBackLater : else
 
         state ScreeningAssistant
-        ScreeningAssistant : enter / screenerAnswered = true;
+        ScreeningAssistant : enter / screenerAnswers += 1;
+        ScreeningAssistant : PICKUP_TIMEOUT [screenerWaits < maxScreenerWaits] / screenerWaits += 1;
+        ScreeningAssistant : SCREENER_PROMPT / screenerAnswers += 1;
+        ScreeningAssistant --> BareBeep : BEEP [screenerBeeps >= 1]
+        ScreeningAssistant --> ScreeningAssistant : BEEP / screenerBeeps += 1;
+        ScreeningAssistant --> OneWayAudio : HELLO_REPEATED
         ScreeningAssistant --> ReadyForOpening : PERSON_SPEAKS
         ScreeningAssistant --> VoicemailAllowed : MACHINE_GREETING
         ScreeningAssistant --> CallBackLater : SCREENER_DECLINED
@@ -60,42 +108,44 @@ state Pickup {
     }
     NotOurCall : enter / goodbyeSaid = true;
     NotOurCall : PICKUP_TIMEOUT
+    NotOurCall : WRONG_NUMBER
     NotOurCall --> DoNotCallBack : GOODBYE_DONE
+    NotOurCall --> DoNotCallBack : HANGUP
 
-    state Listening {
-        [*] --> SilentPickup
-        state SilentPickup
-        state AgentSaysHello
-        SilentPickup --> AgentSaysHello : SILENCE_TICK
-        AgentSaysHello : enter / helloCount += 1;
-        AgentSaysHello --> AgentSaysHello : SILENCE_TICK [helloCount < maxHellos]
-    }
-    Listening --> CallBackLater : SILENCE_TICK
-    Listening --> ReadyForOpening : PERSON_SPEAKS
-    Listening --> AlreadyTalking : SPEECH_AT_PICKUP
-    Listening --> RelayOrCaptions : RELAY_OPERATOR
-    Listening --> OneWayAudio : HELLO_REPEATED
-    Listening --> VoicemailAllowed : MACHINE_GREETING
-    Listening --> ScreeningAssistant : SCREENER_PROMPT
-    Listening --> BotAnswers : BOT_DETECTED
-    Listening --> BusinessAnswers : BUSINESS_GREETING
+    state LeadAway
+    LeadAway : enter / leadAway = true;
+    LeadAway : PICKUP_TIMEOUT
+    LeadAway --> CallBackLater : GOODBYE_DONE
+    LeadAway : LEAD_UNAVAILABLE
+    AskingForLead --> LeadAway : PERSON_SPEAKS
 
-    [*] --> WhoStarted
+    Identifying --> RelayOrCaptions : RELAY_OPERATOR
+    Identifying --> OneWayAudio : HELLO_REPEATED
+    Identifying --> VoicemailAllowed : MACHINE_GREETING
+    Identifying --> BareBeep : BEEP
+    Identifying --> ScreeningAssistant : SCREENER_PROMPT
+    Identifying --> BotAnswers : BOT_DETECTED
+    Identifying --> AskingForLead : BUSINESS_GREETING
 
-    state WhoStarted <<choice>>
-    WhoStarted --> InboundCall : [inbound]
-    WhoStarted --> Listening : else
+    [*] --> Identifying
 }
-Pickup : enter / helloCount = 0; maxHellos = 2; relayWaits = 0; maxRelayWaits = 2;
+Pickup : enter / helloCount = 0; maxHellos = 2; relayWaits = 0; maxRelayWaits = 2; hearAsks = 0; maxHearAsks = 2; screenerWaits = 0; maxScreenerWaits = 1; vmQuietTicks = 0; messageRestarts = 0; beepWaits = 0; maxBeepWaits = 2; screenerBeeps = 0; leadAsks = 0; maxLeadAsks = 2; leadWaits = 0; maxLeadWaits = 3; screenerAnswers = 0;
 
 Pickup --> CallBackLater : PICKUP_TIMEOUT
+Pickup --> ReadyForOpening : LEAD_CONFIRMED
+Pickup --> HoldingForLead : LEAD_FETCHING
+Pickup --> LeadAway : LEAD_UNAVAILABLE
+Pickup --> BusinessAnswers : WRONG_NUMBER
 Pickup --> StopCalling : STOP
 Pickup --> CallerHungUp : HANGUP
+Pickup --> DoNotCallBack : NOT_IN_SERVICE / numberDead = true;
+Pickup --> CallBackLater : UNREACHABLE
 
 ReadyForOpening : enter / personOnLine = true;
 LeftMessage : enter / messageLeft = true;
 DoNotCallBack : enter / callBack = false;
 CallBackLater : enter / callBack = true;
+CallerHungUp : enter / callBack = true;
 StopCalling : enter / stopRequested = true;
 
 /'! $CONFIG : toml
@@ -108,14 +158,30 @@ AutoExpandedVars = """
     public int relayWaits;
     public int maxRelayWaits;
     public bool agentGreeted;
-    public bool canYouHearMeAsked;
-    public bool screenerAnswered;
+    public int hearAsks;
+    public int maxHearAsks;
+    public int screenerWaits;
+    public int maxScreenerWaits;
+    public bool pickedUpDuringMessage;
+    public int vmQuietTicks;
+    public int messageRestarts;
+    public int beepWaits;
+    public int maxBeepWaits;
+    public int screenerBeeps;
+    public bool askedForLead;
+    public int leadAsks;
+    public int maxLeadAsks;
+    public int leadWaits;
+    public int maxLeadWaits;
+    public bool leadAway;
+    public int screenerAnswers;
     public bool relayMode;
     public bool goodbyeSaid;
     public bool personOnLine;
     public bool messageLeft;
     public bool callBack;
     public bool stopRequested;
+    public bool numberDead;
     """
 [RenderConfig.CSharp]
 NameSpace = "Machines"
