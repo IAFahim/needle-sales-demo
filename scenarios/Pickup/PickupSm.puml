@@ -1,0 +1,99 @@
+@startuml PickupSm
+
+[*] --> Pickup
+
+state ReadyForOpening
+state LeftMessage
+state CallBackLater
+state DoNotCallBack
+state StopCalling
+state CallerHungUp
+
+state Pickup {
+    [*] --> WhoStarted
+
+    state WhoStarted <<choice>>
+    WhoStarted --> InboundCall : [inbound]
+    WhoStarted --> SilentPickup : else
+
+    state SilentPickup
+    SilentPickup : enter / silenceTicks = 0;
+    SilentPickup : SILENCE_TICK [silenceTicks < maxSilenceTicks] / silenceTicks += 1;
+    SilentPickup --> CallBackLater : SILENCE_TICK [silenceTicks >= maxSilenceTicks]
+    SilentPickup --> ReadyForOpening : PERSON_SPEAKS
+    SilentPickup --> AlreadyTalking : SPEECH_AT_PICKUP
+    SilentPickup --> Voicemail : MACHINE_GREETING
+    SilentPickup --> ScreeningAssistant : SCREENER_PROMPT
+    SilentPickup --> BotAnswers : BOT_DETECTED
+    SilentPickup --> RelayOrCaptions : RELAY_OPERATOR
+    SilentPickup --> BusinessAnswers : BUSINESS_GREETING
+    SilentPickup --> OneWayAudio : HELLO_REPEATED
+
+    state AlreadyTalking
+    AlreadyTalking --> ReadyForOpening : CALLER_DONE
+
+    state Voicemail
+    Voicemail --> LeftMessage : BEEP [voicemailAllowed]
+    Voicemail --> CallBackLater : BEEP [!voicemailAllowed]
+
+    state ScreeningAssistant
+    ScreeningAssistant : enter / screenerAnswered = true;
+    ScreeningAssistant --> ReadyForOpening : PERSON_SPEAKS
+    ScreeningAssistant --> CallBackLater : SCREENER_DECLINED
+
+    state BotAnswers
+    BotAnswers --> DoNotCallBack : GOODBYE_DONE
+
+    state RelayOrCaptions
+    RelayOrCaptions : enter / relayMode = true;
+    RelayOrCaptions --> ReadyForOpening : PERSON_SPEAKS
+
+    state OneWayAudio
+    OneWayAudio : enter / audioTries += 1;
+    OneWayAudio --> OneWayAudio : SILENCE_TICK [audioTries < maxAudioTries]
+    OneWayAudio --> CallBackLater : SILENCE_TICK [audioTries >= maxAudioTries]
+    OneWayAudio --> ReadyForOpening : AGENT_HEARD
+
+    state BusinessAnswers
+    BusinessAnswers --> DoNotCallBack : GOODBYE_DONE
+
+    state InboundCall
+    InboundCall --> ReadyForOpening : PERSON_SPEAKS
+}
+Pickup : enter / audioTries = 0; maxSilenceTicks = 3; maxAudioTries = 2;
+Pickup --> StopCalling : STOP
+Pickup --> CallerHungUp : HANGUP
+
+ReadyForOpening : enter / personOnLine = true;
+LeftMessage : enter / messageLeft = true;
+DoNotCallBack : enter / callBack = false;
+CallBackLater : enter / callBack = true;
+StopCalling : enter / stopRequested = true;
+
+/'! $CONFIG : toml
+[RenderConfig]
+AutoExpandedVars = """
+    public bool inbound;
+    public bool voicemailAllowed;
+    public int silenceTicks;
+    public int maxSilenceTicks;
+    public int audioTries;
+    public int maxAudioTries;
+    public bool screenerAnswered;
+    public bool relayMode;
+    public bool personOnLine;
+    public bool messageLeft;
+    public bool callBack;
+    public bool stopRequested;
+    """
+[RenderConfig.CSharp]
+NameSpace = "Machines"
+[SmRunnerSettings]
+transpilerId = "CSharp"
+[SmRunnerSettings.smDesignDescriber]
+enabled = true
+[SmRunnerSettings.smDesignDescriber.outputSections]
+beforeTransformations = false
+afterTransformations = true
+'/
+@enduml

@@ -6,6 +6,7 @@ The call flow of the Needle sales agent as StateSmith state machines. Each scena
 
 | Scenario | Diagram | Simulator | Code | What it does |
 |---|---|---|---|---|
+| [Pickup](scenarios/Pickup/) | [puml](scenarios/Pickup/PickupSm.puml) | [sim.html](scenarios/Pickup/PickupSm.sim.html) | [cs](scenarios/Pickup/PickupSm.cs) | the first seconds: works out whether a person, voicemail, a screener, a bot, a relay or a business answered |
 | [Disclosures playing](scenarios/DisclosuresPlaying/) | [puml](scenarios/DisclosuresPlaying/DisclosuresPlayingSm.puml) | [sim.html](scenarios/DisclosuresPlaying/DisclosuresPlayingSm.sim.html) | [cs](scenarios/DisclosuresPlaying/DisclosuresPlayingSm.cs) | plays the fixed opening; talking over a part replays it; the third interruption gives up |
 
 ## Open a simulator
