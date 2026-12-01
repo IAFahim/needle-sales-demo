@@ -33,6 +33,8 @@ Every call starts here. It ends in one of six places. Only one of them, **ReadyF
 
 ## Click through it in the simulator
 
+When the simulator reaches a condition such as `inbound` or `voicemailAllowed`, it may ask you whether it is true. Answer false unless a step says otherwise.
+
 1. Ordinary call: `PERSON_SPEAKS`. It goes straight to `ReadyForOpening`.
 2. Voicemail: `MACHINE_GREETING`, then `BEEP`. It goes to `CallBackLater`, because leaving messages is off (`voicemailAllowed` is false).
 3. Dead line for them: `HELLO_REPEATED`, then `SILENCE_TICK` twice. It goes to `CallBackLater`.
