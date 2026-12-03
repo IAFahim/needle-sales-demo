@@ -108,6 +108,8 @@ namespace Machines
             public bool transferred;
             public bool hangUpSent;
             public bool cancelTransfer;
+            // what the agent asked last: 0 nothing open, 1 the read-back, 2 a callback time or a person
+            public int lastAsked;
             // the runtime sends SILENCE_TICK after waitMs of quiet in the current state
             public int waitMs;
             // counters and limits
@@ -328,8 +330,8 @@ namespace Machines
                         case EventId.CALLEE_YES: GOODBYE_callee_yes(); break;
                         case EventId.BYE: GOODBYE_bye(); break;
                         case EventId.QUESTION: GOODBYE_question(); break;
-                        case EventId.NOT_INTERESTED: GOODBYE_not_interested(); break;
                         case EventId.CALLEE_NO: GOODBYE_callee_no(); break;
+                        case EventId.NOT_INTERESTED: GOODBYE_not_interested(); break;
                         case EventId.OTHER_TIME: GOODBYE_other_time(); break;
                         case EventId.STOP: CLOSING_stop(); break; // First ancestor handler for this event
                         case EventId.SILENCE_TICK: CLOSING_silence_tick(); break; // First ancestor handler for this event
@@ -519,8 +521,8 @@ namespace Machines
                         case EventId.TRANSFER_FAILED: TRANSFERRING_transfer_failed(); break;
                         case EventId.SILENCE_TICK: TRANSFERRING_silence_tick(); break;
                         case EventId.OTHER_TIME: TRANSFERRING_other_time(); break;
-                        case EventId.NOT_INTERESTED: TRANSFERRING_not_interested(); break;
                         case EventId.CALLEE_NO: TRANSFERRING_callee_no(); break;
+                        case EventId.NOT_INTERESTED: TRANSFERRING_not_interested(); break;
                         case EventId.BYE: TRANSFERRING_bye(); break;
                         case EventId.QUESTION: CLOSING_question(); break; // First ancestor handler for this event
                         case EventId.STOP: CLOSING_stop(); break; // First ancestor handler for this event
@@ -824,12 +826,13 @@ namespace Machines
         private void CLOSING_human_asked()
         {
             // Closing behavior
-            // uml: HUMAN_ASKED TransitionTo(Closing.<ChoicePoint>(TransferOk))
+            // uml: HUMAN_ASKED / { notInterested = false; } TransitionTo(Closing.<ChoicePoint>(TransferOk))
             {
                 // Step 1: Exit states until we reach `Closing` state (Least Common Ancestor for transition).
                 ExitUpToStateHandler(StateId.CLOSING);
 
-                // Step 2: Transition action: ``.
+                // Step 2: Transition action: `notInterested = false;`.
+                this.vars.notInterested = false;
 
                 // Step 3: Enter/move towards transition target `Closing.<ChoicePoint>(TransferOk)`.
                 // Closing.<ChoicePoint>(TransferOk) is a pseudo state and cannot have an `enter` trigger.
@@ -1054,14 +1057,32 @@ namespace Machines
         private void GOODBYE_callee_no()
         {
             // Goodbye behavior
-            // uml: (NOT_INTERESTED, CALLEE_NO) [appointmentConfirmed || callbackConfirmed || appointmentTentative] / { appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; notInterested = true; callBack = false; humanCallback = false; } TransitionTo(PoliteClose)
-            if (this.vars.appointmentConfirmed || this.vars.callbackConfirmed || this.vars.appointmentTentative)
+            // uml: CALLEE_NO [lastAsked == 1 && (appointmentConfirmed || appointmentTentative)] / { appointmentConfirmed = false; appointmentTentative = false; notInterested = true; callBack = false; } TransitionTo(PoliteClose)
+            if (this.vars.lastAsked == 1 && (this.vars.appointmentConfirmed || this.vars.appointmentTentative))
             {
                 // Step 1: Exit states until we reach `Goodbye` state (Least Common Ancestor for transition).
                 ExitUpToStateHandler(StateId.GOODBYE);
 
-                // Step 2: Transition action: `appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; notInterested = true; callBack = false; humanCallback = false;`.
-                this.vars.appointmentConfirmed = false; this.vars.callbackConfirmed = false; this.vars.appointmentTentative = false; this.vars.notInterested = true; this.vars.callBack = false; this.vars.humanCallback = false;
+                // Step 2: Transition action: `appointmentConfirmed = false; appointmentTentative = false; notInterested = true; callBack = false;`.
+                this.vars.appointmentConfirmed = false; this.vars.appointmentTentative = false; this.vars.notInterested = true; this.vars.callBack = false;
+
+                // Step 3: Enter/move towards transition target `PoliteClose`.
+                AGENTSPEAKING_enter();
+                POLITECLOSE_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Goodbye
+
+            // Goodbye behavior
+            // uml: CALLEE_NO [lastAsked == 2 && callBack] / { callbackConfirmed = false; humanCallback = false; notInterested = true; callBack = appointmentTentative; lastAsked = 0; } TransitionTo(PoliteClose)
+            if (this.vars.lastAsked == 2 && this.vars.callBack)
+            {
+                // Step 1: Exit states until we reach `Goodbye` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.GOODBYE);
+
+                // Step 2: Transition action: `callbackConfirmed = false; humanCallback = false; notInterested = true; callBack = appointmentTentative; lastAsked = 0;`.
+                this.vars.callbackConfirmed = false; this.vars.humanCallback = false; this.vars.notInterested = true; this.vars.callBack = this.vars.appointmentTentative; this.vars.lastAsked = 0;
 
                 // Step 3: Enter/move towards transition target `PoliteClose`.
                 AGENTSPEAKING_enter();
@@ -1077,11 +1098,19 @@ namespace Machines
         private void GOODBYE_callee_yes()
         {
             // Goodbye behavior
-            // uml: CALLEE_YES [appointmentTentative && !callbackConfirmed] / { appointmentTentative = false; appointmentConfirmed = true; callBack = false; }
-            if (this.vars.appointmentTentative && !this.vars.callbackConfirmed)
+            // uml: CALLEE_YES [lastAsked == 1 && appointmentTentative] / { appointmentTentative = false; appointmentConfirmed = true; callBack = false; }
+            if (this.vars.lastAsked == 1 && this.vars.appointmentTentative)
             {
                 // Step 1: execute action `appointmentTentative = false; appointmentConfirmed = true; callBack = false;`
                 this.vars.appointmentTentative = false; this.vars.appointmentConfirmed = true; this.vars.callBack = false;
+            } // end of behavior for Goodbye
+
+            // Goodbye behavior
+            // uml: CALLEE_YES [lastAsked == 2 && callBack] / { callbackConfirmed = true; }
+            if (this.vars.lastAsked == 2 && this.vars.callBack)
+            {
+                // Step 1: execute action `callbackConfirmed = true;`
+                this.vars.callbackConfirmed = true;
             } // end of behavior for Goodbye
 
             // No ancestor handles this event.
@@ -1112,7 +1141,7 @@ namespace Machines
             bool consume_event = false;
 
             // Goodbye behavior
-            // uml: (NOT_INTERESTED, CALLEE_NO) [appointmentConfirmed || callbackConfirmed || appointmentTentative] / { appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; notInterested = true; callBack = false; humanCallback = false; } TransitionTo(PoliteClose)
+            // uml: NOT_INTERESTED [appointmentConfirmed || callbackConfirmed || appointmentTentative] / { appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; notInterested = true; callBack = false; humanCallback = false; } TransitionTo(PoliteClose)
             if (this.vars.appointmentConfirmed || this.vars.callbackConfirmed || this.vars.appointmentTentative)
             {
                 // Step 1: Exit states until we reach `Goodbye` state (Least Common Ancestor for transition).
@@ -1141,8 +1170,8 @@ namespace Machines
             bool consume_event = false;
 
             // Goodbye behavior
-            // uml: OTHER_TIME [appointmentConfirmed || callbackConfirmed || appointmentTentative] TransitionTo(Closing.<ChoicePoint>(OtherTime))
-            if (this.vars.appointmentConfirmed || this.vars.callbackConfirmed || this.vars.appointmentTentative)
+            // uml: OTHER_TIME [lastAsked == 1 && (appointmentConfirmed || appointmentTentative)] TransitionTo(Closing.<ChoicePoint>(OtherTime))
+            if (this.vars.lastAsked == 1 && (this.vars.appointmentConfirmed || this.vars.appointmentTentative))
             {
                 // Step 1: Exit states until we reach `Closing` state (Least Common Ancestor for transition).
                 ExitUpToStateHandler(StateId.CLOSING);
@@ -1153,8 +1182,8 @@ namespace Machines
                 // Closing.<ChoicePoint>(OtherTime) is a pseudo state and cannot have an `enter` trigger.
 
                 // Closing.<ChoicePoint>(OtherTime) behavior
-                // uml: [(appointmentConfirmed || appointmentTentative) && reschedules < maxReschedules] / { appointmentConfirmed = false; appointmentTentative = false; reschedules += 1; } TransitionTo(BackToBooking)
-                if ((this.vars.appointmentConfirmed || this.vars.appointmentTentative) && this.vars.reschedules < this.vars.maxReschedules)
+                // uml: [reschedules < maxReschedules] / { appointmentConfirmed = false; appointmentTentative = false; reschedules += 1; } TransitionTo(BackToBooking)
+                if (this.vars.reschedules < this.vars.maxReschedules)
                 {
                     // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
                     ExitUpToStateHandler(StateId.ROOT);
@@ -1170,12 +1199,12 @@ namespace Machines
                 } // end of behavior for Closing.<ChoicePoint>(OtherTime)
 
                 // Closing.<ChoicePoint>(OtherTime) behavior
-                // uml: else / { appointmentConfirmed = false; appointmentTentative = false; callbackConfirmed = false; } TransitionTo(ConfirmingCallback)
+                // uml: else / { appointmentConfirmed = false; appointmentTentative = false; } TransitionTo(ConfirmingCallback)
                 {
                     // Step 1: Exit states until we reach `Closing` state (Least Common Ancestor for transition). Already at LCA, no exiting required.
 
-                    // Step 2: Transition action: `appointmentConfirmed = false; appointmentTentative = false; callbackConfirmed = false;`.
-                    this.vars.appointmentConfirmed = false; this.vars.appointmentTentative = false; this.vars.callbackConfirmed = false;
+                    // Step 2: Transition action: `appointmentConfirmed = false; appointmentTentative = false;`.
+                    this.vars.appointmentConfirmed = false; this.vars.appointmentTentative = false;
 
                     // Step 3: Enter/move towards transition target `ConfirmingCallback`.
                     WAITINGFORANSWER_enter();
@@ -1187,13 +1216,14 @@ namespace Machines
             } // end of behavior for Goodbye
 
             // Goodbye behavior
-            // uml: OTHER_TIME [!stopRequested && callbackAsks < maxCallbackAsks] TransitionTo(ConfirmingCallback)
-            if (!this.vars.stopRequested && this.vars.callbackAsks < this.vars.maxCallbackAsks)
+            // uml: OTHER_TIME [!stopRequested && (callbackConfirmed || callbackAsks < maxCallbackAsks)] / { callbackConfirmed = false; } TransitionTo(ConfirmingCallback)
+            if (!this.vars.stopRequested && (this.vars.callbackConfirmed || this.vars.callbackAsks < this.vars.maxCallbackAsks))
             {
                 // Step 1: Exit states until we reach `Closing` state (Least Common Ancestor for transition).
                 ExitUpToStateHandler(StateId.CLOSING);
 
-                // Step 2: Transition action: ``.
+                // Step 2: Transition action: `callbackConfirmed = false;`.
+                this.vars.callbackConfirmed = false;
 
                 // Step 3: Enter/move towards transition target `ConfirmingCallback`.
                 WAITINGFORANSWER_enter();
@@ -1754,10 +1784,10 @@ namespace Machines
             this.stateId = StateId.TRANSFERRING;
 
             // Transferring behavior
-            // uml: enter / { callBack = true; humanCallback = true; cancelTransfer = false; }
+            // uml: enter / { callBack = true; humanCallback = true; cancelTransfer = false; lastAsked = 2; }
             {
-                // Step 1: execute action `callBack = true; humanCallback = true; cancelTransfer = false;`
-                this.vars.callBack = true; this.vars.humanCallback = true; this.vars.cancelTransfer = false;
+                // Step 1: execute action `callBack = true; humanCallback = true; cancelTransfer = false; lastAsked = 2;`
+                this.vars.callBack = true; this.vars.humanCallback = true; this.vars.cancelTransfer = false; this.vars.lastAsked = 2;
             } // end of behavior for Transferring
         }
 
@@ -1799,13 +1829,13 @@ namespace Machines
         private void TRANSFERRING_callee_no()
         {
             // Transferring behavior
-            // uml: (NOT_INTERESTED, CALLEE_NO) / { notInterested = true; callBack = false; humanCallback = false; appointmentTentative = false; } TransitionTo(PoliteClose)
+            // uml: CALLEE_NO / { notInterested = true; callBack = appointmentTentative; humanCallback = false; lastAsked = 0; } TransitionTo(PoliteClose)
             {
                 // Step 1: Exit states until we reach `Closing` state (Least Common Ancestor for transition).
                 ExitUpToStateHandler(StateId.CLOSING);
 
-                // Step 2: Transition action: `notInterested = true; callBack = false; humanCallback = false; appointmentTentative = false;`.
-                this.vars.notInterested = true; this.vars.callBack = false; this.vars.humanCallback = false; this.vars.appointmentTentative = false;
+                // Step 2: Transition action: `notInterested = true; callBack = appointmentTentative; humanCallback = false; lastAsked = 0;`.
+                this.vars.notInterested = true; this.vars.callBack = this.vars.appointmentTentative; this.vars.humanCallback = false; this.vars.lastAsked = 0;
 
                 // Step 3: Enter/move towards transition target `PoliteClose`.
                 GOODBYE_enter();
@@ -1843,7 +1873,7 @@ namespace Machines
             bool consume_event = false;
 
             // Transferring behavior
-            // uml: (NOT_INTERESTED, CALLEE_NO) / { notInterested = true; callBack = false; humanCallback = false; appointmentTentative = false; } TransitionTo(PoliteClose)
+            // uml: NOT_INTERESTED / { notInterested = true; callBack = false; humanCallback = false; appointmentTentative = false; } TransitionTo(PoliteClose)
             {
                 // Step 1: Exit states until we reach `Closing` state (Least Common Ancestor for transition).
                 ExitUpToStateHandler(StateId.CLOSING);
@@ -1928,13 +1958,13 @@ namespace Machines
             bool consume_event = false;
 
             // Transferring behavior
-            // uml: TRANSFER_CONNECTED / { transferred = true; callBack = false; humanCallback = false; cancelTransfer = false; } TransitionTo(Transferred)
+            // uml: TRANSFER_CONNECTED / { transferred = true; callBack = false; humanCallback = false; callbackConfirmed = false; cancelTransfer = false; } TransitionTo(Transferred)
             {
                 // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
                 ExitUpToStateHandler(StateId.ROOT);
 
-                // Step 2: Transition action: `transferred = true; callBack = false; humanCallback = false; cancelTransfer = false;`.
-                this.vars.transferred = true; this.vars.callBack = false; this.vars.humanCallback = false; this.vars.cancelTransfer = false;
+                // Step 2: Transition action: `transferred = true; callBack = false; humanCallback = false; callbackConfirmed = false; cancelTransfer = false;`.
+                this.vars.transferred = true; this.vars.callBack = false; this.vars.humanCallback = false; this.vars.callbackConfirmed = false; this.vars.cancelTransfer = false;
 
                 // Step 3: Enter/move towards transition target `Transferred`.
                 TRANSFERRED_enter();
@@ -2242,10 +2272,10 @@ namespace Machines
             this.stateId = StateId.CONFIRMINGAPPOINTMENT;
 
             // ConfirmingAppointment behavior
-            // uml: enter / { waitMs = 0; callBack = true; confirmAsks += 1; appointmentTentative = true; }
+            // uml: enter / { waitMs = 0; callBack = true; confirmAsks += 1; appointmentTentative = true; lastAsked = 1; }
             {
-                // Step 1: execute action `waitMs = 0; callBack = true; confirmAsks += 1; appointmentTentative = true;`
-                this.vars.waitMs = 0; this.vars.callBack = true; this.vars.confirmAsks += 1; this.vars.appointmentTentative = true;
+                // Step 1: execute action `waitMs = 0; callBack = true; confirmAsks += 1; appointmentTentative = true; lastAsked = 1;`
+                this.vars.waitMs = 0; this.vars.callBack = true; this.vars.confirmAsks += 1; this.vars.appointmentTentative = true; this.vars.lastAsked = 1;
             } // end of behavior for ConfirmingAppointment
         }
 
@@ -2393,10 +2423,10 @@ namespace Machines
             this.stateId = StateId.CONFIRMINGCALLBACK;
 
             // ConfirmingCallback behavior
-            // uml: enter / { waitMs = 0; callBack = true; callbackAsks += 1; }
+            // uml: enter / { waitMs = 0; callBack = true; callbackAsks += 1; lastAsked = 2; }
             {
-                // Step 1: execute action `waitMs = 0; callBack = true; callbackAsks += 1;`
-                this.vars.waitMs = 0; this.vars.callBack = true; this.vars.callbackAsks += 1;
+                // Step 1: execute action `waitMs = 0; callBack = true; callbackAsks += 1; lastAsked = 2;`
+                this.vars.waitMs = 0; this.vars.callBack = true; this.vars.callbackAsks += 1; this.vars.lastAsked = 2;
             } // end of behavior for ConfirmingCallback
         }
 
@@ -2408,13 +2438,13 @@ namespace Machines
         private void CONFIRMINGCALLBACK_callee_no()
         {
             // ConfirmingCallback behavior
-            // uml: CALLEE_NO / { notInterested = true; callBack = false; humanCallback = false; appointmentTentative = false; } TransitionTo(PoliteClose)
+            // uml: CALLEE_NO / { notInterested = true; callBack = appointmentTentative; humanCallback = false; lastAsked = 0; } TransitionTo(PoliteClose)
             {
                 // Step 1: Exit states until we reach `Closing` state (Least Common Ancestor for transition).
                 ExitUpToStateHandler(StateId.CLOSING);
 
-                // Step 2: Transition action: `notInterested = true; callBack = false; humanCallback = false; appointmentTentative = false;`.
-                this.vars.notInterested = true; this.vars.callBack = false; this.vars.humanCallback = false; this.vars.appointmentTentative = false;
+                // Step 2: Transition action: `notInterested = true; callBack = appointmentTentative; humanCallback = false; lastAsked = 0;`.
+                this.vars.notInterested = true; this.vars.callBack = this.vars.appointmentTentative; this.vars.humanCallback = false; this.vars.lastAsked = 0;
 
                 // Step 3: Enter/move towards transition target `PoliteClose`.
                 GOODBYE_enter();

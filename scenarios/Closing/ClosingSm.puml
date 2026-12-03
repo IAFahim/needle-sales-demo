@@ -22,11 +22,11 @@ state Closing {
 
     state WaitingForAnswer {
         state ConfirmingAppointment
-        ConfirmingAppointment : enter / waitMs = 0; callBack = true; confirmAsks += 1; appointmentTentative = true;
+        ConfirmingAppointment : enter / waitMs = 0; callBack = true; confirmAsks += 1; appointmentTentative = true; lastAsked = 1;
         ConfirmingAppointment --> ConfirmingAppointment : PERSON_SPEAKS [confirmAsks < maxConfirmAsks]
 
         state ConfirmingCallback
-        ConfirmingCallback : enter / waitMs = 0; callBack = true; callbackAsks += 1;
+        ConfirmingCallback : enter / waitMs = 0; callBack = true; callbackAsks += 1; lastAsked = 2;
         ConfirmingCallback --> ConfirmingCallback : (OTHER_TIME, PERSON_SPEAKS) [callbackAsks < maxCallbackAsks]
     }
     WaitingForAnswer : SPEECH_DONE / waitMs = 4500;
@@ -43,10 +43,10 @@ state Closing {
     }
     OnHold --> StillConnecting : (PERSON_SPEAKS, QUESTION)
     StillConnecting --> OnHold : SPEECH_DONE
-    Transferring : enter / callBack = true; humanCallback = true; cancelTransfer = false;
+    Transferring : enter / callBack = true; humanCallback = true; cancelTransfer = false; lastAsked = 2;
     Transferring : exit / cancelTransfer = true;
     Transferring : HUMAN_ASKED
-    Transferring --> Transferred : TRANSFER_CONNECTED / transferred = true; callBack = false; humanCallback = false; cancelTransfer = false;
+    Transferring --> Transferred : TRANSFER_CONNECTED / transferred = true; callBack = false; humanCallback = false; callbackConfirmed = false; cancelTransfer = false;
 
     state Goodbye {
         state AgentSpeaking {
@@ -83,7 +83,8 @@ ConfirmingAppointment --> BackToBooking : OTHER_TIME [reschedules < maxReschedul
 ConfirmingAppointment --> ConfirmingCallback : OTHER_TIME / appointmentTentative = false;
 ConfirmingAppointment --> PoliteClose : CALLEE_NO / notInterested = true; callBack = false; appointmentTentative = false;
 ConfirmingCallback --> PoliteClose : CALLEE_YES / callbackConfirmed = true;
-ConfirmingCallback --> PoliteClose : CALLEE_NO / notInterested = true; callBack = false; humanCallback = false; appointmentTentative = false;
+' a no to a callback or to holding turns off that alone: a booked slot stays, unconfirmed, and still gets its confirm call
+ConfirmingCallback --> PoliteClose : CALLEE_NO / notInterested = true; callBack = appointmentTentative; humanCallback = false; lastAsked = 0;
 ConfirmingCallback --> PoliteClose : (OTHER_TIME, PERSON_SPEAKS)
 WaitingForAnswer --> PoliteClose : BYE
 WaitingForAnswer --> PoliteClose : NOT_INTERESTED / notInterested = true; callBack = false; humanCallback = false; appointmentTentative = false;
@@ -92,11 +93,12 @@ Closing --> ConfirmingCallback : QUESTION / humanCallback = true;
 
 ' ---- a person, a stop, a transfer, from anywhere while talking
 Closing --> AcknowledgingStop : STOP
-Closing --> TransferOk : HUMAN_ASKED
+Closing --> TransferOk : HUMAN_ASKED / notInterested = false;
 TransferOk --> Transferring : [transferAvailable]
 TransferOk --> ConfirmingCallback : else / humanCallback = true;
 Transferring --> ConfirmingCallback : (TRANSFER_FAILED, SILENCE_TICK, OTHER_TIME) / humanCallback = true;
-Transferring --> PoliteClose : (NOT_INTERESTED, CALLEE_NO) / notInterested = true; callBack = false; humanCallback = false; appointmentTentative = false;
+Transferring --> PoliteClose : CALLEE_NO / notInterested = true; callBack = appointmentTentative; humanCallback = false; lastAsked = 0;
+Transferring --> PoliteClose : NOT_INTERESTED / notInterested = true; callBack = false; humanCallback = false; appointmentTentative = false;
 Transferring --> PoliteClose : BYE / humanCallback = true;
 Closing --> HangingUp : SILENCE_TICK
 
@@ -106,12 +108,16 @@ FinalGoodbye --> HangingUp : SPEECH_DONE
 Goodbye --> HangingUp : BYE
 Goodbye --> AnsweringLastQuestion : QUESTION [lastQuestions < maxLastQuestions] / lastQuestions += 1;
 Goodbye --> FinalGoodbye : QUESTION
-Goodbye --> PoliteClose : (NOT_INTERESTED, CALLEE_NO) [appointmentConfirmed || callbackConfirmed || appointmentTentative] / appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; notInterested = true; callBack = false; humanCallback = false;
-Goodbye : CALLEE_YES [appointmentTentative && !callbackConfirmed] / appointmentTentative = false; appointmentConfirmed = true; callBack = false;
-Goodbye --> OtherTime : OTHER_TIME [appointmentConfirmed || callbackConfirmed || appointmentTentative]
-Goodbye --> ConfirmingCallback : OTHER_TIME [!stopRequested && callbackAsks < maxCallbackAsks]
-OtherTime --> BackToBooking : [(appointmentConfirmed || appointmentTentative) && reschedules < maxReschedules] / appointmentConfirmed = false; appointmentTentative = false; reschedules += 1;
-OtherTime --> ConfirmingCallback : else / appointmentConfirmed = false; appointmentTentative = false; callbackConfirmed = false;
+' a yes, a no or another time in the goodbye answers what was asked last (lastAsked: 1 the read-back, 2 a callback or a person)
+Goodbye : CALLEE_YES [lastAsked == 1 && appointmentTentative] / appointmentTentative = false; appointmentConfirmed = true; callBack = false;
+Goodbye : CALLEE_YES [lastAsked == 2 && callBack] / callbackConfirmed = true;
+Goodbye --> PoliteClose : CALLEE_NO [lastAsked == 1 && (appointmentConfirmed || appointmentTentative)] / appointmentConfirmed = false; appointmentTentative = false; notInterested = true; callBack = false;
+Goodbye --> PoliteClose : CALLEE_NO [lastAsked == 2 && callBack] / callbackConfirmed = false; humanCallback = false; notInterested = true; callBack = appointmentTentative; lastAsked = 0;
+Goodbye --> PoliteClose : NOT_INTERESTED [appointmentConfirmed || callbackConfirmed || appointmentTentative] / appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; notInterested = true; callBack = false; humanCallback = false;
+Goodbye --> OtherTime : OTHER_TIME [lastAsked == 1 && (appointmentConfirmed || appointmentTentative)]
+Goodbye --> ConfirmingCallback : OTHER_TIME [!stopRequested && (callbackConfirmed || callbackAsks < maxCallbackAsks)] / callbackConfirmed = false;
+OtherTime --> BackToBooking : [reschedules < maxReschedules] / appointmentConfirmed = false; appointmentTentative = false; reschedules += 1;
+OtherTime --> ConfirmingCallback : else / appointmentConfirmed = false; appointmentTentative = false;
 
 ' ---- the end of the line
 HangingUp --> AgentHungUp : (CALL_ENDED, HANGUP, LINE_DROPPED, SILENCE_TICK)
@@ -149,6 +155,8 @@ AutoExpandedVars = """
     public bool transferred;
     public bool hangUpSent;
     public bool cancelTransfer;
+    // what the agent asked last: 0 nothing open, 1 the read-back, 2 a callback time or a person
+    public int lastAsked;
     // the runtime sends SILENCE_TICK after waitMs of quiet in the current state
     public int waitMs;
     // counters and limits
