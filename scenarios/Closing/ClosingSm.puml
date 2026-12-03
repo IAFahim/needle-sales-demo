@@ -1,0 +1,159 @@
+@startuml ClosingSm
+' The last seconds of a call: every way it ends.
+' The stage before sets the "why" flags (stopAsked, appointmentBooked, ...) and callBack, then starts this machine.
+' It only starts while the line is open: a stage whose caller hung up ends on its own.
+' Waits come from three real calls: the longest gap before a person answered was 4.45 s,
+' their "bye" came about 1 s after the agent's goodbye, and the line closed about 1 s later.
+
+[*] --> WhyClosing
+state WhyClosing <<choice>>
+
+state AgentHungUp
+state CallerHungUp
+state LineDropped
+state Transferred
+state BackToBooking
+
+state Closing {
+    state HangingUp
+    HangingUp : enter / waitMs = 1000; hangUpSent = true;
+    HangingUp : STOP / stopRequested = true; callBack = false; appointmentConfirmed = false; callbackConfirmed = false;
+    HangingUp : (HUMAN_ASKED, QUESTION)
+
+    state WaitingForAnswer {
+        state ConfirmingAppointment
+        ConfirmingAppointment : enter / waitMs = 4500; callBack = true; confirmAsks += 1;
+        ConfirmingAppointment --> ConfirmingAppointment : PERSON_SPEAKS [confirmAsks < maxConfirmAsks]
+
+        state ConfirmingCallback
+        ConfirmingCallback : enter / waitMs = 4500; callBack = true; callbackAsks += 1;
+        ConfirmingCallback --> ConfirmingCallback : (OTHER_TIME, PERSON_SPEAKS) [callbackAsks < maxCallbackAsks]
+    }
+    WaitingForAnswer : SILENCE_TICK [stillThereAsks < maxStillThere] / stillThereAsks += 1;
+    WaitingForAnswer : QUESTION [questions < maxQuestions] / questions += 1;
+
+    state Transferring
+    Transferring : enter / waitMs = 20000; callBack = true;
+    Transferring : QUESTION
+    Transferring --> Transferred : TRANSFER_CONNECTED / transferred = true; callBack = false;
+
+    state Goodbye {
+        state AgentSpeaking {
+            state ThankingForBooking
+            state PoliteClose
+            state AcknowledgingStop
+            AcknowledgingStop : enter / stopRequested = true; callBack = false; appointmentConfirmed = false; callbackConfirmed = false;
+            AcknowledgingStop : STOP
+            state AnsweringLastQuestion
+            state FinalGoodbye
+            FinalGoodbye : QUESTION
+        }
+        AgentSpeaking : enter / waitMs = 0;
+        AgentSpeaking : (PERSON_SPEAKS, SILENCE_TICK)
+
+        state WaitingForBye
+        WaitingForBye : enter / waitMs = 2000;
+        WaitingForBye --> HangingUp : (PERSON_SPEAKS, SILENCE_TICK)
+    }
+    Goodbye : HUMAN_ASKED [stopRequested]
+
+    state TransferOk <<choice>>
+    state OtherTime <<choice>>
+
+}
+Closing : NOT_INTERESTED
+Closing : OTHER_TIME
+Closing : enter / maxConfirmAsks = 2; maxReschedules = 1; maxCallbackAsks = 2; maxStillThere = 2; maxQuestions = 2; maxLastQuestions = 1; stopRequested = stopAsked;
+
+' ---- answers while confirming
+ConfirmingAppointment --> ThankingForBooking : CALLEE_YES / appointmentConfirmed = true; callBack = false;
+ConfirmingAppointment --> ThankingForBooking : PERSON_SPEAKS
+ConfirmingAppointment --> BackToBooking : OTHER_TIME [reschedules < maxReschedules] / reschedules += 1;
+ConfirmingAppointment --> ConfirmingCallback : OTHER_TIME
+ConfirmingAppointment --> PoliteClose : CALLEE_NO / notInterested = true; callBack = false;
+ConfirmingCallback --> PoliteClose : CALLEE_YES / callbackConfirmed = true;
+ConfirmingCallback --> PoliteClose : CALLEE_NO / notInterested = true; callBack = false;
+ConfirmingCallback --> PoliteClose : (OTHER_TIME, PERSON_SPEAKS)
+WaitingForAnswer --> PoliteClose : NOT_INTERESTED / notInterested = true; callBack = false;
+ConfirmingCallback --> PoliteClose : QUESTION [questions >= maxQuestions]
+Closing --> ConfirmingCallback : QUESTION / humanCallback = true;
+
+' ---- a person, a stop, a transfer, from anywhere while talking
+Closing --> AcknowledgingStop : STOP
+Closing --> TransferOk : HUMAN_ASKED
+TransferOk --> Transferring : [transferAvailable]
+TransferOk --> ConfirmingCallback : else / humanCallback = true;
+Transferring --> ConfirmingCallback : (TRANSFER_FAILED, SILENCE_TICK) / humanCallback = true;
+Closing --> HangingUp : SILENCE_TICK
+
+' ---- goodbye
+AgentSpeaking --> WaitingForBye : SPEECH_DONE
+FinalGoodbye --> HangingUp : SPEECH_DONE
+Goodbye --> HangingUp : BYE
+Goodbye --> AnsweringLastQuestion : QUESTION [lastQuestions < maxLastQuestions] / lastQuestions += 1;
+Goodbye --> FinalGoodbye : QUESTION
+Goodbye --> PoliteClose : NOT_INTERESTED [appointmentConfirmed || callbackConfirmed] / appointmentConfirmed = false; callbackConfirmed = false; notInterested = true; callBack = false;
+Goodbye --> OtherTime : OTHER_TIME [appointmentConfirmed || callbackConfirmed]
+OtherTime --> BackToBooking : [appointmentConfirmed] / appointmentConfirmed = false; reschedules += 1;
+OtherTime --> ConfirmingCallback : else / callbackConfirmed = false;
+
+' ---- the end of the line
+HangingUp --> AgentHungUp : (CALL_ENDED, HANGUP, LINE_DROPPED, SILENCE_TICK)
+Closing --> CallerHungUp : HANGUP
+Closing --> LineDropped : LINE_DROPPED
+
+' ---- why we are closing: first match wins
+WhyClosing --> AcknowledgingStop : [stopAsked]
+WhyClosing --> HangingUp : [justHangUp]
+WhyClosing --> ConfirmingAppointment : [appointmentBooked]
+WhyClosing --> ConfirmingCallback : [callbackAsked]
+WhyClosing --> TransferOk : [humanAsked]
+WhyClosing --> PoliteClose : [notInterested] / callBack = false;
+WhyClosing --> PoliteClose : else
+
+/'! $CONFIG : toml
+[RenderConfig]
+AutoExpandedVars = """
+    // why we are closing (set by the stage before)
+    public bool stopAsked;
+    public bool justHangUp;
+    public bool appointmentBooked;
+    public bool callbackAsked;
+    public bool humanAsked;
+    public bool notInterested;
+    public bool transferAvailable;
+    // how the call ended (read by the dialer)
+    public bool callBack;
+    public bool appointmentConfirmed;
+    public bool callbackConfirmed;
+    public bool humanCallback;
+    public bool stopRequested;
+    public bool transferred;
+    public bool hangUpSent;
+    // the runtime sends SILENCE_TICK after waitMs of quiet in the current state
+    public int waitMs;
+    // counters and limits
+    public int confirmAsks;
+    public int maxConfirmAsks;
+    public int reschedules;      // carried over from the booking stage
+    public int maxReschedules;
+    public int callbackAsks;
+    public int maxCallbackAsks;
+    public int stillThereAsks;
+    public int maxStillThere;
+    public int questions;
+    public int maxQuestions;
+    public int lastQuestions;
+    public int maxLastQuestions;
+"""
+[RenderConfig.CSharp]
+NameSpace = "Machines"
+[SmRunnerSettings]
+transpilerId = "CSharp"
+[SmRunnerSettings.smDesignDescriber]
+enabled = true
+[SmRunnerSettings.smDesignDescriber.outputSections]
+beforeTransformations = false
+afterTransformations = true
+'/
+@enduml

@@ -2,6 +2,7 @@ using System;
 using Machines;
 using P = Machines.PickupSm.EventId;
 using D = Machines.DisclosuresPlayingSm.EventId;
+using CE = Machines.ClosingSm.EventId;
 static string Run(bool inbound, bool vm, params P[] es){ var m=new PickupSm(); m.vars.inbound=inbound; m.vars.voicemailAllowed=vm; m.Start(); foreach(var e in es) m.DispatchEvent(e); return m.stateId.ToString(); }
 void Check(string name, string got, string want){ Console.WriteLine((got==want?"ok   ":"FAIL ")+name+" -> "+got); }
 Check("1 ordinary", Run(false,false,P.PERSON_SPEAKS), "READYFOROPENING");
@@ -191,3 +192,94 @@ Check("README 7", Run(false,false,P.BUSINESS_GREETING,P.LEAD_FETCHING,P.PICKUP_T
 Check("README 8", Run(false,false,P.BUSINESS_GREETING,P.WRONG_NUMBER,P.GOODBYE_DONE), "DONOTCALLBACK");
 Check("README 9", Run(false,false,P.SCREENER_PROMPT,P.PICKUP_TIMEOUT,P.PERSON_SPEAKS), "READYFOROPENING");
 Check("README 10", Run(false,false,P.NOT_IN_SERVICE), "DONOTCALLBACK");
+// ---------------- Closing
+string Cl(string why, params ClosingSm.EventId[] es){
+    var m=new ClosingSm(); object v=m.vars;
+    foreach(var w in why.Split(',',StringSplitOptions.RemoveEmptyEntries)){ var kv=w.Split('='); var f=typeof(ClosingSm.Vars).GetField(kv[0].Trim()); f.SetValue(v, kv.Length>1? (object)int.Parse(kv[1]) : true); }
+    m.vars=(ClosingSm.Vars)v; m.Start(); foreach(var e in es) m.DispatchEvent(e);
+    var x=m.vars; return $"{m.stateId} cb={x.callBack} appt={x.appointmentConfirmed} cbk={x.callbackConfirmed} stop={x.stopRequested} xfer={x.transferred} human={x.humanCallback}";
+}
+string St(string full)=>full.Split(' ')[0];
+string Has(string full, string part)=> full.Contains(part)? St(full)+" "+part : full;
+// why we are closing
+Check("C.E1 stop asked", Has(Cl("stopAsked"), "stop=True"), "ACKNOWLEDGINGSTOP stop=True");
+Check("C.E2 just hang up", St(Cl("justHangUp")), "HANGINGUP");
+Check("C.E3 booked", Has(Cl("appointmentBooked"), "cb=True"), "CONFIRMINGAPPOINTMENT cb=True");
+Check("C.E4 callback asked", St(Cl("callbackAsked")), "CONFIRMINGCALLBACK");
+Check("C.E5 wants a person, transfer up", St(Cl("humanAsked,transferAvailable")), "TRANSFERRING");
+Check("C.E6 wants a person, nobody free", Has(Cl("humanAsked"), "human=True"), "CONFIRMINGCALLBACK human=True");
+Check("C.E7 not interested", Has(Cl("notInterested,callBack"), "cb=False"), "POLITECLOSE cb=False");
+Check("C.E8 nothing set", St(Cl("")), "POLITECLOSE");
+Check("C.E9 stop beats booked", St(Cl("stopAsked,appointmentBooked")), "ACKNOWLEDGINGSTOP");
+Check("C.E10 stop beats just hang up", St(Cl("stopAsked,justHangUp")), "ACKNOWLEDGINGSTOP");
+Check("C.E11 booked beats callback", St(Cl("appointmentBooked,callbackAsked")), "CONFIRMINGAPPOINTMENT");
+// booked appointment
+Check("C.B1 confirms", Cl("appointmentBooked",CE.CALLEE_YES), "THANKINGFORBOOKING cb=False appt=True cbk=False stop=False xfer=False human=False");
+Check("C.B2 confirms, bye, line closes", Cl("appointmentBooked",CE.CALLEE_YES,CE.SPEECH_DONE,CE.BYE,CE.CALL_ENDED), "AGENTHUNGUP cb=False appt=True cbk=False stop=False xfer=False human=False");
+Check("C.B3 no bye: hang up after the wait", St(Cl("appointmentBooked",CE.CALLEE_YES,CE.SPEECH_DONE,CE.SILENCE_TICK)), "HANGINGUP");
+Check("C.B4 'ok thanks' counts as bye", St(Cl("appointmentBooked",CE.CALLEE_YES,CE.SPEECH_DONE,CE.PERSON_SPEAKS)), "HANGINGUP");
+Check("C.B5 they hang up first", Cl("appointmentBooked",CE.CALLEE_YES,CE.SPEECH_DONE,CE.HANGUP), "CALLERHUNGUP cb=False appt=True cbk=False stop=False xfer=False human=False");
+Check("C.B6 unclear once: asks again", St(Cl("appointmentBooked",CE.PERSON_SPEAKS)), "CONFIRMINGAPPOINTMENT");
+Check("C.B6b unclear twice: tentative, call to confirm", Cl("appointmentBooked",CE.PERSON_SPEAKS,CE.PERSON_SPEAKS), "THANKINGFORBOOKING cb=True appt=False cbk=False stop=False xfer=False human=False");
+Check("C.B7 other time: back to booking", St(Cl("appointmentBooked",CE.OTHER_TIME)), "BACKTOBOOKING");
+Check("C.B7b second other time: offer a callback", St(Cl("appointmentBooked,reschedules=1",CE.OTHER_TIME)), "CONFIRMINGCALLBACK");
+Check("C.B8 says no", Has(Cl("appointmentBooked",CE.CALLEE_NO), "cb=False"), "POLITECLOSE cb=False");
+Check("C.B9 not interested while confirming", Has(Cl("appointmentBooked",CE.NOT_INTERESTED), "cb=False"), "POLITECLOSE cb=False");
+Check("C.B10 stop while confirming", Cl("appointmentBooked",CE.STOP,CE.SPEECH_DONE,CE.BYE,CE.CALL_ENDED), "AGENTHUNGUP cb=False appt=False cbk=False stop=True xfer=False human=False");
+Check("C.B11 stop after confirming cancels", Has(Cl("appointmentBooked",CE.CALLEE_YES,CE.SPEECH_DONE,CE.STOP), "appt=False"), "ACKNOWLEDGINGSTOP appt=False");
+Check("C.B12 quiet twice: still there?", St(Cl("appointmentBooked",CE.SILENCE_TICK,CE.SILENCE_TICK)), "CONFIRMINGAPPOINTMENT");
+Check("C.B12b quiet three times: hang up, call back", Has(Cl("appointmentBooked",CE.SILENCE_TICK,CE.SILENCE_TICK,CE.SILENCE_TICK), "cb=True"), "HANGINGUP cb=True");
+Check("C.B13 two questions answered", St(Cl("appointmentBooked",CE.QUESTION,CE.QUESTION)), "CONFIRMINGAPPOINTMENT");
+Check("C.B13b third question: specialist calls back", Has(Cl("appointmentBooked",CE.QUESTION,CE.QUESTION,CE.QUESTION), "human=True"), "CONFIRMINGCALLBACK human=True");
+Check("C.B14 hang up mid-confirm", Has(Cl("appointmentBooked",CE.HANGUP), "cb=True"), "CALLERHUNGUP cb=True");
+Check("C.B15 line drops mid-confirm", Has(Cl("appointmentBooked",CE.LINE_DROPPED), "cb=True"), "LINEDROPPED cb=True");
+Check("C.B16 line drops in goodbye", Has(Cl("appointmentBooked",CE.CALLEE_YES,CE.LINE_DROPPED), "appt=True"), "LINEDROPPED appt=True");
+Check("C.B17 one last question", St(Cl("appointmentBooked",CE.CALLEE_YES,CE.SPEECH_DONE,CE.QUESTION)), "ANSWERINGLASTQUESTION");
+Check("C.B17b answered, back to waiting", St(Cl("appointmentBooked",CE.CALLEE_YES,CE.SPEECH_DONE,CE.QUESTION,CE.SPEECH_DONE)), "WAITINGFORBYE");
+Check("C.B17c another question: final goodbye", St(Cl("appointmentBooked",CE.CALLEE_YES,CE.SPEECH_DONE,CE.QUESTION,CE.SPEECH_DONE,CE.QUESTION)), "FINALGOODBYE");
+Check("C.B17d question during final goodbye ignored", St(Cl("appointmentBooked",CE.CALLEE_YES,CE.SPEECH_DONE,CE.QUESTION,CE.SPEECH_DONE,CE.QUESTION,CE.QUESTION)), "FINALGOODBYE");
+Check("C.B17e final goodbye then hang up", St(Cl("appointmentBooked",CE.CALLEE_YES,CE.SPEECH_DONE,CE.QUESTION,CE.SPEECH_DONE,CE.QUESTION,CE.SPEECH_DONE)), "HANGINGUP");
+Check("C.B18 bye while agent is still talking", St(Cl("appointmentBooked",CE.CALLEE_YES,CE.BYE)), "HANGINGUP");
+Check("C.B19 changes mind after confirming", Has(Cl("appointmentBooked",CE.CALLEE_YES,CE.SPEECH_DONE,CE.NOT_INTERESTED), "appt=False"), "POLITECLOSE appt=False");
+Check("C.B20 other time after confirming", Has(Cl("appointmentBooked",CE.CALLEE_YES,CE.SPEECH_DONE,CE.OTHER_TIME), "appt=False"), "BACKTOBOOKING appt=False");
+Check("C.B21 talking over the goodbye", St(Cl("appointmentBooked",CE.CALLEE_YES,CE.PERSON_SPEAKS)), "THANKINGFORBOOKING");
+Check("C.B22 no hang-up while agent speaks", St(Cl("appointmentBooked",CE.CALLEE_YES,CE.SILENCE_TICK)), "THANKINGFORBOOKING");
+// callback
+Check("C.K1 callback agreed", Cl("callbackAsked",CE.CALLEE_YES), "POLITECLOSE cb=True appt=False cbk=True stop=False xfer=False human=False");
+Check("C.K2 other time once", St(Cl("callbackAsked",CE.OTHER_TIME)), "CONFIRMINGCALLBACK");
+Check("C.K2b other time twice: close, call back anyway", Cl("callbackAsked",CE.OTHER_TIME,CE.OTHER_TIME), "POLITECLOSE cb=True appt=False cbk=False stop=False xfer=False human=False");
+Check("C.K3 no callback", Has(Cl("callbackAsked",CE.CALLEE_NO), "cb=False"), "POLITECLOSE cb=False");
+Check("C.K4 agreed, then other time", Has(Cl("callbackAsked",CE.CALLEE_YES,CE.SPEECH_DONE,CE.OTHER_TIME), "cbk=False"), "CONFIRMINGCALLBACK cbk=False");
+Check("C.K5 agreed, then not interested", Has(Cl("callbackAsked",CE.CALLEE_YES,CE.NOT_INTERESTED), "cb=False"), "POLITECLOSE cb=False");
+Check("C.K6 too many questions", St(Cl("callbackAsked",CE.QUESTION,CE.QUESTION,CE.QUESTION)), "POLITECLOSE");
+// a person
+Check("C.H1 transfer connects", Cl("humanAsked,transferAvailable",CE.TRANSFER_CONNECTED), "TRANSFERRED cb=False appt=False cbk=False stop=False xfer=True human=False");
+Check("C.H2 transfer fails", Has(Cl("humanAsked,transferAvailable",CE.TRANSFER_FAILED), "human=True"), "CONFIRMINGCALLBACK human=True");
+Check("C.H3 nobody picks up the transfer", St(Cl("humanAsked,transferAvailable",CE.SILENCE_TICK)), "CONFIRMINGCALLBACK");
+Check("C.H4 hangs up on hold", Has(Cl("humanAsked,transferAvailable",CE.HANGUP), "cb=True"), "CALLERHUNGUP cb=True");
+Check("C.H5 stop on hold", St(Cl("humanAsked,transferAvailable",CE.STOP)), "ACKNOWLEDGINGSTOP");
+Check("C.H6 asks for a person while confirming", St(Cl("appointmentBooked,transferAvailable",CE.HUMAN_ASKED)), "TRANSFERRING");
+Check("C.H7 no transfer after a stop", St(Cl("stopAsked,transferAvailable",CE.HUMAN_ASKED)), "ACKNOWLEDGINGSTOP");
+Check("C.H8 asks for a person, nobody free", Has(Cl("appointmentBooked",CE.HUMAN_ASKED), "human=True"), "CONFIRMINGCALLBACK human=True");
+Check("C.H9 question on hold ignored", St(Cl("humanAsked,transferAvailable",CE.QUESTION)), "TRANSFERRING");
+// hanging up
+Check("C.U1 line closes", St(Cl("justHangUp",CE.CALL_ENDED)), "AGENTHUNGUP");
+Check("C.U2 they hang up as we do", St(Cl("justHangUp",CE.HANGUP)), "AGENTHUNGUP");
+Check("C.U3 drop as we hang up", St(Cl("justHangUp",CE.LINE_DROPPED)), "AGENTHUNGUP");
+Check("C.U4 line never confirms: done after 1 s", St(Cl("justHangUp",CE.SILENCE_TICK)), "AGENTHUNGUP");
+Check("C.U5 stop as we hang up is still recorded", Has(Cl("justHangUp,callBack",CE.STOP), "stop=True"), "HANGINGUP stop=True");
+Check("C.U6 ends ignore later events", St(Cl("justHangUp",CE.CALL_ENDED,CE.HANGUP,CE.STOP)), "AGENTHUNGUP");
+Check("C.U7 stop ack, they say bye", St(Cl("stopAsked",CE.BYE,CE.CALL_ENDED)), "AGENTHUNGUP");
+// waits from the real calls
+{ var m=new ClosingSm(); m.vars.appointmentBooked=true; m.Start(); var w1=m.vars.waitMs; m.DispatchEvent(CE.CALLEE_YES); var w2=m.vars.waitMs; m.DispatchEvent(CE.SPEECH_DONE); var w3=m.vars.waitMs; m.DispatchEvent(CE.BYE); var w4=m.vars.waitMs;
+  Check("C.W1 waits: answer, speaking, bye, hang-up", $"{w1} {w2} {w3} {w4}", "4500 0 2000 1000"); }
+{ var m=new ClosingSm(); m.vars.humanAsked=true; m.vars.transferAvailable=true; m.Start(); Check("C.W2 transfer wait", m.vars.waitMs.ToString(), "20000"); }
+// from Pickup into Closing
+string PC(bool vm, params P[] es){ var p=new PickupSm(); p.vars.voicemailAllowed=vm; p.Start(); foreach(var e in es) p.DispatchEvent(e); if(!Stages.ClosingAfterPickup(p, out var c)) return p.stateId+" -> no closing"; return p.stateId+" -> "+c.stateId+" cb="+c.vars.callBack+" stop="+c.vars.stopRequested; }
+Check("C.P1 person answers", PC(false,P.PERSON_SPEAKS), "READYFOROPENING -> no closing");
+Check("C.P2 caller hung up", PC(false,P.HANGUP), "CALLERHUNGUP -> no closing");
+Check("C.P3 message left", PC(true,P.MACHINE_GREETING,P.BEEP,P.MESSAGE_DONE), "LEFTMESSAGE -> HANGINGUP cb=False stop=False");
+Check("C.P4 nobody there", PC(false,P.SILENCE_TICK,P.SILENCE_TICK,P.SILENCE_TICK), "CALLBACKLATER -> HANGINGUP cb=True stop=False");
+Check("C.P5 bot, goodbye said", PC(false,P.BOT_DETECTED,P.GOODBYE_DONE), "DONOTCALLBACK -> HANGINGUP cb=False stop=False");
+Check("C.P6 stop at pickup gets acknowledged", PC(false,P.STOP), "STOPCALLING -> ACKNOWLEDGINGSTOP cb=False stop=True");
+Check("C.P7 dead number", PC(false,P.NOT_IN_SERVICE), "DONOTCALLBACK -> HANGINGUP cb=False stop=False");
