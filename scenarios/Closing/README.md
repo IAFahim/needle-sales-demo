@@ -10,8 +10,7 @@ Or use the [simulator](ClosingSm.sim.html), which pans and zooms.
 
 | Group | What is in it |
 |---|---|
-| `Closing` | everything while the line is open. A hang-up from the person (`HANGUP`) or a dropped line (`LINE_DROPPED`) from anywhere in here ends the call |
-| `Talking` | the agent and the person are still talking. "Stop calling me" (`STOP`) or "can I talk to a real person?" (`HUMAN_ASKED`) works from anywhere in here |
+| `Closing` | everything while the line is open. A hang-up from the person (`HANGUP`), a dropped line (`LINE_DROPPED`) or the phone system ending the call (`CALL_ENDED`) from anywhere in here ends the call. "Stop calling me" (`STOP`), "can I talk to a real person?" (`HUMAN_ASKED`) and "not interested" (`NOT_INTERESTED`) work from anywhere in here too, except while hanging up, where only the stop and the not-interested are recorded |
 | `WaitingForAnswer` | the agent asked a yes-or-no question and waits. "Are you still there?" up to twice, two side questions answered |
 | `Goodbye` | the agent is saying goodbye (`AgentSpeaking`) or waiting for their "bye" (`WaitingForBye`) |
 | `HangingUp` | the agent has ended the call and waits for the line to close |
@@ -46,9 +45,9 @@ The stage before also sets `callBack` to what it already decided. This machine c
 
 | State | What the agent does | Waits |
 |---|---|---|
-| `ConfirmingAppointment` | reads back the appointment and asks "Does that work?". If the answer is unclear, asks once more, then keeps the appointment as unconfirmed and calls back to confirm | 4.5 s |
+| `ConfirmingAppointment` | reads back the appointment and asks "Does that work?". If the answer is unclear, asks once more, then keeps the appointment as unconfirmed (`appointmentTentative`) and calls back to confirm. A yes during the goodbye still confirms it | 4.5 s |
 | `ConfirmingCallback` | "I'll call you back Tuesday afternoon. Does that work?" Takes one other time, then closes and calls back anyway | 4.5 s |
-| `Transferring` | "One moment, I'll connect you." If nobody picks up in 20 seconds, or the transfer fails, offers a specialist callback | 20 s |
+| `Transferring` | "One moment, I'll connect you." If nobody picks up in 20 seconds, the transfer fails, or they say "another time", offers a specialist callback. "Not interested" or "no" on hold closes with no callback; "bye" on hold closes with a specialist callback. Leaving this state sets `cancelTransfer`, so the runtime pulls the transfer back. If a human picks up anyway, the call still goes to them, unless the person said stop | 20 s |
 | `ThankingForBooking` | "Great, see you Tuesday at 5. Have a wonderful day." | while speaking |
 | `PoliteClose` | "Thanks for your time. Have a good day." | while speaking |
 | `AcknowledgingStop` | confirms the number is off the list and says goodbye | while speaking |
@@ -96,12 +95,14 @@ Three real calls in the `v0.0.1` release (timed from the two audio channels, no 
 | `transferAvailable` | the stage before | a human can take a transfer now |
 | `reschedules` | the booking stage | times the person already moved the appointment. One move goes back to booking; a second turns into a callback |
 | `callBack` | both | call this number again. Off after a stop, a confirmed appointment, a "no", "not interested" or a transfer |
-| `appointmentConfirmed` | this machine | they said yes to the read-back |
-| `callbackConfirmed` | this machine | they said yes to the callback time |
+| `appointmentConfirmed` | this machine | they said yes to the read-back. A "no" or "not interested" later in the goodbye cancels it |
+| `appointmentTentative` | this machine | the read-back answer was unclear twice. The appointment stays, unconfirmed, and `callBack` stays on |
+| `callbackConfirmed` | this machine | they said yes to the callback time. A "no" or "not interested" later cancels it |
 | `humanCallback` | this machine | a specialist should make that callback |
 | `stopRequested` | this machine | never call again. Cancels any appointment or callback |
 | `transferred` | this machine | a human took the call |
 | `hangUpSent` | this machine | the agent ended the call |
+| `cancelTransfer` | this machine | the agent left the hold, so the runtime must pull back the transfer |
 | `waitMs` | this machine | how long the runtime waits before `SILENCE_TICK` |
 
 ## Click-throughs
@@ -112,6 +113,11 @@ Three real calls in the `v0.0.1` release (timed from the two audio channels, no 
 4. One last question: `appointmentBooked`, `CALLEE_YES`, `SPEECH_DONE`, `QUESTION`, `SPEECH_DONE`, `QUESTION`, `SPEECH_DONE`. One answer, then a final goodbye, then `HangingUp`.
 5. Wants a person, nobody free: `humanAsked, transferAvailable`, `TRANSFER_FAILED`. Offers a specialist callback.
 6. Silence: `appointmentBooked`, `SILENCE_TICK` three times. Two "Are you still there?", then hangs up with `callBack` on.
+7. Changes their mind: `appointmentBooked`, `CALLEE_YES`, then `CALLEE_NO` during the thank-you. The appointment is cancelled, no callback.
+
+## Trying to break it
+
+A breaker looked for real calls where this machine does the wrong thing, a judge ruled on each, and real holes were fixed and given a check. [rounds.md](rounds.md) has every attack and ruling.
 
 ## From Pickup into Closing
 

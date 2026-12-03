@@ -48,22 +48,24 @@ namespace Machines
             WAITINGFORBYE = 12,
             HANGINGUP = 13,
             TRANSFERRING = 14,
-            WAITINGFORANSWER = 15,
-            CONFIRMINGAPPOINTMENT = 16,
-            CONFIRMINGCALLBACK = 17,
-            LINEDROPPED = 18,
-            TRANSFERRED = 19,
+            ONHOLD = 15,
+            STILLCONNECTING = 16,
+            WAITINGFORANSWER = 17,
+            CONFIRMINGAPPOINTMENT = 18,
+            CONFIRMINGCALLBACK = 19,
+            LINEDROPPED = 20,
+            TRANSFERRED = 21,
         }
 
-        public const int StateIdCount = 20;
+        public const int StateIdCount = 22;
 
         // Subtree meta data generation can be disabled in settings.
         // Details: https://github.com/StateSmith/StateSmith/issues/538
-        public const int ROOT_SubtreeEndId = 19;  // State 'ClosingSm' subtree extends from itself (id: 0) to state 'Transferred' (id: 19)
+        public const int ROOT_SubtreeEndId = 21;  // State 'ClosingSm' subtree extends from itself (id: 0) to state 'Transferred' (id: 21)
         public const int AGENTHUNGUP_SubtreeEndId = 1;  // State 'AgentHungUp' subtree extends from itself (id: 1) to state 'AgentHungUp' (id: 1)
         public const int BACKTOBOOKING_SubtreeEndId = 2;  // State 'BackToBooking' subtree extends from itself (id: 2) to state 'BackToBooking' (id: 2)
         public const int CALLERHUNGUP_SubtreeEndId = 3;  // State 'CallerHungUp' subtree extends from itself (id: 3) to state 'CallerHungUp' (id: 3)
-        public const int CLOSING_SubtreeEndId = 17;  // State 'Closing' subtree extends from itself (id: 4) to state 'ConfirmingCallback' (id: 17)
+        public const int CLOSING_SubtreeEndId = 19;  // State 'Closing' subtree extends from itself (id: 4) to state 'ConfirmingCallback' (id: 19)
         public const int GOODBYE_SubtreeEndId = 12;  // State 'Goodbye' subtree extends from itself (id: 5) to state 'WaitingForBye' (id: 12)
         public const int AGENTSPEAKING_SubtreeEndId = 11;  // State 'AgentSpeaking' subtree extends from itself (id: 6) to state 'ThankingForBooking' (id: 11)
         public const int ACKNOWLEDGINGSTOP_SubtreeEndId = 7;  // State 'AcknowledgingStop' subtree extends from itself (id: 7) to state 'AcknowledgingStop' (id: 7)
@@ -73,12 +75,14 @@ namespace Machines
         public const int THANKINGFORBOOKING_SubtreeEndId = 11;  // State 'ThankingForBooking' subtree extends from itself (id: 11) to state 'ThankingForBooking' (id: 11)
         public const int WAITINGFORBYE_SubtreeEndId = 12;  // State 'WaitingForBye' subtree extends from itself (id: 12) to state 'WaitingForBye' (id: 12)
         public const int HANGINGUP_SubtreeEndId = 13;  // State 'HangingUp' subtree extends from itself (id: 13) to state 'HangingUp' (id: 13)
-        public const int TRANSFERRING_SubtreeEndId = 14;  // State 'Transferring' subtree extends from itself (id: 14) to state 'Transferring' (id: 14)
-        public const int WAITINGFORANSWER_SubtreeEndId = 17;  // State 'WaitingForAnswer' subtree extends from itself (id: 15) to state 'ConfirmingCallback' (id: 17)
-        public const int CONFIRMINGAPPOINTMENT_SubtreeEndId = 16;  // State 'ConfirmingAppointment' subtree extends from itself (id: 16) to state 'ConfirmingAppointment' (id: 16)
-        public const int CONFIRMINGCALLBACK_SubtreeEndId = 17;  // State 'ConfirmingCallback' subtree extends from itself (id: 17) to state 'ConfirmingCallback' (id: 17)
-        public const int LINEDROPPED_SubtreeEndId = 18;  // State 'LineDropped' subtree extends from itself (id: 18) to state 'LineDropped' (id: 18)
-        public const int TRANSFERRED_SubtreeEndId = 19;  // State 'Transferred' subtree extends from itself (id: 19) to state 'Transferred' (id: 19)
+        public const int TRANSFERRING_SubtreeEndId = 16;  // State 'Transferring' subtree extends from itself (id: 14) to state 'StillConnecting' (id: 16)
+        public const int ONHOLD_SubtreeEndId = 15;  // State 'OnHold' subtree extends from itself (id: 15) to state 'OnHold' (id: 15)
+        public const int STILLCONNECTING_SubtreeEndId = 16;  // State 'StillConnecting' subtree extends from itself (id: 16) to state 'StillConnecting' (id: 16)
+        public const int WAITINGFORANSWER_SubtreeEndId = 19;  // State 'WaitingForAnswer' subtree extends from itself (id: 17) to state 'ConfirmingCallback' (id: 19)
+        public const int CONFIRMINGAPPOINTMENT_SubtreeEndId = 18;  // State 'ConfirmingAppointment' subtree extends from itself (id: 18) to state 'ConfirmingAppointment' (id: 18)
+        public const int CONFIRMINGCALLBACK_SubtreeEndId = 19;  // State 'ConfirmingCallback' subtree extends from itself (id: 19) to state 'ConfirmingCallback' (id: 19)
+        public const int LINEDROPPED_SubtreeEndId = 20;  // State 'LineDropped' subtree extends from itself (id: 20) to state 'LineDropped' (id: 20)
+        public const int TRANSFERRED_SubtreeEndId = 21;  // State 'Transferred' subtree extends from itself (id: 21) to state 'Transferred' (id: 21)
 
         // Used internally by state machine. Feel free to inspect, but don't modify.
         public StateId stateId;
@@ -97,11 +101,13 @@ namespace Machines
             // how the call ended (read by the dialer)
             public bool callBack;
             public bool appointmentConfirmed;
+            public bool appointmentTentative;
             public bool callbackConfirmed;
             public bool humanCallback;
             public bool stopRequested;
             public bool transferred;
             public bool hangUpSent;
+            public bool cancelTransfer;
             // the runtime sends SILENCE_TICK after waitMs of quiet in the current state
             public int waitMs;
             // counters and limits
@@ -198,12 +204,13 @@ namespace Machines
                     } // end of behavior for ROOT.<ChoicePoint>(WhyClosing)
 
                     // ROOT.<ChoicePoint>(WhyClosing) behavior
-                    // uml: [callbackAsked] TransitionTo(ConfirmingCallback)
+                    // uml: [callbackAsked] / { humanCallback = humanAsked; } TransitionTo(ConfirmingCallback)
                     if (this.vars.callbackAsked)
                     {
                         // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition). Already at LCA, no exiting required.
 
-                        // Step 2: Transition action: ``.
+                        // Step 2: Transition action: `humanCallback = humanAsked;`.
+                        this.vars.humanCallback = this.vars.humanAsked;
 
                         // Step 3: Enter/move towards transition target `ConfirmingCallback`.
                         CLOSING_enter();
@@ -308,6 +315,8 @@ namespace Machines
                         case EventId.SILENCE_TICK: CLOSING_silence_tick(); break;
                         case EventId.HANGUP: CLOSING_hangup(); break;
                         case EventId.LINE_DROPPED: CLOSING_line_dropped(); break;
+                        case EventId.CALL_ENDED: CLOSING_call_ended(); break;
+                        case EventId.TRANSFER_CONNECTED: CLOSING_transfer_connected(); break;
                     }
                     break;
 
@@ -316,14 +325,18 @@ namespace Machines
                     switch (eventId)
                     {
                         case EventId.HUMAN_ASKED: GOODBYE_human_asked(); break;
+                        case EventId.CALLEE_YES: GOODBYE_callee_yes(); break;
                         case EventId.BYE: GOODBYE_bye(); break;
                         case EventId.QUESTION: GOODBYE_question(); break;
                         case EventId.NOT_INTERESTED: GOODBYE_not_interested(); break;
+                        case EventId.CALLEE_NO: GOODBYE_callee_no(); break;
                         case EventId.OTHER_TIME: GOODBYE_other_time(); break;
                         case EventId.STOP: CLOSING_stop(); break; // First ancestor handler for this event
                         case EventId.SILENCE_TICK: CLOSING_silence_tick(); break; // First ancestor handler for this event
                         case EventId.HANGUP: CLOSING_hangup(); break; // First ancestor handler for this event
                         case EventId.LINE_DROPPED: CLOSING_line_dropped(); break; // First ancestor handler for this event
+                        case EventId.CALL_ENDED: CLOSING_call_ended(); break; // First ancestor handler for this event
+                        case EventId.TRANSFER_CONNECTED: CLOSING_transfer_connected(); break; // First ancestor handler for this event
                     }
                     break;
 
@@ -341,7 +354,11 @@ namespace Machines
                         case EventId.HUMAN_ASKED: GOODBYE_human_asked(); break; // First ancestor handler for this event
                         case EventId.HANGUP: CLOSING_hangup(); break; // First ancestor handler for this event
                         case EventId.LINE_DROPPED: CLOSING_line_dropped(); break; // First ancestor handler for this event
+                        case EventId.CALL_ENDED: CLOSING_call_ended(); break; // First ancestor handler for this event
+                        case EventId.TRANSFER_CONNECTED: CLOSING_transfer_connected(); break; // First ancestor handler for this event
                         case EventId.BYE: GOODBYE_bye(); break; // First ancestor handler for this event
+                        case EventId.CALLEE_YES: GOODBYE_callee_yes(); break; // First ancestor handler for this event
+                        case EventId.CALLEE_NO: GOODBYE_callee_no(); break; // First ancestor handler for this event
                     }
                     break;
 
@@ -357,9 +374,13 @@ namespace Machines
                         case EventId.SILENCE_TICK: AGENTSPEAKING_silence_tick(); break; // First ancestor handler for this event
                         case EventId.HANGUP: CLOSING_hangup(); break; // First ancestor handler for this event
                         case EventId.LINE_DROPPED: CLOSING_line_dropped(); break; // First ancestor handler for this event
-                        case EventId.PERSON_SPEAKS: AGENTSPEAKING_person_speaks(); break; // First ancestor handler for this event
-                        case EventId.BYE: GOODBYE_bye(); break; // First ancestor handler for this event
+                        case EventId.CALL_ENDED: CLOSING_call_ended(); break; // First ancestor handler for this event
+                        case EventId.TRANSFER_CONNECTED: CLOSING_transfer_connected(); break; // First ancestor handler for this event
                         case EventId.SPEECH_DONE: AGENTSPEAKING_speech_done(); break; // First ancestor handler for this event
+                        case EventId.BYE: GOODBYE_bye(); break; // First ancestor handler for this event
+                        case EventId.PERSON_SPEAKS: AGENTSPEAKING_person_speaks(); break; // First ancestor handler for this event
+                        case EventId.CALLEE_YES: GOODBYE_callee_yes(); break; // First ancestor handler for this event
+                        case EventId.CALLEE_NO: GOODBYE_callee_no(); break; // First ancestor handler for this event
                     }
                     break;
 
@@ -375,9 +396,13 @@ namespace Machines
                         case EventId.SILENCE_TICK: AGENTSPEAKING_silence_tick(); break; // First ancestor handler for this event
                         case EventId.HANGUP: CLOSING_hangup(); break; // First ancestor handler for this event
                         case EventId.LINE_DROPPED: CLOSING_line_dropped(); break; // First ancestor handler for this event
-                        case EventId.PERSON_SPEAKS: AGENTSPEAKING_person_speaks(); break; // First ancestor handler for this event
-                        case EventId.BYE: GOODBYE_bye(); break; // First ancestor handler for this event
+                        case EventId.CALL_ENDED: CLOSING_call_ended(); break; // First ancestor handler for this event
+                        case EventId.TRANSFER_CONNECTED: CLOSING_transfer_connected(); break; // First ancestor handler for this event
                         case EventId.SPEECH_DONE: AGENTSPEAKING_speech_done(); break; // First ancestor handler for this event
+                        case EventId.BYE: GOODBYE_bye(); break; // First ancestor handler for this event
+                        case EventId.PERSON_SPEAKS: AGENTSPEAKING_person_speaks(); break; // First ancestor handler for this event
+                        case EventId.CALLEE_YES: GOODBYE_callee_yes(); break; // First ancestor handler for this event
+                        case EventId.CALLEE_NO: GOODBYE_callee_no(); break; // First ancestor handler for this event
                     }
                     break;
 
@@ -394,8 +419,12 @@ namespace Machines
                         case EventId.SILENCE_TICK: AGENTSPEAKING_silence_tick(); break; // First ancestor handler for this event
                         case EventId.HANGUP: CLOSING_hangup(); break; // First ancestor handler for this event
                         case EventId.LINE_DROPPED: CLOSING_line_dropped(); break; // First ancestor handler for this event
-                        case EventId.PERSON_SPEAKS: AGENTSPEAKING_person_speaks(); break; // First ancestor handler for this event
+                        case EventId.CALL_ENDED: CLOSING_call_ended(); break; // First ancestor handler for this event
+                        case EventId.TRANSFER_CONNECTED: CLOSING_transfer_connected(); break; // First ancestor handler for this event
                         case EventId.BYE: GOODBYE_bye(); break; // First ancestor handler for this event
+                        case EventId.PERSON_SPEAKS: AGENTSPEAKING_person_speaks(); break; // First ancestor handler for this event
+                        case EventId.CALLEE_YES: GOODBYE_callee_yes(); break; // First ancestor handler for this event
+                        case EventId.CALLEE_NO: GOODBYE_callee_no(); break; // First ancestor handler for this event
                     }
                     break;
 
@@ -411,9 +440,13 @@ namespace Machines
                         case EventId.SILENCE_TICK: AGENTSPEAKING_silence_tick(); break; // First ancestor handler for this event
                         case EventId.HANGUP: CLOSING_hangup(); break; // First ancestor handler for this event
                         case EventId.LINE_DROPPED: CLOSING_line_dropped(); break; // First ancestor handler for this event
-                        case EventId.PERSON_SPEAKS: AGENTSPEAKING_person_speaks(); break; // First ancestor handler for this event
-                        case EventId.BYE: GOODBYE_bye(); break; // First ancestor handler for this event
+                        case EventId.CALL_ENDED: CLOSING_call_ended(); break; // First ancestor handler for this event
+                        case EventId.TRANSFER_CONNECTED: CLOSING_transfer_connected(); break; // First ancestor handler for this event
                         case EventId.SPEECH_DONE: AGENTSPEAKING_speech_done(); break; // First ancestor handler for this event
+                        case EventId.BYE: GOODBYE_bye(); break; // First ancestor handler for this event
+                        case EventId.PERSON_SPEAKS: AGENTSPEAKING_person_speaks(); break; // First ancestor handler for this event
+                        case EventId.CALLEE_YES: GOODBYE_callee_yes(); break; // First ancestor handler for this event
+                        case EventId.CALLEE_NO: GOODBYE_callee_no(); break; // First ancestor handler for this event
                     }
                     break;
 
@@ -429,9 +462,13 @@ namespace Machines
                         case EventId.SILENCE_TICK: AGENTSPEAKING_silence_tick(); break; // First ancestor handler for this event
                         case EventId.HANGUP: CLOSING_hangup(); break; // First ancestor handler for this event
                         case EventId.LINE_DROPPED: CLOSING_line_dropped(); break; // First ancestor handler for this event
-                        case EventId.PERSON_SPEAKS: AGENTSPEAKING_person_speaks(); break; // First ancestor handler for this event
-                        case EventId.BYE: GOODBYE_bye(); break; // First ancestor handler for this event
+                        case EventId.CALL_ENDED: CLOSING_call_ended(); break; // First ancestor handler for this event
+                        case EventId.TRANSFER_CONNECTED: CLOSING_transfer_connected(); break; // First ancestor handler for this event
                         case EventId.SPEECH_DONE: AGENTSPEAKING_speech_done(); break; // First ancestor handler for this event
+                        case EventId.BYE: GOODBYE_bye(); break; // First ancestor handler for this event
+                        case EventId.PERSON_SPEAKS: AGENTSPEAKING_person_speaks(); break; // First ancestor handler for this event
+                        case EventId.CALLEE_YES: GOODBYE_callee_yes(); break; // First ancestor handler for this event
+                        case EventId.CALLEE_NO: GOODBYE_callee_no(); break; // First ancestor handler for this event
                     }
                     break;
 
@@ -448,7 +485,11 @@ namespace Machines
                         case EventId.HUMAN_ASKED: GOODBYE_human_asked(); break; // First ancestor handler for this event
                         case EventId.HANGUP: CLOSING_hangup(); break; // First ancestor handler for this event
                         case EventId.LINE_DROPPED: CLOSING_line_dropped(); break; // First ancestor handler for this event
+                        case EventId.CALL_ENDED: CLOSING_call_ended(); break; // First ancestor handler for this event
+                        case EventId.TRANSFER_CONNECTED: CLOSING_transfer_connected(); break; // First ancestor handler for this event
                         case EventId.BYE: GOODBYE_bye(); break; // First ancestor handler for this event
+                        case EventId.CALLEE_YES: GOODBYE_callee_yes(); break; // First ancestor handler for this event
+                        case EventId.CALLEE_NO: GOODBYE_callee_no(); break; // First ancestor handler for this event
                     }
                     break;
 
@@ -459,6 +500,7 @@ namespace Machines
                         case EventId.STOP: HANGINGUP_stop(); break;
                         case EventId.HUMAN_ASKED: HANGINGUP_human_asked(); break;
                         case EventId.QUESTION: HANGINGUP_question(); break;
+                        case EventId.TRANSFER_CONNECTED: HANGINGUP_transfer_connected(); break;
                         case EventId.CALL_ENDED: HANGINGUP_call_ended(); break;
                         case EventId.HANGUP: HANGINGUP_hangup(); break;
                         case EventId.LINE_DROPPED: HANGINGUP_line_dropped(); break;
@@ -472,16 +514,62 @@ namespace Machines
                 case StateId.TRANSFERRING:
                     switch (eventId)
                     {
-                        case EventId.QUESTION: TRANSFERRING_question(); break;
+                        case EventId.HUMAN_ASKED: TRANSFERRING_human_asked(); break;
                         case EventId.TRANSFER_CONNECTED: TRANSFERRING_transfer_connected(); break;
                         case EventId.TRANSFER_FAILED: TRANSFERRING_transfer_failed(); break;
                         case EventId.SILENCE_TICK: TRANSFERRING_silence_tick(); break;
-                        case EventId.NOT_INTERESTED: CLOSING_not_interested(); break; // First ancestor handler for this event
-                        case EventId.OTHER_TIME: CLOSING_other_time(); break; // First ancestor handler for this event
+                        case EventId.OTHER_TIME: TRANSFERRING_other_time(); break;
+                        case EventId.NOT_INTERESTED: TRANSFERRING_not_interested(); break;
+                        case EventId.CALLEE_NO: TRANSFERRING_callee_no(); break;
+                        case EventId.BYE: TRANSFERRING_bye(); break;
+                        case EventId.QUESTION: CLOSING_question(); break; // First ancestor handler for this event
                         case EventId.STOP: CLOSING_stop(); break; // First ancestor handler for this event
-                        case EventId.HUMAN_ASKED: CLOSING_human_asked(); break; // First ancestor handler for this event
                         case EventId.HANGUP: CLOSING_hangup(); break; // First ancestor handler for this event
                         case EventId.LINE_DROPPED: CLOSING_line_dropped(); break; // First ancestor handler for this event
+                        case EventId.CALL_ENDED: CLOSING_call_ended(); break; // First ancestor handler for this event
+                    }
+                    break;
+
+                // STATE: OnHold
+                case StateId.ONHOLD:
+                    switch (eventId)
+                    {
+                        case EventId.PERSON_SPEAKS: ONHOLD_person_speaks(); break;
+                        case EventId.QUESTION: ONHOLD_question(); break;
+                        case EventId.NOT_INTERESTED: TRANSFERRING_not_interested(); break; // First ancestor handler for this event
+                        case EventId.OTHER_TIME: TRANSFERRING_other_time(); break; // First ancestor handler for this event
+                        case EventId.STOP: CLOSING_stop(); break; // First ancestor handler for this event
+                        case EventId.HUMAN_ASKED: TRANSFERRING_human_asked(); break; // First ancestor handler for this event
+                        case EventId.SILENCE_TICK: TRANSFERRING_silence_tick(); break; // First ancestor handler for this event
+                        case EventId.HANGUP: CLOSING_hangup(); break; // First ancestor handler for this event
+                        case EventId.LINE_DROPPED: CLOSING_line_dropped(); break; // First ancestor handler for this event
+                        case EventId.CALL_ENDED: CLOSING_call_ended(); break; // First ancestor handler for this event
+                        case EventId.TRANSFER_CONNECTED: TRANSFERRING_transfer_connected(); break; // First ancestor handler for this event
+                        case EventId.BYE: TRANSFERRING_bye(); break; // First ancestor handler for this event
+                        case EventId.CALLEE_NO: TRANSFERRING_callee_no(); break; // First ancestor handler for this event
+                        case EventId.TRANSFER_FAILED: TRANSFERRING_transfer_failed(); break; // First ancestor handler for this event
+                    }
+                    break;
+
+                // STATE: StillConnecting
+                case StateId.STILLCONNECTING:
+                    switch (eventId)
+                    {
+                        case EventId.PERSON_SPEAKS: STILLCONNECTING_person_speaks(); break;
+                        case EventId.QUESTION: STILLCONNECTING_question(); break;
+                        case EventId.SPEECH_DONE: STILLCONNECTING_speech_done(); break;
+                        case EventId.NOT_INTERESTED: TRANSFERRING_not_interested(); break; // First ancestor handler for this event
+                        case EventId.OTHER_TIME: TRANSFERRING_other_time(); break; // First ancestor handler for this event
+                        case EventId.STOP: CLOSING_stop(); break; // First ancestor handler for this event
+                        case EventId.HUMAN_ASKED: TRANSFERRING_human_asked(); break; // First ancestor handler for this event
+                        case EventId.SILENCE_TICK: TRANSFERRING_silence_tick(); break; // First ancestor handler for this event
+                        case EventId.HANGUP: CLOSING_hangup(); break; // First ancestor handler for this event
+                        case EventId.LINE_DROPPED: CLOSING_line_dropped(); break; // First ancestor handler for this event
+                        case EventId.CALL_ENDED: CLOSING_call_ended(); break; // First ancestor handler for this event
+                        case EventId.TRANSFER_CONNECTED: TRANSFERRING_transfer_connected(); break; // First ancestor handler for this event
+                        case EventId.BYE: TRANSFERRING_bye(); break; // First ancestor handler for this event
+                        case EventId.CALLEE_NO: TRANSFERRING_callee_no(); break; // First ancestor handler for this event
+                        case EventId.TRANSFER_FAILED: TRANSFERRING_transfer_failed(); break; // First ancestor handler for this event
                     }
                     break;
 
@@ -489,14 +577,18 @@ namespace Machines
                 case StateId.WAITINGFORANSWER:
                     switch (eventId)
                     {
+                        case EventId.SPEECH_DONE: WAITINGFORANSWER_speech_done(); break;
                         case EventId.SILENCE_TICK: WAITINGFORANSWER_silence_tick(); break;
                         case EventId.QUESTION: WAITINGFORANSWER_question(); break;
+                        case EventId.BYE: WAITINGFORANSWER_bye(); break;
                         case EventId.NOT_INTERESTED: WAITINGFORANSWER_not_interested(); break;
                         case EventId.OTHER_TIME: CLOSING_other_time(); break; // First ancestor handler for this event
                         case EventId.STOP: CLOSING_stop(); break; // First ancestor handler for this event
                         case EventId.HUMAN_ASKED: CLOSING_human_asked(); break; // First ancestor handler for this event
                         case EventId.HANGUP: CLOSING_hangup(); break; // First ancestor handler for this event
                         case EventId.LINE_DROPPED: CLOSING_line_dropped(); break; // First ancestor handler for this event
+                        case EventId.CALL_ENDED: CLOSING_call_ended(); break; // First ancestor handler for this event
+                        case EventId.TRANSFER_CONNECTED: CLOSING_transfer_connected(); break; // First ancestor handler for this event
                     }
                     break;
 
@@ -515,6 +607,10 @@ namespace Machines
                         case EventId.SILENCE_TICK: WAITINGFORANSWER_silence_tick(); break; // First ancestor handler for this event
                         case EventId.HANGUP: CLOSING_hangup(); break; // First ancestor handler for this event
                         case EventId.LINE_DROPPED: CLOSING_line_dropped(); break; // First ancestor handler for this event
+                        case EventId.CALL_ENDED: CLOSING_call_ended(); break; // First ancestor handler for this event
+                        case EventId.TRANSFER_CONNECTED: CLOSING_transfer_connected(); break; // First ancestor handler for this event
+                        case EventId.SPEECH_DONE: WAITINGFORANSWER_speech_done(); break; // First ancestor handler for this event
+                        case EventId.BYE: WAITINGFORANSWER_bye(); break; // First ancestor handler for this event
                     }
                     break;
 
@@ -533,6 +629,10 @@ namespace Machines
                         case EventId.SILENCE_TICK: WAITINGFORANSWER_silence_tick(); break; // First ancestor handler for this event
                         case EventId.HANGUP: CLOSING_hangup(); break; // First ancestor handler for this event
                         case EventId.LINE_DROPPED: CLOSING_line_dropped(); break; // First ancestor handler for this event
+                        case EventId.CALL_ENDED: CLOSING_call_ended(); break; // First ancestor handler for this event
+                        case EventId.TRANSFER_CONNECTED: CLOSING_transfer_connected(); break; // First ancestor handler for this event
+                        case EventId.SPEECH_DONE: WAITINGFORANSWER_speech_done(); break; // First ancestor handler for this event
+                        case EventId.BYE: WAITINGFORANSWER_bye(); break; // First ancestor handler for this event
                     }
                     break;
 
@@ -584,6 +684,10 @@ namespace Machines
                     case StateId.HANGINGUP: HANGINGUP_exit(); break;
 
                     case StateId.TRANSFERRING: TRANSFERRING_exit(); break;
+
+                    case StateId.ONHOLD: ONHOLD_exit(); break;
+
+                    case StateId.STILLCONNECTING: STILLCONNECTING_exit(); break;
 
                     case StateId.WAITINGFORANSWER: WAITINGFORANSWER_exit(); break;
 
@@ -677,6 +781,26 @@ namespace Machines
             this.stateId = StateId.ROOT;
         }
 
+        private void CLOSING_call_ended()
+        {
+            // Closing behavior
+            // uml: (LINE_DROPPED, CALL_ENDED) TransitionTo(LineDropped)
+            {
+                // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.ROOT);
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `LineDropped`.
+                LINEDROPPED_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Closing
+
+            // No ancestor handles this event.
+        }
+
         private void CLOSING_hangup()
         {
             // Closing behavior
@@ -721,7 +845,7 @@ namespace Machines
         private void CLOSING_line_dropped()
         {
             // Closing behavior
-            // uml: LINE_DROPPED TransitionTo(LineDropped)
+            // uml: (LINE_DROPPED, CALL_ENDED) TransitionTo(LineDropped)
             {
                 // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
                 ExitUpToStateHandler(StateId.ROOT);
@@ -741,9 +865,10 @@ namespace Machines
         private void CLOSING_not_interested()
         {
             // Closing behavior
-            // uml: NOT_INTERESTED
+            // uml: NOT_INTERESTED / { notInterested = true; callBack = false; appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; humanCallback = false; }
             {
-                // Step 1: execute action ``
+                // Step 1: execute action `notInterested = true; callBack = false; appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; humanCallback = false;`
+                this.vars.notInterested = true; this.vars.callBack = false; this.vars.appointmentConfirmed = false; this.vars.callbackConfirmed = false; this.vars.appointmentTentative = false; this.vars.humanCallback = false;
             } // end of behavior for Closing
 
             // No ancestor handles this event.
@@ -824,6 +949,28 @@ namespace Machines
             // No ancestor handles this event.
         }
 
+        private void CLOSING_transfer_connected()
+        {
+            // Closing behavior
+            // uml: TRANSFER_CONNECTED [!stopRequested && !notInterested] / { transferred = true; callBack = false; humanCallback = false; callbackConfirmed = false; cancelTransfer = false; } TransitionTo(Transferred)
+            if (!this.vars.stopRequested && !this.vars.notInterested)
+            {
+                // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.ROOT);
+
+                // Step 2: Transition action: `transferred = true; callBack = false; humanCallback = false; callbackConfirmed = false; cancelTransfer = false;`.
+                this.vars.transferred = true; this.vars.callBack = false; this.vars.humanCallback = false; this.vars.callbackConfirmed = false; this.vars.cancelTransfer = false;
+
+                // Step 3: Enter/move towards transition target `Transferred`.
+                TRANSFERRED_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Closing
+
+            // No ancestor handles this event.
+        }
+
         private void Closing_ChoicePoint_TransferOk__transition()
         {
             // Closing.<ChoicePoint>(TransferOk) behavior
@@ -837,8 +984,19 @@ namespace Machines
                 // Step 3: Enter/move towards transition target `Transferring`.
                 TRANSFERRING_enter();
 
-                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
-                return;
+                // Transferring.<InitialState> behavior
+                // uml: TransitionTo(OnHold)
+                {
+                    // Step 1: Exit states until we reach `Transferring` state (Least Common Ancestor for transition). Already at LCA, no exiting required.
+
+                    // Step 2: Transition action: ``.
+
+                    // Step 3: Enter/move towards transition target `OnHold`.
+                    ONHOLD_enter();
+
+                    // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                    return;
+                } // end of behavior for Transferring.<InitialState>
             } // end of behavior for Closing.<ChoicePoint>(TransferOk)
 
             // Closing.<ChoicePoint>(TransferOk) behavior
@@ -893,6 +1051,42 @@ namespace Machines
             // No ancestor handles this event.
         }
 
+        private void GOODBYE_callee_no()
+        {
+            // Goodbye behavior
+            // uml: (NOT_INTERESTED, CALLEE_NO) [appointmentConfirmed || callbackConfirmed || appointmentTentative] / { appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; notInterested = true; callBack = false; humanCallback = false; } TransitionTo(PoliteClose)
+            if (this.vars.appointmentConfirmed || this.vars.callbackConfirmed || this.vars.appointmentTentative)
+            {
+                // Step 1: Exit states until we reach `Goodbye` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.GOODBYE);
+
+                // Step 2: Transition action: `appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; notInterested = true; callBack = false; humanCallback = false;`.
+                this.vars.appointmentConfirmed = false; this.vars.callbackConfirmed = false; this.vars.appointmentTentative = false; this.vars.notInterested = true; this.vars.callBack = false; this.vars.humanCallback = false;
+
+                // Step 3: Enter/move towards transition target `PoliteClose`.
+                AGENTSPEAKING_enter();
+                POLITECLOSE_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Goodbye
+
+            // No ancestor handles this event.
+        }
+
+        private void GOODBYE_callee_yes()
+        {
+            // Goodbye behavior
+            // uml: CALLEE_YES [appointmentTentative && !callbackConfirmed] / { appointmentTentative = false; appointmentConfirmed = true; callBack = false; }
+            if (this.vars.appointmentTentative && !this.vars.callbackConfirmed)
+            {
+                // Step 1: execute action `appointmentTentative = false; appointmentConfirmed = true; callBack = false;`
+                this.vars.appointmentTentative = false; this.vars.appointmentConfirmed = true; this.vars.callBack = false;
+            } // end of behavior for Goodbye
+
+            // No ancestor handles this event.
+        }
+
         private void GOODBYE_human_asked()
         {
             bool consume_event = false;
@@ -918,14 +1112,14 @@ namespace Machines
             bool consume_event = false;
 
             // Goodbye behavior
-            // uml: NOT_INTERESTED [appointmentConfirmed || callbackConfirmed] / { appointmentConfirmed = false; callbackConfirmed = false; notInterested = true; callBack = false; } TransitionTo(PoliteClose)
-            if (this.vars.appointmentConfirmed || this.vars.callbackConfirmed)
+            // uml: (NOT_INTERESTED, CALLEE_NO) [appointmentConfirmed || callbackConfirmed || appointmentTentative] / { appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; notInterested = true; callBack = false; humanCallback = false; } TransitionTo(PoliteClose)
+            if (this.vars.appointmentConfirmed || this.vars.callbackConfirmed || this.vars.appointmentTentative)
             {
                 // Step 1: Exit states until we reach `Goodbye` state (Least Common Ancestor for transition).
                 ExitUpToStateHandler(StateId.GOODBYE);
 
-                // Step 2: Transition action: `appointmentConfirmed = false; callbackConfirmed = false; notInterested = true; callBack = false;`.
-                this.vars.appointmentConfirmed = false; this.vars.callbackConfirmed = false; this.vars.notInterested = true; this.vars.callBack = false;
+                // Step 2: Transition action: `appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; notInterested = true; callBack = false; humanCallback = false;`.
+                this.vars.appointmentConfirmed = false; this.vars.callbackConfirmed = false; this.vars.appointmentTentative = false; this.vars.notInterested = true; this.vars.callBack = false; this.vars.humanCallback = false;
 
                 // Step 3: Enter/move towards transition target `PoliteClose`.
                 AGENTSPEAKING_enter();
@@ -947,8 +1141,8 @@ namespace Machines
             bool consume_event = false;
 
             // Goodbye behavior
-            // uml: OTHER_TIME [appointmentConfirmed || callbackConfirmed] TransitionTo(Closing.<ChoicePoint>(OtherTime))
-            if (this.vars.appointmentConfirmed || this.vars.callbackConfirmed)
+            // uml: OTHER_TIME [appointmentConfirmed || callbackConfirmed || appointmentTentative] TransitionTo(Closing.<ChoicePoint>(OtherTime))
+            if (this.vars.appointmentConfirmed || this.vars.callbackConfirmed || this.vars.appointmentTentative)
             {
                 // Step 1: Exit states until we reach `Closing` state (Least Common Ancestor for transition).
                 ExitUpToStateHandler(StateId.CLOSING);
@@ -959,14 +1153,14 @@ namespace Machines
                 // Closing.<ChoicePoint>(OtherTime) is a pseudo state and cannot have an `enter` trigger.
 
                 // Closing.<ChoicePoint>(OtherTime) behavior
-                // uml: [appointmentConfirmed] / { appointmentConfirmed = false; reschedules += 1; } TransitionTo(BackToBooking)
-                if (this.vars.appointmentConfirmed)
+                // uml: [(appointmentConfirmed || appointmentTentative) && reschedules < maxReschedules] / { appointmentConfirmed = false; appointmentTentative = false; reschedules += 1; } TransitionTo(BackToBooking)
+                if ((this.vars.appointmentConfirmed || this.vars.appointmentTentative) && this.vars.reschedules < this.vars.maxReschedules)
                 {
                     // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
                     ExitUpToStateHandler(StateId.ROOT);
 
-                    // Step 2: Transition action: `appointmentConfirmed = false; reschedules += 1;`.
-                    this.vars.appointmentConfirmed = false; this.vars.reschedules += 1;
+                    // Step 2: Transition action: `appointmentConfirmed = false; appointmentTentative = false; reschedules += 1;`.
+                    this.vars.appointmentConfirmed = false; this.vars.appointmentTentative = false; this.vars.reschedules += 1;
 
                     // Step 3: Enter/move towards transition target `BackToBooking`.
                     BACKTOBOOKING_enter();
@@ -976,12 +1170,12 @@ namespace Machines
                 } // end of behavior for Closing.<ChoicePoint>(OtherTime)
 
                 // Closing.<ChoicePoint>(OtherTime) behavior
-                // uml: else / { callbackConfirmed = false; } TransitionTo(ConfirmingCallback)
+                // uml: else / { appointmentConfirmed = false; appointmentTentative = false; callbackConfirmed = false; } TransitionTo(ConfirmingCallback)
                 {
                     // Step 1: Exit states until we reach `Closing` state (Least Common Ancestor for transition). Already at LCA, no exiting required.
 
-                    // Step 2: Transition action: `callbackConfirmed = false;`.
-                    this.vars.callbackConfirmed = false;
+                    // Step 2: Transition action: `appointmentConfirmed = false; appointmentTentative = false; callbackConfirmed = false;`.
+                    this.vars.appointmentConfirmed = false; this.vars.appointmentTentative = false; this.vars.callbackConfirmed = false;
 
                     // Step 3: Enter/move towards transition target `ConfirmingCallback`.
                     WAITINGFORANSWER_enter();
@@ -990,6 +1184,23 @@ namespace Machines
                     // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
                     return;
                 } // end of behavior for Closing.<ChoicePoint>(OtherTime)
+            } // end of behavior for Goodbye
+
+            // Goodbye behavior
+            // uml: OTHER_TIME [!stopRequested && callbackAsks < maxCallbackAsks] TransitionTo(ConfirmingCallback)
+            if (!this.vars.stopRequested && this.vars.callbackAsks < this.vars.maxCallbackAsks)
+            {
+                // Step 1: Exit states until we reach `Closing` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.CLOSING);
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `ConfirmingCallback`.
+                WAITINGFORANSWER_enter();
+                CONFIRMINGCALLBACK_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
             } // end of behavior for Goodbye
 
             // Check if event has been consumed before calling ancestor handler.
@@ -1126,10 +1337,10 @@ namespace Machines
             this.stateId = StateId.ACKNOWLEDGINGSTOP;
 
             // AcknowledgingStop behavior
-            // uml: enter / { stopRequested = true; callBack = false; appointmentConfirmed = false; callbackConfirmed = false; }
+            // uml: enter / { stopRequested = true; callBack = false; appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; humanCallback = false; }
             {
-                // Step 1: execute action `stopRequested = true; callBack = false; appointmentConfirmed = false; callbackConfirmed = false;`
-                this.vars.stopRequested = true; this.vars.callBack = false; this.vars.appointmentConfirmed = false; this.vars.callbackConfirmed = false;
+                // Step 1: execute action `stopRequested = true; callBack = false; appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; humanCallback = false;`
+                this.vars.stopRequested = true; this.vars.callBack = false; this.vars.appointmentConfirmed = false; this.vars.callbackConfirmed = false; this.vars.appointmentTentative = false; this.vars.humanCallback = false;
             } // end of behavior for AcknowledgingStop
         }
 
@@ -1354,6 +1565,8 @@ namespace Machines
 
         private void HANGINGUP_call_ended()
         {
+            bool consume_event = false;
+
             // HangingUp behavior
             // uml: (CALL_ENDED, HANGUP, LINE_DROPPED, SILENCE_TICK) TransitionTo(AgentHungUp)
             {
@@ -1369,7 +1582,11 @@ namespace Machines
                 return;
             } // end of behavior for HangingUp
 
-            // No ancestor handles this event.
+            // Check if event has been consumed before calling ancestor handler.
+            if (!consume_event)
+            {
+                CLOSING_call_ended();
+            }
         }
 
         private void HANGINGUP_hangup()
@@ -1403,7 +1620,7 @@ namespace Machines
             bool consume_event = false;
 
             // HangingUp behavior
-            // uml: (HUMAN_ASKED, QUESTION)
+            // uml: (HUMAN_ASKED, QUESTION, TRANSFER_CONNECTED)
             {
                 // Consume event `human_asked`.
                 consume_event = true;
@@ -1448,7 +1665,7 @@ namespace Machines
             bool consume_event = false;
 
             // HangingUp behavior
-            // uml: (HUMAN_ASKED, QUESTION)
+            // uml: (HUMAN_ASKED, QUESTION, TRANSFER_CONNECTED)
             {
                 // Consume event `question`.
                 consume_event = true;
@@ -1493,18 +1710,37 @@ namespace Machines
             bool consume_event = false;
 
             // HangingUp behavior
-            // uml: STOP / { stopRequested = true; callBack = false; appointmentConfirmed = false; callbackConfirmed = false; }
+            // uml: STOP / { stopRequested = true; callBack = false; appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; humanCallback = false; }
             {
                 // Consume event `stop`.
                 consume_event = true;
-                // Step 1: execute action `stopRequested = true; callBack = false; appointmentConfirmed = false; callbackConfirmed = false;`
-                this.vars.stopRequested = true; this.vars.callBack = false; this.vars.appointmentConfirmed = false; this.vars.callbackConfirmed = false;
+                // Step 1: execute action `stopRequested = true; callBack = false; appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; humanCallback = false;`
+                this.vars.stopRequested = true; this.vars.callBack = false; this.vars.appointmentConfirmed = false; this.vars.callbackConfirmed = false; this.vars.appointmentTentative = false; this.vars.humanCallback = false;
             } // end of behavior for HangingUp
 
             // Check if event has been consumed before calling ancestor handler.
             if (!consume_event)
             {
                 CLOSING_stop();
+            }
+        }
+
+        private void HANGINGUP_transfer_connected()
+        {
+            bool consume_event = false;
+
+            // HangingUp behavior
+            // uml: (HUMAN_ASKED, QUESTION, TRANSFER_CONNECTED)
+            {
+                // Consume event `transfer_connected`.
+                consume_event = true;
+                // Step 1: execute action ``
+            } // end of behavior for HangingUp
+
+            // Check if event has been consumed before calling ancestor handler.
+            if (!consume_event)
+            {
+                CLOSING_transfer_connected();
             }
         }
 
@@ -1518,26 +1754,79 @@ namespace Machines
             this.stateId = StateId.TRANSFERRING;
 
             // Transferring behavior
-            // uml: enter / { waitMs = 20000; callBack = true; }
+            // uml: enter / { callBack = true; humanCallback = true; cancelTransfer = false; }
             {
-                // Step 1: execute action `waitMs = 20000; callBack = true;`
-                this.vars.waitMs = 20000; this.vars.callBack = true;
+                // Step 1: execute action `callBack = true; humanCallback = true; cancelTransfer = false;`
+                this.vars.callBack = true; this.vars.humanCallback = true; this.vars.cancelTransfer = false;
             } // end of behavior for Transferring
         }
 
         private void TRANSFERRING_exit()
         {
+            // Transferring behavior
+            // uml: exit / { cancelTransfer = true; }
+            {
+                // Step 1: execute action `cancelTransfer = true;`
+                this.vars.cancelTransfer = true;
+            } // end of behavior for Transferring
+
             this.stateId = StateId.CLOSING;
         }
 
-        private void TRANSFERRING_question()
+        private void TRANSFERRING_bye()
+        {
+            // Transferring behavior
+            // uml: BYE / { humanCallback = true; } TransitionTo(PoliteClose)
+            {
+                // Step 1: Exit states until we reach `Closing` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.CLOSING);
+
+                // Step 2: Transition action: `humanCallback = true;`.
+                this.vars.humanCallback = true;
+
+                // Step 3: Enter/move towards transition target `PoliteClose`.
+                GOODBYE_enter();
+                AGENTSPEAKING_enter();
+                POLITECLOSE_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Transferring
+
+            // No ancestor handles this event.
+        }
+
+        private void TRANSFERRING_callee_no()
+        {
+            // Transferring behavior
+            // uml: (NOT_INTERESTED, CALLEE_NO) / { notInterested = true; callBack = false; humanCallback = false; appointmentTentative = false; } TransitionTo(PoliteClose)
+            {
+                // Step 1: Exit states until we reach `Closing` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.CLOSING);
+
+                // Step 2: Transition action: `notInterested = true; callBack = false; humanCallback = false; appointmentTentative = false;`.
+                this.vars.notInterested = true; this.vars.callBack = false; this.vars.humanCallback = false; this.vars.appointmentTentative = false;
+
+                // Step 3: Enter/move towards transition target `PoliteClose`.
+                GOODBYE_enter();
+                AGENTSPEAKING_enter();
+                POLITECLOSE_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Transferring
+
+            // No ancestor handles this event.
+        }
+
+        private void TRANSFERRING_human_asked()
         {
             bool consume_event = false;
 
             // Transferring behavior
-            // uml: QUESTION
+            // uml: HUMAN_ASKED
             {
-                // Consume event `question`.
+                // Consume event `human_asked`.
                 consume_event = true;
                 // Step 1: execute action ``
             } // end of behavior for Transferring
@@ -1545,7 +1834,64 @@ namespace Machines
             // Check if event has been consumed before calling ancestor handler.
             if (!consume_event)
             {
-                CLOSING_question();
+                CLOSING_human_asked();
+            }
+        }
+
+        private void TRANSFERRING_not_interested()
+        {
+            bool consume_event = false;
+
+            // Transferring behavior
+            // uml: (NOT_INTERESTED, CALLEE_NO) / { notInterested = true; callBack = false; humanCallback = false; appointmentTentative = false; } TransitionTo(PoliteClose)
+            {
+                // Step 1: Exit states until we reach `Closing` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.CLOSING);
+
+                // Step 2: Transition action: `notInterested = true; callBack = false; humanCallback = false; appointmentTentative = false;`.
+                this.vars.notInterested = true; this.vars.callBack = false; this.vars.humanCallback = false; this.vars.appointmentTentative = false;
+
+                // Step 3: Enter/move towards transition target `PoliteClose`.
+                GOODBYE_enter();
+                AGENTSPEAKING_enter();
+                POLITECLOSE_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Transferring
+
+            // Check if event has been consumed before calling ancestor handler.
+            if (!consume_event)
+            {
+                CLOSING_not_interested();
+            }
+        }
+
+        private void TRANSFERRING_other_time()
+        {
+            bool consume_event = false;
+
+            // Transferring behavior
+            // uml: (TRANSFER_FAILED, SILENCE_TICK, OTHER_TIME) / { humanCallback = true; } TransitionTo(ConfirmingCallback)
+            {
+                // Step 1: Exit states until we reach `Closing` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.CLOSING);
+
+                // Step 2: Transition action: `humanCallback = true;`.
+                this.vars.humanCallback = true;
+
+                // Step 3: Enter/move towards transition target `ConfirmingCallback`.
+                WAITINGFORANSWER_enter();
+                CONFIRMINGCALLBACK_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Transferring
+
+            // Check if event has been consumed before calling ancestor handler.
+            if (!consume_event)
+            {
+                CLOSING_other_time();
             }
         }
 
@@ -1554,10 +1900,10 @@ namespace Machines
             bool consume_event = false;
 
             // Transferring behavior
-            // uml: (TRANSFER_FAILED, SILENCE_TICK) / { humanCallback = true; } TransitionTo(ConfirmingCallback)
+            // uml: (TRANSFER_FAILED, SILENCE_TICK, OTHER_TIME) / { humanCallback = true; } TransitionTo(ConfirmingCallback)
             {
                 // Step 1: Exit states until we reach `Closing` state (Least Common Ancestor for transition).
-                TRANSFERRING_exit();
+                ExitUpToStateHandler(StateId.CLOSING);
 
                 // Step 2: Transition action: `humanCallback = true;`.
                 this.vars.humanCallback = true;
@@ -1579,14 +1925,16 @@ namespace Machines
 
         private void TRANSFERRING_transfer_connected()
         {
+            bool consume_event = false;
+
             // Transferring behavior
-            // uml: TRANSFER_CONNECTED / { transferred = true; callBack = false; } TransitionTo(Transferred)
+            // uml: TRANSFER_CONNECTED / { transferred = true; callBack = false; humanCallback = false; cancelTransfer = false; } TransitionTo(Transferred)
             {
                 // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
                 ExitUpToStateHandler(StateId.ROOT);
 
-                // Step 2: Transition action: `transferred = true; callBack = false;`.
-                this.vars.transferred = true; this.vars.callBack = false;
+                // Step 2: Transition action: `transferred = true; callBack = false; humanCallback = false; cancelTransfer = false;`.
+                this.vars.transferred = true; this.vars.callBack = false; this.vars.humanCallback = false; this.vars.cancelTransfer = false;
 
                 // Step 3: Enter/move towards transition target `Transferred`.
                 TRANSFERRED_enter();
@@ -1595,16 +1943,20 @@ namespace Machines
                 return;
             } // end of behavior for Transferring
 
-            // No ancestor handles this event.
+            // Check if event has been consumed before calling ancestor handler.
+            if (!consume_event)
+            {
+                CLOSING_transfer_connected();
+            }
         }
 
         private void TRANSFERRING_transfer_failed()
         {
             // Transferring behavior
-            // uml: (TRANSFER_FAILED, SILENCE_TICK) / { humanCallback = true; } TransitionTo(ConfirmingCallback)
+            // uml: (TRANSFER_FAILED, SILENCE_TICK, OTHER_TIME) / { humanCallback = true; } TransitionTo(ConfirmingCallback)
             {
                 // Step 1: Exit states until we reach `Closing` state (Least Common Ancestor for transition).
-                TRANSFERRING_exit();
+                ExitUpToStateHandler(StateId.CLOSING);
 
                 // Step 2: Transition action: `humanCallback = true;`.
                 this.vars.humanCallback = true;
@@ -1616,6 +1968,146 @@ namespace Machines
                 // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
                 return;
             } // end of behavior for Transferring
+
+            // No ancestor handles this event.
+        }
+
+
+        ////////////////////////////////////////////////////////////////////////////////
+        // event handlers for state ONHOLD
+        ////////////////////////////////////////////////////////////////////////////////
+
+        private void ONHOLD_enter()
+        {
+            this.stateId = StateId.ONHOLD;
+
+            // OnHold behavior
+            // uml: enter / { waitMs = 20000; }
+            {
+                // Step 1: execute action `waitMs = 20000;`
+                this.vars.waitMs = 20000;
+            } // end of behavior for OnHold
+        }
+
+        private void ONHOLD_exit()
+        {
+            this.stateId = StateId.TRANSFERRING;
+        }
+
+        private void ONHOLD_person_speaks()
+        {
+            // OnHold behavior
+            // uml: (PERSON_SPEAKS, QUESTION) TransitionTo(StillConnecting)
+            {
+                // Step 1: Exit states until we reach `Transferring` state (Least Common Ancestor for transition).
+                ONHOLD_exit();
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `StillConnecting`.
+                STILLCONNECTING_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for OnHold
+
+            // No ancestor handles this event.
+        }
+
+        private void ONHOLD_question()
+        {
+            bool consume_event = false;
+
+            // OnHold behavior
+            // uml: (PERSON_SPEAKS, QUESTION) TransitionTo(StillConnecting)
+            {
+                // Step 1: Exit states until we reach `Transferring` state (Least Common Ancestor for transition).
+                ONHOLD_exit();
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `StillConnecting`.
+                STILLCONNECTING_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for OnHold
+
+            // Check if event has been consumed before calling ancestor handler.
+            if (!consume_event)
+            {
+                CLOSING_question();
+            }
+        }
+
+
+        ////////////////////////////////////////////////////////////////////////////////
+        // event handlers for state STILLCONNECTING
+        ////////////////////////////////////////////////////////////////////////////////
+
+        private void STILLCONNECTING_enter()
+        {
+            this.stateId = StateId.STILLCONNECTING;
+
+            // StillConnecting behavior
+            // uml: enter / { waitMs = 0; }
+            {
+                // Step 1: execute action `waitMs = 0;`
+                this.vars.waitMs = 0;
+            } // end of behavior for StillConnecting
+        }
+
+        private void STILLCONNECTING_exit()
+        {
+            this.stateId = StateId.TRANSFERRING;
+        }
+
+        private void STILLCONNECTING_person_speaks()
+        {
+            // StillConnecting behavior
+            // uml: (PERSON_SPEAKS, QUESTION)
+            {
+                // Step 1: execute action ``
+            } // end of behavior for StillConnecting
+
+            // No ancestor handles this event.
+        }
+
+        private void STILLCONNECTING_question()
+        {
+            bool consume_event = false;
+
+            // StillConnecting behavior
+            // uml: (PERSON_SPEAKS, QUESTION)
+            {
+                // Consume event `question`.
+                consume_event = true;
+                // Step 1: execute action ``
+            } // end of behavior for StillConnecting
+
+            // Check if event has been consumed before calling ancestor handler.
+            if (!consume_event)
+            {
+                CLOSING_question();
+            }
+        }
+
+        private void STILLCONNECTING_speech_done()
+        {
+            // StillConnecting behavior
+            // uml: SPEECH_DONE TransitionTo(OnHold)
+            {
+                // Step 1: Exit states until we reach `Transferring` state (Least Common Ancestor for transition).
+                STILLCONNECTING_exit();
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `OnHold`.
+                ONHOLD_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for StillConnecting
 
             // No ancestor handles this event.
         }
@@ -1635,18 +2127,40 @@ namespace Machines
             this.stateId = StateId.CLOSING;
         }
 
+        private void WAITINGFORANSWER_bye()
+        {
+            // WaitingForAnswer behavior
+            // uml: BYE TransitionTo(PoliteClose)
+            {
+                // Step 1: Exit states until we reach `Closing` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.CLOSING);
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `PoliteClose`.
+                GOODBYE_enter();
+                AGENTSPEAKING_enter();
+                POLITECLOSE_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for WaitingForAnswer
+
+            // No ancestor handles this event.
+        }
+
         private void WAITINGFORANSWER_not_interested()
         {
             bool consume_event = false;
 
             // WaitingForAnswer behavior
-            // uml: NOT_INTERESTED / { notInterested = true; callBack = false; } TransitionTo(PoliteClose)
+            // uml: NOT_INTERESTED / { notInterested = true; callBack = false; humanCallback = false; appointmentTentative = false; } TransitionTo(PoliteClose)
             {
                 // Step 1: Exit states until we reach `Closing` state (Least Common Ancestor for transition).
                 ExitUpToStateHandler(StateId.CLOSING);
 
-                // Step 2: Transition action: `notInterested = true; callBack = false;`.
-                this.vars.notInterested = true; this.vars.callBack = false;
+                // Step 2: Transition action: `notInterested = true; callBack = false; humanCallback = false; appointmentTentative = false;`.
+                this.vars.notInterested = true; this.vars.callBack = false; this.vars.humanCallback = false; this.vars.appointmentTentative = false;
 
                 // Step 3: Enter/move towards transition target `PoliteClose`.
                 GOODBYE_enter();
@@ -1669,13 +2183,13 @@ namespace Machines
             bool consume_event = false;
 
             // WaitingForAnswer behavior
-            // uml: QUESTION [questions < maxQuestions] / { questions += 1; }
+            // uml: QUESTION [questions < maxQuestions] / { questions += 1; waitMs = 0; }
             if (this.vars.questions < this.vars.maxQuestions)
             {
                 // Consume event `question`.
                 consume_event = true;
-                // Step 1: execute action `questions += 1;`
-                this.vars.questions += 1;
+                // Step 1: execute action `questions += 1; waitMs = 0;`
+                this.vars.questions += 1; this.vars.waitMs = 0;
             } // end of behavior for WaitingForAnswer
 
             // Check if event has been consumed before calling ancestor handler.
@@ -1690,13 +2204,13 @@ namespace Machines
             bool consume_event = false;
 
             // WaitingForAnswer behavior
-            // uml: SILENCE_TICK [stillThereAsks < maxStillThere] / { stillThereAsks += 1; }
+            // uml: SILENCE_TICK [stillThereAsks < maxStillThere] / { stillThereAsks += 1; waitMs = 0; }
             if (this.vars.stillThereAsks < this.vars.maxStillThere)
             {
                 // Consume event `silence_tick`.
                 consume_event = true;
-                // Step 1: execute action `stillThereAsks += 1;`
-                this.vars.stillThereAsks += 1;
+                // Step 1: execute action `stillThereAsks += 1; waitMs = 0;`
+                this.vars.stillThereAsks += 1; this.vars.waitMs = 0;
             } // end of behavior for WaitingForAnswer
 
             // Check if event has been consumed before calling ancestor handler.
@@ -1704,6 +2218,18 @@ namespace Machines
             {
                 CLOSING_silence_tick();
             }
+        }
+
+        private void WAITINGFORANSWER_speech_done()
+        {
+            // WaitingForAnswer behavior
+            // uml: SPEECH_DONE / { waitMs = 4500; }
+            {
+                // Step 1: execute action `waitMs = 4500;`
+                this.vars.waitMs = 4500;
+            } // end of behavior for WaitingForAnswer
+
+            // No ancestor handles this event.
         }
 
 
@@ -1716,10 +2242,10 @@ namespace Machines
             this.stateId = StateId.CONFIRMINGAPPOINTMENT;
 
             // ConfirmingAppointment behavior
-            // uml: enter / { waitMs = 4500; callBack = true; confirmAsks += 1; }
+            // uml: enter / { waitMs = 0; callBack = true; confirmAsks += 1; appointmentTentative = true; }
             {
-                // Step 1: execute action `waitMs = 4500; callBack = true; confirmAsks += 1;`
-                this.vars.waitMs = 4500; this.vars.callBack = true; this.vars.confirmAsks += 1;
+                // Step 1: execute action `waitMs = 0; callBack = true; confirmAsks += 1; appointmentTentative = true;`
+                this.vars.waitMs = 0; this.vars.callBack = true; this.vars.confirmAsks += 1; this.vars.appointmentTentative = true;
             } // end of behavior for ConfirmingAppointment
         }
 
@@ -1731,13 +2257,13 @@ namespace Machines
         private void CONFIRMINGAPPOINTMENT_callee_no()
         {
             // ConfirmingAppointment behavior
-            // uml: CALLEE_NO / { notInterested = true; callBack = false; } TransitionTo(PoliteClose)
+            // uml: CALLEE_NO / { notInterested = true; callBack = false; appointmentTentative = false; } TransitionTo(PoliteClose)
             {
                 // Step 1: Exit states until we reach `Closing` state (Least Common Ancestor for transition).
                 ExitUpToStateHandler(StateId.CLOSING);
 
-                // Step 2: Transition action: `notInterested = true; callBack = false;`.
-                this.vars.notInterested = true; this.vars.callBack = false;
+                // Step 2: Transition action: `notInterested = true; callBack = false; appointmentTentative = false;`.
+                this.vars.notInterested = true; this.vars.callBack = false; this.vars.appointmentTentative = false;
 
                 // Step 3: Enter/move towards transition target `PoliteClose`.
                 GOODBYE_enter();
@@ -1754,13 +2280,13 @@ namespace Machines
         private void CONFIRMINGAPPOINTMENT_callee_yes()
         {
             // ConfirmingAppointment behavior
-            // uml: CALLEE_YES / { appointmentConfirmed = true; callBack = false; } TransitionTo(ThankingForBooking)
+            // uml: CALLEE_YES / { appointmentConfirmed = true; appointmentTentative = false; callBack = false; } TransitionTo(ThankingForBooking)
             {
                 // Step 1: Exit states until we reach `Closing` state (Least Common Ancestor for transition).
                 ExitUpToStateHandler(StateId.CLOSING);
 
-                // Step 2: Transition action: `appointmentConfirmed = true; callBack = false;`.
-                this.vars.appointmentConfirmed = true; this.vars.callBack = false;
+                // Step 2: Transition action: `appointmentConfirmed = true; appointmentTentative = false; callBack = false;`.
+                this.vars.appointmentConfirmed = true; this.vars.appointmentTentative = false; this.vars.callBack = false;
 
                 // Step 3: Enter/move towards transition target `ThankingForBooking`.
                 GOODBYE_enter();
@@ -1779,14 +2305,14 @@ namespace Machines
             bool consume_event = false;
 
             // ConfirmingAppointment behavior
-            // uml: OTHER_TIME [reschedules < maxReschedules] / { reschedules += 1; } TransitionTo(BackToBooking)
+            // uml: OTHER_TIME [reschedules < maxReschedules] / { reschedules += 1; appointmentTentative = false; } TransitionTo(BackToBooking)
             if (this.vars.reschedules < this.vars.maxReschedules)
             {
                 // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
                 ExitUpToStateHandler(StateId.ROOT);
 
-                // Step 2: Transition action: `reschedules += 1;`.
-                this.vars.reschedules += 1;
+                // Step 2: Transition action: `reschedules += 1; appointmentTentative = false;`.
+                this.vars.reschedules += 1; this.vars.appointmentTentative = false;
 
                 // Step 3: Enter/move towards transition target `BackToBooking`.
                 BACKTOBOOKING_enter();
@@ -1796,12 +2322,13 @@ namespace Machines
             } // end of behavior for ConfirmingAppointment
 
             // ConfirmingAppointment behavior
-            // uml: OTHER_TIME TransitionTo(ConfirmingCallback)
+            // uml: OTHER_TIME / { appointmentTentative = false; } TransitionTo(ConfirmingCallback)
             {
                 // Step 1: Exit states until we reach `WaitingForAnswer` state (Least Common Ancestor for transition).
                 CONFIRMINGAPPOINTMENT_exit();
 
-                // Step 2: Transition action: ``.
+                // Step 2: Transition action: `appointmentTentative = false;`.
+                this.vars.appointmentTentative = false;
 
                 // Step 3: Enter/move towards transition target `ConfirmingCallback`.
                 CONFIRMINGCALLBACK_enter();
@@ -1836,12 +2363,13 @@ namespace Machines
             } // end of behavior for ConfirmingAppointment
 
             // ConfirmingAppointment behavior
-            // uml: PERSON_SPEAKS TransitionTo(ThankingForBooking)
+            // uml: PERSON_SPEAKS / { appointmentTentative = true; } TransitionTo(ThankingForBooking)
             {
                 // Step 1: Exit states until we reach `Closing` state (Least Common Ancestor for transition).
                 ExitUpToStateHandler(StateId.CLOSING);
 
-                // Step 2: Transition action: ``.
+                // Step 2: Transition action: `appointmentTentative = true;`.
+                this.vars.appointmentTentative = true;
 
                 // Step 3: Enter/move towards transition target `ThankingForBooking`.
                 GOODBYE_enter();
@@ -1865,10 +2393,10 @@ namespace Machines
             this.stateId = StateId.CONFIRMINGCALLBACK;
 
             // ConfirmingCallback behavior
-            // uml: enter / { waitMs = 4500; callBack = true; callbackAsks += 1; }
+            // uml: enter / { waitMs = 0; callBack = true; callbackAsks += 1; }
             {
-                // Step 1: execute action `waitMs = 4500; callBack = true; callbackAsks += 1;`
-                this.vars.waitMs = 4500; this.vars.callBack = true; this.vars.callbackAsks += 1;
+                // Step 1: execute action `waitMs = 0; callBack = true; callbackAsks += 1;`
+                this.vars.waitMs = 0; this.vars.callBack = true; this.vars.callbackAsks += 1;
             } // end of behavior for ConfirmingCallback
         }
 
@@ -1880,13 +2408,13 @@ namespace Machines
         private void CONFIRMINGCALLBACK_callee_no()
         {
             // ConfirmingCallback behavior
-            // uml: CALLEE_NO / { notInterested = true; callBack = false; } TransitionTo(PoliteClose)
+            // uml: CALLEE_NO / { notInterested = true; callBack = false; humanCallback = false; appointmentTentative = false; } TransitionTo(PoliteClose)
             {
                 // Step 1: Exit states until we reach `Closing` state (Least Common Ancestor for transition).
                 ExitUpToStateHandler(StateId.CLOSING);
 
-                // Step 2: Transition action: `notInterested = true; callBack = false;`.
-                this.vars.notInterested = true; this.vars.callBack = false;
+                // Step 2: Transition action: `notInterested = true; callBack = false; humanCallback = false; appointmentTentative = false;`.
+                this.vars.notInterested = true; this.vars.callBack = false; this.vars.humanCallback = false; this.vars.appointmentTentative = false;
 
                 // Step 3: Enter/move towards transition target `PoliteClose`.
                 GOODBYE_enter();
@@ -2084,6 +2612,8 @@ namespace Machines
                 case StateId.WAITINGFORBYE: return "WAITINGFORBYE";
                 case StateId.HANGINGUP: return "HANGINGUP";
                 case StateId.TRANSFERRING: return "TRANSFERRING";
+                case StateId.ONHOLD: return "ONHOLD";
+                case StateId.STILLCONNECTING: return "STILLCONNECTING";
                 case StateId.WAITINGFORANSWER: return "WAITINGFORANSWER";
                 case StateId.CONFIRMINGAPPOINTMENT: return "CONFIRMINGAPPOINTMENT";
                 case StateId.CONFIRMINGCALLBACK: return "CONFIRMINGCALLBACK";
@@ -2139,6 +2669,8 @@ namespace Machines
                 case StateId.WAITINGFORBYE: return StateId.GOODBYE;
                 case StateId.HANGINGUP: return StateId.CLOSING;
                 case StateId.TRANSFERRING: return StateId.CLOSING;
+                case StateId.ONHOLD: return StateId.TRANSFERRING;
+                case StateId.STILLCONNECTING: return StateId.TRANSFERRING;
                 case StateId.WAITINGFORANSWER: return StateId.CLOSING;
                 case StateId.CONFIRMINGAPPOINTMENT: return StateId.WAITINGFORANSWER;
                 case StateId.CONFIRMINGCALLBACK: return StateId.WAITINGFORANSWER;

@@ -8,7 +8,7 @@ Vertex: AcknowledgingStop
 - Diagram Id: AcknowledgingStop
 
 ### Behaviors
-    enter / { stopRequested = true; callBack = false; appointmentConfirmed = false; callbackConfirmed = false; }
+    enter / { stopRequested = true; callBack = false; appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; humanCallback = false; }
 
     STOP
 
@@ -70,7 +70,7 @@ Vertex: Closing
 - Diagram Id: Closing
 
 ### Behaviors
-    NOT_INTERESTED
+    NOT_INTERESTED / { notInterested = true; callBack = false; appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; humanCallback = false; }
 
     OTHER_TIME
 
@@ -86,7 +86,9 @@ Vertex: Closing
 
     HANGUP TransitionTo(CallerHungUp)
 
-    LINE_DROPPED TransitionTo(LineDropped)
+    (LINE_DROPPED, CALL_ENDED) TransitionTo(LineDropped)
+
+    TRANSFER_CONNECTED [!stopRequested && !notInterested] / { transferred = true; callBack = false; humanCallback = false; callbackConfirmed = false; cancelTransfer = false; } TransitionTo(Transferred)
 
 
 Vertex: ROOT
@@ -105,19 +107,19 @@ Vertex: ConfirmingAppointment
 - Diagram Id: ConfirmingAppointment
 
 ### Behaviors
-    enter / { waitMs = 4500; callBack = true; confirmAsks += 1; }
+    enter / { waitMs = 0; callBack = true; confirmAsks += 1; appointmentTentative = true; }
 
     PERSON_SPEAKS [confirmAsks < maxConfirmAsks] TransitionTo(ConfirmingAppointment)
 
-    CALLEE_YES / { appointmentConfirmed = true; callBack = false; } TransitionTo(ThankingForBooking)
+    CALLEE_YES / { appointmentConfirmed = true; appointmentTentative = false; callBack = false; } TransitionTo(ThankingForBooking)
 
-    PERSON_SPEAKS TransitionTo(ThankingForBooking)
+    PERSON_SPEAKS / { appointmentTentative = true; } TransitionTo(ThankingForBooking)
 
-    OTHER_TIME [reschedules < maxReschedules] / { reschedules += 1; } TransitionTo(BackToBooking)
+    OTHER_TIME [reschedules < maxReschedules] / { reschedules += 1; appointmentTentative = false; } TransitionTo(BackToBooking)
 
-    OTHER_TIME TransitionTo(ConfirmingCallback)
+    OTHER_TIME / { appointmentTentative = false; } TransitionTo(ConfirmingCallback)
 
-    CALLEE_NO / { notInterested = true; callBack = false; } TransitionTo(PoliteClose)
+    CALLEE_NO / { notInterested = true; callBack = false; appointmentTentative = false; } TransitionTo(PoliteClose)
 
 
 Vertex: ConfirmingCallback
@@ -127,13 +129,13 @@ Vertex: ConfirmingCallback
 - Diagram Id: ConfirmingCallback
 
 ### Behaviors
-    enter / { waitMs = 4500; callBack = true; callbackAsks += 1; }
+    enter / { waitMs = 0; callBack = true; callbackAsks += 1; }
 
     (OTHER_TIME, PERSON_SPEAKS) [callbackAsks < maxCallbackAsks] TransitionTo(ConfirmingCallback)
 
     CALLEE_YES / { callbackConfirmed = true; } TransitionTo(PoliteClose)
 
-    CALLEE_NO / { notInterested = true; callBack = false; } TransitionTo(PoliteClose)
+    CALLEE_NO / { notInterested = true; callBack = false; humanCallback = false; appointmentTentative = false; } TransitionTo(PoliteClose)
 
     (OTHER_TIME, PERSON_SPEAKS) TransitionTo(PoliteClose)
 
@@ -161,15 +163,19 @@ Vertex: Goodbye
 ### Behaviors
     HUMAN_ASKED [stopRequested]
 
+    CALLEE_YES [appointmentTentative && !callbackConfirmed] / { appointmentTentative = false; appointmentConfirmed = true; callBack = false; }
+
     BYE TransitionTo(HangingUp)
 
     QUESTION [lastQuestions < maxLastQuestions] / { lastQuestions += 1; } TransitionTo(AnsweringLastQuestion)
 
     QUESTION TransitionTo(FinalGoodbye)
 
-    NOT_INTERESTED [appointmentConfirmed || callbackConfirmed] / { appointmentConfirmed = false; callbackConfirmed = false; notInterested = true; callBack = false; } TransitionTo(PoliteClose)
+    (NOT_INTERESTED, CALLEE_NO) [appointmentConfirmed || callbackConfirmed || appointmentTentative] / { appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; notInterested = true; callBack = false; humanCallback = false; } TransitionTo(PoliteClose)
 
-    OTHER_TIME [appointmentConfirmed || callbackConfirmed] TransitionTo(Closing.<ChoicePoint>(OtherTime))
+    OTHER_TIME [appointmentConfirmed || callbackConfirmed || appointmentTentative] TransitionTo(Closing.<ChoicePoint>(OtherTime))
+
+    OTHER_TIME [!stopRequested && callbackAsks < maxCallbackAsks] TransitionTo(ConfirmingCallback)
 
 
 Vertex: HangingUp
@@ -181,11 +187,21 @@ Vertex: HangingUp
 ### Behaviors
     enter / { waitMs = 1000; hangUpSent = true; }
 
-    STOP / { stopRequested = true; callBack = false; appointmentConfirmed = false; callbackConfirmed = false; }
+    STOP / { stopRequested = true; callBack = false; appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; humanCallback = false; }
 
-    (HUMAN_ASKED, QUESTION)
+    (HUMAN_ASKED, QUESTION, TRANSFER_CONNECTED)
 
     (CALL_ENDED, HANGUP, LINE_DROPPED, SILENCE_TICK) TransitionTo(AgentHungUp)
+
+
+Vertex: Transferring.\<InitialState>
+-----------------------------------------
+- Parent: Transferring
+- Type: InitialState
+- Diagram Id: line_37_column_8
+
+### Behaviors
+    TransitionTo(OnHold)
 
 
 Vertex: ROOT.\<InitialState>
@@ -207,6 +223,18 @@ Vertex: LineDropped
 ### Behaviors
 
 
+Vertex: OnHold
+-----------------------------------------
+- Parent: Transferring
+- Type: State
+- Diagram Id: OnHold
+
+### Behaviors
+    enter / { waitMs = 20000; }
+
+    (PERSON_SPEAKS, QUESTION) TransitionTo(StillConnecting)
+
+
 Vertex: Closing.\<ChoicePoint>(OtherTime)
 -----------------------------------------
 - Parent: Closing
@@ -214,9 +242,9 @@ Vertex: Closing.\<ChoicePoint>(OtherTime)
 - Diagram Id: OtherTime
 
 ### Behaviors
-    [appointmentConfirmed] / { appointmentConfirmed = false; reschedules += 1; } TransitionTo(BackToBooking)
+    [(appointmentConfirmed || appointmentTentative) && reschedules < maxReschedules] / { appointmentConfirmed = false; appointmentTentative = false; reschedules += 1; } TransitionTo(BackToBooking)
 
-    else / { callbackConfirmed = false; } TransitionTo(ConfirmingCallback)
+    else / { appointmentConfirmed = false; appointmentTentative = false; callbackConfirmed = false; } TransitionTo(ConfirmingCallback)
 
 
 Vertex: PoliteClose
@@ -226,6 +254,20 @@ Vertex: PoliteClose
 - Diagram Id: PoliteClose
 
 ### Behaviors
+
+
+Vertex: StillConnecting
+-----------------------------------------
+- Parent: Transferring
+- Type: State
+- Diagram Id: StillConnecting
+
+### Behaviors
+    enter / { waitMs = 0; }
+
+    (PERSON_SPEAKS, QUESTION)
+
+    SPEECH_DONE TransitionTo(OnHold)
 
 
 Vertex: ThankingForBooking
@@ -263,15 +305,22 @@ Vertex: Transferring
 - Parent: Closing
 - Type: State
 - Diagram Id: Transferring
+- Initial State: Transferring.\<InitialState>
 
 ### Behaviors
-    enter / { waitMs = 20000; callBack = true; }
+    enter / { callBack = true; humanCallback = true; cancelTransfer = false; }
 
-    QUESTION
+    exit / { cancelTransfer = true; }
 
-    TRANSFER_CONNECTED / { transferred = true; callBack = false; } TransitionTo(Transferred)
+    HUMAN_ASKED
 
-    (TRANSFER_FAILED, SILENCE_TICK) / { humanCallback = true; } TransitionTo(ConfirmingCallback)
+    TRANSFER_CONNECTED / { transferred = true; callBack = false; humanCallback = false; cancelTransfer = false; } TransitionTo(Transferred)
+
+    (TRANSFER_FAILED, SILENCE_TICK, OTHER_TIME) / { humanCallback = true; } TransitionTo(ConfirmingCallback)
+
+    (NOT_INTERESTED, CALLEE_NO) / { notInterested = true; callBack = false; humanCallback = false; appointmentTentative = false; } TransitionTo(PoliteClose)
+
+    BYE / { humanCallback = true; } TransitionTo(PoliteClose)
 
 
 Vertex: WaitingForAnswer
@@ -281,11 +330,15 @@ Vertex: WaitingForAnswer
 - Diagram Id: WaitingForAnswer
 
 ### Behaviors
-    SILENCE_TICK [stillThereAsks < maxStillThere] / { stillThereAsks += 1; }
+    SPEECH_DONE / { waitMs = 4500; }
 
-    QUESTION [questions < maxQuestions] / { questions += 1; }
+    SILENCE_TICK [stillThereAsks < maxStillThere] / { stillThereAsks += 1; waitMs = 0; }
 
-    NOT_INTERESTED / { notInterested = true; callBack = false; } TransitionTo(PoliteClose)
+    QUESTION [questions < maxQuestions] / { questions += 1; waitMs = 0; }
+
+    BYE TransitionTo(PoliteClose)
+
+    NOT_INTERESTED / { notInterested = true; callBack = false; humanCallback = false; appointmentTentative = false; } TransitionTo(PoliteClose)
 
 
 Vertex: WaitingForBye
@@ -313,7 +366,7 @@ Vertex: ROOT.\<ChoicePoint>(WhyClosing)
 
     [appointmentBooked] TransitionTo(ConfirmingAppointment)
 
-    [callbackAsked] TransitionTo(ConfirmingCallback)
+    [callbackAsked] / { humanCallback = humanAsked; } TransitionTo(ConfirmingCallback)
 
     [humanAsked] TransitionTo(Closing.<ChoicePoint>(TransferOk))
 
