@@ -1,5 +1,6 @@
 using System;
 using Machines;
+using System.Collections.Generic;
 using P = Machines.PickupSm.EventId;
 using D = Machines.DisclosuresPlayingSm.EventId;
 using CE = Machines.ClosingSm.EventId;
@@ -344,11 +345,97 @@ Check("C.V2b 'not interested' on hold: an unconfirmed visit stays, with a confir
 Check("C.V2c 'not interested' at the specialist offer: the same", Cl("appointmentBooked",CE.CALLEE_YES,CE.SPEECH_DONE,CE.HUMAN_ASKED,CE.SPEECH_DONE,CE.NOT_INTERESTED,CE.SPEECH_DONE,CE.BYE,CE.CALL_ENDED), "AGENTHUNGUP cb=True appt=False cbk=False stop=False xfer=False human=False tent=True");
 Check("C.V2d said again in the goodbye: the visit is cancelled", Cl("appointmentBooked,transferAvailable",CE.CALLEE_YES,CE.SPEECH_DONE,CE.HUMAN_ASKED,CE.NOT_INTERESTED,CE.SPEECH_DONE,CE.NOT_INTERESTED), "POLITECLOSE cb=False appt=False cbk=False stop=False xfer=False human=False cancelXfer=True");
 Check("C.V2e a late rep after 'not interested' on hold is refused, the visit kept unconfirmed", Cl("appointmentBooked,transferAvailable",CE.CALLEE_YES,CE.SPEECH_DONE,CE.HUMAN_ASKED,CE.NOT_INTERESTED,CE.TRANSFER_CONNECTED), "POLITECLOSE cb=True appt=False cbk=False stop=False xfer=False human=False tent=True cancelXfer=True");
-Check("C.V3a hold declined, then 'Thursday doesn't work': the visit moves", Has(Cl("appointmentBooked,transferAvailable",CE.CALLEE_YES,CE.SPEECH_DONE,CE.HUMAN_ASKED,CE.CALLEE_NO,CE.SPEECH_DONE,CE.OTHER_TIME), "appt=False"), "BACKTOBOOKING appt=False");
-Check("C.V3b specialist declined, then 'Thursday doesn't work': the visit moves", Has(Cl("appointmentBooked",CE.CALLEE_YES,CE.SPEECH_DONE,CE.HUMAN_ASKED,CE.SPEECH_DONE,CE.CALLEE_NO,CE.SPEECH_DONE,CE.OTHER_TIME), "appt=False"), "BACKTOBOOKING appt=False");
-Check("C.V3c the same with an unconfirmed visit", Cl("appointmentBooked,transferAvailable",CE.HUMAN_ASKED,CE.CALLEE_NO,CE.SPEECH_DONE,CE.OTHER_TIME), "BACKTOBOOKING cb=True appt=False cbk=False stop=False xfer=False human=False cancelXfer=True");
-Check("C.V3d the same after one move: the visit becomes a callback", Cl("appointmentBooked,transferAvailable,reschedules=1",CE.CALLEE_YES,CE.SPEECH_DONE,CE.HUMAN_ASKED,CE.CALLEE_NO,CE.SPEECH_DONE,CE.OTHER_TIME), "CONFIRMINGCALLBACK cb=True appt=False cbk=False stop=False xfer=False human=False cancelXfer=True");
-Check("C.V3e 'not interested' on hold, then 'another time': the visit moves", St(Cl("appointmentBooked,transferAvailable",CE.CALLEE_YES,CE.SPEECH_DONE,CE.HUMAN_ASKED,CE.NOT_INTERESTED,CE.SPEECH_DONE,CE.OTHER_TIME)), "BACKTOBOOKING");
+// changed in round 5: after a declined person, "another time" may be about the visit or a call later, so the visit stays, unconfirmed, and a specialist calls at the new time
+Check("C.V3a hold declined, then 'Thursday doesn't work': no longer confirmed, a specialist calls", Cl("appointmentBooked,transferAvailable",CE.CALLEE_YES,CE.SPEECH_DONE,CE.HUMAN_ASKED,CE.CALLEE_NO,CE.SPEECH_DONE,CE.OTHER_TIME), "CONFIRMINGCALLBACK cb=True appt=False cbk=False stop=False xfer=False human=True tent=True cancelXfer=True");
+Check("C.V3b specialist declined, then 'Thursday doesn't work': the same", Cl("appointmentBooked",CE.CALLEE_YES,CE.SPEECH_DONE,CE.HUMAN_ASKED,CE.SPEECH_DONE,CE.CALLEE_NO,CE.SPEECH_DONE,CE.OTHER_TIME), "CONFIRMINGCALLBACK cb=True appt=False cbk=False stop=False xfer=False human=True tent=True");
+Check("C.V3c the same with an unconfirmed visit", Cl("appointmentBooked,transferAvailable",CE.HUMAN_ASKED,CE.CALLEE_NO,CE.SPEECH_DONE,CE.OTHER_TIME), "CONFIRMINGCALLBACK cb=True appt=False cbk=False stop=False xfer=False human=True tent=True cancelXfer=True");
+Check("C.V3d the same after one move: the visit is kept too", Cl("appointmentBooked,transferAvailable,reschedules=1",CE.CALLEE_YES,CE.SPEECH_DONE,CE.HUMAN_ASKED,CE.CALLEE_NO,CE.SPEECH_DONE,CE.OTHER_TIME), "CONFIRMINGCALLBACK cb=True appt=False cbk=False stop=False xfer=False human=True tent=True cancelXfer=True");
+Check("C.V3e 'not interested' on hold, then 'another time': the same", St(Cl("appointmentBooked,transferAvailable",CE.CALLEE_YES,CE.SPEECH_DONE,CE.HUMAN_ASKED,CE.NOT_INTERESTED,CE.SPEECH_DONE,CE.OTHER_TIME)), "CONFIRMINGCALLBACK");
+// round 5 of trying to break it
+Check("C.Z1a hold declined, then 'can someone call me later?': a specialist callback, the visit kept unconfirmed", Cl("appointmentBooked,transferAvailable",CE.CALLEE_YES,CE.SPEECH_DONE,CE.HUMAN_ASKED,CE.CALLEE_NO,CE.OTHER_TIME), "CONFIRMINGCALLBACK cb=True appt=False cbk=False stop=False xfer=False human=True tent=True cancelXfer=True");
+Check("C.Z1b the same after one move: the visit is not released", Cl("appointmentBooked,transferAvailable,reschedules=1",CE.CALLEE_YES,CE.SPEECH_DONE,CE.HUMAN_ASKED,CE.CALLEE_NO,CE.OTHER_TIME,CE.SPEECH_DONE,CE.CALLEE_YES,CE.SPEECH_DONE,CE.BYE,CE.CALL_ENDED), "AGENTHUNGUP cb=True appt=False cbk=True stop=False xfer=False human=True tent=True cancelXfer=True");
+Check("C.Z1c specialist declined, then 'could they call Wednesday instead?': the same", Cl("appointmentBooked",CE.CALLEE_YES,CE.SPEECH_DONE,CE.HUMAN_ASKED,CE.SPEECH_DONE,CE.CALLEE_NO,CE.SPEECH_DONE,CE.OTHER_TIME), "CONFIRMINGCALLBACK cb=True appt=False cbk=False stop=False xfer=False human=True tent=True");
+Check("C.Z1d the same after one move, agreed", Cl("appointmentBooked,reschedules=1",CE.CALLEE_YES,CE.SPEECH_DONE,CE.HUMAN_ASKED,CE.SPEECH_DONE,CE.CALLEE_NO,CE.SPEECH_DONE,CE.OTHER_TIME,CE.SPEECH_DONE,CE.CALLEE_YES,CE.SPEECH_DONE,CE.BYE,CE.CALL_ENDED), "AGENTHUNGUP cb=True appt=False cbk=True stop=False xfer=False human=True tent=True");
+Check("C.Z1e no visit: 'call me later' after declining the hold is a specialist callback", Cl("transferAvailable",CE.HUMAN_ASKED,CE.CALLEE_NO,CE.SPEECH_DONE,CE.OTHER_TIME), "CONFIRMINGCALLBACK cb=True appt=False cbk=False stop=False xfer=False human=True cancelXfer=True");
+Check("C.Z1f then 'no' to that callback: the visit keeps its confirm call", Cl("appointmentBooked,transferAvailable",CE.CALLEE_YES,CE.SPEECH_DONE,CE.HUMAN_ASKED,CE.CALLEE_NO,CE.SPEECH_DONE,CE.OTHER_TIME,CE.SPEECH_DONE,CE.CALLEE_NO,CE.SPEECH_DONE,CE.BYE,CE.CALL_ENDED), "AGENTHUNGUP cb=True appt=False cbk=False stop=False xfer=False human=False tent=True cancelXfer=True");
+Check("C.Z1g a stop after the decline: 'another time' brings no callback", Cl("appointmentBooked,transferAvailable",CE.CALLEE_YES,CE.SPEECH_DONE,CE.HUMAN_ASKED,CE.CALLEE_NO,CE.STOP,CE.OTHER_TIME), "ACKNOWLEDGINGSTOP cb=False appt=False cbk=False stop=True xfer=False human=False cancelXfer=True");
+Check("C.Z1h a no to the callback in the goodbye, then 'another time': the visit still moves", St(Cl("appointmentBooked",CE.HUMAN_ASKED,CE.SPEECH_DONE,CE.OTHER_TIME,CE.SPEECH_DONE,CE.OTHER_TIME,CE.SPEECH_DONE,CE.CALLEE_NO,CE.SPEECH_DONE,CE.OTHER_TIME)), "BACKTOBOOKING");
+Check("C.Z1i agreed specialist callback, asked again, declined, 'another time': the callback moves, not back to booking", Cl("appointmentBooked",CE.HUMAN_ASKED,CE.CALLEE_YES,CE.HUMAN_ASKED,CE.CALLEE_NO,CE.OTHER_TIME), "CONFIRMINGCALLBACK cb=True appt=False cbk=False stop=False xfer=False human=False tent=True");
+Check("C.Z2a asked for a callback, then a person, nobody free, 'no thanks': their callback stays", Cl("callbackAsked",CE.SPEECH_DONE,CE.HUMAN_ASKED,CE.SPEECH_DONE,CE.CALLEE_NO,CE.SPEECH_DONE,CE.BYE,CE.CALL_ENDED), "AGENTHUNGUP cb=True appt=False cbk=False stop=False xfer=False human=False");
+Check("C.Z2b the same with 'never mind' on hold", Cl("callbackAsked,transferAvailable",CE.SPEECH_DONE,CE.HUMAN_ASKED,CE.CALLEE_NO,CE.SPEECH_DONE,CE.BYE,CE.CALL_ENDED), "AGENTHUNGUP cb=True appt=False cbk=False stop=False xfer=False human=False cancelXfer=True");
+Check("C.Z2c then a 'yes' answers their callback time", Cl("callbackAsked",CE.SPEECH_DONE,CE.HUMAN_ASKED,CE.SPEECH_DONE,CE.CALLEE_NO,CE.SPEECH_DONE,CE.CALLEE_YES), "WAITINGFORBYE cb=True appt=False cbk=True stop=False xfer=False human=False");
+Check("C.Z2d then a 'no' cancels it", Cl("callbackAsked",CE.SPEECH_DONE,CE.HUMAN_ASKED,CE.SPEECH_DONE,CE.CALLEE_NO,CE.SPEECH_DONE,CE.CALLEE_NO), "POLITECLOSE cb=False appt=False cbk=False stop=False xfer=False human=False");
+Check("C.Z2e 'no' to their callback first, then a person declined: no callback", Cl("callbackAsked",CE.SPEECH_DONE,CE.CALLEE_NO,CE.SPEECH_DONE,CE.HUMAN_ASKED,CE.SPEECH_DONE,CE.CALLEE_NO), "POLITECLOSE cb=False appt=False cbk=False stop=False xfer=False human=False");
+Check("C.Z2f kept callback moved, then 'no' to the new time: cancelled", Cl("callbackAsked,transferAvailable",CE.SPEECH_DONE,CE.HUMAN_ASKED,CE.CALLEE_NO,CE.SPEECH_DONE,CE.OTHER_TIME,CE.SPEECH_DONE,CE.CALLEE_NO), "POLITECLOSE cb=False appt=False cbk=False stop=False xfer=False human=False cancelXfer=True");
+Check("C.Z2g a person asked again and declined again: still kept", Cl("callbackAsked,transferAvailable",CE.SPEECH_DONE,CE.HUMAN_ASKED,CE.CALLEE_NO,CE.SPEECH_DONE,CE.HUMAN_ASKED,CE.CALLEE_NO,CE.SPEECH_DONE,CE.BYE,CE.CALL_ENDED), "AGENTHUNGUP cb=True appt=False cbk=False stop=False xfer=False human=False cancelXfer=True");
+Check("C.Z2h 'bye' before answering the time, then a person declined: still kept", Cl("callbackAsked",CE.SPEECH_DONE,CE.BYE,CE.SPEECH_DONE,CE.HUMAN_ASKED,CE.SPEECH_DONE,CE.CALLEE_NO,CE.SPEECH_DONE,CE.BYE,CE.CALL_ENDED), "AGENTHUNGUP cb=True appt=False cbk=False stop=False xfer=False human=False");
+Check("C.Z2i callback and a person both asked before: a 'no' still cancels it", Cl("callbackAsked,humanAsked",CE.SPEECH_DONE,CE.CALLEE_NO), "POLITECLOSE cb=False appt=False cbk=False stop=False xfer=False human=False");
+Check("C.Z3a three questions, then 'not interested' to the specialist offer: slot released, no call", Cl("appointmentBooked",CE.SPEECH_DONE,CE.QUESTION,CE.SPEECH_DONE,CE.QUESTION,CE.SPEECH_DONE,CE.QUESTION,CE.SPEECH_DONE,CE.NOT_INTERESTED,CE.SPEECH_DONE,CE.BYE,CE.CALL_ENDED), "AGENTHUNGUP cb=False appt=False cbk=False stop=False xfer=False human=False");
+Check("C.Z3b a plain 'no' there still keeps the unanswered slot with its confirm call", Cl("appointmentBooked",CE.SPEECH_DONE,CE.QUESTION,CE.SPEECH_DONE,CE.QUESTION,CE.SPEECH_DONE,CE.QUESTION,CE.SPEECH_DONE,CE.CALLEE_NO), "POLITECLOSE cb=True appt=False cbk=False stop=False xfer=False human=False tent=True");
+Check("C.Z3c a person asked for before: 'not interested' there turns off the offer only", Cl("appointmentBooked,humanAsked",CE.SPEECH_DONE,CE.QUESTION,CE.SPEECH_DONE,CE.QUESTION,CE.SPEECH_DONE,CE.QUESTION,CE.SPEECH_DONE,CE.NOT_INTERESTED), "POLITECLOSE cb=True appt=False cbk=False stop=False xfer=False human=False tent=True");
+// every event order up to depth 8, from every hand-off Pickup or the stage before can make: no invariant broken
+{
+    const int depth = 8;
+    // Pickup hands over stopAsked or justHangUp; the stage before hands over one reason (a booking with 0 or 1 earlier moves,
+    // a callback, a person, both, not interested, or none); each with or without a transfer line and an incoming callBack.
+    string[] reasons = { "", "stopAsked", "justHangUp", "appointmentBooked", "appointmentBooked,reschedules=1", "callbackAsked", "humanAsked", "callbackAsked,humanAsked", "notInterested" };
+    ClosingSm Begin(string why){ var m=new ClosingSm(); object v=m.vars; foreach(var w in why.Split(',',StringSplitOptions.RemoveEmptyEntries)){ var kv=w.Split('='); typeof(ClosingSm.Vars).GetField(kv[0]).SetValue(v, kv.Length>1? (object)int.Parse(kv[1]) : true); } m.vars=(ClosingSm.Vars)v; m.Start(); return m; }
+    string Key(ClosingSm m, bool held)=> Convert.ToBase64String(System.Runtime.InteropServices.MemoryMarshal.AsBytes(System.Runtime.InteropServices.MemoryMarshal.CreateReadOnlySpan(ref m, 1))) + (held?"h":"-");
+    bool IsEnd(ClosingSm.StateId s)=> s==ClosingSm.StateId.AGENTHUNGUP||s==ClosingSm.StateId.CALLERHUNGUP||s==ClosingSm.StateId.LINEDROPPED||s==ClosingSm.StateId.TRANSFERRED||s==ClosingSm.StateId.BACKTOBOOKING;
+    string Broken(ClosingSm m, bool held){
+        var x=m.vars; var s=m.stateId;
+        if (x.stopRequested && (x.callBack||x.appointmentConfirmed||x.appointmentTentative||x.callbackConfirmed||x.humanCallback||x.transferred)) return "a stop with something still on";
+        if (x.transferred && (x.callBack||x.callbackConfirmed||x.humanCallback||x.cancelTransfer)) return "transferred with a callback or a cancel";
+        if (x.appointmentConfirmed && x.appointmentTentative) return "visit both confirmed and unconfirmed";
+        if (x.waitMs!=0 && (s==ClosingSm.StateId.THANKINGFORBOOKING||s==ClosingSm.StateId.POLITECLOSE||s==ClosingSm.StateId.ACKNOWLEDGINGSTOP||s==ClosingSm.StateId.ANSWERINGLASTQUESTION||s==ClosingSm.StateId.FINALGOODBYE||s==ClosingSm.StateId.STILLCONNECTING)) return "timer running while the agent speaks";
+        if (s==ClosingSm.StateId.BACKTOBOOKING) return (x.callbackConfirmed||x.humanCallback)? "back to booking with a callback agreed" : null;
+        if (!IsEnd(s) && s!=ClosingSm.StateId.HANGINGUP || s==ClosingSm.StateId.TRANSFERRED) return null;
+        if (x.callbackConfirmed && !x.callBack) return "callback agreed but callBack off";
+        if (x.humanCallback && !x.callBack) return "specialist callback but callBack off";
+        if (x.appointmentTentative && !x.callBack) return "unconfirmed visit but callBack off";
+        if (x.callBack && x.notInterested && x.lastAsked!=2 && !x.appointmentTentative && !x.callbackConfirmed && !x.humanCallback) return "not interested, called back about nothing";
+        if (x.callBack && x.appointmentConfirmed && !x.appointmentTentative && !x.callbackConfirmed && !x.humanCallback && x.lastAsked!=2) return "called back about a confirmed visit only";
+        if (held && !x.cancelTransfer) return "a hold that did not connect was not cancelled";
+        return null;
+    }
+    var events=(CE[])Enum.GetValues(typeof(CE));
+    long sequences=0; string fail=null; int starts=reasons.Length*4;
+    var sw=System.Diagnostics.Stopwatch.StartNew();
+    foreach (var reason in reasons) foreach (var extra in new[]{"", ",transferAvailable", ",callBack", ",transferAvailable,callBack"})
+    {
+        if (fail!=null) break;
+        var why=reason+extra;
+        var trail=new List<(int prev, CE e)>();
+        var queue=new Queue<(ClosingSm m, bool held, int depth, int at)>();
+        var seen=new HashSet<string>();
+        var m0=Begin(why); seen.Add(Key(m0,false)); queue.Enqueue((m0,false,0,-1));
+        while (queue.Count>0 && fail==null)
+        {
+            var (m,held,dd,at)=queue.Dequeue(); sequences++;
+            var problem=Broken(m,held);
+            if (problem==null && !IsEnd(m.stateId)) { var t=m; for(int k=0;k<15 && !IsEnd(t.stateId);k++) t.DispatchEvent(t.vars.waitMs>0?CE.SILENCE_TICK:CE.SPEECH_DONE); if(!IsEnd(t.stateId)) problem="stuck with nobody talking, in "+t.stateId; }
+            if (problem!=null) {
+                var path=new List<CE>(); for(int i=at;i>=0;i=trail[i].prev) path.Insert(0,trail[i].e);
+                var x=m.vars; fail=$"{problem}: [{why.TrimStart(',')}] {string.Join(" ",path)} => {m.stateId} cb={x.callBack} appt={x.appointmentConfirmed} tent={x.appointmentTentative} cbk={x.callbackConfirmed} human={x.humanCallback} stop={x.stopRequested} xfer={x.transferred} cancelXfer={x.cancelTransfer} lastAsked={x.lastAsked}";
+                break;
+            }
+            if (IsEnd(m.stateId) || dd>=depth) continue;
+            foreach (var e in events)
+            {
+                if (e==CE.SILENCE_TICK && m.vars.waitMs<=0) continue;   // the runtime ticks only while waitMs > 0
+                if (e==CE.SPEECH_DONE && m.vars.waitMs!=0) continue;    // the agent finishes a line only while it speaks
+                if ((e==CE.TRANSFER_CONNECTED||e==CE.TRANSFER_FAILED) && !held) continue; // transfer news only after a hold started
+                var n=m; n.DispatchEvent(e);
+                bool h=held || n.stateId==ClosingSm.StateId.ONHOLD || n.stateId==ClosingSm.StateId.STILLCONNECTING;
+                if (!seen.Add(Key(n,h))) continue;
+                trail.Add((at,e)); queue.Enqueue((n,h,dd+1,trail.Count-1));
+            }
+        }
+    }
+    var ok=$"no invariant broken in {sequences} sequences";
+    Check($"C.X1 every event order to depth {depth} from {starts} hand-offs", fail ?? ok, ok);
+    if (Environment.GetEnvironmentVariable("X1TIME")=="1") Console.WriteLine($"C.X1 took {sw.ElapsedMilliseconds} ms");
+}
 Check("C.P1 person answers", PC(false,P.PERSON_SPEAKS), "READYFOROPENING -> no closing");
 Check("C.P2 caller hung up", PC(false,P.HANGUP), "CALLERHUNGUP -> no closing");
 Check("C.P3 message left", PC(true,P.MACHINE_GREETING,P.BEEP,P.MESSAGE_DONE), "LEFTMESSAGE -> HANGINGUP cb=False stop=False");

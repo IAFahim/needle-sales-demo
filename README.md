@@ -1,6 +1,6 @@
 # Needle sales agent: StateSmith demo
 
-The call flow of the Needle sales agent as StateSmith state machines. Each scenario has its own folder with the diagram, the generated code, a simulator you can click through, and a README. The scenarios don't link to each other yet.
+The call flow of the Needle sales agent as StateSmith state machines. Each scenario has its own folder with the diagram, the generated code, a simulator you can click through, and a README. Pickup hands over to Closing in `checks/Stages.cs`; the other stages don't link up yet.
 
 ## Scenarios
 
@@ -8,6 +8,7 @@ The call flow of the Needle sales agent as StateSmith state machines. Each scena
 |---|---|---|---|---|
 | [Pickup](scenarios/Pickup/) | [puml](scenarios/Pickup/PickupSm.puml) | [sim.html](scenarios/Pickup/PickupSm.sim.html) | [cs](scenarios/Pickup/PickupSm.cs) | the first seconds: works out whether a person, voicemail, a screener, a relay, a bot, a business or a dead number answered. Tested in [five rounds](scenarios/Pickup/rounds.md) |
 | [Disclosures playing](scenarios/DisclosuresPlaying/) | [puml](scenarios/DisclosuresPlaying/DisclosuresPlayingSm.puml) | [sim.html](scenarios/DisclosuresPlaying/DisclosuresPlayingSm.sim.html) | [cs](scenarios/DisclosuresPlaying/DisclosuresPlayingSm.cs) | plays the fixed opening; talking over a part replays it; the third interruption gives up |
+| [Closing](scenarios/Closing/) | [puml](scenarios/Closing/ClosingSm.puml) | [sim.html](scenarios/Closing/ClosingSm.sim.html) | [cs](scenarios/Closing/ClosingSm.cs) | every way a call ends: confirming the appointment or callback, the goodbye and their bye, a stop, a transfer, silence, a hang-up or a dropped line, and the answer it leaves the dialer. Waits taken from real calls. Tested in [five rounds](scenarios/Closing/rounds.md) |
 
 ## Open a simulator
 
@@ -39,6 +40,7 @@ scenarios/
     <Scenario>Sm.md         StateSmith's description of the machine
     README.md               what it does, its events and variables
 checks/                     traces every scenario's generated code: cd checks && dotnet run
+  Stages.cs                 the hand-off from one stage to the next
 ```
 
 The research behind these is in `needle-sales-learning`.

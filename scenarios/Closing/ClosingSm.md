@@ -80,7 +80,7 @@ Vertex: Closing
 
     STOP TransitionTo(AcknowledgingStop)
 
-    HUMAN_ASKED / { notInterested = false; } TransitionTo(Closing.<ChoicePoint>(TransferOk))
+    HUMAN_ASKED / { notInterested = false; humanAsked = true; callbackOpen = lastAsked == 2 && callBack && !callbackConfirmed && !humanCallback; } TransitionTo(Closing.<ChoicePoint>(TransferOk))
 
     SILENCE_TICK TransitionTo(HangingUp)
 
@@ -137,7 +137,7 @@ Vertex: ConfirmingCallback
 
     CALLEE_NO TransitionTo(Closing.<ChoicePoint>(OfferDeclined))
 
-    NOT_INTERESTED / { appointmentTentative = appointmentTentative || appointmentConfirmed; appointmentConfirmed = false; } TransitionTo(Closing.<ChoicePoint>(OfferDeclined))
+    NOT_INTERESTED [humanAsked] / { appointmentTentative = appointmentTentative || appointmentConfirmed; appointmentConfirmed = false; } TransitionTo(Closing.<ChoicePoint>(OfferDeclined))
 
     (OTHER_TIME, PERSON_SPEAKS) TransitionTo(PoliteClose)
 
@@ -181,7 +181,9 @@ Vertex: Goodbye
 
     NOT_INTERESTED [appointmentConfirmed || callbackConfirmed || appointmentTentative] / { appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; notInterested = true; callBack = false; humanCallback = false; } TransitionTo(PoliteClose)
 
-    OTHER_TIME [lastAsked != 2 && (appointmentConfirmed || appointmentTentative)] TransitionTo(Closing.<ChoicePoint>(OtherTime))
+    OTHER_TIME [lastAsked == 3 && !stopRequested && callbackAsks < maxCallbackAsks] / { humanCallback = true; callbackConfirmed = false; appointmentTentative = appointmentTentative || appointmentConfirmed; appointmentConfirmed = false; } TransitionTo(ConfirmingCallback)
+
+    OTHER_TIME [lastAsked < 2 && (appointmentConfirmed || appointmentTentative)] TransitionTo(Closing.<ChoicePoint>(OtherTime))
 
     OTHER_TIME [!stopRequested && (callbackConfirmed || callbackAsks < maxCallbackAsks)] / { callbackConfirmed = false; } TransitionTo(ConfirmingCallback)
 
@@ -238,7 +240,9 @@ Vertex: Closing.\<ChoicePoint>(OfferDeclined)
 - Diagram Id: OfferDeclined
 
 ### Behaviors
-    / { notInterested = true; humanCallback = false; callBack = appointmentTentative || callbackConfirmed; lastAsked = 0; } TransitionTo(PoliteClose)
+    [callbackOpen && humanCallback] / { notInterested = true; humanCallback = false; callBack = true; lastAsked = 2; } TransitionTo(PoliteClose)
+
+    else / { notInterested = true; humanCallback = false; callBack = appointmentTentative || callbackConfirmed; lastAsked = 3; } TransitionTo(PoliteClose)
 
 
 Vertex: OnHold
