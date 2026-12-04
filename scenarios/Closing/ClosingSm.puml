@@ -70,6 +70,7 @@ state Closing {
 
     state TransferOk <<choice>>
     state OtherTime <<choice>>
+    state OfferDeclined <<choice>>
 
 }
 Closing : NOT_INTERESTED / notInterested = true; callBack = false; appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; humanCallback = false;
@@ -83,8 +84,8 @@ ConfirmingAppointment --> BackToBooking : OTHER_TIME [reschedules < maxReschedul
 ConfirmingAppointment --> ConfirmingCallback : OTHER_TIME / appointmentTentative = false;
 ConfirmingAppointment --> PoliteClose : CALLEE_NO / notInterested = true; callBack = false; appointmentTentative = false;
 ConfirmingCallback --> PoliteClose : CALLEE_YES / callbackConfirmed = true;
-' a no to a callback or to holding turns off that alone: a booked slot stays, unconfirmed, and still gets its confirm call
-ConfirmingCallback --> PoliteClose : CALLEE_NO / notInterested = true; callBack = appointmentTentative; humanCallback = false; lastAsked = 0;
+ConfirmingCallback --> OfferDeclined : CALLEE_NO
+ConfirmingCallback --> OfferDeclined : NOT_INTERESTED / appointmentTentative = appointmentTentative || appointmentConfirmed; appointmentConfirmed = false;
 ConfirmingCallback --> PoliteClose : (OTHER_TIME, PERSON_SPEAKS)
 WaitingForAnswer --> PoliteClose : BYE
 WaitingForAnswer --> PoliteClose : NOT_INTERESTED / notInterested = true; callBack = false; humanCallback = false; appointmentTentative = false;
@@ -97,8 +98,12 @@ Closing --> TransferOk : HUMAN_ASKED / notInterested = false;
 TransferOk --> Transferring : [transferAvailable]
 TransferOk --> ConfirmingCallback : else / humanCallback = true;
 Transferring --> ConfirmingCallback : (TRANSFER_FAILED, SILENCE_TICK, OTHER_TIME) / humanCallback = true;
-Transferring --> PoliteClose : CALLEE_NO / notInterested = true; callBack = appointmentTentative; humanCallback = false; lastAsked = 0;
-Transferring --> PoliteClose : NOT_INTERESTED / notInterested = true; callBack = false; humanCallback = false; appointmentTentative = false;
+Transferring --> OfferDeclined : CALLEE_NO
+Transferring --> OfferDeclined : NOT_INTERESTED / appointmentTentative = appointmentTentative || appointmentConfirmed; appointmentConfirmed = false;
+' a no to a callback or to holding turns off that offer alone: what was agreed before it stays.
+' A booked slot keeps its confirm call and an agreed callback is still made.
+' "Not interested" there does the same, but a confirmed visit goes back to unconfirmed, so it gets a confirm call too.
+OfferDeclined --> PoliteClose : / notInterested = true; humanCallback = false; callBack = appointmentTentative || callbackConfirmed; lastAsked = 0;
 Transferring --> PoliteClose : BYE / humanCallback = true;
 Closing --> HangingUp : SILENCE_TICK
 
@@ -108,13 +113,14 @@ FinalGoodbye --> HangingUp : SPEECH_DONE
 Goodbye --> HangingUp : BYE
 Goodbye --> AnsweringLastQuestion : QUESTION [lastQuestions < maxLastQuestions] / lastQuestions += 1;
 Goodbye --> FinalGoodbye : QUESTION
-' a yes, a no or another time in the goodbye answers what was asked last (lastAsked: 1 the read-back, 2 a callback or a person)
+' a yes, a no or another time in the goodbye answers what was asked last (lastAsked: 1 the read-back, 2 a callback or a person, 0 nothing open)
+' after a no to the callback (0), a stray yes or no changes nothing, but another time moves the visit, the one thing still booked
 Goodbye : CALLEE_YES [lastAsked == 1 && appointmentTentative] / appointmentTentative = false; appointmentConfirmed = true; callBack = false;
 Goodbye : CALLEE_YES [lastAsked == 2 && callBack] / callbackConfirmed = true;
 Goodbye --> PoliteClose : CALLEE_NO [lastAsked == 1 && (appointmentConfirmed || appointmentTentative)] / appointmentConfirmed = false; appointmentTentative = false; notInterested = true; callBack = false;
 Goodbye --> PoliteClose : CALLEE_NO [lastAsked == 2 && callBack] / callbackConfirmed = false; humanCallback = false; notInterested = true; callBack = appointmentTentative; lastAsked = 0;
 Goodbye --> PoliteClose : NOT_INTERESTED [appointmentConfirmed || callbackConfirmed || appointmentTentative] / appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; notInterested = true; callBack = false; humanCallback = false;
-Goodbye --> OtherTime : OTHER_TIME [lastAsked == 1 && (appointmentConfirmed || appointmentTentative)]
+Goodbye --> OtherTime : OTHER_TIME [lastAsked != 2 && (appointmentConfirmed || appointmentTentative)]
 Goodbye --> ConfirmingCallback : OTHER_TIME [!stopRequested && (callbackConfirmed || callbackAsks < maxCallbackAsks)] / callbackConfirmed = false;
 OtherTime --> BackToBooking : [reschedules < maxReschedules] / appointmentConfirmed = false; appointmentTentative = false; reschedules += 1;
 OtherTime --> ConfirmingCallback : else / appointmentConfirmed = false; appointmentTentative = false;

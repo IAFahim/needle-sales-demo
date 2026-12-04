@@ -135,7 +135,9 @@ Vertex: ConfirmingCallback
 
     CALLEE_YES / { callbackConfirmed = true; } TransitionTo(PoliteClose)
 
-    CALLEE_NO / { notInterested = true; callBack = appointmentTentative; humanCallback = false; lastAsked = 0; } TransitionTo(PoliteClose)
+    CALLEE_NO TransitionTo(Closing.<ChoicePoint>(OfferDeclined))
+
+    NOT_INTERESTED / { appointmentTentative = appointmentTentative || appointmentConfirmed; appointmentConfirmed = false; } TransitionTo(Closing.<ChoicePoint>(OfferDeclined))
 
     (OTHER_TIME, PERSON_SPEAKS) TransitionTo(PoliteClose)
 
@@ -179,7 +181,7 @@ Vertex: Goodbye
 
     NOT_INTERESTED [appointmentConfirmed || callbackConfirmed || appointmentTentative] / { appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; notInterested = true; callBack = false; humanCallback = false; } TransitionTo(PoliteClose)
 
-    OTHER_TIME [lastAsked == 1 && (appointmentConfirmed || appointmentTentative)] TransitionTo(Closing.<ChoicePoint>(OtherTime))
+    OTHER_TIME [lastAsked != 2 && (appointmentConfirmed || appointmentTentative)] TransitionTo(Closing.<ChoicePoint>(OtherTime))
 
     OTHER_TIME [!stopRequested && (callbackConfirmed || callbackAsks < maxCallbackAsks)] / { callbackConfirmed = false; } TransitionTo(ConfirmingCallback)
 
@@ -227,6 +229,16 @@ Vertex: LineDropped
 - Diagram Id: LineDropped
 
 ### Behaviors
+
+
+Vertex: Closing.\<ChoicePoint>(OfferDeclined)
+-----------------------------------------
+- Parent: Closing
+- Type: ChoicePoint
+- Diagram Id: OfferDeclined
+
+### Behaviors
+    / { notInterested = true; humanCallback = false; callBack = appointmentTentative || callbackConfirmed; lastAsked = 0; } TransitionTo(PoliteClose)
 
 
 Vertex: OnHold
@@ -324,9 +336,9 @@ Vertex: Transferring
 
     (TRANSFER_FAILED, SILENCE_TICK, OTHER_TIME) / { humanCallback = true; } TransitionTo(ConfirmingCallback)
 
-    CALLEE_NO / { notInterested = true; callBack = appointmentTentative; humanCallback = false; lastAsked = 0; } TransitionTo(PoliteClose)
+    CALLEE_NO TransitionTo(Closing.<ChoicePoint>(OfferDeclined))
 
-    NOT_INTERESTED / { notInterested = true; callBack = false; humanCallback = false; appointmentTentative = false; } TransitionTo(PoliteClose)
+    NOT_INTERESTED / { appointmentTentative = appointmentTentative || appointmentConfirmed; appointmentConfirmed = false; } TransitionTo(Closing.<ChoicePoint>(OfferDeclined))
 
     BYE / { humanCallback = true; } TransitionTo(PoliteClose)
 

@@ -624,8 +624,8 @@ namespace Machines
                         case EventId.PERSON_SPEAKS: CONFIRMINGCALLBACK_person_speaks(); break;
                         case EventId.CALLEE_YES: CONFIRMINGCALLBACK_callee_yes(); break;
                         case EventId.CALLEE_NO: CONFIRMINGCALLBACK_callee_no(); break;
+                        case EventId.NOT_INTERESTED: CONFIRMINGCALLBACK_not_interested(); break;
                         case EventId.QUESTION: CONFIRMINGCALLBACK_question(); break;
-                        case EventId.NOT_INTERESTED: WAITINGFORANSWER_not_interested(); break; // First ancestor handler for this event
                         case EventId.STOP: CLOSING_stop(); break; // First ancestor handler for this event
                         case EventId.HUMAN_ASKED: CLOSING_human_asked(); break; // First ancestor handler for this event
                         case EventId.SILENCE_TICK: WAITINGFORANSWER_silence_tick(); break; // First ancestor handler for this event
@@ -1019,6 +1019,26 @@ namespace Machines
             } // end of behavior for Closing.<ChoicePoint>(TransferOk)
         }
 
+        private void Closing_ChoicePoint_OfferDeclined__transition()
+        {
+            // Closing.<ChoicePoint>(OfferDeclined) behavior
+            // uml: / { notInterested = true; humanCallback = false; callBack = appointmentTentative || callbackConfirmed; lastAsked = 0; } TransitionTo(PoliteClose)
+            {
+                // Step 1: Exit states until we reach `Closing` state (Least Common Ancestor for transition). Already at LCA, no exiting required.
+
+                // Step 2: Transition action: `notInterested = true; humanCallback = false; callBack = appointmentTentative || callbackConfirmed; lastAsked = 0;`.
+                this.vars.notInterested = true; this.vars.humanCallback = false; this.vars.callBack = this.vars.appointmentTentative || this.vars.callbackConfirmed; this.vars.lastAsked = 0;
+
+                // Step 3: Enter/move towards transition target `PoliteClose`.
+                GOODBYE_enter();
+                AGENTSPEAKING_enter();
+                POLITECLOSE_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Closing.<ChoicePoint>(OfferDeclined)
+        }
+
 
         ////////////////////////////////////////////////////////////////////////////////
         // event handlers for state GOODBYE
@@ -1170,8 +1190,8 @@ namespace Machines
             bool consume_event = false;
 
             // Goodbye behavior
-            // uml: OTHER_TIME [lastAsked == 1 && (appointmentConfirmed || appointmentTentative)] TransitionTo(Closing.<ChoicePoint>(OtherTime))
-            if (this.vars.lastAsked == 1 && (this.vars.appointmentConfirmed || this.vars.appointmentTentative))
+            // uml: OTHER_TIME [lastAsked != 2 && (appointmentConfirmed || appointmentTentative)] TransitionTo(Closing.<ChoicePoint>(OtherTime))
+            if (this.vars.lastAsked != 2 && (this.vars.appointmentConfirmed || this.vars.appointmentTentative))
             {
                 // Step 1: Exit states until we reach `Closing` state (Least Common Ancestor for transition).
                 ExitUpToStateHandler(StateId.CLOSING);
@@ -1829,21 +1849,19 @@ namespace Machines
         private void TRANSFERRING_callee_no()
         {
             // Transferring behavior
-            // uml: CALLEE_NO / { notInterested = true; callBack = appointmentTentative; humanCallback = false; lastAsked = 0; } TransitionTo(PoliteClose)
+            // uml: CALLEE_NO TransitionTo(Closing.<ChoicePoint>(OfferDeclined))
             {
                 // Step 1: Exit states until we reach `Closing` state (Least Common Ancestor for transition).
                 ExitUpToStateHandler(StateId.CLOSING);
 
-                // Step 2: Transition action: `notInterested = true; callBack = appointmentTentative; humanCallback = false; lastAsked = 0;`.
-                this.vars.notInterested = true; this.vars.callBack = this.vars.appointmentTentative; this.vars.humanCallback = false; this.vars.lastAsked = 0;
+                // Step 2: Transition action: ``.
 
-                // Step 3: Enter/move towards transition target `PoliteClose`.
-                GOODBYE_enter();
-                AGENTSPEAKING_enter();
-                POLITECLOSE_enter();
+                // Step 3: Enter/move towards transition target `Closing.<ChoicePoint>(OfferDeclined)`.
+                // Closing.<ChoicePoint>(OfferDeclined) is a pseudo state and cannot have an `enter` trigger.
 
-                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
-                return;
+                // Finish transition by calling pseudo state transition function.
+                Closing_ChoicePoint_OfferDeclined__transition();
+                return; // event processing immediately stops when a transition finishes. No other behaviors for this state are checked.
             } // end of behavior for Transferring
 
             // No ancestor handles this event.
@@ -1873,21 +1891,20 @@ namespace Machines
             bool consume_event = false;
 
             // Transferring behavior
-            // uml: NOT_INTERESTED / { notInterested = true; callBack = false; humanCallback = false; appointmentTentative = false; } TransitionTo(PoliteClose)
+            // uml: NOT_INTERESTED / { appointmentTentative = appointmentTentative || appointmentConfirmed; appointmentConfirmed = false; } TransitionTo(Closing.<ChoicePoint>(OfferDeclined))
             {
                 // Step 1: Exit states until we reach `Closing` state (Least Common Ancestor for transition).
                 ExitUpToStateHandler(StateId.CLOSING);
 
-                // Step 2: Transition action: `notInterested = true; callBack = false; humanCallback = false; appointmentTentative = false;`.
-                this.vars.notInterested = true; this.vars.callBack = false; this.vars.humanCallback = false; this.vars.appointmentTentative = false;
+                // Step 2: Transition action: `appointmentTentative = appointmentTentative || appointmentConfirmed; appointmentConfirmed = false;`.
+                this.vars.appointmentTentative = this.vars.appointmentTentative || this.vars.appointmentConfirmed; this.vars.appointmentConfirmed = false;
 
-                // Step 3: Enter/move towards transition target `PoliteClose`.
-                GOODBYE_enter();
-                AGENTSPEAKING_enter();
-                POLITECLOSE_enter();
+                // Step 3: Enter/move towards transition target `Closing.<ChoicePoint>(OfferDeclined)`.
+                // Closing.<ChoicePoint>(OfferDeclined) is a pseudo state and cannot have an `enter` trigger.
 
-                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
-                return;
+                // Finish transition by calling pseudo state transition function.
+                Closing_ChoicePoint_OfferDeclined__transition();
+                return; // event processing immediately stops when a transition finishes. No other behaviors for this state are checked.
             } // end of behavior for Transferring
 
             // Check if event has been consumed before calling ancestor handler.
@@ -2438,21 +2455,19 @@ namespace Machines
         private void CONFIRMINGCALLBACK_callee_no()
         {
             // ConfirmingCallback behavior
-            // uml: CALLEE_NO / { notInterested = true; callBack = appointmentTentative; humanCallback = false; lastAsked = 0; } TransitionTo(PoliteClose)
+            // uml: CALLEE_NO TransitionTo(Closing.<ChoicePoint>(OfferDeclined))
             {
                 // Step 1: Exit states until we reach `Closing` state (Least Common Ancestor for transition).
                 ExitUpToStateHandler(StateId.CLOSING);
 
-                // Step 2: Transition action: `notInterested = true; callBack = appointmentTentative; humanCallback = false; lastAsked = 0;`.
-                this.vars.notInterested = true; this.vars.callBack = this.vars.appointmentTentative; this.vars.humanCallback = false; this.vars.lastAsked = 0;
+                // Step 2: Transition action: ``.
 
-                // Step 3: Enter/move towards transition target `PoliteClose`.
-                GOODBYE_enter();
-                AGENTSPEAKING_enter();
-                POLITECLOSE_enter();
+                // Step 3: Enter/move towards transition target `Closing.<ChoicePoint>(OfferDeclined)`.
+                // Closing.<ChoicePoint>(OfferDeclined) is a pseudo state and cannot have an `enter` trigger.
 
-                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
-                return;
+                // Finish transition by calling pseudo state transition function.
+                Closing_ChoicePoint_OfferDeclined__transition();
+                return; // event processing immediately stops when a transition finishes. No other behaviors for this state are checked.
             } // end of behavior for ConfirmingCallback
 
             // No ancestor handles this event.
@@ -2479,6 +2494,34 @@ namespace Machines
             } // end of behavior for ConfirmingCallback
 
             // No ancestor handles this event.
+        }
+
+        private void CONFIRMINGCALLBACK_not_interested()
+        {
+            bool consume_event = false;
+
+            // ConfirmingCallback behavior
+            // uml: NOT_INTERESTED / { appointmentTentative = appointmentTentative || appointmentConfirmed; appointmentConfirmed = false; } TransitionTo(Closing.<ChoicePoint>(OfferDeclined))
+            {
+                // Step 1: Exit states until we reach `Closing` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.CLOSING);
+
+                // Step 2: Transition action: `appointmentTentative = appointmentTentative || appointmentConfirmed; appointmentConfirmed = false;`.
+                this.vars.appointmentTentative = this.vars.appointmentTentative || this.vars.appointmentConfirmed; this.vars.appointmentConfirmed = false;
+
+                // Step 3: Enter/move towards transition target `Closing.<ChoicePoint>(OfferDeclined)`.
+                // Closing.<ChoicePoint>(OfferDeclined) is a pseudo state and cannot have an `enter` trigger.
+
+                // Finish transition by calling pseudo state transition function.
+                Closing_ChoicePoint_OfferDeclined__transition();
+                return; // event processing immediately stops when a transition finishes. No other behaviors for this state are checked.
+            } // end of behavior for ConfirmingCallback
+
+            // Check if event has been consumed before calling ancestor handler.
+            if (!consume_event)
+            {
+                WAITINGFORANSWER_not_interested();
+            }
         }
 
         private void CONFIRMINGCALLBACK_other_time()
