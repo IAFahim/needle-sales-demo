@@ -1,0 +1,70 @@
+# Open items
+
+What is left, as of 2026-12-06.
+
+## Waiting on Fahim
+
+- **Transcribing the recordings.** Needs a whisper model (for example `ggml-base.en.bin`) attached to release `v0.0.1`, because model hosts were unreachable from the sandbox, and Fahim's own yes to build and run `whisper.cpp`. Transcripts go to the project files, never the repos. See [06-recordings.md](06-recordings.md).
+- **Merging this hand-off folder** (and the full plan in the learning repo) from branch `claude/handoff` into `main`.
+- **`claude/pickup-split`**: the split experiment. Kept for reference; the recommendation is not to merge it ([04-pickup.md](04-pickup.md)).
+
+## Known gaps in the built machines
+
+Closing (rare sequences, left on purpose):
+
+1. An agreed specialist callback becomes an agent callback after they decline a second hold.
+2. "Bye" to the specialist offer, then "nah, don't bother", also drops their own earlier callback.
+3. "Not interested" to a person they asked for keeps their own unanswered callback.
+
+Pickup: round 5 still found two real holes (both fixed), so a sixth round might find more. The 15 s pickup timeout and 2 s silence tick are assumptions, not measured.
+
+Closing's 20 s transfer wait is a guess.
+
+## The next stages to build
+
+The 96-state list in the learning repo (`states/`) and the plan's "StateSmith call structure" section are the map. In call order, still to build:
+
+0. **Pre-dial gate**: code before any audio (consent, do-not-call lists, calling hours, jurisdiction and more). Probably plain code, not a machine.
+1. **Opening and preamble**: Pickup hands a live person to `ReadyForOpening`. `DisclosuresPlaying` already plays the fixed disclosures; the rest of the preamble and the turn after it are not built.
+2. **Identity**: challenge-response against the lead record.
+3. **Icebreaker and discovery.**
+4. **Qualify and suitability**, with the honest "not suitable" exit.
+5. **Quote.**
+6. **Read-back.**
+7. **Commit**: this is where Closing's `BackToBooking` would land, and what sets Closing's `appointmentBooked` and `callbackAsked`.
+8. **Contract sent, sale pending.**
+
+Plus the **global exits** that fire from any state: stop, cancel or rescind, a sensitive event, a request for a human, a hostile or unlawful request, distress, "send me something in writing", and the others the plan lists. In this repo they go on each stage's outer composite, as Pickup and Closing do with stop, hang-up and a person asked for.
+
+For each: one machine per stage, a `Stages.cs` function for each hand-off, five break rounds, invariants added to a search check like `C.X1`.
+
+## Runtime work not started
+
+- A runtime that sends `SILENCE_TICK` after `waitMs` of quiet and restarts the timer when `waitMs` changes, sends `SPEECH_DONE`, caps the transfer leg at 20 s and pulls it back on `cancelTransfer`.
+- Needle itself: the training data per event (about 120 examples per tool), and the two passes per turn described in the plan.
+- Linking the stages into one running call.
+
+## The script
+
+The real call script makes claims like "state-sponsored" and "never pay for energy again". They need a compliance check before an agent says anything like them.
+
+## Open items in the final plan
+
+Copied from the plan's last section (`plan/final-plan.md` in the learning repo, once merged):
+
+- Counsel: does a disclosed AI designation satisfy the "individual caller" name under 47 CFR 64.1200(d)(4)?
+- Audit lead-vendor consent records before any number enters the dialer.
+- Relay calls: video relay interpreters may not say "GA", so relay turn-taking needs live testing.
+- Delayed labels (install, rescission) slow learning. Decide how long the review window is.
+- A voice "stop" that Needle misses is caught by the sweep after the call, not instantly. Measure the false-continue rate.
+- Euphemisms can slip past the sensitive-event and stop lexicons. Keep growing the strata from live misses.
+- State emergency declarations lag the event. Keep a manual compliance override.
+- Teach-back is weak against parroting. Test a delayed teach-back.
+- Landline customers can't get an SMS OTP. Choose a mailed or voice OTP fallback.
+- Colorado SB 26-189 takes effect January 1, 2027, if the attorney general's rules are done. Recheck the final rules.
+- Counsel approves consent wording state by state and attests every guard. Budget that as a standing cost on each release.
+- The pooled group bound still needs enough audited calls from small accent and speech-disability groups. Track time-to-quote for those groups.
+- New York's algorithmic-pricing notice and the Massachusetts and California junk-fee rules are recent. Recheck them before launch.
+- Confirm each lender's FTC Holder notice text before admitting its documents.
+
+These are the judges' notes from Nov 25; none of the law in them has been rechecked since.

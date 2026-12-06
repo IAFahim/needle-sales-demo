@@ -2,6 +2,8 @@
 
 The call flow of the Needle sales agent as StateSmith state machines. Each scenario has its own folder with the diagram, the generated code, a simulator you can click through, and a README. Pickup hands over to Closing in `checks/Stages.cs`; the other stages don't link up yet.
 
+New to the project? Start with [docs/handoff/](docs/handoff/README.md): the research, every break round, the tooling and what is left, written so anyone can pick the work up.
+
 ## Scenarios
 
 | Scenario | Diagram | Simulator | Code | What it does |
@@ -41,6 +43,7 @@ scenarios/
     README.md               what it does, its events and variables
 checks/                     traces every scenario's generated code: cd checks && dotnet run
   Stages.cs                 the hand-off from one stage to the next
+docs/handoff/               everything about the project for someone picking it up
 ```
 
 The research behind these is in `needle-sales-learning`.
