@@ -37,13 +37,19 @@ if (args is ["inquiry-checks"])
 }
 if (args.Length == 0 || args is ["--help"])
 {
-    Console.WriteLine("ScenarioCli states | calendar-checks | host-checks | plan-checks | inquiry-checks | seam-checks | run --case <file|-> [--needle <model>] [--whistle <model>] [--show-input] [--ear whistle|text|recorded:<file>] [--mind needle|extractors|recorded:<file>] [--mouth fixed|recorded:<file>] [--clock steps|recorded:<file>] [--record <dir>]");
+    Console.WriteLine("ScenarioCli states | calendar-checks | host-checks | plan-checks | inquiry-checks | seam-checks [--mind extractors|needle|candidate:<file>] [--needle <model>] [--suite <dir>] | seam-bench [--mind extractors|needle|candidate:<file>] [--needle <model>] [--suite <dir>] | case-hash --case <file|-> | run --case <file|-> [--needle <model>] [--whistle <model>] [--show-input] [--ear whistle|text|recorded:<file>] [--mind needle|extractors|candidate:<file>|recorded:<file>] [--mouth fixed|recorded:<file>] [--clock steps|recorded:<file>] [--record <dir>]");
     return 0;
 }
 
 try
 {
     if (args[0] == "seam-checks") return SeamChecks.Run(args[1..], json);
+    if (args[0] == "seam-bench") return SeamChecks.Bench(args[1..], json);
+    if (args is ["case-hash", "--case", var hashed])
+    {
+        Emit(new { mode = "offline", @case = SeamWire.CaseHash(CaseInput.Read(hashed)) });
+        return 0;
+    }
     if (args[0] != "run") throw new InvalidDataException("Unknown command.");
     var options = Options(args[1..]);
     var input = CaseInput.Read(options.GetValueOrDefault("--case") ?? throw new InvalidDataException("Missing --case."));

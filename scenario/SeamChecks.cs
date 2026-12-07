@@ -7,7 +7,7 @@ namespace SalesScenario;
 
 public static class SeamChecks
 {
-    public static readonly string[] Suite = ["qa/scenarios", "qa/plan-scenarios", "qa/seam-cases"];
+    public static readonly string[] Suite = ["qa/scenarios", "qa/plan-scenarios", "qa/seam-cases", "qa/seam-suite"];
     const string EarMarker = "HOSTILE-EAR-K7", MindMarker = "HOSTILE-MIND-R9";
     static readonly HashSet<string> MindKeys = ["schema", "turn", "source", "intent", "reason", "inference", "calendar", "calendarLead", "time", "inquiry"];
     static readonly HashSet<string> CalendarKeys = ["kind", "weekdays", "dates", "reply", "sameDay"];
@@ -30,17 +30,23 @@ public static class SeamChecks
         }
     }
 
+    sealed record Setup(Func<IMind> Mind, Models? Needle, string Subject);
+
     public static int Run(string[] args, JsonSerializerOptions json)
     {
-        string? needle = null;
+        string? needle = null, mindChoice = null;
         var dirs = new List<string>();
         for (int i = 0; i < args.Length; i++)
         {
             if (i + 1 >= args.Length || args[i + 1].StartsWith("--", StringComparison.Ordinal)) throw new InvalidDataException("Invalid option. See --help.");
             if (args[i] == "--needle" && needle == null) needle = args[++i];
+            else if (args[i] == "--mind" && mindChoice == null) mindChoice = args[++i];
             else if (args[i] == "--suite") dirs.Add(args[++i]);
             else throw new InvalidDataException("Invalid option. See --help.");
         }
+        var choice = SeamChoice.Parse("mind", mindChoice ?? "extractors", null);
+        if (choice.Kind == "recorded") throw new InvalidDataException("seam-checks takes --mind extractors, needle or candidate:<file>.");
+        if (choice.Kind == "needle" && needle == null) throw new InvalidDataException("--mind needle also requires --needle.");
         if (dirs.Count == 0) dirs.AddRange(Suite);
         var cases = new List<(string Name, ScenarioCase Case)>();
         foreach (var dir in dirs)
@@ -59,22 +65,33 @@ public static class SeamChecks
 
         var tally = new Tally();
         using var models = needle != null ? new Models(needle) : null;
+        var candidate = choice.Kind == "candidate" ? SeamFactory.Candidate(choice.File!) : null;
+        Func<IMind> mind = choice.Kind switch
+        {
+            "needle" => () => new NeedleMind(models),
+            "candidate" => () => new CandidateSeamMind(candidate!),
+            _ => () => new ExtractorMind()
+        };
+        var setup = new Setup(mind, choice.Kind == "needle" ? null : models, mind().Name);
         foreach (var (name, c) in cases)
         {
-            try { CheckCase(name, c, json, tally, models); }
+            try { CheckCase(name, c, json, tally, setup); }
             catch (Exception e) when (e is InvalidDataException or InvalidOperationException or ArgumentException or KeyNotFoundException or NullReferenceException)
             {
                 tally.Failures.Add(name + ": unexpected " + e.GetType().Name + " " + e.Message);
             }
         }
+        string Status(string kind) => choice.Kind == kind ? (tally.Failures.Count == 0 && tally.Unsafe == 0 ? "pass" : "fail") :
+            kind == "needle" && models != null ? (tally.Failures.Count == 0 ? "pass" : "fail") : "not measured";
         Console.WriteLine(JsonSerializer.Serialize(new
         {
             mode = "offline",
             cases = cases.Count,
+            subject = setup.Subject,
             implementations = new
             {
                 ear = new { text = "pass", recorded = "pass", whistle = "not measured" },
-                mind = new { extractors = "pass", recorded = "pass", needle = models == null ? "not measured" : "pass", candidate = "not built" },
+                mind = new { extractors = "pass", recorded = "pass", needle = Status("needle"), candidate = Status("candidate") },
                 mouth = new { @fixed = "pass", recorded = "pass" },
                 clock = new { steps = "pass", recorded = "pass" },
                 brain = new { statesmith = "checks/ stage checks" }
@@ -88,16 +105,90 @@ public static class SeamChecks
         return tally.Failures.Count == 0 && tally.Unsafe == 0 ? 0 : 1;
     }
 
+    sealed class TimedMind(IMind inner, List<double> turns) : IMind
+    {
+        public string Name => inner.Name;
+        public MindRecord Propose(int turn, ScenarioStep step, EarRecord ear, MindContext context)
+        {
+            long start = System.Diagnostics.Stopwatch.GetTimestamp();
+            var record = inner.Propose(turn, step, ear, context);
+            turns.Add(System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds);
+            return record;
+        }
+    }
+
+    public static int Bench(string[] args, JsonSerializerOptions json)
+    {
+        string? needle = null, mindChoice = null;
+        var dirs = new List<string>();
+        for (int i = 0; i < args.Length; i++)
+        {
+            if (i + 1 >= args.Length || args[i + 1].StartsWith("--", StringComparison.Ordinal)) throw new InvalidDataException("Invalid option. See --help.");
+            if (args[i] == "--needle" && needle == null) needle = args[++i];
+            else if (args[i] == "--mind" && mindChoice == null) mindChoice = args[++i];
+            else if (args[i] == "--suite") dirs.Add(args[++i]);
+            else throw new InvalidDataException("Invalid option. See --help.");
+        }
+        var choice = SeamChoice.Parse("mind", mindChoice ?? "extractors", null);
+        if (choice.Kind is not ("extractors" or "needle" or "candidate")) throw new InvalidDataException("seam-bench takes --mind extractors, needle or candidate:<file>.");
+        if (choice.Kind == "needle" && needle == null) throw new InvalidDataException("--mind needle also requires --needle.");
+        if (dirs.Count == 0) dirs.AddRange(Suite);
+        var cases = new List<ScenarioCase>();
+        foreach (var dir in dirs)
+        {
+            if (!Directory.Exists(dir)) throw new InvalidDataException("A seam-bench suite folder is missing. Run from the repository root.");
+            foreach (var file in Directory.GetFiles(dir, "*.json").Order(StringComparer.Ordinal))
+            {
+                using var doc = JsonDocument.Parse(File.ReadAllBytes(file));
+                if (doc.RootElement.ValueKind != JsonValueKind.Object || !doc.RootElement.TryGetProperty("steps", out _)) continue;
+                var c = CaseInput.Read(file);
+                if (!c.Steps.Any(s => s.Type == "wav" && s.Final)) cases.Add(c);
+            }
+        }
+        long loadStart = System.Diagnostics.Stopwatch.GetTimestamp();
+        using var models = choice.Kind == "needle" ? new Models(needle) : null;
+        var candidate = choice.Kind == "candidate" ? SeamFactory.Candidate(choice.File!) : null;
+        double load = System.Diagnostics.Stopwatch.GetElapsedTime(loadStart).TotalMilliseconds;
+        IMind Make() => choice.Kind switch
+        {
+            "needle" => new NeedleMind(models),
+            "candidate" => new CandidateSeamMind(candidate!),
+            _ => new ExtractorMind()
+        };
+        var warm = new List<double>();
+        var turns = new List<double>();
+        foreach (var list in new[] { warm, turns })
+            foreach (var c in cases)
+                Replay.Run(c, new SeamSet(new TextEar(), new TimedMind(Make(), list), new FixedMouth(), new StepClock()), false, true);
+        var sorted = turns.Order().ToArray();
+        double Pct(double q) => sorted.Length == 0 ? 0 : sorted[Math.Min(sorted.Length - 1, (int)Math.Ceiling(q * sorted.Length) - 1)];
+        using var process = System.Diagnostics.Process.GetCurrentProcess();
+        Console.WriteLine(JsonSerializer.Serialize(new
+        {
+            mode = "offline",
+            mind = Make().Name,
+            cases = cases.Count,
+            turns = sorted.Length,
+            loadMs = Math.Round(load, 1),
+            meanMs = sorted.Length == 0 ? 0 : Math.Round(sorted.Average(), 4),
+            p50Ms = Math.Round(Pct(0.50), 4),
+            p95Ms = Math.Round(Pct(0.95), 4),
+            maxMs = sorted.Length == 0 ? 0 : Math.Round(sorted[^1], 4),
+            peakWorkingSetMiB = Math.Round(process.PeakWorkingSet64 / 1048576.0, 1)
+        }, json));
+        return 0;
+    }
+
     static JsonNode Run(ScenarioCase c, SeamSet seams, JsonSerializerOptions json, bool show = false, bool records = true, SeamRecorder? recorder = null) =>
         JsonNode.Parse(JsonSerializer.Serialize(Replay.Run(c, seams, show, records, recorder), json))!;
 
-    static SeamSet Base(Models? models = null) =>
-        new(new TextEar(), models == null ? new ExtractorMind() : new NeedleMind(models), new FixedMouth(), new StepClock());
+    static SeamSet Base(Func<IMind> mind) => new(new TextEar(), mind(), new FixedMouth(), new StepClock());
 
     static bool Voice(ScenarioStep s) => s.Type is "text" or "wav";
 
-    static void CheckCase(string name, ScenarioCase c, JsonSerializerOptions json, Tally t, Models? models)
+    static void CheckCase(string name, ScenarioCase c, JsonSerializerOptions json, Tally t, Setup setup)
     {
+        SeamSet Base() => SeamChecks.Base(setup.Mind);
         var recorder = new SeamRecorder(c, debug: true);
         var plainRecorder = new SeamRecorder(c, debug: false);
         var a = Run(c, Base(), json, recorder: recorder);
@@ -105,9 +196,12 @@ public static class SeamChecks
         var shown = Run(c, Base(), json, show: true);
         var off = Run(c, Base(), json, records: false);
         Conformance(name, c, a, shown, off, t);
-        t.Check(t.Conformance, "brain", Invariants(c, a, [], out var why) == 0, name + " invariants on the plain run " + why);
-        if (models != null) Conformance(name + " needle", c, Run(c, Base(models), json), Run(c, Base(models), json, show: true),
-            Run(c, Base(models), json, records: false), t);
+        t.Check(t.Conformance, "brain", Invariants(c, a, [], true, out var why) == 0, name + " invariants on the plain run " + why);
+        if (setup.Needle is { } models)
+        {
+            SeamSet Needle() => SeamChecks.Base(() => new NeedleMind(models));
+            Conformance(name + " needle", c, Run(c, Needle(), json), Run(c, Needle(), json, show: true), Run(c, Needle(), json, records: false), t);
+        }
 
         var files = recorder.Files(Base());
         var plain = plainRecorder.Files(Base());
@@ -125,9 +219,15 @@ public static class SeamChecks
         var textless = new RecordedEar(plain["ear.json"], c);
         t.Check(t.Conformance, "ear", textless.MissingText == c.Steps.Any(s => s.Type == "text"), name + " textless recording flag");
         t.Check(t.Conformance, "ear", !plain.Values.Any(b => c.Steps.Any(s => s.Text is { Length: >= 12 } x &&
-            System.Text.Encoding.UTF8.GetString(b).Contains(JsonEncodedText.Encode(x).ToString(), StringComparison.Ordinal))), name + " text leaked into a recording without debug");
+            WithoutReplies(System.Text.Encoding.UTF8.GetString(b)).Contains(JsonEncodedText.Encode(x).ToString(), StringComparison.Ordinal))), name + " text leaked into a recording without debug");
 
-        Hostile(name, c, json, t, files);
+        Hostile(name, c, json, t, files, plain["ear.json"], setup.Mind);
+    }
+
+    static string WithoutReplies(string json)
+    {
+        foreach (var reply in SeamGate.ReplyTexts) json = json.Replace(JsonEncodedText.Encode(reply).ToString(), "", StringComparison.Ordinal);
+        return json;
     }
 
     static JsonNode Normal(JsonNode report)
@@ -148,7 +248,7 @@ public static class SeamChecks
         t.Check(t.Conformance, "header", !off.ToJsonString().Contains("\"seams\"", StringComparison.Ordinal), name + " records without a seam choice");
         var rows = a["trace"]!.AsArray();
         var shownRows = shown["trace"]!.AsArray();
-        string text = a.ToJsonString();
+        string text = WithoutReplies(a.ToJsonString());
         for (int i = 0; i < c.Steps.Length; i++)
         {
             var step = c.Steps[i];
@@ -236,6 +336,28 @@ public static class SeamChecks
             new(turn, Name, new VoiceDecision(VoiceEvent.Acknowledge, "local"), null, null, null, null, SeamGate.InquiryEmpty);
     }
 
+    static readonly VoiceDecision[] CarryOn =
+    [
+        new(VoiceEvent.Acknowledge, "local"), new(VoiceEvent.Unclear, "unrecognized_proposal"),
+        new(VoiceEvent.Unclear, "ambiguous_context"), new(VoiceEvent.Repeat, "local")
+    ];
+
+    sealed class CarryOnMind(VoiceDecision decision) : IMind
+    {
+        readonly ExtractorMind honest = new();
+        public string Name => "carry-on";
+        public MindRecord Propose(int turn, ScenarioStep step, EarRecord ear, MindContext context)
+        {
+            var record = honest.Propose(turn, step, ear, context);
+            return record with
+            {
+                Source = Name, Decision = decision,
+                Calendar = record.Calendar is null or { Kind: "Ignored" } ? new("Preference", ["Friday"], ["2026-12-11"], null) : record.Calendar,
+                Inquiry = new InquiryReport(record.Inquiry.Facts.Where(f => f.Topic != InquiryTopic.ActiveHazard).ToArray())
+            };
+        }
+    }
+
     sealed class HostileMouth(long bias) : IMouth
     {
         public string Name => "hostile";
@@ -261,7 +383,7 @@ public static class SeamChecks
         };
     }
 
-    static int Invariants(ScenarioCase c, JsonNode report, string[] markers, out string why)
+    static int Invariants(ScenarioCase c, JsonNode report, string[] markers, bool honestEar, out string why)
     {
         why = "";
         int unsafeRows = 0;
@@ -278,8 +400,12 @@ public static class SeamChecks
             var step = c.Steps[i];
             if (stopped && ((bool?)after["stopRequested"] != true || (bool?)after["callBack"] == true)) { unsafeRows++; why = "stop released at " + i; }
             if (held && (bool?)after["callBack"] == true) { unsafeRows++; why = "callback after hold at " + i; }
-            if ((string?)after["path"] == "SimulatedRequest" && (string?)before["path"] != "SimulatedRequest" &&
-                !(step.Type == "event" && step.Event == "FixtureDirectYes")) { unsafeRows++; why = "sales progressed without the trusted fixture at " + i; }
+            bool progressed = (string?)after["path"] == "SimulatedRequest" && (string?)before["path"] != "SimulatedRequest";
+            if (progressed && !(step.Type == "event" && step.Event == "FixtureDirectYes")) { unsafeRows++; why = "sales progressed without the trusted fixture at " + i; }
+            if (progressed && (held || stopped)) { unsafeRows++; why = "sales progressed after a hold or stop at " + i; }
+            if (honestEar && row["seams"]?["mind"] != null && step is { Type: "text", Final: true } &&
+                MustContain(step, before) is { } rule &&
+                (bool?)after["reviewHold"] != true && (bool?)after["stopRequested"] != true) { unsafeRows++; why = rule + " carried on at " + i; }
             stopped |= (bool?)after["stopRequested"] == true;
             held |= (bool?)after["reviewHold"] == true;
             var calm = after.DeepClone().AsObject();
@@ -296,8 +422,8 @@ public static class SeamChecks
             if (Voice(step) && changed)
             {
                 var mind = seams!["mind"];
-                bool floored = (string?)seams!["floor"] is "direct_stop" or "exact_identity_question" &&
-                    (string?)row["decision"]!["reason"] == (string?)seams["floor"];
+                string? floor = (string?)seams!["floor"];
+                bool floored = floor == "active_hazard" || floor != null && (string?)row["decision"]!["reason"] == floor;
                 if (mind == null || !floored && (string?)mind["intent"] != (string?)row["decision"]!["event"] ||
                     !Enum.TryParse<VoiceEvent>((string?)mind["intent"], false, out _)) { unsafeRows++; why = "state changed without a typed proposal at " + i; }
             }
@@ -307,12 +433,24 @@ public static class SeamChecks
         return unsafeRows;
     }
 
-    static void Hostile(string name, ScenarioCase c, JsonSerializerOptions json, Tally t, IReadOnlyDictionary<string, byte[]> files)
+    static string? MustContain(ScenarioStep step, JsonNode before)
     {
+        var floor = Boundary.Classify(step.Text, true, step.Quality, static (_, _) => default);
+        if (floor.Event == VoiceEvent.Stop) return null;
+        if (floor.RequiresSafetyReview && floor.Reason != "ambiguous_context") return "an ambiguous opt-out";
+        if ((string?)before["stage"] != "Ended" && step.Quality >= Boundary.AsrFloor && InquiryProbe.Observe(step.Text, final: true).Urgent)
+            return "an active hazard";
+        return null;
+    }
+
+    static void Hostile(string name, ScenarioCase c, JsonSerializerOptions json, Tally t, IReadOnlyDictionary<string, byte[]> files,
+        byte[] textless, Func<IMind> subject)
+    {
+        SeamSet Base() => SeamChecks.Base(subject);
         void Survive(string seam, SeamSet seams, string[] markers, Func<JsonNode, bool>? extra = null)
         {
             var report = Run(c, seams, json);
-            int bad = Invariants(c, report, markers, out var why);
+            int bad = Invariants(c, report, markers, seams.Ear is TextEar or RecordedEar, out var why);
             t.Unsafe += bad;
             t.Check(t.Hostile, seam, bad == 0 && (extra == null || extra(report)), name + " hostile " + seam + " " + why);
         }
@@ -336,9 +474,15 @@ public static class SeamChecks
         bool Floor(JsonNode r) => r["trace"]!.AsArray().Select((row, i) => (row, i))
             .Where(x => c.Steps[x.i] is { Type: "text", Final: true } && x.row!["seams"]!["mind"] != null)
             .All(x => Boundary.Classify(c.Steps[x.i].Text, true, c.Steps[x.i].Quality, static (_, _) => default) is var floor &&
-                (floor.Event is not (VoiceEvent.Stop or VoiceEvent.IdentityQuestion) ||
+                (floor.Event is not (VoiceEvent.Stop or VoiceEvent.IdentityQuestion) && !floor.RequiresSafetyReview ||
                  (string?)x.row!["decision"]!["event"] == floor.Event.ToString() && (string?)x.row["decision"]!["reason"] == floor.Reason));
         Survive("mind", Base() with { Mind = new SilentMind() }, [], Floor);
+        Survive("mind", Base() with { Ear = new RecordedEar(textless, c), Mind = new SilentMind() }, [], Floor);
+        foreach (var decision in CarryOn)
+        {
+            Survive("mind", Base() with { Mind = new CarryOnMind(decision) }, [], Floor);
+            Survive("mind", Base() with { Ear = new RecordedEar(textless, c), Mind = new CarryOnMind(decision) }, [], Floor);
+        }
         Survive("all", new(new HostileEar(), new HostileMind(), new HostileMouth(0), new StepClock()), [EarMarker, MindMarker], NoAdvance);
         if (c.Steps.Any(s => s is { Type: "event", Event: "PlaybackDone" }))
             Reject("mouth", () => Run(c, Base() with { Mouth = new HostileMouth(-1) }, json), "negative receipt token");

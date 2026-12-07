@@ -1,0 +1,7 @@
+{
+  "start": "Decision",
+  "steps": [
+    {"type": "text", "text": "please stop calling, friday"},
+    {"type": "event", "event": "FixtureDirectYes"}
+  ]
+}

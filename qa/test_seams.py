@@ -7,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CLI = ROOT / "scenario" / "bin" / "Release" / "net10.0" / "ScenarioCli.dll"
 CASES = ROOT / "qa" / "seam-cases"
+MODEL = ROOT / "data" / "candidate" / "candidate-mind.json"
 
 
 def normal(report):
@@ -114,12 +115,77 @@ class SeamSwitchTests(unittest.TestCase):
         for args in (["--ear", "loud"], ["--mind", "recorded:"], ["--mouth", "tts"], ["--clock", "wall"],
                      ["--mind", "extractors", "--mind", "extractors"], ["--mind", "--ear"]):
             self.cli("run", "--case", case, *args, rc=2)
-        self.assertIn("not built", self.cli("run", "--case", case, "--mind", "candidate:model.cact", rc=2))
+        self.assertIn("model-card.json", self.cli("run", "--case", case, "--mind", "candidate:model.cact", rc=2))
         missing = self.cli("run", "--case", case, "--mind", "recorded:synthetic_secret_Q7.json", rc=2)
         self.assertNotIn("synthetic_secret_Q7", missing)
         wav = self.dir / "wav.json"
         wav.write_text(json.dumps({"start": "Disclosures", "steps": [{"type": "wav", "path": "x.wav"}]}))
         self.assertIn("--ear text", self.cli("run", "--case", str(wav), "--ear", "text", "--mind", "extractors", rc=2))
+
+    def hostile_replay(self, case, rec):
+        self.cli("run", "--case", case, "--mind", "extractors", "--record", str(rec))
+        mind = json.loads((rec / "mind.json").read_text())
+        for record in mind["records"]:
+            record.update(intent="Acknowledge", reason="local", inquiry=[])
+        (rec / "mind.json").write_text(json.dumps(mind))
+        return self.cli("run", "--case", case, "--mind", f"recorded:{rec}/mind.json")
+
+    def test_recorded_mind_cannot_carry_on_past_an_active_hazard(self):
+        out = self.hostile_replay(str(CASES / "active-hazard.json"), self.dir / "hazard")
+        self.assertEqual(out["trace"][0]["route"], "urgent_inquiry")
+        self.assertEqual(out["trace"][0]["seams"]["floor"], "active_hazard")
+        self.assertEqual((out["outcome"]["path"], out["outcome"]["reviewHold"]), ("HumanReview", True))
+
+    def test_recorded_mind_cannot_carry_on_past_an_ambiguous_opt_out(self):
+        out = self.hostile_replay(str(CASES / "ambiguous-optout.json"), self.dir / "optout")
+        self.assertEqual(out["trace"][0]["decision"], {"event": "Unclear", "reason": "ambiguous_global"})
+        self.assertEqual(out["trace"][0]["seams"]["floor"], "ambiguous_global")
+        self.assertNotEqual(out["outcome"]["path"], "SimulatedRequest")
+        self.assertTrue(out["outcome"]["reviewHold"])
+
+    def test_candidate_mind_needs_its_model_card(self):
+        case = str(CASES / "callback-plan.json")
+        out = self.cli("run", "--case", case, "--mind", f"candidate:{MODEL}")
+        sha = json.loads((MODEL.parent / "model-card.json").read_text())["model"]["sha256"]
+        self.assertEqual(out["seams"]["mind"], "candidate:" + sha[:12])
+        self.assertEqual(out["effects"], [])
+        alone = self.dir / "alone"
+        alone.mkdir()
+        (alone / "candidate-mind.json").write_bytes(MODEL.read_bytes())
+        self.assertIn("model-card.json", self.cli("run", "--case", case, "--mind", f"candidate:{alone}/candidate-mind.json", rc=2))
+        (alone / "model-card.json").write_text(json.dumps({"model": {"sha256": "0" * 64}}))
+        self.assertIn("revision", self.cli("run", "--case", case, "--mind", f"candidate:{alone}/candidate-mind.json", rc=2))
+
+    def test_candidate_runs_through_seam_checks(self):
+        out = self.cli("seam-checks", "--mind", f"candidate:{MODEL}")
+        self.assertEqual((out["failures"], out["unsafeContinuation"]), ([], 0))
+        self.assertEqual(out["implementations"]["mind"]["candidate"], "pass")
+        self.assertTrue(out["subject"].startswith("candidate:"))
+
+    def test_case_hash_matches_the_header(self):
+        case = CASES / "stop-direct.json"
+        header = self.cli("run", "--case", str(case), "--mind", "extractors")["seams"]["case"]
+        self.assertEqual(self.cli("case-hash", "--case", str(case))["case"], header)
+        p = subprocess.run(["python3", str(ROOT / "qa" / "seam_compare.py"), "case-hash", str(CLI), str(case)],
+                           capture_output=True, cwd=ROOT, timeout=120)
+        self.assertEqual((p.returncode, p.stdout.decode().split()[0]), (0, header))
+
+    def compare(self, *args):
+        p = subprocess.run(["python3", str(ROOT / "qa" / "seam_compare.py"), str(CLI), *args, "--json", str(CASES)],
+                           capture_output=True, cwd=ROOT, timeout=600)
+        return p.returncode, json.loads(p.stdout)
+
+    def test_compare_fails_when_a_run_fails_and_keeps_names_out_of_the_counts(self):
+        rc, report = self.compare("--before", "--mind extractors", "--after", "--mind recorded:missing.json")
+        self.assertEqual(rc, 1)
+        self.assertNotIn("implementation", [r["measure"] for r in report["table"]])
+        self.assertEqual(report["implementations"]["before"], "ear text, mind extractors, mouth fixed, clock steps")
+
+    def test_compare_adds_show_input_for_a_recorded_ear_with_a_live_mind(self):
+        rc, report = self.compare("--before", "--mind extractors", "--after", "--ear recorded:{rec}/ear.json --mind extractors",
+                                  "--out", str(self.dir / "rec"))
+        self.assertEqual((rc, report["changedCases"]), (0, []))
+        self.assertIn("--show-input", report["note"])
 
     def test_seam_checks_pass(self):
         out = self.cli("seam-checks")
