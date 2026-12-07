@@ -1,0 +1,208 @@
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using CE = Machines.ClosingSm.EventId;
+
+namespace Machines
+{
+    public static class ClosingGapChecks
+    {
+        public static ClosingSm Begin(string why)
+        {
+            var m = new ClosingSm();
+            object v = m.vars;
+            foreach (var w in why.Split(',', StringSplitOptions.RemoveEmptyEntries))
+            {
+                var kv = w.Split('=');
+                typeof(ClosingSm.Vars).GetField(kv[0].Trim()).SetValue(v, kv.Length > 1 ? (object)int.Parse(kv[1]) : true);
+            }
+            m.vars = (ClosingSm.Vars)v;
+            m.Start();
+            return m;
+        }
+
+        public static string Show(ClosingSm m)
+        {
+            var x = m.vars;
+            return $"{m.stateId} cb={x.callBack} appt={x.appointmentConfirmed} cbk={x.callbackConfirmed} stop={x.stopRequested} xfer={x.transferred} human={x.humanCallback}"
+                + (x.appointmentTentative ? " tent=True" : "") + (x.cancelTransfer ? " cancelXfer=True" : "");
+        }
+
+        public static string Cl(string why, params CE[] events)
+        {
+            var m = Begin(why);
+            foreach (var e in events) m.DispatchEvent(e);
+            return Show(m);
+        }
+
+        public static void Run(Action<string, string, string> check)
+        {
+            check("C.G1a agreed specialist callback, then a second hold declined: the specialist still calls",
+                Cl("humanAsked,transferAvailable", CE.TRANSFER_FAILED, CE.SPEECH_DONE, CE.CALLEE_YES, CE.SPEECH_DONE, CE.HUMAN_ASKED, CE.CALLEE_NO, CE.SPEECH_DONE, CE.BYE, CE.CALL_ENDED),
+                "AGENTHUNGUP cb=True appt=False cbk=True stop=False xfer=False human=True cancelXfer=True");
+            check("C.G1b agreed specialist callback, then a second offer declined: the specialist still calls",
+                Cl("humanAsked", CE.SPEECH_DONE, CE.CALLEE_YES, CE.SPEECH_DONE, CE.HUMAN_ASKED, CE.SPEECH_DONE, CE.CALLEE_NO, CE.SPEECH_DONE, CE.BYE, CE.CALL_ENDED),
+                "AGENTHUNGUP cb=True appt=False cbk=True stop=False xfer=False human=True");
+            check("C.G1c agreed specialist callback, then 'not interested' on a second hold: the specialist still calls",
+                Cl("humanAsked,transferAvailable", CE.TRANSFER_FAILED, CE.SPEECH_DONE, CE.CALLEE_YES, CE.SPEECH_DONE, CE.HUMAN_ASKED, CE.NOT_INTERESTED, CE.SPEECH_DONE, CE.BYE, CE.CALL_ENDED),
+                "AGENTHUNGUP cb=True appt=False cbk=True stop=False xfer=False human=True cancelXfer=True");
+            check("C.G1d their own agreed callback, then a hold declined: still the agent's",
+                Cl("callbackAsked,transferAvailable", CE.SPEECH_DONE, CE.CALLEE_YES, CE.SPEECH_DONE, CE.HUMAN_ASKED, CE.CALLEE_NO, CE.SPEECH_DONE, CE.BYE, CE.CALL_ENDED),
+                "AGENTHUNGUP cb=True appt=False cbk=True stop=False xfer=False human=False cancelXfer=True");
+            check("C.G1e agreed specialist callback, then 'no' in the goodbye: cancelled",
+                Cl("humanAsked", CE.SPEECH_DONE, CE.CALLEE_YES, CE.SPEECH_DONE, CE.CALLEE_NO),
+                "POLITECLOSE cb=False appt=False cbk=False stop=False xfer=False human=False");
+            check("C.G1f agreed specialist callback, second hold declined, then 'another time': the specialist call moves",
+                Cl("humanAsked", CE.SPEECH_DONE, CE.CALLEE_YES, CE.SPEECH_DONE, CE.HUMAN_ASKED, CE.SPEECH_DONE, CE.CALLEE_NO, CE.SPEECH_DONE, CE.OTHER_TIME, CE.SPEECH_DONE, CE.CALLEE_YES, CE.SPEECH_DONE, CE.BYE, CE.CALL_ENDED),
+                "AGENTHUNGUP cb=True appt=False cbk=True stop=False xfer=False human=True");
+
+            check("C.G2a their agreed callback, 'bye' to the specialist offer, then 'nah, don't bother': their callback stays",
+                Cl("callbackAsked", CE.SPEECH_DONE, CE.CALLEE_YES, CE.SPEECH_DONE, CE.HUMAN_ASKED, CE.SPEECH_DONE, CE.BYE, CE.SPEECH_DONE, CE.CALLEE_NO, CE.SPEECH_DONE, CE.BYE, CE.CALL_ENDED),
+                "AGENTHUNGUP cb=True appt=False cbk=True stop=False xfer=False human=False");
+            check("C.G2b their unanswered callback, 'bye' to the specialist offer, then 'nah': their callback stays",
+                Cl("callbackAsked", CE.SPEECH_DONE, CE.HUMAN_ASKED, CE.SPEECH_DONE, CE.BYE, CE.SPEECH_DONE, CE.CALLEE_NO, CE.SPEECH_DONE, CE.BYE, CE.CALL_ENDED),
+                "AGENTHUNGUP cb=True appt=False cbk=False stop=False xfer=False human=False");
+            check("C.G2c their agreed callback, 'bye' on hold, then 'nah': their callback stays",
+                Cl("callbackAsked,transferAvailable", CE.SPEECH_DONE, CE.CALLEE_YES, CE.SPEECH_DONE, CE.HUMAN_ASKED, CE.BYE, CE.SPEECH_DONE, CE.CALLEE_NO, CE.SPEECH_DONE, CE.BYE, CE.CALL_ENDED),
+                "AGENTHUNGUP cb=True appt=False cbk=True stop=False xfer=False human=False cancelXfer=True");
+            check("C.G2d the kept unanswered callback: a 'yes' then agrees its time",
+                Cl("callbackAsked", CE.SPEECH_DONE, CE.HUMAN_ASKED, CE.SPEECH_DONE, CE.BYE, CE.SPEECH_DONE, CE.CALLEE_NO, CE.SPEECH_DONE, CE.CALLEE_YES),
+                "WAITINGFORBYE cb=True appt=False cbk=True stop=False xfer=False human=False");
+            check("C.G2e no callback of their own: 'bye' to the offer, then 'nah' leaves nothing",
+                Cl("humanAsked", CE.SPEECH_DONE, CE.BYE, CE.SPEECH_DONE, CE.CALLEE_NO, CE.SPEECH_DONE, CE.BYE, CE.CALL_ENDED),
+                "AGENTHUNGUP cb=False appt=False cbk=False stop=False xfer=False human=False");
+            check("C.G2f agreed the specialist callback, then 'nah' in the goodbye: cancelled, their merged callback with it",
+                Cl("callbackAsked", CE.SPEECH_DONE, CE.HUMAN_ASKED, CE.SPEECH_DONE, CE.CALLEE_YES, CE.SPEECH_DONE, CE.CALLEE_NO, CE.SPEECH_DONE, CE.BYE, CE.CALL_ENDED),
+                "AGENTHUNGUP cb=False appt=False cbk=False stop=False xfer=False human=False");
+
+            check("C.G3a their unanswered callback, then 'not interested' to the person they asked for: no call",
+                Cl("callbackAsked", CE.SPEECH_DONE, CE.HUMAN_ASKED, CE.SPEECH_DONE, CE.NOT_INTERESTED, CE.SPEECH_DONE, CE.BYE, CE.CALL_ENDED),
+                "AGENTHUNGUP cb=False appt=False cbk=False stop=False xfer=False human=False");
+            check("C.G3b the same on hold: no call",
+                Cl("callbackAsked,transferAvailable", CE.SPEECH_DONE, CE.HUMAN_ASKED, CE.NOT_INTERESTED, CE.SPEECH_DONE, CE.BYE, CE.CALL_ENDED),
+                "AGENTHUNGUP cb=False appt=False cbk=False stop=False xfer=False human=False cancelXfer=True");
+            check("C.G3c then a stray 'yes' does not bring it back",
+                Cl("callbackAsked", CE.SPEECH_DONE, CE.HUMAN_ASKED, CE.SPEECH_DONE, CE.NOT_INTERESTED, CE.SPEECH_DONE, CE.CALLEE_YES),
+                "WAITINGFORBYE cb=False appt=False cbk=False stop=False xfer=False human=False");
+            check("C.G3d their agreed callback, then 'not interested' to the person: their callback stays",
+                Cl("callbackAsked", CE.SPEECH_DONE, CE.CALLEE_YES, CE.SPEECH_DONE, CE.HUMAN_ASKED, CE.SPEECH_DONE, CE.NOT_INTERESTED, CE.SPEECH_DONE, CE.BYE, CE.CALL_ENDED),
+                "AGENTHUNGUP cb=True appt=False cbk=True stop=False xfer=False human=False");
+            check("C.G3e a plain 'no' to the person still keeps their unanswered callback",
+                Cl("callbackAsked", CE.SPEECH_DONE, CE.HUMAN_ASKED, CE.SPEECH_DONE, CE.CALLEE_NO, CE.SPEECH_DONE, CE.BYE, CE.CALL_ENDED),
+                "AGENTHUNGUP cb=True appt=False cbk=False stop=False xfer=False human=False");
+
+            Search(check, 8);
+        }
+
+        struct Trail
+        {
+            public bool specialistAgreed;
+            public bool optedOut;
+        }
+
+        static bool IsEnd(ClosingSm.StateId s) =>
+            s == ClosingSm.StateId.AGENTHUNGUP || s == ClosingSm.StateId.CALLERHUNGUP || s == ClosingSm.StateId.LINEDROPPED
+            || s == ClosingSm.StateId.TRANSFERRED || s == ClosingSm.StateId.BACKTOBOOKING;
+
+        static bool AnswersCallback(ClosingSm m)
+        {
+            var s = m.stateId;
+            if (s == ClosingSm.StateId.CONFIRMINGCALLBACK) return true;
+            bool goodbye = s == ClosingSm.StateId.THANKINGFORBOOKING || s == ClosingSm.StateId.POLITECLOSE || s == ClosingSm.StateId.ACKNOWLEDGINGSTOP
+                || s == ClosingSm.StateId.ANSWERINGLASTQUESTION || s == ClosingSm.StateId.FINALGOODBYE || s == ClosingSm.StateId.WAITINGFORBYE;
+            return goodbye && m.vars.lastAsked == 2;
+        }
+
+        static Trail Follow(Trail t, ClosingSm before, CE e, ClosingSm after)
+        {
+            var p = before.vars;
+            var n = after.vars;
+            if (!n.callbackConfirmed) t.specialistAgreed = false;
+            else if (!p.callbackConfirmed || (e == CE.CALLEE_YES && AnswersCallback(before))) t.specialistAgreed = n.humanCallback;
+            if (e == CE.NOT_INTERESTED) t.optedOut = true;
+            if (e == CE.HUMAN_ASKED || e == CE.OTHER_TIME) t.optedOut = false;
+            if ((n.callbackConfirmed && !p.callbackConfirmed) || (n.appointmentConfirmed && !p.appointmentConfirmed)) t.optedOut = false;
+            return t;
+        }
+
+        static string Step(ClosingSm before, Trail t, CE e, ClosingSm after)
+        {
+            var p = before.vars;
+            var n = after.vars;
+            if (e == CE.CALLEE_NO && p.callbackConfirmed && !n.callbackConfirmed && p.humanCallback && !t.specialistAgreed)
+                return "a no to the specialist offer dropped the callback they agreed";
+            return null;
+        }
+
+        static string Broken(ClosingSm m, Trail t)
+        {
+            var x = m.vars;
+            if (t.specialistAgreed && x.callbackConfirmed && !x.humanCallback && !x.transferred)
+                return "an agreed specialist callback became the agent's";
+            var s = m.stateId;
+            if (!(IsEnd(s) || s == ClosingSm.StateId.HANGINGUP) || s == ClosingSm.StateId.TRANSFERRED || s == ClosingSm.StateId.BACKTOBOOKING) return null;
+            if (x.callBack && t.optedOut && !x.appointmentTentative && !x.callbackConfirmed)
+                return "called back after 'not interested' with nothing agreed or booked";
+            return null;
+        }
+
+        static string Key(ClosingSm m, Trail t, bool held) =>
+            Convert.ToBase64String(MemoryMarshal.AsBytes(MemoryMarshal.CreateReadOnlySpan(ref m, 1)))
+            + (t.specialistAgreed ? "s" : "-") + (t.optedOut ? "o" : "-") + (held ? "h" : "-");
+
+        static void Search(Action<string, string, string> check, int depth)
+        {
+            string[] reasons = { "", "stopAsked", "justHangUp", "appointmentBooked", "appointmentBooked,reschedules=1", "callbackAsked", "humanAsked", "callbackAsked,humanAsked", "notInterested" };
+            string[] extras = { "", ",transferAvailable", ",callBack", ",transferAvailable,callBack" };
+            var events = (CE[])Enum.GetValues(typeof(CE));
+            long sequences = 0;
+            string fail = null;
+            foreach (var reason in reasons)
+            {
+                foreach (var extra in extras)
+                {
+                    if (fail != null) break;
+                    var why = reason + extra;
+                    var steps = new List<(int prev, CE e)>();
+                    var queue = new Queue<(ClosingSm m, Trail t, bool held, int depth, int at)>();
+                    var seen = new HashSet<string>();
+                    var m0 = Begin(why);
+                    var t0 = new Trail();
+                    if (m0.vars.notInterested) t0.optedOut = true;
+                    seen.Add(Key(m0, t0, false));
+                    queue.Enqueue((m0, t0, false, 0, -1));
+                    while (queue.Count > 0 && fail == null)
+                    {
+                        var (m, t, held, dd, at) = queue.Dequeue();
+                        sequences++;
+                        if (IsEnd(m.stateId) || dd >= depth) continue;
+                        foreach (var e in events)
+                        {
+                            if (e == CE.SILENCE_TICK && m.vars.waitMs <= 0) continue;
+                            if (e == CE.SPEECH_DONE && m.vars.waitMs != 0) continue;
+                            if ((e == CE.TRANSFER_CONNECTED || e == CE.TRANSFER_FAILED) && !held) continue;
+                            var n = m;
+                            n.DispatchEvent(e);
+                            var nt = Follow(t, m, e, n);
+                            var problem = Step(m, t, e, n) ?? Broken(n, nt);
+                            if (problem != null)
+                            {
+                                var path = new List<CE>();
+                                for (int i = at; i >= 0; i = steps[i].prev) path.Insert(0, steps[i].e);
+                                path.Add(e);
+                                fail = $"{problem}: [{why.TrimStart(',')}] {string.Join(" ", path)} => {Show(n)} lastAsked={n.vars.lastAsked}";
+                                break;
+                            }
+                            bool h = held || n.stateId == ClosingSm.StateId.ONHOLD || n.stateId == ClosingSm.StateId.STILLCONNECTING;
+                            if (!seen.Add(Key(n, nt, h))) continue;
+                            steps.Add((at, e));
+                            queue.Enqueue((n, nt, h, dd + 1, steps.Count - 1));
+                        }
+                    }
+                }
+            }
+            var ok = $"no agreement broken in {sequences} sequences";
+            check($"C.X2 every event order to depth {depth} from {reasons.Length * extras.Length} hand-offs, tracking what was agreed", fail ?? ok, ok);
+        }
+    }
+}
