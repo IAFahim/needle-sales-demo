@@ -2,7 +2,7 @@
 
 The first seconds of a call. The line has opened, and the agent works out what answered before it says anything about the sale.
 
-This machine went through five rounds of AI attempts to break it. 27 real problems were found and fixed: see [rounds.md](rounds.md).
+This machine went through eight rounds of attempts to break it. 28 real problems were found and fixed: see [rounds.md](rounds.md). The picture is from before round 6 (it could not be redrawn offline); the simulator is current.
 
 ![The Pickup machine](PickupSm.png)
 
@@ -71,7 +71,7 @@ When the simulator reaches a condition such as `inbound` or `voicemailAllowed`, 
 9. A screener, then the owner: `SCREENER_PROMPT`, `PICKUP_TIMEOUT`, `PERSON_SPEAKS`. Ends in `ReadyForOpening`.
 10. A dead number: `NOT_IN_SERVICE`. Ends in `DoNotCallBack`.
 
-All 166 checks, these click-throughs included, are in [checks/](../../checks/): `cd checks && dotnet run`.
+All 172 Pickup checks, these click-throughs included, are in [checks/](../../checks/): `cd checks && dotnet run`.
 
 ## Events
 
@@ -138,4 +138,4 @@ All 166 checks, these click-throughs included, are in [checks/](../../checks/): 
 | [`PickupSm.png`](PickupSm.png) | the picture above, taken from the simulator's diagram |
 | [`PickupSm.cs`](PickupSm.cs) | the generated machine, a C# struct made by `ess r` |
 | [`PickupSm.md`](PickupSm.md) | StateSmith's description of every state and transition |
-| [`rounds.md`](rounds.md) | the five rounds of attacks, verdicts and fixes |
+| [`rounds.md`](rounds.md) | the eight rounds of attacks, verdicts and fixes |

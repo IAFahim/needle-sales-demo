@@ -25,7 +25,7 @@ The reasoning behind that split is a 400-round adversarial debate, in the `needl
 | 4 | [04-pickup.md](04-pickup.md) | the Pickup stage: design, five break rounds, and the test of splitting it into smaller machines |
 | 5 | [05-closing.md](05-closing.md) | the Closing stage: design, decisions, five break rounds |
 | 6 | [06-recordings.md](06-recordings.md) | the three real call recordings: timing results and how they set the waits; what was not done |
-| 7 | [07-checks.md](07-checks.md) | the 328 checks: how they are built, the exhaustive search check, how to add one |
+| 7 | [07-checks.md](07-checks.md) | the 365 stage checks: how they are built, the exhaustive search checks, how to add one |
 | 8 | [08-break-rounds-method.md](08-break-rounds-method.md) | the breaker and judge method used for every round, with the prompts |
 | 9 | [09-open-items.md](09-open-items.md) | what is left, open questions, and the next stages to build |
 | 10 | [10-working-with-fahim.md](10-working-with-fahim.md) | how Fahim likes the work done |
@@ -44,6 +44,7 @@ The round files mention paths like `/tmp/claude-0/.../scratchpad/...`. Those wer
 
 - Three stages are built in `needle-sales-demo`: **Disclosures playing** (the fixed opening), **Pickup** (the first seconds: who answered) and **Closing** (every way a call ends). Pickup hands over to Closing in `checks/Stages.cs`.
 - Pickup went through five break rounds (27 real holes fixed). Closing went through five (23 fixed), and ends with a check that plays every order of events 8 deep from every hand-off.
+- Later (Dec 7): Closing's three known gaps were fixed, and rounds 6 to 8 found 5 more real holes (4 Closing, 1 Pickup), all fixed. These rounds were played by one session, not separate agents. A second search, `C.X2`, tracks what was agreed. The PNG pictures are from before this work.
 - The waits in Closing come from three real calls Fahim attached to release `v0.0.1`.
 - Not built yet: the opening conversation, qualifying, the pitch, quoting, booking, and the links between all stages. The 96-state list in the learning repo is the map for those.
 - One question is open with Fahim: transcribing the recordings needs a whisper model attached to the release and his yes to build `whisper.cpp`.

@@ -1,6 +1,6 @@
 # The checks
 
-Every behaviour that was designed, attacked or fixed is pinned by a check: a sequence of events replayed through the generated C# machine, with the expected end state and outputs. 328 in all.
+Every behaviour that was designed, attacked or fixed is pinned by a check: a sequence of events replayed through the generated C# machine, with the expected end state and outputs. 365 for the three stage machines (328 before the gap fixes and rounds 6 to 8). With the call-flow, offline-path and voice checks in the same run, `dotnet run` prints 690 `ok` lines.
 
 ## Run them
 
@@ -14,8 +14,8 @@ Each line starts `ok` or `FAIL`, then the check's name and what it got. About 3 
 | Scenario | Checks | Names |
 |---|---|---|
 | Disclosures playing | 1 | `D complete` |
-| Pickup | 165 | `1` to `18b` (the first design), `R1.…` to `R5.…` (one block per break round, numbered by attack), `README 1` to `README 10` (the README click-throughs) |
-| Closing | 162 | `C.…`, below |
+| Pickup | 171 | `1` to `18b` (the first design), `R1.…` to `R5.…` (one block per break round, numbered by attack), `README 1` to `README 10` (the README click-throughs), `R6.…` (round 6, in `PickupRoundChecks.cs`) |
+| Closing | 193 | `C.…`, below |
 
 ## How a check is written
 
@@ -59,6 +59,10 @@ Check("C.B11 stop after confirming cancels",
 | `C.V` | 15 | break round 4 |
 | `C.Z` | 21 | break round 5 |
 | `C.X1` | 1 | the exhaustive search |
+| `C.G` | 17 | the three known gaps, fixed (in `ClosingGapChecks.cs`) |
+| `C.N` | 10 | break round 6 (in `ClosingGapChecks.cs`) |
+| `C.M` | 3 | break round 7 (in `ClosingGapChecks.cs`) |
+| `C.X2` | 1 | the exhaustive search that tracks what was agreed (in `ClosingGapChecks.cs`) |
 
 ## `C.X1`: every event order, 8 deep
 
@@ -81,12 +85,25 @@ It fails on the first broken rule and prints the event path, so a failure is a r
 - at the end: "not interested" but called back about nothing, or called back about a confirmed visit only
 - a hold that didn't connect but wasn't cancelled
 
-During round 5 the breaker ran the same search 11 deep from 512 hand-offs (2.7 million paths). Depth 8 was kept so the checks stay fast.
+During round 5 the breaker ran the same search 11 deep from 512 hand-offs (2.7 million paths). Depth 8 was kept so the checks stay fast. In round 8 it was run 10 deep (881,754 sequences) and found nothing.
+
+## `C.X2`: what was agreed, along every event order
+
+Same starts, moves and pruning as `C.X1`, 8 deep. Each path also carries a small record kept by the check itself, not read from the machine's variables: whether the agreed callback was agreed with a specialist, whether "not interested" came after the last request for a call, whether an offer of a person is open, and whether they turned a person down. It fails, with the event path, if:
+
+- an agreed specialist callback becomes the agent's
+- a no to an offer of a person drops a callback agreed before it
+- "not interested" to that offer drops a visit or callback agreed before it
+- a no to the only callback still calls back
+- a callback agreed with the agent goes to a specialist they turned down
+- the call ends with a callback after "not interested" and nothing agreed or booked
+
+On `main` before the gap fixes it failed. In round 8 it was run 10 deep (1,294,208 sequences) and found nothing.
 
 ## Adding a check
 
 1. Change the `.puml`, then `ess r` in the scenario folder.
-2. Add a `Check(...)` line in the right block of `Program.cs`. Name it with the block's prefix and the next number; for a break round, the round letter and the attack number (`C.Z2b`).
+2. Add a `Check(...)` line in the right block of `Program.cs`, or in a new file with a `Run(check)` method that `Program.cs` calls in one line (as `ClosingGapChecks.cs` and `PickupRoundChecks.cs` do). Name it with the block's prefix and the next number; for a break round, the round letter and the attack number (`C.Z2b`).
 3. `dotnet run`. If an old check now fails, decide whether it failed on purpose. If it did, change its expected value and say why in the round notes. Several did after round 2 (`C.E5`, `C.H6`, `C.H9`, `C.W1`, `C.R3e`) and after round 5 (`C.V3a` to `C.V3e`).
 4. Run `tools/clash.py <file.puml>`; it should print `[]` (see rule 4 in [03-tooling.md](03-tooling.md)).
 

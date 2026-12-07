@@ -10,13 +10,13 @@ What is left, as of 2026-12-06.
 
 ## Known gaps in the built machines
 
-Closing (rare sequences, left on purpose):
+Closing: the three gaps listed here before are fixed (checks `C.G1` to `C.G3`, search `C.X2`). Rounds 6 to 8 followed: 4 more real holes fixed in round 6 (3 Closing, 1 Pickup), 1 in round 7, none in round 8. See `scenarios/Closing/rounds.md` and `scenarios/Pickup/rounds.md`. Still open:
 
-1. An agreed specialist callback becomes an agent callback after they decline a second hold.
-2. "Bye" to the specialist offer, then "nah, don't bother", also drops their own earlier callback.
-3. "Not interested" to a person they asked for keeps their own unanswered callback.
+1. A hand-off with both `appointmentBooked` and `humanAsked` reads back the visit and never offers the person, because `WhyClosing` takes the first true flag. The commit stage, when it is built, should not hand over both unless the person request was already answered.
+2. Rounds 6 to 8 were played by one session as breaker and judge, not by separate agents (no subagent tool was available). A fresh round by independent agents would be stronger evidence.
+3. `ClosingSm.png` and `PickupSm.png` are stale: `tools/render5.mjs` needs `npm install` (mermaid, puppeteer and chromium) and could not run offline here. The simulators (`.sim.html`) are current.
 
-Pickup: round 5 still found two real holes (both fixed), so a sixth round might find more. The 15 s pickup timeout and 2 s silence tick are assumptions, not measured.
+Pickup: the 15 s pickup timeout and 2 s silence tick are assumptions, not measured.
 
 Closing's 20 s transfer wait is a guess.
 

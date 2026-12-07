@@ -1,6 +1,6 @@
 # Trying to break Closing
 
-Each round, a breaker looked for real calls where the machine ends the call wrong: a wrong answer for the dialer, hanging up on someone, talking over them, getting stuck, or ignoring a stop. It ran each attack through the generated C# to get the exact end state. A judge then reran every attack, ruled it real or not, and proposed the smallest fix. Every real hole was fixed and got a check in `checks/Program.cs`.
+Each round, a breaker looked for real calls where the machine ends the call wrong: a wrong answer for the dialer, hanging up on someone, talking over them, getting stuck, or ignoring a stop. It ran each attack through the generated C# to get the exact end state. A judge then reran every attack, ruled it real or not, and proposed the smallest fix. Every real hole was fixed and got a check in `checks/Program.cs` (rounds 1 to 5) or `checks/ClosingGapChecks.cs` (the three known gaps and rounds 6 to 8).
 
 | Round | Attacks | Real | Checks after |
 |---|---|---|---|
@@ -9,6 +9,14 @@ Each round, a breaker looked for real calls where the machine ends the call wron
 | 3 | 6 | 5 | 291 |
 | 4 | 3 | 3 | 306 |
 | 5 | 3 | 3 | 328 |
+| the three known gaps | 3 | 3 | 346 |
+| 6 | 10 | 3 | 362 |
+| 7 | 3 | 1 | 365 |
+| 8 | 3 | 0 | 365 |
+
+"Checks after" counts the Pickup, Disclosures and Closing checks together, as in the earlier rounds. With the call-flow, offline-path and voice checks, `checks` printed 653 `ok` lines before this work and 690 after.
+
+Rounds 6 to 8 were not run by separate agents. This session had no tool to start a subagent, and the `claude` command on the machine was not signed in. The breaker and the judge were played by the same session, one after the other, with the work written down below. The breaker leaned on code, not memory: the exhaustive searches `C.X1` and `C.X2` at depth 10, and a "differential" search that compares answering an offer at once with saying "bye" (or a side question, "hello?", or nothing) first. Treat these rounds as weaker evidence than rounds 1 to 5.
 
 ## Round 1 (checks `C.R…`)
 
@@ -75,4 +83,53 @@ Round 4's `C.V3a` to `C.V3e` changed expected values: after a declined person, "
 
 The search is kept as check `C.X1`: every event order 8 deep from the 36 hand-offs Pickup or the stage before can make, 313,470 sequences, under a second.
 
-Known and left: an agreed specialist callback becomes an agent callback after they decline a second hold; "not interested" to a person they asked for keeps their own unanswered callback.
+Known and left after round 5: an agreed specialist callback becomes an agent callback after they decline a second hold; "not interested" to a person they asked for keeps their own unanswered callback. All three known gaps are fixed below.
+
+## The three known gaps (checks `C.G…`, `C.X2`)
+
+The rule used to rule on each: what the caller agreed to is kept, nothing they did not agree to is created, and a no or "not interested" clears what it answers and only that. Each check replays the exact sequence; all failed on `main` and pass now.
+
+| # | Gap | Ruling | Fix |
+|---|---|---|---|
+| 1 | An agreed specialist callback becomes an agent callback after they decline a second hold or offer | real: they agreed that a specialist calls; turning down a second hold changes nothing about that | new variable `callbackForSpecialist`, set each time a callback is agreed. `OfferDeclined` keeps `humanCallback` when the agreed callback is a specialist's |
+| 2 | "Bye" to the specialist offer, then "nah, don't bother", drops their own earlier callback, agreed or not yet answered | real: the "nah" answers the offer, the same as a "no" at the offer | a no in the goodbye to an open offer of a person, when they have a callback of their own, goes to `OfferDeclined` |
+| 3 | "Not interested" to a person they asked for keeps their own unanswered callback | real: they never agreed it, and "not interested" is an opt-out. An agreed callback and a booked visit stay, as round 4 decided | "not interested" at the offer clears `callbackOpen` |
+
+`C.Z1i` changed its expected value on purpose: after the gap 1 fix, the moved callback stays with the specialist they agreed to (`human=True`).
+
+New search `C.X2`: every event order 8 deep from the same 36 hand-offs, with a small record of what was agreed carried along each path. It fails if an agreed specialist callback becomes the agent's, if a no to an offer of a person drops a callback agreed before it, if "not interested" to that offer drops a visit or callback agreed before it, if a no to the only callback still calls back, if a callback agreed with the agent goes to a specialist they turned down, or if the call ends with a callback after "not interested" and nothing agreed or booked. On `main`, each of the three gaps trips it on its own (checked by turning the other rules off).
+
+## Round 6 (checks `C.N…`)
+
+| # | Attack (exact events) | Ruling | Fix |
+|---|---|---|---|
+| 1 | `humanAsked`: `SPEECH_DONE CALLEE_YES SPEECH_DONE HUMAN_ASKED SPEECH_DONE BYE SPEECH_DONE CALLEE_NO`: an agreed specialist callback, a second offer, "bye", "nah": no callback at all (`cb=False`) | real: the agreed callback was dropped by a no to a different offer | new variable `offerPending`: an offer of a person they asked for is open. The gap 2 route uses it, so an agreed specialist callback is protected too |
+| 2 | `appointmentBooked`: `CALLEE_YES SPEECH_DONE HUMAN_ASKED SPEECH_DONE BYE SPEECH_DONE NOT_INTERESTED`: "not interested" after "bye" to the offer released the confirmed visit; at the offer it keeps the visit unconfirmed. The same for an agreed callback and for a "call me later" after a declined person | real: the same words answer the same offer | "not interested" in the goodbye while `offerPending` goes to `OfferDeclined`. `offerPending` is set when `ConfirmingCallback` or `Transferring` starts for a person they asked for |
+| 3 | `callbackAsked`: `SPEECH_DONE HUMAN_ASKED SPEECH_DONE CALLEE_YES SPEECH_DONE OTHER_TIME SPEECH_DONE CALLEE_NO`: their callback joined the agreed specialist callback, moved, then "no" to the new time: still called back | real: a no to the only callback | agreeing a callback clears `callbackOpen` |
+| 4 | An agreed callback, then "another time" straight to a new specialist offer keeps `callbackConfirmed`; after "bye" it is cleared while the new time is asked | not real: `callBack` and who calls agree; the direct path closes at the ask limit with the time they last agreed | |
+| 5 | "Yes" on hold is ignored; "bye" on hold then "yes" agrees the specialist callback | not real: on hold, "yes" means "still here" | |
+| 6 | In the 1 s after the hang-up, "not interested" clears a visit even after an offer, while "no" is ignored | not real: the hang-up is already sent; rounds 1 and 2 keep only stop and "not interested" there, the cautious side | |
+| 7 | "Not interested" to the person drops their unanswered callback but keeps a booked visit unconfirmed | not real: the gap 3 ruling; a booked visit was agreed | |
+| 8 | Hand-off `appointmentBooked,humanAsked,transferAvailable`: the read-back runs and the person is never offered | not real for Closing: first match wins by design, and `HUMAN_ASKED` works during Closing. Open item for the commit stage | |
+| 9 | Hand-off `callbackAsked,humanAsked,transferAvailable`: no transfer, a specialist callback is offered | not real: round 2 attack 8 decided this | |
+| 10 | Three questions at the read-back, then "no": a different visit result from a no at the read-back | not real: round 5 attack 3 design | |
+
+## Round 7 (checks `C.M…`)
+
+| # | Attack (exact events) | Ruling | Fix |
+|---|---|---|---|
+| 1 | `callbackAsked,transferAvailable`: `SPEECH_DONE CALLEE_YES SPEECH_DONE HUMAN_ASKED CALLEE_NO SPEECH_DONE OTHER_TIME`: their callback agreed with the agent becomes a specialist callback after they turned the specialist down | real: it creates what they turned down; without the hold the same words keep it the agent's | after a declined person, "another time" keeps the owner of an agreed callback; with none, a specialist calls, as round 5 decided |
+| 2 | "Not interested" to the person, then "another time": a specialist callback | not real: round 5 rule; they asked for the call | |
+| 3 | "Bye" on hold, "nah", then "another time" moves the visit back to booking; straight away it makes a specialist callback | not real: `C.Z1h` decided this; the visit is kept either way | |
+
+## Round 8
+
+| # | Attack | Ruling |
+|---|---|---|
+| 1 | `C.X1` and `C.X2` at depth 10 from the 36 hand-offs (881,754 and 1,294,208 sequences): nothing broken | not real |
+| 2 | `C.X2` at depth 9 from 42 hand-offs, adding `appointmentBooked,humanAsked`, `appointmentBooked,callbackAsked`, `humanAsked,notInterested`, `callbackAsked,notInterested`, `appointmentBooked,reschedules=1,humanAsked` and `appointmentBooked,notInterested` (1,867,986 sequences): nothing broken once the search treats `humanAsked` at hand-off as a request | not real |
+| 3 | The differential search 7 deep: only the cases already ruled not real in rounds 6 and 7 | not real |
+
+Zero real holes, so the rounds stop here.
+
+Known and left: the hand-off with both `appointmentBooked` and `humanAsked` (round 6 attack 8).

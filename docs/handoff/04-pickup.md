@@ -46,6 +46,8 @@ Method in [08-break-rounds-method.md](08-break-rounds-method.md). Full detail in
 
 27 real holes found, 27 fixed. Round 5 still found two, so the machine isn't proven perfect, but the bigger round 4 change held up from every state the breaker tried.
 
+Rounds 6 to 8 (played by one session as breaker and judge, not separate agents) searched every event order up to 8 deep and found one more real hole: someone who picks up during the voicemail message and says "hello? hello?" got the message again when the machine beeped. Fixed with `messageStarted` and checks `R6.1…`; 172 Pickup checks now. Rounds 7 and 8 found none. Details in `scenarios/Pickup/rounds.md`.
+
 ## Should Pickup be split into smaller machines? No.
 
 Fahim asked whether one big machine was really best for the long run: easy to maintain, easy to understand, low cyclomatic complexity.
