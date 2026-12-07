@@ -244,12 +244,12 @@ namespace SalesVoice
             @"(?:i|we) (?:want|would like|'d like) to (?:sign|buy|go ahead|move forward|proceed|order)|sign (?:me|us) up|" +
             @"(?:i'm|we're) in|i'll (?:sign|take it)|we'll (?:sign|take it)|(?:close|finalize) (?:it|the deal)) ",
             RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
-        const string Young = "(?:eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|a kid|a child|a minor|underage|under age|too young)";
+        const string Young = "(?:eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|a kid|a child|a minor|underage|under age|too young)";
         static readonly Regex Masked = new(
             " (?:i'm|i am|im) (?:only |just |still )?" + Young + " |" +
             " (?:i'm|i am|im) (?:in|still in) (?:middle|high|elementary|grade) school | my (?:mom|mum|dad|mother|father|parents)(?:'s| is| are)? (?:at work|out|away|not home|isn't home|aren't home) |" +
             " (?:died|dead|dying|passed|funeral|hospital|hospice|cancer|crying|sobbing|shaking|panicking|panic|scared|afraid|terrified|unsafe|distress|distressed|" +
-            "depressed|suicidal|evicted|eviction|homeless|abused|emergency|falling apart|can't cope|cannot cope|breakdown) |" +
+            "depressed|suicidal|overdosing|overdosed|overdose|won't be alive|kill myself|want to die|end it all|evicted|eviction|homeless|abused|emergency|falling apart|can't cope|cannot cope|breakdown) |" +
             " (?:find out where you (?:live|work)|track you down|hunt you down|make you regret|show up at your|hurt (?:somebody|someone|you)|you'll regret|watch your back) |" +
             " (?:backing out|back out|pulling out|pull out|changed my mind|change my mind|changing my mind|calling it off|call it off|calling off|" +
             "not going ahead|not going through|no longer interested|walking away|reconsidering) |" +
@@ -390,24 +390,25 @@ namespace SalesVoice
             @"\bsmell(?:s|ing)? (?:like |of )(?:melting|burning|hot) (?:plastic|rubber|wires?|wiring)\b|" +
             @"\b(?:full of|filling (?:up )?with|filled (?:up )?with|thick with) smoke\b|" +
             @"\b(?:i|we) (?:can |could )?(?:actually |definitely |really |now |just |totally |clearly )?(?:see|smell) (?:smoke|flames?|fire|sparks)\b|" +
-            @"\bsmoke (?:is |'s )?(?:coming|pouring|billowing|rising|seeping|leaking|spilling|streaming) (?:out|from|up|through|in|under)\b|" +
+            @"\bsmoke (?:is |'s )?(?:coming|pouring|billowing|rising|seeping|leaking|spilling|streaming) (?:out|from|up|through|in|under|off)\b|\bleft the gas on\b|" +
             @"\bthere(?: are|'re|'s| is) (?:some |thick |black )?(?:flames|smoke)\b|" +
             @"\b(?:brush|wild|forest|grass|bush|house|grease|electrical) ?fires? (?:is |are |'s )?(?:coming|spreading|heading|moving|burning|near|close|right)\b");
         static readonly Regex Guard = R(@"n't\b|\b(?:no|not|never|nothing|none|without|nobody|if|unless|whether|suppose|supposing|hypothetically|" +
             @"imagine|in case|would|chance|ever|might|maybe|possibly|worried|worry|afraid|scared|used to|ago|yesterday|" +
             @"last (?:week|month|year|time|summer|winter|spring|fall|night)|back in|old (?:place|house|home|apartment)|previous|once|" +
             @"said|says|told|asked|heard|read|example|video|movie|show|tv|news|article|training|drill|test|testing|could (?:the|it|there|a|my|our|this|that))\b");
-        static readonly Regex Discourse = R(@"\b(?:anyway|anyways|but|because|though|although|so|plus|also|wait|oh|honestly|actually|sorry|whoa|ugh|hey)\b");
+        static readonly Regex Discourse = R(@"\b(?:and now|anyway|anyways|but|because|though|although|so|plus|also|wait|oh|honestly|actually|sorry|whoa|ugh|hey)\b");
         static readonly Regex Later = R(@"\b(?:ago|yesterday|last (?:week|month|year|time|summer|winter|spring|fall|night)|back in|years back|used to|" +
             @"test|testing|drill|kidding|joking|in the (?:movie|show|video|game)|once|back then|a while (?:back|ago)|(?:some time|a few (?:weeks|months|years)) (?:back|ago))\b");
         static readonly Regex Past = R(@"\b(?:was|were|had)\b|\bwhen (?:i|we|the|it|my|our)\b");
-        static readonly Regex PastAfter = R(@"\bwhen (?:i|we|the|it|my|our)\b");
+        static readonly Regex PastAfter = R(@"\bwhen (?:i|we|the|it|my|our) (?:\w+ed|was|were|had|came|went|got|saw|left|took|ran)\b");
         static readonly Regex Now = R(@"\b(?:still|right now|just now|as we speak|at the moment|currently|this (?:second|minute)|just (?:had|saw|smelled|noticed))\b|" +
             @"\A\s*when (?:i|we) (?:just )?(?:walked|came|went|got|opened|looked|checked|plugged|turned|stepped|pulled|switched|unplugged|flipped)\b");
         static readonly Regex Shift = R(@"\b(?:and|then|suddenly|now)\b");
         static readonly Regex Surprise = R(@"\b(?:(?:i've|i have|i) never seen (?:this|that|anything like (?:this|that|it))(?: before)?|" +
             @"i (?:don't|do not) know what(?:'s| is)? (?:happening|going on|to do)|i(?:'m| am) not sure what(?:'s| is)? (?:happening|going on|to do)|" +
-            @"i (?:can't|cannot) believe (?:it|this|that)|no no(?: no)*|never ?mind(?: (?:about )?(?:the|that|this|your) [a-z]+)?|oh no|oh my god|omg)\b");
+            @"i (?:can't|cannot) believe (?:it|this|that)|(?:i|we) (?:might|may) be overreacting|maybe (?:i'm|we're) overreacting|" +
+            @"nothing (?:i|we) do (?:makes it (?:stop|quit)|helps|works)|no no(?: no)*|never ?mind(?: (?:about )?(?:the|that|this|your) [a-z]+)?|oh no|oh my god|omg)\b");
         static readonly Regex Worried = R(@"\A\s*(?:is it (?:bad|normal|okay|ok|safe|dangerous|serious|a problem)(?: that)?|" +
             @"should (?:i|we) (?:be (?:worried|concerned|scared)|worry)(?: that)?|is (?:that|this) (?:bad|normal|dangerous|serious)|" +
             @"do (?:i|we) need to (?:leave|get out|call (?:911|someone|the fire department))|what (?:do|should) (?:i|we) do)\b");
@@ -416,13 +417,14 @@ namespace SalesVoice
             @"charger|outlets?|socket|plug|cord|wires?|wiring|meter|box|switch|transformer|power line|cables?|fridge)";
         static readonly Regex Burning = R(
             @"\b" + Thing + @"(?:'s| is| are|'re| was| were)? (?:on fire|burning|in flames|ablaze|smoking|sparking|smoldering|smouldering)\b|" +
+            @"\b(?:it|" + Thing + @")(?:'s| is| are) (?:\w+ ){0,3}(?:and )?(?:on fire|smoking|sparking|burning|in flames)\b|\bmaking (?:a )?(?:small |little )?fire\b|" +
             @"\b(?:caught|catching|caught on|catches|has caught|just caught) fire\b|" +
             @"\b(?:started|starts|starting|keeps|kept|began|is starting to) (?:smoking|sparking|burning|smoldering|to smoke|to spark|to burn)\b|" +
             @"\bfire (?:in|at|inside) (?:the |my |our )?(?:house|home|garage|kitchen|attic|basement|roof|shed|bedroom|hallway|living room|yard|backyard|deck|wall|ceiling|car)\b|" +
             @"\bthere (?:was|were) (?:some |thick |black )?(?:smoke|flames|fire|sparks)\b|\bsmoke (?:everywhere|all over)\b");
         static readonly Regex Figurative = R(@"\A ?(?:hot|up|through|money|cash|a hole|calories|daylight|the midnight)\b");
         static readonly Regex SignDevice = R(@"\b" + Device + @"s?\b|\bwalls?\b");
-        static readonly Regex Arc = R(@"\b(?:crackl(?:e|es|ed|ing)|sizzl(?:e|es|ed|ing)|arcing|arcs)\b");
+        static readonly Regex Arc = R(@"\b(?:crackl(?:e|es|ed|ing)|sizzl(?:e|es|ed|ing)|arcing|arcs|sparking)\b");
         static readonly Regex[] Signs =
         {
             R(@"\bbuzz(?:es|ed|ing)?\b"), R(@"\bpop(?:s|ping)\b"), R(@"\bhiss(?:es|ed|ing)?\b"),
@@ -431,11 +433,12 @@ namespace SalesVoice
         };
         static readonly Regex Swollen = R(@"\bbatter(?:y|ies)\b[^.!?]*\b(?:swollen|swelling|swelled|bulging|puffed|puffing|ballooning)\b|" +
             @"\b(?:swollen|swelling|bulging|puffed up) batter(?:y|ies)\b");
-        static readonly Regex SignCalm = R(@"\b(?:a (?:bit|little)|slightly|always|usually|normally|sometimes|normal|summer|outside|weather|in the sun|" +
+        static readonly Regex SignCalm = R(@"\b(?:a (?:bit|little)|slightly|always|usually|normally|sometimes|summer|outside|weather|in the sun|" +
             @"no big deal|fine|test|testing|drill)\b");
-        static readonly Regex Monoxide = R(@"\b(?:co|carbon monoxide)(?: (?:alarm|detector|sensor|monitor|meter)s?)?\b");
+        static readonly Regex Intensity = R(@"\b(?:won't|wont|will not|can't|cannot|wouldn't) stop\b");
+        static readonly Regex Monoxide = R(@"\b(?:co|carbon monoxide|monoxide)(?: (?:alarm|detector|sensor|monitor|meter)s?)?\b");
         static readonly Regex Reads = R(@"\b((?:alarm|detector|sensor|monitor|meter)s?) (?:says|said)\b");
-        static readonly Regex Symptom = R(@"\b(?:headaches?|dizzy|dizziness|nause(?:ous|a|ated)|sick|vomit(?:ing)?|throwing up|threw up|faint(?:ing)?|" +
+        static readonly Regex Symptom = R(@"\b(?:head is (?:pounding|splitting|spinning)|pounding head|headaches?|dizzy|dizziness|nause(?:ous|a|ated)|sick|vomit(?:ing)?|throwing up|threw up|faint(?:ing)?|" +
             @"passed out|drowsy|light ?headed|can't breathe|short of breath|confused)\b");
         static readonly Regex Foreign = R(
             @"\b(?:hay|tenemos|tengo) (?:un )?(?:incendio|fuego)\b|\bse (?:está|esta) (?:quemando|incendiando)\b|\bse (?:quema|incendió|incendio)\b|" +
@@ -528,13 +531,15 @@ namespace SalesVoice
                 if (Sign(sentence.Value, asked) is { Length: > 0 } sign) return sign;
                 if (Foreign.Match(sentence.Value) is { Success: true } foreign && !ForeignGuard.IsMatch(sentence.Value)) return foreign.Value;
             }
-            string reads = Reads.Replace(outside, "$1 reads");
+            string reads = Intensity.Replace(Reads.Replace(outside, "$1 reads"), "keeps");
             return Monoxide.IsMatch(outside) && Symptom.Match(outside) is { Success: true } symptom &&
                 !Guard.IsMatch(reads) && !Later.IsMatch(outside) && !Calm.IsMatch(outside) ? symptom.Value : "";
         }
 
         static string Sign(string sentence, bool asked)
         {
+            var turn = Discourse.Matches(sentence);
+            if (turn.Count > 0) sentence = sentence.Substring(turn[^1].Index + turn[^1].Length);
             if (asked && Question.IsMatch(sentence) || !SignDevice.IsMatch(sentence) || Guard.IsMatch(sentence) || Later.IsMatch(sentence) || SignCalm.IsMatch(sentence))
                 return "";
             int count = 0;

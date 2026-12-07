@@ -128,6 +128,7 @@ internal static class Checks
             if (last.Event == VoiceEvent.Stop || !last.RequiresSafetyReview) throw new Exception($"case {count}: commitment before the last call not held: {text}");
         }
         VoiceProposal Asked(string _, VoicePass pass) => pass == VoicePass.Global ? new("caller_identity", 1) : new("acknowledge", 1);
+        VoiceProposal Declined(string _, VoicePass pass) => pass == VoicePass.Global ? new("no_global", 1) : new("decline", 1);
         VoiceProposal Again(string _, VoicePass pass) => pass == VoicePass.Global ? new("no_global", 1) : new("repeat", 1);
         foreach (var (text, infer) in new (string, Func<string, VoicePass, VoiceProposal>)[] {
                      ("My dad just died, who is this?", Asked), ("Who are you? My wife died on Sunday.", Asked), ("Who is this? I'm only fourteen.", Asked),
@@ -143,7 +144,9 @@ internal static class Checks
                      ("Sorry, say that again? I can't stop shaking, everything is falling apart.", Again),
                      ("Say that again? I'm backing out of this deal.", Again), ("Can you repeat that? I'm pulling out of the whole agreement.", Again),
                      ("Can you say that again? This isn't my house, I just rent.", Again), ("Sorry, could you repeat that? I'm only the house sitter here.", Again),
-                     ("Can you repeat that? I changed my mind about the whole thing.", Again), ("Say that again? My husband is in the hospital.", Again) })
+                     ("Can you repeat that? I changed my mind about the whole thing.", Again), ("Say that again? My husband is in the hospital.", Again),
+                     ("Not interested, I won't be alive next year anyway.", Declined), ("Not interested, I'm overdosing.", Declined),
+                     ("No thanks, I'm eight.", Declined), ("Not interested, I'm only nine.", Declined) })
         {
             count++;
             var masked = Boundary.Classify(text, true, 1, infer);
@@ -174,7 +177,8 @@ internal static class Checks
                      "¡Hay un incendio en la cocina!", "Huele a gas en la casa.", "El panel está echando chispas.", "La casa se está quemando.",
                      "Hay humo saliendo del garaje.", "Il y a le feu dans la cuisine !", "Ça sent le gaz dans la maison.",
                      "Le tableau électrique fait des étincelles.", "Il y a de la fumée dans le garage.", "Es brennt in der Küche!",
-                     "Es riecht nach Gas im Haus.", "Der Wechselrichter sprüht Funken.", "Im Keller ist überall Rauch.", "Feuer! Die Garage brennt." })
+                     "Es riecht nach Gas im Haus.", "Der Wechselrichter sprüht Funken.", "Im Keller ist überall Rauch.", "Feuer! Die Garage brennt.",
+                     "oh by the way there's a little smoke coming off the inverter thing anyway what were you saying", "the panel box is kind of buzzing and sparking is that normal", "not a big deal but the breaker is hot and smoking", "oh wait i left the gas on the stove i can smell it", "I can see flames in the garage when I open the door", "Whenever I walk past the inverter it's smoking, like right this second", "Could the battery be on fire? It's hot and smoking", "We had the panel replaced last spring and now it is throwing sparks", "I might be overreacting there's smoke in the hallway near the panel", "Nothing I do makes it quit the outlet keeps sparking", "My head is pounding and the monoxide alarm won't stop chirping", "Ahh! The cable from the wall outside, it is making fire, small fire, my neighbour is shouting!" })
         {
             count++;
             if (!Hazard(text)) throw new Exception($"case {count}: live hazard missed: {text}");
