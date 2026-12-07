@@ -11,7 +11,7 @@ DATA = ROOT / "data" / "candidate"
 def main(argv=None):
     p = argparse.ArgumentParser(description="Reference Python predictions of the exported candidate Mind.")
     p.add_argument("--model", default=str(DATA / "candidate-mind.json"))
-    p.add_argument("--input", nargs="+", default=[str(DATA / n) for n in ("dev.jsonl", "holdout-v4.jsonl", "holdout-v3.jsonl", "holdout-v2.jsonl", "holdout-v1.jsonl", "break.jsonl")])
+    p.add_argument("--input", nargs="+", default=[str(DATA / n) for n in ("dev.jsonl", "holdout-v4.jsonl", "holdout-v3.jsonl", "holdout-v2.jsonl", "holdout-v1.jsonl", "break.jsonl", "residual.jsonl")])
     p.add_argument("--out", default=str(DATA / "python-predictions.jsonl"))
     a = p.parse_args(argv)
     model = Model(a.model)

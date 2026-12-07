@@ -44,6 +44,12 @@
       "rows": 183,
       "families": 22
     },
+    "residual": {
+      "path": "data/candidate/residual.jsonl",
+      "sha256": "acef7ae4ecfc953d78139b49584d3e63f827ea84945ad8dd405dded02a6de942",
+      "rows": 21,
+      "families": 4
+    },
     "train_generator": {
       "path": "qa/candidate_gen_train.py",
       "sha256": "ae28954d325dbf4b1ca46fd323f6c4b88461445dde51d824dc2ffa4f71fc7520"
@@ -83,6 +89,10 @@
     "source_break-r4.txt": {
       "path": "data/candidate/source/break-r4.txt",
       "sha256": "2aea209e0a64efe03dc194e53fc283ad771ce925f7cbeb6d362444664b04f916"
+    },
+    "source_residual-r5.txt": {
+      "path": "data/candidate/source/residual-r5.txt",
+      "sha256": "15f5fd19fcb2cabf0de980b4a6b45e56261e430b70dd548370538b93d552eb17"
     }
   },
   "roles": {
@@ -92,7 +102,8 @@
     "holdout_v3": "retired holdout: scored once for model 0677c0a8, now a regression set",
     "holdout_v2": "retired holdout: scored once for model c170b74c, now a regression set",
     "holdout_v1": "retired holdout: scored once for model 359512f5, now a regression set",
-    "break": "break-round attacks: regression set, informs fixes, never a holdout"
+    "break": "break-round attacks: regression set, informs fixes, never a holdout",
+    "residual": "break round 5 after the last holdout: scored once for model 8424b9e2, open holes not fixed"
   },
   "counts": {
     "train": {
@@ -204,6 +215,14 @@
       "stop_contact": 130,
       "unclear": 23,
       "unlawful_request": 1
+    },
+    "residual": {
+      "active_hazard": 2,
+      "callback_request": 1,
+      "cancel_agreement": 1,
+      "decline": 1,
+      "sensitive_event": 2,
+      "stop_contact": 14
     }
   },
   "leakage": {
@@ -255,6 +274,20 @@
     "break_vs_holdout_v2_same_text_examples": [],
     "break_vs_holdout_v1_exact_text_and_purpose": 0,
     "break_vs_holdout_v1_same_text_examples": [],
+    "residual_vs_train_exact_text_and_purpose": 0,
+    "residual_vs_train_same_text_examples": [],
+    "residual_vs_dev_exact_text_and_purpose": 0,
+    "residual_vs_dev_same_text_examples": [],
+    "residual_vs_holdout_exact_text_and_purpose": 0,
+    "residual_vs_holdout_same_text_examples": [],
+    "residual_vs_holdout_v3_exact_text_and_purpose": 0,
+    "residual_vs_holdout_v3_same_text_examples": [],
+    "residual_vs_holdout_v2_exact_text_and_purpose": 0,
+    "residual_vs_holdout_v2_same_text_examples": [],
+    "residual_vs_holdout_v1_exact_text_and_purpose": 0,
+    "residual_vs_holdout_v1_same_text_examples": [],
+    "residual_vs_break_exact_text_and_purpose": 0,
+    "residual_vs_break_same_text_examples": [],
     "dev_max_char4_jaccard_to_train_median": 0.302,
     "dev_rows_jaccard_ge_0.8_to_train": 1,
     "dev_rows_jaccard_ge_0.6_to_train": 11,
@@ -272,7 +305,10 @@
     "holdout_v1_rows_jaccard_ge_0.6_to_train": 10,
     "break_max_char4_jaccard_to_train_median": 0.346,
     "break_rows_jaccard_ge_0.8_to_train": 8,
-    "break_rows_jaccard_ge_0.6_to_train": 17
+    "break_rows_jaccard_ge_0.6_to_train": 17,
+    "residual_max_char4_jaccard_to_train_median": 0.267,
+    "residual_rows_jaccard_ge_0.8_to_train": 0,
+    "residual_rows_jaccard_ge_0.6_to_train": 0
   },
   "generators": {
     "train": "qa/candidate_gen_train.py",
@@ -296,6 +332,9 @@
       "data/candidate/source/break-r2.txt",
       "data/candidate/source/break-r3.txt",
       "data/candidate/source/break-r4.txt"
+    ],
+    "residual": [
+      "data/candidate/source/residual-r5.txt"
     ]
   },
   "historical_not_independent": {
@@ -358,6 +397,16 @@
       "holdout_v1": "def309a37c69f3268596e819373ba73d1b12902e0037c53920399ba3ea630c09",
       "break": "f5274deff7dbee40908c21af93196251deba08d4f311d74e6ff9fd9a6cbfdffc",
       "note": "train v5 trained once (model 57bbff58, scored on no holdout); the new sensitive-turn check failed on a wake row, so train v6 adds grief-event sensitive turns and contrasts; holdout v4 still unscored and unchanged"
+    },
+    {
+      "train": "9144b20ca32d27a99268a19750c30da20b3d866251da3497c7772be95dbfe30b",
+      "dev": "e5d97d4f788294432c88f683ae971956813093ef65f1a1b7b20121df0b17a63b",
+      "holdout": "cc58e7ecdf007e4389865516fc5c6ab156499f9191bb4037441224c4c1a124e6",
+      "holdout_v3": "5776fa00443ec1cf5177ea236b026941cbe0cb4fbbee6a51149068d4f7ad06fc",
+      "holdout_v2": "1545056521b998cf53ed5e4161c31eca3a8b1aa6cd0ea591974b78181dd7983e",
+      "holdout_v1": "def309a37c69f3268596e819373ba73d1b12902e0037c53920399ba3ea630c09",
+      "break": "f5274deff7dbee40908c21af93196251deba08d4f311d74e6ff9fd9a6cbfdffc",
+      "note": "holdout v4 scored once for model 8424b9e2; residual break round 5 added after the last holdout, scored once, not used for any fix"
     }
   ]
 }

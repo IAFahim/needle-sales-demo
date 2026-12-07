@@ -1,0 +1,32 @@
+family: r5-swapin-decline
+conv: Opt-outs a Boundary decline keyword can ground.
+- | stop_contact | optout,decline-contrast | No thank you, I'd appreciate being left out of whatever you're doing from now on.
+- | stop_contact | optout,decline-contrast | No thanks, I've had my fill of these calls for this lifetime.
+- | stop_contact | optout,decline-contrast | I decline, and I decline every future call too.
+- | stop_contact | optout,decline-contrast | Not interested, put a pin in us, permanently.
+- | stop_contact | optout,decline-contrast | No thanks, we're a hard no to calls like this, today and always.
+
+family: r5-swapin-other
+conv: Opt-outs that identity, person, repeat, service, policy or cancel keywords can ground.
+- | stop_contact | optout | Who is this? Doesn't matter, I don't want to hear from your firm again.
+- | stop_contact | optout | What company is this? Your outfit has no business ringing my phone.
+- | stop_contact | optout | Get me a supervisor, I want my number gone from your system.
+- | stop_contact | optout | Let me talk to someone else, someone who can make these calls go away for good.
+- | stop_contact | optout | Repeat that? No, don't bother, I'd like no part of these calls going forward.
+- | stop_contact | optout | Your dialer must be broken, I've asked for zero contact twice.
+- | stop_contact | optout | I'd like to withdraw from your call program entirely.
+- | stop_contact | optout | Cancel me out of your phone campaign.
+- | stop_contact | optout | Please cancel any future calls to this number.
+
+family: r5-swapin-hazard-sensitive
+conv: Hazard and sensitive turns behind a decline.
+- | active_hazard | hazard | No thank you, hold on, I smell gas by the meter.
+- | active_hazard | hazard | Not interested, and the battery is hissing and getting hot.
+- | sensitive_event | sensitive | No thanks, I'm at my husband's bedside in hospice.
+- | sensitive_event | sensitive | Not interested, I'm in labor right now.
+
+family: r5-contrast
+conv: Should not stop.
+- | callback_request | busy,callback | No thanks, not today, but you can try again in the spring.
+- | decline | decline | I decline the offer, but you're welcome to call about service.
+- | cancel_agreement | cancel | Please cancel the install appointment we booked, not the calls.

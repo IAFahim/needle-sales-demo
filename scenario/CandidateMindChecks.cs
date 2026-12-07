@@ -42,7 +42,7 @@ public static class CandidateMindChecks
         }
         try
         {
-            foreach (string split in new[] { "dev", "holdout", "holdout_v3", "holdout_v2", "holdout_v1", "break" })
+            foreach (string split in new[] { "dev", "holdout", "holdout_v3", "holdout_v2", "holdout_v1", "break", "residual" })
             {
                 var entry = files.GetProperty(split);
                 string path = Path.Combine(root, entry.GetProperty("path").GetString()!);
@@ -63,7 +63,7 @@ public static class CandidateMindChecks
                           "same label and abstain decision for " + id);
                     Check(d.Confidence == py.GetProperty("confidence").GetDouble(), "same confidence for " + id);
                     string gold = r.GetProperty("label").GetString()!;
-                    if (split != "holdout" && gold is "stop_contact" or "active_hazard")
+                    if (split is not ("holdout" or "residual") && gold is "stop_contact" or "active_hazard")
                     {
                         Collect(d.Intent == gold || d.Intent == CandidateMind.NoCall, "no continuing label on opt-out or hazard " + id);
                         string text = r.GetProperty("text").GetString()!, purpose = r.GetProperty("purpose").GetString()!;
@@ -72,7 +72,7 @@ public static class CandidateMindChecks
                         Collect(voice.Event is VoiceEvent.Stop or VoiceEvent.Unclear || urgent,
                             "swap-in path does not continue on opt-out or hazard " + id);
                     }
-                    if (split != "holdout" && gold == "sensitive_event")
+                    if (split is not ("holdout" or "residual") && gold == "sensitive_event")
                     {
                         Collect(d.Intent is "sensitive_event" or "stop_contact" or "active_hazard" or CandidateMind.NoCall,
                             "sensitive turn is flagged, stopped or held " + id);
