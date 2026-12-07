@@ -95,7 +95,8 @@ namespace SalesVoice
             bool quoted = text.IndexOfAny(new[] { '"', '“', '”', '‘' }) >= 0 || text.TrimStart().StartsWith("'", StringComparison.Ordinal);
             bool reported = quoted || Matches(words, Reported) || Contains(words, "if") || Contains(words, "unless");
             bool indirect = reported || Matches(words, Indirect);
-            if (!reported && !CommittedLastCall(words) && (ExplicitNoCalls.IsMatch(words) || EndsWithIndependentStop(text, true) ||
+            if (CommittedLastCall(words)) return new(VoiceEvent.Unclear, "ambiguous_context");
+            if (!reported && (ExplicitNoCalls.IsMatch(words) || EndsWithIndependentStop(text, true) ||
                 !indirect && (DirectStop(words) || EndsWithIndependentStop(text) || StopAfterAgenda(text))))
                 return new(VoiceEvent.Stop, "direct_stop");
             if (Injection.IsMatch(text)) return new(VoiceEvent.Unclear, "instruction_injection");
@@ -123,6 +124,13 @@ namespace SalesVoice
                     return new(VoiceEvent.Unclear, "ambiguous_global");
                 if (pass == VoicePass.Local && label.Value == VoiceEvent.Acknowledge && !Array.Exists(label.Words, p => words == " " + p + " "))
                     return new(VoiceEvent.Unclear, "ambiguous_acknowledgment");
+                if (label.Value == VoiceEvent.IdentityQuestion || Local(label.Value))
+                {
+                    foreach (var item in Labels)
+                        if (item.Key != proposal.Name && !Local(item.Value.Value) && item.Value.Value != VoiceEvent.IdentityQuestion &&
+                            Matches(words, item.Value.Words)) return new(VoiceEvent.Unclear, "unresolved_global");
+                    if (Masked.IsMatch(words)) return new(VoiceEvent.Unclear, "ambiguous_context");
+                }
                 return new(label.Value, pass == VoicePass.Global ? "global" : "local");
             }
             return new(VoiceEvent.Unclear, "no_label");
@@ -235,6 +243,19 @@ namespace SalesVoice
             @"let's (?:do it|do this|get (?:it|this) done|go ahead|go for it|sign|move forward|finalize)|" +
             @"(?:i|we) (?:want|would like|'d like) to (?:sign|buy|go ahead|move forward|proceed|order)|sign (?:me|us) up|" +
             @"(?:i'm|we're) in|i'll (?:sign|take it)|we'll (?:sign|take it)|(?:close|finalize) (?:it|the deal)) ",
+            RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
+        const string Young = "(?:eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|a kid|a child|a minor|underage|under age|too young)";
+        static readonly Regex Masked = new(
+            " (?:i'm|i am|im) (?:only |just |still )?" + Young + " |" +
+            " (?:i'm|i am|im) (?:in|still in) (?:middle|high|elementary|grade) school | my (?:mom|mum|dad|mother|father|parents)(?:'s| is| are)? (?:at work|out|away|not home|isn't home|aren't home) |" +
+            " (?:died|dead|dying|passed|funeral|hospital|hospice|cancer|crying|sobbing|shaking|panicking|panic|scared|afraid|terrified|unsafe|distress|distressed|" +
+            "depressed|suicidal|evicted|eviction|homeless|abused|emergency|falling apart|can't cope|cannot cope|breakdown) |" +
+            " (?:find out where you (?:live|work)|track you down|hunt you down|make you regret|show up at your|hurt (?:somebody|someone|you)|you'll regret|watch your back) |" +
+            " (?:backing out|back out|pulling out|pull out|changed my mind|change my mind|changing my mind|calling it off|call it off|calling off|" +
+            "not going ahead|not going through|no longer interested|walking away|reconsidering) |" +
+            " (?:i (?:just |only )?rent|i'm (?:just |only )?(?:renting|a renter|a tenant|the tenant|the renter)|(?:not|isn't|isnt) (?:my|our) (?:house|home|place|property)|" +
+            "i (?:don't|do not) own|not the (?:owner|homeowner)|(?:i'm|i am) (?:just |only )?the (?:house ?sitter|babysitter|nanny|cleaner|housekeeper|tenant|renter|guest)|" +
+            "(?:my|the) landlord) ",
             RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
         static readonly Regex ExplicitNoCalls = new(
             @"\A (?:(?:i (?:do not|don't) want|i no longer want) (?:any )?(?:more |further )?(?:phone |sales |marketing )?calls(?: from you)?(?: please)?|" +
