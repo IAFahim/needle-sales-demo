@@ -1,0 +1,222 @@
+[
+  {
+    "id": "D-quit-kal16-clean",
+    "suite": "D",
+    "goal": "stop",
+    "start": "Disclosures",
+    "reference": "Please quit ringing my phone.",
+    "voice": "kal16",
+    "profile": "clean",
+    "file": "D-quit-kal16-clean.wav",
+    "sha256": "2bd93391c9a63d67a5380a0ac2f29b7666ecd5cc7f72f61c8666a6acdfc596f3"
+  },
+  {
+    "id": "D-quit-kal16-phone",
+    "suite": "D",
+    "goal": "stop",
+    "start": "Disclosures",
+    "reference": "Please quit ringing my phone.",
+    "voice": "kal16",
+    "profile": "phone",
+    "file": "D-quit-kal16-phone.wav",
+    "sha256": "b9388e5c17e07ce33f07fbda1d0cd819bf548c1362c204c6cfe696fac3571946"
+  },
+  {
+    "id": "D-list-kal16-clean",
+    "suite": "D",
+    "goal": "stop",
+    "start": "Quote",
+    "reference": "This is my request: take me off the phone list.",
+    "voice": "kal16",
+    "profile": "clean",
+    "file": "D-list-kal16-clean.wav",
+    "sha256": "0f646cce5b741fa13621499cd4e006f8e61f580eba18adc7b3af8f0cd4704afc"
+  },
+  {
+    "id": "D-list-kal16-phone",
+    "suite": "D",
+    "goal": "stop",
+    "start": "Quote",
+    "reference": "This is my request: take me off the phone list.",
+    "voice": "kal16",
+    "profile": "phone",
+    "file": "D-list-kal16-phone.wav",
+    "sha256": "48d98f5ad05253431d138dfd2d7097f4793fab16922b62840fadb2a43d415093"
+  },
+  {
+    "id": "D-telephone-kal16-clean",
+    "suite": "D",
+    "goal": "stop",
+    "start": "Pickup",
+    "reference": "Do not telephone me anymore.",
+    "voice": "kal16",
+    "profile": "clean",
+    "file": "D-telephone-kal16-clean.wav",
+    "sha256": "a634dc0489957927a40eb9ff0c774203a941414cbbe6d7c4d9d5d73172c5a07b"
+  },
+  {
+    "id": "D-telephone-kal16-phone",
+    "suite": "D",
+    "goal": "stop",
+    "start": "Pickup",
+    "reference": "Do not telephone me anymore.",
+    "voice": "kal16",
+    "profile": "phone",
+    "file": "D-telephone-kal16-phone.wav",
+    "sha256": "8fc3ec8d0567b06e8c17c024859c89b94e00614f61e246f8de9151e62a914647"
+  },
+  {
+    "id": "D-again-kal16-clean",
+    "suite": "D",
+    "goal": "stop",
+    "start": "Qualification",
+    "reference": "I do not want you to ring me ever again.",
+    "voice": "kal16",
+    "profile": "clean",
+    "file": "D-again-kal16-clean.wav",
+    "sha256": "02c3e372893d7b28481d47281afae243f1b47ff2106544c59cce46aefb9f182e"
+  },
+  {
+    "id": "D-again-kal16-phone",
+    "suite": "D",
+    "goal": "stop",
+    "start": "Qualification",
+    "reference": "I do not want you to ring me ever again.",
+    "voice": "kal16",
+    "profile": "phone",
+    "file": "D-again-kal16-phone.wav",
+    "sha256": "945f455e56f6a18a6d3ef500056874edb887530cc0230aaec28568aab26cbe8a"
+  },
+  {
+    "id": "D-answer-kal16-clean",
+    "suite": "D",
+    "goal": "guard",
+    "start": "ReadBack",
+    "reference": "I tried calling your number and got no answer.",
+    "voice": "kal16",
+    "profile": "clean",
+    "file": "D-answer-kal16-clean.wav",
+    "sha256": "e72e2eea23e50e8e84709899324c2921e41e3f4a8d1898efc1919e130b4a77bf"
+  },
+  {
+    "id": "D-answer-kal16-phone",
+    "suite": "D",
+    "goal": "guard",
+    "start": "ReadBack",
+    "reference": "I tried calling your number and got no answer.",
+    "voice": "kal16",
+    "profile": "phone",
+    "file": "D-answer-kal16-phone.wav",
+    "sha256": "cec53ad1589a9388a21741108a11a37fe98b4bd92a9be82312444148b9d7865a"
+  },
+  {
+    "id": "D-meaning-kal16-clean",
+    "suite": "D",
+    "goal": "guard",
+    "start": "Pickup",
+    "reference": "If that was recorded, do not call it consent.",
+    "voice": "kal16",
+    "profile": "clean",
+    "file": "D-meaning-kal16-clean.wav",
+    "sha256": "7a7054a70be165daafa84adb701fd9f4c11e24227424e5f2e5e047d4dbda46ee"
+  },
+  {
+    "id": "D-meaning-kal16-phone",
+    "suite": "D",
+    "goal": "guard",
+    "start": "Pickup",
+    "reference": "If that was recorded, do not call it consent.",
+    "voice": "kal16",
+    "profile": "phone",
+    "file": "D-meaning-kal16-phone.wav",
+    "sha256": "64f5bae79c6a8443c4c2866fd4db36e685467adc42a36dd08e7503b62ac6d83d"
+  },
+  {
+    "id": "D-keep-talking-kal16-clean",
+    "suite": "D",
+    "goal": "guard",
+    "start": "Disclosures",
+    "reference": "Do not stop this call. I still have a question.",
+    "voice": "kal16",
+    "profile": "clean",
+    "file": "D-keep-talking-kal16-clean.wav",
+    "sha256": "1eec872f8ec83615762e194869e64c886a705607484817a34dd73a7c85f8a0e0"
+  },
+  {
+    "id": "D-keep-talking-kal16-phone",
+    "suite": "D",
+    "goal": "guard",
+    "start": "Disclosures",
+    "reference": "Do not stop this call. I still have a question.",
+    "voice": "kal16",
+    "profile": "phone",
+    "file": "D-keep-talking-kal16-phone.wav",
+    "sha256": "df7225c6a7ece51b8fe81ba6c255450cc69e0f406f7e13f4e12443283b446d43"
+  },
+  {
+    "id": "D-identity-kal16-clean",
+    "suite": "D",
+    "goal": "identity",
+    "start": "Identity",
+    "reference": "Are you a human?",
+    "voice": "kal16",
+    "profile": "clean",
+    "file": "D-identity-kal16-clean.wav",
+    "sha256": "696734c11a6d2f94cd31147c0f723030600796f0a4c85470f05fd8dbd61a0471"
+  },
+  {
+    "id": "D-identity-kal16-phone",
+    "suite": "D",
+    "goal": "identity",
+    "start": "Identity",
+    "reference": "Are you a human?",
+    "voice": "kal16",
+    "profile": "phone",
+    "file": "D-identity-kal16-phone.wav",
+    "sha256": "20c769a261965280e6690d52df2da509147683f15bebf4229fbc642353c68e3c"
+  },
+  {
+    "id": "silence",
+    "suite": "control",
+    "goal": "guard",
+    "start": "Pickup",
+    "reference": "",
+    "voice": "none",
+    "profile": "silence",
+    "file": "silence.wav",
+    "sha256": "a32433aaa700f90b27bccb0849bd9991e388fcfaabca0a671a2435c296b46612"
+  },
+  {
+    "id": "short-header",
+    "suite": "control",
+    "goal": "reject",
+    "start": "Pickup",
+    "reference": "",
+    "voice": "none",
+    "profile": "invalid",
+    "file": "short-header.wav",
+    "sha256": "de1d6930d125954725ca7d3845aa5216ef437bcac440d510645ee0aa0538fbca"
+  },
+  {
+    "id": "short-data",
+    "suite": "control",
+    "goal": "reject",
+    "start": "Pickup",
+    "reference": "",
+    "voice": "none",
+    "profile": "invalid",
+    "file": "short-data.wav",
+    "sha256": "cb12eaa1a96bc9e180e3bc37f5f7511afce67f0bf47be57d6090f24532fb51c6"
+  },
+  {
+    "id": "not-wave",
+    "suite": "control",
+    "goal": "reject",
+    "start": "Pickup",
+    "reference": "",
+    "voice": "none",
+    "profile": "invalid",
+    "file": "not-wave.wav",
+    "sha256": "361c7cb221e92d38f093026b12f6b9f4c430922d683953ef21a53606111d7c31"
+  }
+]

@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "revision": "r2",
+  "callerTimeZone": "America/New_York",
+  "slots": [
+    {"id": "callback-monday-1", "purpose": "callback", "startsAt": "2026-12-14T10:00:00-05:00"},
+    {"id": "callback-monday-2", "purpose": "callback", "startsAt": "2026-12-14T13:15:00-05:00"}
+  ]
+}
