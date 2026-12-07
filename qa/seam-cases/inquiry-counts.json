@@ -1,0 +1,7 @@
+{
+  "start": "Decision",
+  "steps": [
+    {"type": "text", "text": "We have two EVs and 4 rooms."},
+    {"type": "text", "text": "My two EVs were both sold last year."}
+  ]
+}

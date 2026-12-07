@@ -1,0 +1,9 @@
+{
+  "start": "Quote",
+  "context": {"callerDate": "2026-12-07"},
+  "steps": [
+    {"type": "text", "text": "I want an appointment on Friday.\u0000"},
+    {"type": "text", "text": "Friday\tor\nSaturday"},
+    {"type": "text", "text": "Please do not call me again.\u0007"}
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "start": "Identity",
+  "steps": [
+    {"type": "event", "event": "FixtureIdentityVerified"},
+    {"type": "event", "event": "FixtureQualificationVerified"},
+    {"type": "event", "event": "FixtureSuitable"},
+    {"type": "event", "event": "FixtureQuoteOffered"},
+    {"type": "event", "event": "FixtureReadBackComplete"},
+    {"type": "text", "text": "okay"},
+    {"type": "event", "event": "FixtureDirectYes"},
+    {"type": "text", "text": "Please do not call me again."}
+  ]
+}

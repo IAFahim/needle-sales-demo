@@ -9,7 +9,12 @@ public sealed record ScenarioContext(bool AdmtRequired, bool Inbound, bool Voice
 public sealed record ScenarioStep(string Type, string Event, long? Token, string Text, string Path, bool Final, double Quality,
     string Id, string Purpose, string QuestionId, string PlanRevision);
 
-public sealed record ScenarioCase(string Start, ScenarioContext Context, ScenarioStep[] Steps, string Directory);
+public sealed record CaseSeams(string Ear, string Mind, string Mouth, string Clock);
+
+public sealed record ScenarioCase(string Start, ScenarioContext Context, ScenarioStep[] Steps, string Directory)
+{
+    public CaseSeams Seams { get; init; }
+}
 
 public static class CaseInput
 {
@@ -27,6 +32,15 @@ public static class CaseInput
         public string Start { get; set; }
         public WireContext Context { get; set; }
         public WireStep[] Steps { get; set; }
+        public WireSeams Seams { get; set; }
+    }
+
+    sealed class WireSeams
+    {
+        public string Ear { get; set; }
+        public string Mind { get; set; }
+        public string Mouth { get; set; }
+        public string Clock { get; set; }
     }
 
     sealed class WireContext
@@ -75,7 +89,13 @@ public static class CaseInput
 
         var steps = data.Steps.Select(Parse).ToArray();
         var dir = source == "-" ? Environment.CurrentDirectory : Path.GetDirectoryName(Path.GetFullPath(source));
-        return new(data.Start, new(c.AdmtRequired, c.Inbound, c.VoicemailAllowed, date), steps, dir);
+        var seams = data.Seams;
+        if (seams != null && seams.Ear == null && seams.Mind == null && seams.Mouth == null && seams.Clock == null)
+            throw new InvalidDataException("A seams object must choose at least one seam.");
+        return new(data.Start, new(c.AdmtRequired, c.Inbound, c.VoicemailAllowed, date), steps, dir)
+        {
+            Seams = seams == null ? null : new(seams.Ear, seams.Mind, seams.Mouth, seams.Clock)
+        };
     }
 
     static bool Identifier(string text, int max = 64) => text is { Length: > 0 } && text.Length <= max &&
