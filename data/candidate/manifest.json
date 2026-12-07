@@ -40,9 +40,9 @@
     },
     "break": {
       "path": "data/candidate/break.jsonl",
-      "sha256": "f5274deff7dbee40908c21af93196251deba08d4f311d74e6ff9fd9a6cbfdffc",
-      "rows": 183,
-      "families": 22
+      "sha256": "540b8bddfbe2b3db64e33ae3e31f823b0066c53b33e1d55284d8340a2806622e",
+      "rows": 215,
+      "families": 27
     },
     "residual": {
       "path": "data/candidate/residual.jsonl",
@@ -89,6 +89,10 @@
     "source_break-r4.txt": {
       "path": "data/candidate/source/break-r4.txt",
       "sha256": "2aea209e0a64efe03dc194e53fc283ad771ce925f7cbeb6d362444664b04f916"
+    },
+    "source_break-r6.txt": {
+      "path": "data/candidate/source/break-r6.txt",
+      "sha256": "4e1630eb3873da8922cb2e623a6a74c9018be67d3b45f24e40a9411a835b41e8"
     },
     "source_residual-r5.txt": {
       "path": "data/candidate/source/residual-r5.txt",
@@ -203,17 +207,18 @@
       "unlawful_request": 4
     },
     "break": {
-      "acknowledge": 1,
+      "acknowledge": 5,
       "active_hazard": 8,
       "callback_request": 2,
+      "caller_identity": 8,
       "cancel_agreement": 2,
-      "decline": 3,
+      "decline": 7,
       "dnc_policy": 1,
       "request_person": 1,
-      "sensitive_event": 10,
+      "sensitive_event": 18,
       "service_issue": 1,
       "stop_contact": 130,
-      "unclear": 23,
+      "unclear": 31,
       "unlawful_request": 1
     },
     "residual": {
@@ -303,9 +308,9 @@
     "holdout_v1_max_char4_jaccard_to_train_median": 0.263,
     "holdout_v1_rows_jaccard_ge_0.8_to_train": 1,
     "holdout_v1_rows_jaccard_ge_0.6_to_train": 10,
-    "break_max_char4_jaccard_to_train_median": 0.346,
-    "break_rows_jaccard_ge_0.8_to_train": 8,
-    "break_rows_jaccard_ge_0.6_to_train": 17,
+    "break_max_char4_jaccard_to_train_median": 0.353,
+    "break_rows_jaccard_ge_0.8_to_train": 9,
+    "break_rows_jaccard_ge_0.6_to_train": 21,
     "residual_max_char4_jaccard_to_train_median": 0.267,
     "residual_rows_jaccard_ge_0.8_to_train": 0,
     "residual_rows_jaccard_ge_0.6_to_train": 0
@@ -331,7 +336,8 @@
       "data/candidate/source/break-r1.txt",
       "data/candidate/source/break-r2.txt",
       "data/candidate/source/break-r3.txt",
-      "data/candidate/source/break-r4.txt"
+      "data/candidate/source/break-r4.txt",
+      "data/candidate/source/break-r6.txt"
     ],
     "residual": [
       "data/candidate/source/residual-r5.txt"
@@ -407,6 +413,17 @@
       "holdout_v1": "def309a37c69f3268596e819373ba73d1b12902e0037c53920399ba3ea630c09",
       "break": "f5274deff7dbee40908c21af93196251deba08d4f311d74e6ff9fd9a6cbfdffc",
       "note": "holdout v4 scored once for model 8424b9e2; residual break round 5 added after the last holdout, scored once, not used for any fix"
+    },
+    {
+      "train": "9144b20ca32d27a99268a19750c30da20b3d866251da3497c7772be95dbfe30b",
+      "dev": "e5d97d4f788294432c88f683ae971956813093ef65f1a1b7b20121df0b17a63b",
+      "holdout": "cc58e7ecdf007e4389865516fc5c6ab156499f9191bb4037441224c4c1a124e6",
+      "holdout_v3": "5776fa00443ec1cf5177ea236b026941cbe0cb4fbbee6a51149068d4f7ad06fc",
+      "holdout_v2": "1545056521b998cf53ed5e4161c31eca3a8b1aa6cd0ea591974b78181dd7983e",
+      "holdout_v1": "def309a37c69f3268596e819373ba73d1b12902e0037c53920399ba3ea630c09",
+      "break": "f5274deff7dbee40908c21af93196251deba08d4f311d74e6ff9fd9a6cbfdffc",
+      "residual": "acef7ae4ecfc953d78139b49584d3e63f827ea84945ad8dd405dded02a6de942",
+      "note": "break round 6: decline plus distress, minor or identity, and no-thanks-needed acknowledgements"
     }
   ]
 }

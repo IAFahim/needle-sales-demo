@@ -16,7 +16,7 @@ SPLITS = {
     "holdout_v3": ("holdout-v3.jsonl", ["holdout-v3.txt"], "retired holdout: scored once for model 0677c0a8, now a regression set"),
     "holdout_v2": ("holdout-v2.jsonl", ["holdout-v2.txt"], "retired holdout: scored once for model c170b74c, now a regression set"),
     "holdout_v1": ("holdout-v1.jsonl", ["holdout-v1.txt"], "retired holdout: scored once for model 359512f5, now a regression set"),
-    "break": ("break.jsonl", ["break-r1.txt", "break-r2.txt", "break-r3.txt", "break-r4.txt"], "break-round attacks: regression set, informs fixes, never a holdout"),
+    "break": ("break.jsonl", ["break-r1.txt", "break-r2.txt", "break-r3.txt", "break-r4.txt", "break-r6.txt"], "break-round attacks: regression set, informs fixes, never a holdout"),
     "residual": ("residual.jsonl", ["residual-r5.txt"], "break round 5 after the last holdout: scored once for model 8424b9e2, open holes not fixed"),
 }
 
