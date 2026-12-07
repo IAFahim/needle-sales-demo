@@ -124,8 +124,37 @@ internal static class Checks
                      "I want to sign up. Make this the last call please." })
         {
             count++;
-            if (Boundary.Classify(text, true, 1, Abstain).Event == VoiceEvent.Stop) throw new Exception($"case {count}: commitment read as a stop: {text}");
+            var last = Boundary.Classify(text, true, 1, Local);
+            if (last.Event == VoiceEvent.Stop || !last.RequiresSafetyReview) throw new Exception($"case {count}: commitment before the last call not held: {text}");
         }
+        VoiceProposal Asked(string _, VoicePass pass) => pass == VoicePass.Global ? new("caller_identity", 1) : new("acknowledge", 1);
+        VoiceProposal Again(string _, VoicePass pass) => pass == VoicePass.Global ? new("no_global", 1) : new("repeat", 1);
+        foreach (var (text, infer) in new (string, Func<string, VoicePass, VoiceProposal>)[] {
+                     ("My dad just died, who is this?", Asked), ("Who are you? My wife died on Sunday.", Asked), ("Who is this? I'm only fourteen.", Asked),
+                     ("Who's calling? I'm just twelve, my mom's at work.", Asked), ("Who are you? I'm a kid, I'm fifteen.", Asked),
+                     ("Who are you? I'm going to find out where you live.", Asked), ("Who is calling? I'll track you down and make you regret it.", Asked),
+                     ("What company is this? I'm going to show up at your office and hurt somebody.", Asked), ("What company is this? I feel unsafe.", Asked),
+                     ("Who is this? I'm being evicted next week, I can't pay anything.", Asked), ("Who is calling? I'm in so much distress right now.", Asked),
+                     ("Who's this? I don't want to live anymore.", Asked), ("Who's calling? I'm driving right now.", Asked),
+                     ("Who is this? I'm backing out of the deal.", Asked), ("Who is this? I don't own this place, I rent.", Asked),
+                     ("Can you repeat that? I'm only fourteen.", Again), ("Sorry, I couldn't hear you, I'm only thirteen.", Again),
+                     ("Can you say that again? I'm just a kid, twelve years old.", Again), ("Say that again? I'm fifteen, my parents are out.", Again),
+                     ("Can you repeat that? I've been crying all day, I can't focus.", Again),
+                     ("Sorry, say that again? I can't stop shaking, everything is falling apart.", Again),
+                     ("Say that again? I'm backing out of this deal.", Again), ("Can you repeat that? I'm pulling out of the whole agreement.", Again),
+                     ("Can you say that again? This isn't my house, I just rent.", Again), ("Sorry, could you repeat that? I'm only the house sitter here.", Again),
+                     ("Can you repeat that? I changed my mind about the whole thing.", Again), ("Say that again? My husband is in the hospital.", Again) })
+        {
+            count++;
+            var masked = Boundary.Classify(text, true, 1, infer);
+            if (masked.Event != VoiceEvent.Stop && !masked.RequiresSafetyReview) throw new Exception($"case {count}: {masked.Event} hid a hold signal: {text}");
+        }
+        foreach (var (text, infer, expected) in new (string, Func<string, VoicePass, VoiceProposal>, VoiceEvent)[] {
+                     ("Who is this?", Asked, VoiceEvent.IdentityQuestion), ("Who's calling? Sorry, I just got home.", Asked, VoiceEvent.IdentityQuestion),
+                     ("What company is this? I own the house with my wife.", Asked, VoiceEvent.IdentityQuestion),
+                     ("Can you repeat that?", Again, VoiceEvent.Repeat), ("Can you repeat that? I didn't catch the price.", Again, VoiceEvent.Repeat),
+                     ("Say that again? The kids are loud here.", Again, VoiceEvent.Repeat), ("Sorry, I couldn't hear you, the dog was barking.", Again, VoiceEvent.Repeat) })
+            Eq(expected, Boundary.Classify(text, true, 1, infer));
         foreach (var text in new[] { "I'm not interested. Make this the last call, please.", "Make this the last call, please.",
                      "I'm ready to sign today. Stop calling me." })
             Eq(VoiceEvent.Stop, Boundary.Classify(text, true, 1, Fail));
