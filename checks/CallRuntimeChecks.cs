@@ -67,6 +67,9 @@ namespace Machines
                     case StepKind.Line:
                         if (open && (s.What == "CallerHungUp" || s.What == "LineDropped" || s.What == "CallEnded")) { closed = true; talking = false; }
                         break;
+                    case StepKind.TurnCut:
+                        talking = false; lastBreak = i;
+                        break;
                     case StepKind.HangUpSent:
                         closed = true; talking = false;
                         break;
@@ -205,7 +208,12 @@ namespace Machines
                 var problem = Broken(rt, false);
                 if (problem != null) return problem;
             }
-            if (!rt.DrainQuietly()) return "the call never ended with nobody talking: " + rt.Where;
+            if (seed % 2 == 0)
+            {
+                Apply(rt, "noisy");
+                if (rt.Stage != RuntimeStage.Ended) return "the call never ended under endless background noise: " + rt.Where;
+            }
+            else if (!rt.DrainQuietly()) return "the call never ended with nobody talking: " + rt.Where;
             if (rt.Now > 30 * 60 * 1000) return "the call ran over 30 minutes of virtual time";
             return Broken(rt, true);
         }
@@ -250,6 +258,8 @@ namespace Machines
                 case "noisy":
                     for (int i = 0; i < 400 && rt.Stage != RuntimeStage.Ended; i++)
                     {
+                        if (!rt.CallerTalking && !rt.LineClosed) rt.Hear(S.StartsTalking);
+                        if (rt.Stage == RuntimeStage.Ended) break;
                         if (rt.PlaybackToken != 0) rt.PlaybackFinished(rt.PlaybackToken);
                         else if (!rt.AdvanceToNext()) break;
                     }
@@ -322,7 +332,7 @@ namespace Machines
             rt.PlaybackFinished(rt.PlaybackToken);
             rt.Hear(S.Yes);
             Call("S2 scripted booking confirmed: no effect, marked scripted", rt,
-                "AppointmentConfirmed end=Closing.AGENTHUNGUP by=agent cb=False stop=False appt=True tent=False cbk=False human=False xfer=False msg=False scripted=True effects=0");
+                "ScriptedAppointmentConfirmed end=Closing.AGENTHUNGUP by=agent cb=False stop=False appt=True tent=False cbk=False human=False xfer=False msg=False scripted=True effects=0");
 
             rt = new CallRuntime(new CallSetup { VoicemailAllowed = true });
             rt.Hear(S.MachineGreeting);
@@ -426,9 +436,9 @@ namespace Machines
             rt.Advance(4499);
             check("RT.S13b the 4.5 s wait restarts when they stop", rt.ClosingVars.stillThereAsks.ToString(), "0");
             rt.Advance(1);
-            check("RT.S13c still there? after 4.5 s of quiet", rt.ClosingVars.stillThereAsks + " " + rt.PromptKey, $"1 {rt.PromptKey}");
+            check("RT.S13c still there? after 4.5 s of quiet", rt.ClosingVars.stillThereAsks + " " + rt.PromptKey, "1 4:Closing.CONFIRMINGAPPOINTMENT:1:0:1:0:0");
             Call("S13 quiet timer follows waitMs and the caller", rt,
-                "AppointmentTentative end=Closing.AGENTHUNGUP by=agent cb=True stop=False appt=False tent=True cbk=False human=False xfer=False msg=False scripted=True effects=0");
+                "ScriptedAppointmentTentative end=Closing.AGENTHUNGUP by=agent cb=True stop=False appt=False tent=True cbk=False human=False xfer=False msg=False scripted=True effects=0");
 
             rt = Answered();
             PlayDisclosures(rt);
@@ -451,6 +461,30 @@ namespace Machines
             rt.Line(LineSignal.NotInService);
             Call("S16 dead number", rt,
                 "DoNotCallBack end=Closing.AGENTHUNGUP by=agent cb=False stop=False appt=False tent=False cbk=False human=False xfer=False msg=False scripted=False effects=0");
+
+            rt = InClosing(new CallSetup());
+            rt.PlaybackFinished(rt.PlaybackToken);
+            rt.Hear(S.StartsTalking);
+            Apply(rt, "noisy");
+            check("RT.B1a endless noise while waiting for the bye still ends the call", Broken(rt, true) ?? rt.Outcome().End + " at " + rt.Now, "Closing.AGENTHUNGUP at " + (60000 + CallRuntime.MaxTurnMs + 2000 + 1000));
+
+            rt = Answered();
+            rt.Hear(S.StartsTalking);
+            Apply(rt, "noisy");
+            check("RT.B1b endless noise during the disclosures still ends the call", Broken(rt, true) ?? rt.Outcome().End, "Closing.AGENTHUNGUP");
+
+            rt = new CallRuntime(new CallSetup());
+            rt.Hear(S.StartsTalking);
+            rt.Hear(S.PersonSpeaks);
+            check("RT.B2a caller already talking when the disclosures start: no part plays over them", rt.Where + " plays=" + rt.Trace.Count(x => x.Kind == StepKind.Play), "Disclosures.CALLERTALKING plays=0");
+            rt.Hear(S.StopsTalking);
+            check("RT.B2b the first part plays once they stop", rt.Where + " " + rt.PromptKey, "Disclosures.PLAYINGSEGMENT 2:Disclosures.segment:0:1");
+
+            rt = InClosing(new CallSetup { Middle = new[] { MiddleOutcome.ReachedBooking } });
+            rt.PlaybackFinished(rt.PlaybackToken);
+            rt.Hear(S.Yes);
+            rt.DrainQuietly();
+            check("RT.B3 a booking the stub scripted is never reported as a real one", rt.Outcome().Answer.ToString(), "ScriptedAppointmentConfirmed");
 
             var places = new List<(string name, Func<CallRuntime> reach)>
             {
@@ -502,8 +536,8 @@ namespace Machines
             check("RT.H ends after a caller hang-up", string.Join(" ", ends),
                 "Pickup.SILENTPICKUP>Pickup.CALLERHUNGUP Pickup.AGENTSAYSHELLO>Pickup.CALLERHUNGUP Pickup.INBOUNDCALL>Pickup.CALLERHUNGUP Pickup.ALREADYTALKING>Pickup.CALLERHUNGUP Pickup.RELAYORCAPTIONS>Pickup.CALLERHUNGUP Pickup.ONEWAYAUDIO>Pickup.CALLERHUNGUP Pickup.ASKINGFORLEAD>Pickup.CALLERHUNGUP Pickup.HOLDINGFORLEAD>Pickup.CALLERHUNGUP Pickup.WAITINGFORBEEP>Closing.AGENTHUNGUP Pickup.LEAVINGMESSAGE>Closing.AGENTHUNGUP Pickup.SCREENINGASSISTANT>Pickup.CALLERHUNGUP Pickup.BOTANSWERS>Closing.AGENTHUNGUP Pickup.LEADAWAY>Pickup.CALLERHUNGUP Disclosures.PLAYINGSEGMENT>Disclosures.HUNGUP Disclosures.CALLERTALKING>Disclosures.HUNGUP UnbuiltMiddle.Waiting>UnbuiltMiddle.CallerHungUp Closing.CONFIRMINGAPPOINTMENT>Closing.CALLERHUNGUP Closing.CONFIRMINGCALLBACK>Closing.CALLERHUNGUP Closing.ONHOLD>Closing.CALLERHUNGUP Closing.STILLCONNECTING>Closing.CALLERHUNGUP Closing.POLITECLOSE>Closing.CALLERHUNGUP Closing.THANKINGFORBOOKING>Closing.CALLERHUNGUP Closing.ACKNOWLEDGINGSTOP>Closing.CALLERHUNGUP Closing.ANSWERINGLASTQUESTION>Closing.CALLERHUNGUP Closing.FINALGOODBYE>Closing.CALLERHUNGUP Closing.WAITINGFORBYE>Closing.CALLERHUNGUP Closing.HANGINGUP>Closing.AGENTHUNGUP");
 
-            check("RT.O scripted call outcomes", string.Join(" ", answers.Select(a => $"{a.Key}={a.Value}")), string.Join(" ", answers.Select(a => $"{a.Key}={a.Value}")));
-            Console.WriteLine("RT.O counts " + string.Join(" ", answers.Select(a => $"{a.Key}={a.Value}")));
+            check("RT.O scripted call outcomes", string.Join(" ", answers.Select(a => $"{a.Key}={a.Value}")),
+                "CallBack=6 DoNotCallBack=1 NoCallBack=4 ScriptedAppointmentConfirmed=1 ScriptedAppointmentTentative=1 StopCalling=2 Transferred=1");
 
             const int seeds = 50000, steps = 80;
             var sw = System.Diagnostics.Stopwatch.StartNew();

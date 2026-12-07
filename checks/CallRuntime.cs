@@ -19,13 +19,13 @@ namespace Machines
 
     public enum RuntimeStage { Pickup, Disclosures, UnbuiltMiddle, Closing, Ended }
 
-    public enum DialerAnswer { StopCalling, DoNotCallBack, Transferred, AppointmentConfirmed, AppointmentTentative, CallBack, NoCallBack }
+    public enum DialerAnswer { StopCalling, DoNotCallBack, Transferred, AppointmentConfirmed, AppointmentTentative, ScriptedAppointmentConfirmed, ScriptedAppointmentTentative, CallBack, NoCallBack }
 
     public enum StepKind
     {
         StageStart, Signal, Line, Dispatch, WaitChanged, Armed, Tick, PickupTimeout, MiddleDone, CapFired,
         Play, StopPlayback, Receipt, StaleReceipt, Refused, StartTransfer, PullTransfer, BridgeTransfer, StaleTransfer,
-        HangUpSent, Dropped, LateStop, Ended
+        HangUpSent, Dropped, LateStop, TurnCut, Ended
     }
 
     public readonly struct Step
@@ -77,6 +77,7 @@ namespace Machines
         public const int PickupSilenceMs = 2000;
         public const int PickupTimeoutMs = 15000;
         public const int TransferCapMs = 20000;
+        public const int MaxTurnMs = 30000;
         const long Never = long.MaxValue;
 
         readonly CallSetup setup;
@@ -88,12 +89,12 @@ namespace Machines
         DisclosuresPlayingSm disclosures;
         UnbuiltMiddleStub middle;
         ClosingSm closing;
-        bool lateStop, scriptedBooking, hangUpCommand, callerTalking, quietReset, transferConnected;
+        bool lateStop, noiseOnly, scriptedBooking, hangUpCommand, callerTalking, quietReset, transferConnected;
         string pickupEnd = "", closedBy = "";
         int instance, middleIndex, prompts;
         string promptKey;
         long token, nextToken, legId, nextLeg, legStart;
-        long quietDeadline = Never, pickupDeadline = Never, middleDeadline = Never, capDeadline = Never;
+        long quietDeadline = Never, pickupDeadline = Never, middleDeadline = Never, capDeadline = Never, turnDeadline = Never;
         int quietWait, quietInstance;
         PickupSm.StateId pickupSeen;
         RuntimeStage endedIn = RuntimeStage.Ended;
@@ -136,7 +137,7 @@ namespace Machines
             Settle();
         }
 
-        public long NextDeadline => Math.Min(Math.Min(quietDeadline, pickupDeadline), Math.Min(middleDeadline, capDeadline));
+        public long NextDeadline => Math.Min(Math.Min(Math.Min(quietDeadline, pickupDeadline), Math.Min(middleDeadline, capDeadline)), turnDeadline);
 
         public void Hear(CallerSignal s)
         {
@@ -152,19 +153,14 @@ namespace Machines
             {
                 if (hangUpCommand || LineClosed) { Log(StepKind.Dropped, s.ToString()); return; }
                 bool talking = s == CallerSignal.StartsTalking;
-                if (talking == callerTalking) { Log(StepKind.Dropped, s.ToString()); return; }
-                callerTalking = talking;
-                quietReset = true;
-                if (talking)
-                {
-                    if (Stage == RuntimeStage.Disclosures && disclosures.stateId == DisclosuresPlayingSm.StateId.PLAYINGSEGMENT) ToDisclosures(D.BARGE_IN);
-                }
-                else if (Stage == RuntimeStage.Pickup) ToPickup(P.CALLER_DONE);
-                else if (Stage == RuntimeStage.Disclosures && disclosures.stateId == DisclosuresPlayingSm.StateId.CALLERTALKING) ToDisclosures(D.CALLER_DONE);
+                if (talking == callerTalking || (talking && noiseOnly)) { Log(StepKind.Dropped, s.ToString()); return; }
+                if (talking) { callerTalking = true; quietReset = true; turnDeadline = Now + MaxTurnMs; }
+                else EndTurn();
                 Settle();
                 return;
             }
             quietReset = true;
+            noiseOnly = false;
             switch (Stage)
             {
                 case RuntimeStage.Pickup:
@@ -187,6 +183,15 @@ namespace Machines
             Settle();
         }
 
+        void EndTurn()
+        {
+            callerTalking = false;
+            turnDeadline = Never;
+            quietReset = true;
+            if (Stage == RuntimeStage.Pickup) ToPickup(P.CALLER_DONE);
+            else if (Stage == RuntimeStage.Disclosures && disclosures.stateId == DisclosuresPlayingSm.StateId.CALLERTALKING) ToDisclosures(D.CALLER_DONE);
+        }
+
         public void Line(LineSignal s)
         {
             Log(StepKind.Line, s.ToString());
@@ -198,6 +203,7 @@ namespace Machines
                 if (!LineClosed && !hangUpCommand) closedBy = s == LineSignal.CallerHungUp ? "caller" : "line";
                 LineClosed = true;
                 callerTalking = false;
+                turnDeadline = Never;
             }
             switch (Stage)
             {
@@ -285,6 +291,12 @@ namespace Machines
                 else if (Stage == RuntimeStage.Closing) ToClosing(C.SILENCE_TICK);
                 quietReset = true;
             }
+            else if (turnDeadline == at)
+            {
+                Log(StepKind.TurnCut, "", MaxTurnMs);
+                noiseOnly = true;
+                EndTurn();
+            }
             else if (pickupDeadline == at)
             {
                 pickupDeadline = Now + PickupTimeoutMs;
@@ -337,8 +349,8 @@ namespace Machines
             o.Answer = o.StopRequested ? DialerAnswer.StopCalling
                 : doNotCall ? DialerAnswer.DoNotCallBack
                 : o.Transferred ? DialerAnswer.Transferred
-                : o.AppointmentConfirmed ? DialerAnswer.AppointmentConfirmed
-                : o.AppointmentTentative ? DialerAnswer.AppointmentTentative
+                : o.AppointmentConfirmed ? (scriptedBooking ? DialerAnswer.ScriptedAppointmentConfirmed : DialerAnswer.AppointmentConfirmed)
+                : o.AppointmentTentative ? (scriptedBooking ? DialerAnswer.ScriptedAppointmentTentative : DialerAnswer.AppointmentTentative)
                 : o.CallBack ? DialerAnswer.CallBack
                 : DialerAnswer.NoCallBack;
             return o;
@@ -461,6 +473,7 @@ namespace Machines
                 Link();
                 if (Stage == before && instance == beforeInstance) break;
             }
+            if (Stage == RuntimeStage.Disclosures && callerTalking && disclosures.stateId == DisclosuresPlayingSm.StateId.PLAYINGSEGMENT) ToDisclosures(D.BARGE_IN);
             SyncTransfer();
             SyncHangUp();
             SyncPrompt();
@@ -548,6 +561,7 @@ namespace Machines
             if (Stage != RuntimeStage.Closing || hangUpCommand || !closing.vars.hangUpSent || LineClosed) return;
             hangUpCommand = true;
             callerTalking = false;
+            turnDeadline = Never;
             if (closedBy == "") closedBy = "agent";
             Log(StepKind.HangUpSent, "");
             transport.Add($"{Now} hang up");
@@ -648,7 +662,7 @@ namespace Machines
                 token = 0;
             }
             if (legId != 0) Pull("call ended");
-            quietDeadline = pickupDeadline = middleDeadline = capDeadline = Never;
+            quietDeadline = pickupDeadline = middleDeadline = capDeadline = turnDeadline = Never;
             callerTalking = false;
         }
 
