@@ -9,9 +9,10 @@ The runtime is the Clock and transport part of the design. It drives the built s
 | `checks/CallRuntime.cs` | the runtime: virtual clock, timers, prompts and playback receipts, the transfer leg, hang-ups, the call outcome |
 | `checks/CallLinks.cs` | the hand-offs `Stages.cs` did not have, and `UnbuiltMiddleStub` |
 | `checks/CallRuntimeChecks.cs` | scripted whole calls, hang-up in every stage, the seeded search `RT.X1`, and the `--rt-replay` tool |
-| `checks/Program.cs` | two lines: `CallRuntimeChecks.Run(Check);` and the `--rt-replay` switch |
+| `checks/Program.cs` | `CallRuntimeChecks.Run(Check, ...)`, the `--rt-replay` switch and the search flags |
+| `checks/MachineRound2Checks.cs` | round 2: the `K` checks for the machine changes below |
 
-No `.puml` or generated `.cs` was changed.
+The first version changed no `.puml`. Round 2 (branch `claude/r2-machines`) changed Pickup, Disclosures playing and Closing to close the stage-machine items this runtime pointed to; see "Round 2" below.
 
 ## The call, stage by stage
 
@@ -24,18 +25,20 @@ Pickup --ReadyForOpening--> Disclosures --Complete--> UnbuiltMiddle --outcome-->
 | From | Ends in | Goes to | Function |
 |---|---|---|---|
 | Pickup | `ReadyForOpening` | Disclosures, with `admtRequired` from the call setup | `CallLinks.DisclosuresAfterPickup` |
-| Pickup | `StopCalling`, `LeftMessage`, `CallBackLater`, `DoNotCallBack` | Closing (`stopAsked` or `justHangUp`) | `Stages.ClosingAfterPickup` (unchanged) |
+| Pickup | `StopCalling`, `LeftMessage`, `CallBackLater`, `DoNotCallBack` | Closing (`stopAsked` or `justHangUp`) | `Stages.ClosingAfterPickup` |
+| Pickup | `NotInterested`, `HumanAsked` | Closing (`notInterested`, or `humanAsked` with `transferAvailable` from the setup) | `Stages.ClosingAfterPickup` |
 | Pickup | `CallerHungUp` | the call ends | |
 | Disclosures | `Complete` | the middle stub | `CallLinks.MiddleAfterDisclosures` |
 | Disclosures | `StopRequested` | Closing with `stopAsked` | `CallLinks.ClosingAfterDisclosures` |
 | Disclosures | `CouldNotFinish` | Closing with `justHangUp` (as `CallFlow` already did) | `CallLinks.ClosingAfterDisclosures` |
+| Disclosures | `NotInterested`, `HumanAsked` | Closing with `notInterested`, or `humanAsked` and `transferAvailable` | `CallLinks.ClosingAfterDisclosures` |
 | Disclosures | `HungUp` | the call ends | |
 | Middle stub | an outcome or a global exit | Closing, flags below | `CallLinks.ClosingAfterMiddle` |
 | Middle stub | caller hung up | the call ends | |
 | Closing | `BackToBooking` | the middle stub again, with `reschedules` and `callBack` carried | `CallLinks.MiddleAfterClosing` |
 | Closing | `AgentHungUp`, `CallerHungUp`, `LineDropped`, `Transferred` | the call ends | |
 
-`callBack` carries through every hand-off, as `Stages.cs` does. When a stage hands over to Closing on a line that is already closed (a hang-up during a voicemail greeting ends Pickup in `CallBackLater`), the runtime gives the new Closing `HANGUP` at once, so no prompt plays and no hang-up is sent to a dead line.
+`callBack` and `relayMode` carry through every hand-off, as `Stages.cs` does with `callBack`. When a stage hands over to Closing on a line that is already closed (a hang-up during a voicemail greeting ends Pickup in `CallBackLater`), the runtime gives the new Closing `HANGUP` at once, so no prompt plays and no hang-up is sent to a dead line.
 
 ### The middle stub
 
@@ -71,6 +74,9 @@ Names are read from the generated machines. Nothing new was invented on the mach
 | Disclosures `SEGMENT_DONE` | the receipt of the part playing now | |
 | Disclosures `BARGE_IN` | the caller starts talking while a part plays, or a part would start while the caller is already talking | the part's playback stops, so its receipt can never count |
 | Disclosures, Pickup `CALLER_DONE` | the caller stops talking | |
+| Disclosures `TALK_TIMEOUT` | the caller has talked over a part for `MaxTurnMs` (30 s) | if the machine keeps listening (a relay call), the timer starts again; once it plays the part again, the runtime ends the turn as a cut |
+| Disclosures `HUMAN_ASKED`, `NOT_INTERESTED`, `STOP` | the caller label of the same name | |
+| Pickup `HUMAN_ASKED`, `NOT_INTERESTED` | the caller label of the same name | before round 2 both were mapped to `PERSON_SPEAKS` |
 | `HANGUP`, `LINE_DROPPED`, `CALL_ENDED` | the line closes | Pickup and Disclosures only have `HANGUP`, so every close maps to it there |
 
 ### Prompts
@@ -85,7 +91,7 @@ The runtime plays a prompt whenever a stage is in a speaking state, and gives it
 
 ### Endless talk and noise (break rounds 1 and 2)
 
-A caller turn longer than `MaxTurnMs` (30 s, not measured) is cut by the runtime, as an Ear endpointer would cut it. After a cut, voice with no words (no label from the Mind) no longer holds the Pickup and Closing quiet timers, until the next label. During the disclosures every voice still interrupts the part. An endless noise there runs out the machine's interruption budget and the call closes. A cut never tells Pickup that the caller finished, because Pickup has its own endless-talk timeout.
+A caller turn longer than `MaxTurnMs` (30 s, not measured) is cut by the runtime, as an Ear endpointer would cut it. After a cut, voice with no words (no label from the Mind) no longer holds the Pickup and Closing quiet timers, until the next label. During the disclosures the machine decides (round 2): the runtime sends `TALK_TIMEOUT` instead of cutting, and the machine plays the part again, or on a relay call waits through two more timeouts first. Every voice still interrupts the part, so an endless noise runs out the machine's interruption budget and the call closes. A cut never tells Pickup that the caller finished, because Pickup has its own endless-talk timeout.
 
 ## The call outcome
 
@@ -105,7 +111,7 @@ Commands to the simulated line (play, stop playback, start or pull back a transf
 
 ## Checks
 
-105 new check lines, all named `RT.…`. Run with `cd checks && dotnet run -c Release`. Set `RTTIME=1` to print how long `RT.X1` took.
+105 check lines named `RT.…`, and in round 2 44 `K…` lines. Run with `cd checks && dotnet run -c Release`. Flags (after `--`): `--time` prints how long `C.X1` and `RT.X1` took, `--rt-seeds N` and `--rt-steps N` set the size of `RT.X1`, and `--depth N` sets the depth of `C.X1` and `C.X2`. With no flags the full sizes run: 50,000 seeds of 80 steps, depth 8. The environment variables `RTSEEDS`, `RTSTEPS`, `RTTIME` and `X1TIME` are gone.
 
 | Name | Count | What |
 |---|---|---|
@@ -152,7 +158,9 @@ Invariants, checked after every step and at the end:
 | Invariant | |
 |---|---|
 | no external effect, ever | |
-| a stop always ends the call, and after it only `AcknowledgingStop`, `AnsweringLastQuestion` or `FinalGoodbye` may play | see the open item on the last two |
+| a stop always ends the call, and after it only `AcknowledgingStop` or `AnsweringAfterStop` may play | round 2: `AnsweringLastQuestion` and `FinalGoodbye` are no longer allowed |
+| a stop line is never cut off while the line is open | round 2 |
+| relay mode found by Pickup reaches the disclosures and Closing | round 2 |
 | the dialer is told about every stop heard, and nothing else stays on with it | |
 | no prompt after the line closed or the agent hung up, and no stage ever asks for one | |
 | no stage still running on a closed line | |
@@ -164,9 +172,9 @@ Invariants, checked after every step and at the end:
 | every call ends, under quiet and under endless noise, inside 30 minutes of virtual time, with nothing left running | |
 | no stop with a callback or visit on, no transfer with a callback, no visit both confirmed and unconfirmed, `Transferred` only with a bridged leg | |
 
-Result: no invariant broken. One run took 1.3 to 1.6 s (three runs, Release build, `RTTIME=1`). Coverage of that run: 35,515 calls reached the disclosures, 12,605 middle-stub visits, 43,817 Closing starts, 6,983 transfer legs (4,157 cut at 20 s, 828 bridged), 81,896 ticks, 268,675 prompts, 199,049 stale receipts and 165,241 stale transfer reports ignored.
+Result: no invariant broken. After round 2 one run took 1.8 to 2.1 s (three runs, Release build, `--time`; 1.3 to 1.6 s before round 2). Coverage of that run (round 2 also picks "not interested" and a person asked for in Pickup and the disclosures more often, so the counts moved): 34,565 calls reached the disclosures, 10,360 middle-stub visits, 44,886 Closing starts, 12,843 transfer legs (6,987 cut at 20 s, 1,331 bridged), 86,424 ticks, 271,194 prompts, 195,556 stale receipts and 161,426 stale transfer reports ignored. New paths: Pickup ended in `NotInterested` 1,434 times and `HumanAsked` 1,288 times; the disclosures ended in `NotInterested` 5,170 times and `HumanAsked` 5,083 times; 15,523 calls had a talk-over timeout; 1,004 relay calls reached Closing.
 
-Bigger runs with `RTSEEDS` and `RTSTEPS` (not part of the checks): 400,000 seeds of 80 steps in 6.4 s, 100,000 of 200 steps in 2.2 s, both clean.
+Bigger runs (not part of the checks): `--rt-seeds 400000` (80 steps) in 7.7 s and `--rt-seeds 100000 --rt-steps 200` in 2.8 s, both clean after round 2.
 
 ### Does the search catch real bugs?
 
@@ -213,6 +221,7 @@ Attacks below are the ones replayed. Others were reasoned through and dropped be
 | 1 | 9 | 3 | turn cut and noise mode; barge-in when a part would start over a talking caller; scripted answers | `RT.B1a`, `RT.B1b`, `RT.B2a`, `RT.B2b`, `RT.B3` |
 | 2 | 2 | 1 real, 1 not real but hardened | noise mode not used in the disclosures; a cut never sends `CALLER_DONE` to Pickup; playback stops before the hang-up | `RT.C1`, `RT.C1b`, `RT.C2` |
 | 3 | 4, plus searches of 400,000 and 100,000 seeds | 0 | | |
+| 4 (round 2, with the machine changes) | 8, plus `C.X1` and `C.X2` at depth 10 and searches of 400,000 and 100,000 seeds | 1 | a question over the stop acknowledgement is answered after it | `K6a` to `K6c` |
 
 Round 1, real:
 
@@ -220,11 +229,11 @@ Round 1, real:
 2. A caller already talking when the disclosures began got part 0 played over them, and it counted (`s:StartsTalking s:PersonSpeaks r`).
 3. A booking the stub scripted came out as `AppointmentConfirmed`, the same answer a real booking would give.
 
-Round 1, not real for the runtime (each faithful to a machine; see open items): "a real person" or "not interested" during the disclosures is dropped; a question after a stop is answered, cutting off the stop acknowledgement; a lost playback receipt leaves Closing waiting forever (the transport must report a receipt or a line failure); a connect for a pulled-back leg is ignored (offline there is no race); a hang-up in the middle stub leaves `callBack` off (as `CallFlow` already did).
+Round 1, not real for the runtime (each faithful to a machine; see open items): "a real person" or "not interested" during the disclosures is dropped; a question after a stop is answered, cutting off the stop acknowledgement; a lost playback receipt leaves Closing waiting forever (the transport must report a receipt or a line failure); a connect for a pulled-back leg is ignored (offline there is no race); a hang-up in the middle stub leaves `callBack` off (as `CallFlow` already did). Round 2 of the stage machines fixed the first two: the disclosures now hand "a real person" and "not interested" to Closing, and a question over the stop acknowledgement waits for it to end (K3, K6).
 
 Round 2, real: after a cut-off noisy turn, the noise mode also hid a real barge-in during the disclosures, so part 1 counted while the caller talked (`s:PersonSpeaks s:StartsTalking a:30000 r s:StartsTalking r`). Hardened: a cut sent `CALLER_DONE` to Pickup (the only case the search found changed nothing); playback now stops before the hang-up in the transport log.
 
-Round 3, none real: a relay call reaches Closing with the normal 4.5 s wait; a stop while the caller still talks is acknowledged over them; labels after our hang-up; alternating relay and "hello?" keep Pickup busy (caller-driven, ends once they go quiet).
+Round 3, none real: a relay call reaches Closing with the normal 4.5 s wait (round 2 of the stage machines now carries relay mode into Closing, which waits 13.5 s; K4); a stop while the caller still talks is acknowledged over them; labels after our hang-up; alternating relay and "hello?" keep Pickup busy (caller-driven, ends once they go quiet).
 
 Checks that changed on purpose: `RT.S2` and `RT.S13` now expect the scripted answers (round 1, fix 3).
 
@@ -235,3 +244,18 @@ Checks that changed on purpose: `RT.S2` and `RT.S13` now expect the scripted ans
 - Pulling a transfer leg back is instant. A production transport must report a connect that raced the pull-back in order, or bridge nothing after it.
 - The middle stub is a stand-in: it plays no prompts and its outcomes are scripted.
 - No model output was used. Caller labels are typed directly, as the Mind would propose them.
+
+## Round 2: the stage-machine items
+
+Round 1 of the runtime listed five stage-machine items. Round 2 closed them, each with `K` checks that failed on `main` (`5c99cc4`) and pass now (`checks/MachineRound2Checks.cs`):
+
+| Item | Now | Checks |
+|---|---|---|
+| A question after a stop cut the acknowledgement, and a second one played "the specialist will cover that on Tuesday" | the acknowledgement always plays to the end; a question after it gets `AnsweringAfterStop`, which names who called, repeats the opt-out and hangs up. `RT.X1` allows only these two lines after a stop and fails if one is cut off | `K1…`, `K6…` |
+| "A real person" or "not interested" during the disclosures was dropped | both leave the opening and Closing takes over | `K2a` to `K2c`, `K2f` to `K2h` |
+| An endless talker in the disclosures was ended by the runtime | `TALK_TIMEOUT`: the machine decides | `K2d`, `K2e`, `K2i` |
+| Pickup mapped "not interested" and "a real person" to `PERSON_SPEAKS` | Pickup ends in `NotInterested` or `HumanAsked` (global exits) | `K3…` |
+| Relay mode stopped at Pickup | carried through every hand-off; the disclosures wait through two more talk-over timeouts and Closing gives each wait two extra quiet ticks | `K4…` |
+| A hand-off with a booked visit and a person asked for never offered the person | the person comes first and the visit stays unconfirmed | `K5…` |
+
+The break round (one session as breaker, then judge; no subagent tool) is in `scenarios/Closing/rounds.md`, round 9.

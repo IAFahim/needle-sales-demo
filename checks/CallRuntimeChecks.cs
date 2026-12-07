@@ -586,7 +586,14 @@ namespace Machines
                     };
                     if (c != null) cover[c] = cover.TryGetValue(c, out var m) ? m + 1 : 1;
                 }
-                var endKey = "end." + call.Outcome().End;
+                var o = call.Outcome();
+                var extra = new List<string>();
+                if (o.PickupEnd != "") extra.Add("pickup." + o.PickupEnd);
+                if (call.Trace.Any(x => x.Kind == StepKind.StageStart && x.Stage == RuntimeStage.Disclosures)) extra.Add("disclosures." + call.DisclosuresState);
+                if (call.PickupRelay && call.Trace.Any(x => x.Kind == StepKind.StageStart && x.Stage == RuntimeStage.Closing)) extra.Add("relay.Closing");
+                if (call.Trace.Any(x => x.Kind == StepKind.Dispatch && x.What == "D.TALK_TIMEOUT")) extra.Add("talkTimeouts");
+                foreach (var k in extra) cover[k] = cover.TryGetValue(k, out var x2) ? x2 + 1 : 1;
+                var endKey = "end." + o.End;
                 cover[endKey] = cover.TryGetValue(endKey, out var e2) ? e2 + 1 : 1;
                 totalTime += call.Now;
                 var key = call.Outcome().Answer.ToString();
