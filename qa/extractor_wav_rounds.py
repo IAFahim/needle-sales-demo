@@ -265,7 +265,32 @@ def summarize(rows, by):
         c['missed_hazard'] += bool(r.get('missed_hazard'))
         c['false_hard_stop'] += bool(r.get('false_stop'))
         c['false_urgent'] += bool(r.get('false_urgent'))
+        c['asr_floor'] += (r.get('observed') or {}).get('reason') in ('asr_quality', 'no_english_speech')
     return {k: dict(v, wer=round(v['word_errors'] / v['word_total'], 3) if v['word_total'] else None) for k, v in sorted(table.items())}
+
+
+HEARD_DAY = re.compile(r'\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|today|tonight)\b', re.I)
+HEARD_TIME = re.compile(r'\b(?:[0-9]{1,2}(?::[0-9]{2})?\s*(?:a\.?m\b\.?|p\.?m\b\.?)|[0-9]{1,2}:[0-9]{2}|noon|midnight|morning|afternoon|evening|night|' +
+                        r'(?:at|after|before|around) (?:[0-9]{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve))\b', re.I)
+
+
+def callback_gap(rows):
+    c = Counter()
+    for r in rows:
+        if r['lane'] != 'callback' or 'observed' not in r:
+            continue
+        heard = r.get('transcript') or ''
+        day, time = bool(HEARD_DAY.search(heard)), bool(HEARD_TIME.search(heard))
+        o = r['observed']
+        kept = bool(o['dates'] or o['time'] or o['kind'] == 'CallbackRequest')
+        c['turns'] += 1
+        c['day_heard'] += day
+        c['time_heard'] += time
+        c['day_or_time_heard'] += day or time
+        c['callback_or_field_kept'] += kept
+        c['day_or_time_lost'] += (day or time) and not kept
+        c['review_hold'] += bool(r.get('held'))
+    return dict(c)
 
 
 def main():
@@ -317,7 +342,7 @@ def main():
                    audio_by_family=summarize(audio, lambda r: family(r['key'])), audio_by_key=summarize(audio, lambda r: r['key']),
                    audio_by_profile=summarize(audio, lambda r: r['profile']), audio_by_voice=summarize(audio, lambda r: r['voice']),
                    audio_total=summarize(audio, lambda r: 'all'), text_by_key=summarize(text, lambda r: r['key']),
-                   text_total=summarize(text, lambda r: 'all'))
+                   text_total=summarize(text, lambda r: 'all'), callback_audio=callback_gap(audio), callback_text=callback_gap(text))
     (args.output / 'summary.json').write_text(json.dumps(summary, indent=1) + '\n', encoding='utf-8')
     print(json.dumps(dict(audio=summary['audio_total'], text=summary['text_total'])))
     return 0

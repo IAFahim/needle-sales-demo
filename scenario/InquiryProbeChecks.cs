@@ -366,7 +366,45 @@ public static class InquiryProbeChecks
         return count;
     }
 
-    public static int Run() => Safety() + Numbers() + SpokenRounds() + BreakRoundTwo() + BreakRoundThree() + BreakRoundFour();
+    public static int WavRounds()
+    {
+        int count = 0;
+        foreach (var (text, ev, rooms) in new (string, int?, int?)[]
+        {
+            ("We own three electric cars.", 3, null), ("We have two EVS.", 2, null),
+            ("We have two heirs, five rooms, and a second garage.", null, 5)
+        })
+        {
+            var facts = Read(text).Facts;
+            Check(facts.FirstOrDefault(f => f.Topic == InquiryTopic.ElectricVehicles)?.Count == ev &&
+                facts.FirstOrDefault(f => f.Topic == InquiryTopic.Rooms)?.Count == rooms, "wav kept: " + text);
+            count++;
+        }
+        foreach (string text in new[]
+        {
+            "We have to have five rooms and a second garage.", "We have two Eves.", "We have to EVS.", "We owned three electric cars.",
+            "We have to have sorry three.", "I have one, Eve.", "We have two words, sorry, free.", "We have trips.", "We have two of them.",
+            "\"We have two words, sorry, three.", "We have two rooms, five rooms, and a second garage.", "We have two herbs, five rooms, and a second garage."
+        })
+        {
+            Check(Read(text).Facts.All(f => f.Topic != InquiryTopic.ElectricVehicles || f.Count is null) &&
+                !Read(text).Facts.Any(f => f.Topic == InquiryTopic.Rooms && f.Count is not null && f.Count != 5), "wav abstain: " + text);
+            count++;
+        }
+        foreach (string text in new[] { "The inverter just caught fire.", "There is a fire in my garage right now.", "The battery is smoking right now." })
+        {
+            Check(Read(text).Urgent, "wav hazard: " + text);
+            count++;
+        }
+        foreach (string text in new[] { "The inverter just caught sire.", "The battery is not smoking.", "What would happen if the battery caught fire?" })
+        {
+            Check(!Read(text).Urgent, "wav hazard control: " + text);
+            count++;
+        }
+        return count;
+    }
+
+    public static int Run() => Safety() + Numbers() + SpokenRounds() + BreakRoundTwo() + BreakRoundThree() + BreakRoundFour() + WavRounds();
 
     static void Check(bool value, string name)
     {
