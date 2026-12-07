@@ -185,7 +185,7 @@ Vertex: Goodbye
 
     NOT_INTERESTED [appointmentConfirmed || callbackConfirmed || appointmentTentative] / { offerPending = false; appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; notInterested = true; callBack = false; humanCallback = false; } TransitionTo(PoliteClose)
 
-    OTHER_TIME [lastAsked == 3 && !stopRequested && callbackAsks < maxCallbackAsks] / { humanCallback = true; callbackConfirmed = false; appointmentTentative = appointmentTentative || appointmentConfirmed; appointmentConfirmed = false; } TransitionTo(ConfirmingCallback)
+    OTHER_TIME [lastAsked == 3 && !stopRequested && callbackAsks < maxCallbackAsks] / { humanCallback = !callbackConfirmed || callbackForSpecialist; callbackConfirmed = false; appointmentTentative = appointmentTentative || appointmentConfirmed; appointmentConfirmed = false; } TransitionTo(ConfirmingCallback)
 
     OTHER_TIME [lastAsked < 2 && (appointmentConfirmed || appointmentTentative)] TransitionTo(Closing.<ChoicePoint>(OtherTime))
 

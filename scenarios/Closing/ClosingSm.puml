@@ -126,7 +126,7 @@ Goodbye --> OfferDeclined : CALLEE_NO [lastAsked == 2 && offerPending && (callba
 Goodbye --> PoliteClose : CALLEE_NO [lastAsked == 2 && callBack] / offerPending = false; callbackConfirmed = false; humanCallback = false; notInterested = true; callBack = appointmentTentative; lastAsked = 0;
 Goodbye --> OfferDeclined : NOT_INTERESTED [lastAsked == 2 && offerPending] / appointmentTentative = appointmentTentative || appointmentConfirmed; appointmentConfirmed = false; callbackOpen = false;
 Goodbye --> PoliteClose : NOT_INTERESTED [appointmentConfirmed || callbackConfirmed || appointmentTentative] / offerPending = false; appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; notInterested = true; callBack = false; humanCallback = false;
-Goodbye --> ConfirmingCallback : OTHER_TIME [lastAsked == 3 && !stopRequested && callbackAsks < maxCallbackAsks] / humanCallback = true; callbackConfirmed = false; appointmentTentative = appointmentTentative || appointmentConfirmed; appointmentConfirmed = false;
+Goodbye --> ConfirmingCallback : OTHER_TIME [lastAsked == 3 && !stopRequested && callbackAsks < maxCallbackAsks] / humanCallback = !callbackConfirmed || callbackForSpecialist; callbackConfirmed = false; appointmentTentative = appointmentTentative || appointmentConfirmed; appointmentConfirmed = false;
 Goodbye --> OtherTime : OTHER_TIME [lastAsked < 2 && (appointmentConfirmed || appointmentTentative)]
 Goodbye --> ConfirmingCallback : OTHER_TIME [!stopRequested && (callbackConfirmed || callbackAsks < maxCallbackAsks)] / callbackConfirmed = false;
 OtherTime --> BackToBooking : [reschedules < maxReschedules] / appointmentConfirmed = false; appointmentTentative = false; reschedules += 1;

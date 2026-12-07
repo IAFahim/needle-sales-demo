@@ -1247,14 +1247,14 @@ namespace Machines
             bool consume_event = false;
 
             // Goodbye behavior
-            // uml: OTHER_TIME [lastAsked == 3 && !stopRequested && callbackAsks < maxCallbackAsks] / { humanCallback = true; callbackConfirmed = false; appointmentTentative = appointmentTentative || appointmentConfirmed; appointmentConfirmed = false; } TransitionTo(ConfirmingCallback)
+            // uml: OTHER_TIME [lastAsked == 3 && !stopRequested && callbackAsks < maxCallbackAsks] / { humanCallback = !callbackConfirmed || callbackForSpecialist; callbackConfirmed = false; appointmentTentative = appointmentTentative || appointmentConfirmed; appointmentConfirmed = false; } TransitionTo(ConfirmingCallback)
             if (this.vars.lastAsked == 3 && !this.vars.stopRequested && this.vars.callbackAsks < this.vars.maxCallbackAsks)
             {
                 // Step 1: Exit states until we reach `Closing` state (Least Common Ancestor for transition).
                 ExitUpToStateHandler(StateId.CLOSING);
 
-                // Step 2: Transition action: `humanCallback = true; callbackConfirmed = false; appointmentTentative = appointmentTentative || appointmentConfirmed; appointmentConfirmed = false;`.
-                this.vars.humanCallback = true; this.vars.callbackConfirmed = false; this.vars.appointmentTentative = this.vars.appointmentTentative || this.vars.appointmentConfirmed; this.vars.appointmentConfirmed = false;
+                // Step 2: Transition action: `humanCallback = !callbackConfirmed || callbackForSpecialist; callbackConfirmed = false; appointmentTentative = appointmentTentative || appointmentConfirmed; appointmentConfirmed = false;`.
+                this.vars.humanCallback = !this.vars.callbackConfirmed || this.vars.callbackForSpecialist; this.vars.callbackConfirmed = false; this.vars.appointmentTentative = this.vars.appointmentTentative || this.vars.appointmentConfirmed; this.vars.appointmentConfirmed = false;
 
                 // Step 3: Enter/move towards transition target `ConfirmingCallback`.
                 WAITINGFORANSWER_enter();

@@ -122,6 +122,16 @@ namespace Machines
                 Cl("callbackAsked,transferAvailable", CE.SPEECH_DONE, CE.HUMAN_ASKED, CE.TRANSFER_FAILED, CE.SPEECH_DONE, CE.CALLEE_YES, CE.SPEECH_DONE, CE.OTHER_TIME, CE.SPEECH_DONE, CE.CALLEE_NO, CE.SPEECH_DONE, CE.BYE, CE.CALL_ENDED),
                 "AGENTHUNGUP cb=False appt=False cbk=False stop=False xfer=False human=False cancelXfer=True");
 
+            check("C.M1a their agreed callback, the hold declined, then 'another time': their own callback moves, no specialist",
+                Cl("callbackAsked,transferAvailable", CE.SPEECH_DONE, CE.CALLEE_YES, CE.SPEECH_DONE, CE.HUMAN_ASKED, CE.CALLEE_NO, CE.SPEECH_DONE, CE.OTHER_TIME, CE.SPEECH_DONE, CE.CALLEE_YES, CE.SPEECH_DONE, CE.BYE, CE.CALL_ENDED),
+                "AGENTHUNGUP cb=True appt=False cbk=True stop=False xfer=False human=False cancelXfer=True");
+            check("C.M1b the same after 'not interested' on hold",
+                Cl("callbackAsked,transferAvailable", CE.SPEECH_DONE, CE.CALLEE_YES, CE.SPEECH_DONE, CE.HUMAN_ASKED, CE.NOT_INTERESTED, CE.SPEECH_DONE, CE.OTHER_TIME),
+                "CONFIRMINGCALLBACK cb=True appt=False cbk=False stop=False xfer=False human=False cancelXfer=True");
+            check("C.M1c no callback of their own: 'another time' after the declined hold is still a specialist callback (C.Z1e)",
+                Cl("transferAvailable", CE.HUMAN_ASKED, CE.CALLEE_NO, CE.SPEECH_DONE, CE.OTHER_TIME),
+                "CONFIRMINGCALLBACK cb=True appt=False cbk=False stop=False xfer=False human=True cancelXfer=True");
+
             Search(check, 8);
         }
 
@@ -130,6 +140,7 @@ namespace Machines
             public bool specialistAgreed;
             public bool optedOut;
             public bool offerPending;
+            public bool declinedPerson;
         }
 
         static bool Holding(ClosingSm.StateId s) => s == ClosingSm.StateId.ONHOLD || s == ClosingSm.StateId.STILLCONNECTING;
@@ -158,7 +169,8 @@ namespace Machines
             if ((n.callbackConfirmed && !p.callbackConfirmed) || (n.appointmentConfirmed && !p.appointmentConfirmed)) t.optedOut = false;
             if (e == CE.STOP || e == CE.TRANSFER_CONNECTED) t.offerPending = false;
             if (e == CE.CALLEE_YES && AnswersCallback(before)) t.offerPending = false;
-            if ((e == CE.CALLEE_NO || e == CE.NOT_INTERESTED) && (AnswersCallback(before) || Holding(before.stateId))) t.offerPending = false;
+            if ((e == CE.CALLEE_NO || e == CE.NOT_INTERESTED) && t.offerPending && (AnswersCallback(before) || Holding(before.stateId))) { t.offerPending = false; t.declinedPerson = true; }
+            if (e == CE.HUMAN_ASKED || e == CE.STOP) t.declinedPerson = false;
             if ((Holding(after.stateId) || after.stateId == ClosingSm.StateId.CONFIRMINGCALLBACK) && n.humanAsked && n.humanCallback) t.offerPending = true;
             return t;
         }
@@ -176,6 +188,8 @@ namespace Machines
             if (e == CE.NOT_INTERESTED && t.offerPending && before.stateId != ClosingSm.StateId.HANGINGUP
                 && ((p.callbackConfirmed && !n.callbackConfirmed) || (visitBefore && !visitAfter)))
                 return "'not interested' to the offer of a person dropped what was agreed before it";
+            if (t.declinedPerson && e != CE.HUMAN_ASKED && !p.humanCallback && n.humanCallback && p.callbackConfirmed && !t.specialistAgreed)
+                return "their callback with the agent went to the specialist they turned down";
             if (e == CE.CALLEE_NO && AnswersCallback(before) && !t.offerPending && p.lastAsked == 2 && n.callBack && !n.appointmentTentative && !n.callbackConfirmed)
                 return "a no to the only callback still calls back";
             return null;
@@ -195,7 +209,7 @@ namespace Machines
 
         static string Key(ClosingSm m, Trail t, bool held) =>
             Convert.ToBase64String(MemoryMarshal.AsBytes(MemoryMarshal.CreateReadOnlySpan(ref m, 1)))
-            + (t.specialistAgreed ? "s" : "-") + (t.optedOut ? "o" : "-") + (t.offerPending ? "p" : "-") + (held ? "h" : "-");
+            + (t.specialistAgreed ? "s" : "-") + (t.optedOut ? "o" : "-") + (t.offerPending ? "p" : "-") + (t.declinedPerson ? "d" : "-") + (held ? "h" : "-");
 
         static void Search(Action<string, string, string> check, int depth)
         {
