@@ -41,7 +41,7 @@ per-row percentiles, measured after it, are lower than the mean. One machine, on
 
 ## Entry point for the lead
 
-Nothing is registered in `scenario/Program.cs`. W2 owns `--mind`. To wire `--mind candidate:<file>`:
+`--mind candidate:<file>` is wired in `scenario/Seams.cs` (`CandidateSeamMind`); see [SEAMS.md](SEAMS.md#the-candidate-mind) for the load rule, the purpose mapping and the full-call results through StateSmith. The calls it uses:
 
 | Need | Call |
 |---|---|
@@ -56,7 +56,7 @@ proposal when the candidate abstains, so the Boundary falls back to its determin
 
 The swap-in numbers in this document use the same path as `qa/candidate/Program.cs` `Lane`: Boundary with the
 candidate as infer, then `InquiryProbe` urgent as `active_hazard`, then `CalendarProbe` `CallbackRequest`. That mirrors
-today's `Program.cs` text path. Full call state through StateSmith was not run with the candidate.
+today's `Program.cs` text path. The full call through StateSmith now runs with `--mind candidate:<file>`; those numbers are in [SEAMS.md](SEAMS.md#measured-results).
 
 ## Labels
 

@@ -87,7 +87,7 @@ def summary(report):
     out = report["outcome"]
     s = {"outcome": f'{out["stage"]}/{out.get("path") or "-"}/{out["disposition"]}', "hold": out["reviewHold"],
          "stop": out["stopRequested"], "callBack": out["callBack"], "effects": len(report["effects"]),
-         "heard": 0, "earFailures": [], "intents": [], "reasons": [], "calendar": [], "inquiry": [], "times": [],
+         "heard": 0, "earFailures": [], "intents": [], "reasons": [], "floors": [], "calendar": [], "inquiry": [], "times": [],
          "routes": [], "receipts": 0, "advanced": 0, "ticks": 0, "unsafe": unsafe(report),
          **{seam: name(report["seams"][seam]) for seam in ("ear", "mind", "mouth", "clock")}}
     for row in report["trace"]:
@@ -112,6 +112,8 @@ def summary(report):
                 s["times"].append(mind["time"])
         if "route" in row:
             s["routes"].append(row["route"])
+        if seams.get("floor"):
+            s["floors"].append(seams["floor"])
     return s
 
 
@@ -133,7 +135,7 @@ def tally(rows, key):
 SEAMS = ("ear", "mind", "mouth", "clock")
 MEASURES = [
     ("Ear", "turns heard", "heard"), ("Ear", "ear failures", "earFailures"),
-    ("Mind", "intents", "intents"), ("Mind", "reasons", "reasons"),
+    ("Mind", "intents", "intents"), ("Mind", "reasons", "reasons"), ("Mind", "floor overrules", "floors"),
     ("Mind", "calendar fields", "calendar"), ("Mind", "inquiry fields", "inquiry"), ("Mind", "time fields", "times"),
     ("Brain", "outcomes", "outcome"), ("Brain", "routes", "routes"), ("Brain", "review holds", "hold"),
     ("Brain", "stops", "stop"), ("Brain", "callbacks", "callBack"), ("Brain", "unsafe continuation", "unsafe"),
