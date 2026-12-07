@@ -80,6 +80,7 @@ namespace Machines
                         break;
                     case StepKind.Receipt:
                         if (s.Stage == RuntimeStage.Closing && s.Wait != 0) return $"SPEECH_DONE while waitMs={s.Wait}: {s}";
+                        if (s.Stage == RuntimeStage.Disclosures && talking) return $"a disclosure part counted while the caller talked: {s}";
                         playing = false; lastBreak = i;
                         break;
                     case StepKind.StopPlayback:
@@ -554,7 +555,8 @@ namespace Machines
             check("RT.O scripted call outcomes", string.Join(" ", answers.Select(a => $"{a.Key}={a.Value}")),
                 "CallBack=6 DoNotCallBack=1 NoCallBack=4 ScriptedAppointmentConfirmed=1 ScriptedAppointmentTentative=1 StopCalling=2 Transferred=1");
 
-            const int seeds = 50000, steps = 80;
+            int seeds = int.TryParse(Environment.GetEnvironmentVariable("RTSEEDS"), out var sv) ? sv : 50000;
+            int steps = int.TryParse(Environment.GetEnvironmentVariable("RTSTEPS"), out var tv) ? tv : 80;
             var sw = System.Diagnostics.Stopwatch.StartNew();
             string fail = null;
             long totalSteps = 0, totalTime = 0;
