@@ -1,0 +1,68 @@
+{
+  "start": "ConsentBoundary",
+  "context": {
+    "callerDate": "2000-02-28"
+  },
+  "steps": [
+    {
+      "type": "text",
+      "text": "I need an appointment on MONDAY"
+    },
+    {
+      "type": "text",
+      "text": "i’d like an appointment tuesday"
+    },
+    {
+      "type": "text",
+      "text": "I want an appointment on wednesday ..."
+    },
+    {
+      "type": "text",
+      "text": "Can I have an appointment for THURSDAY?"
+    },
+    {
+      "type": "text",
+      "text": "i’d like an appointment Friday"
+    },
+    {
+      "type": "text",
+      "text": "I need an appointment on saturday"
+    },
+    {
+      "type": "text",
+      "text": "  I need   an appointment   on SUNDAY!  "
+    },
+    {
+      "type": "text",
+      "text": "I need an appointment on Saturday or I want an appointment on Sunday"
+    },
+    {
+      "type": "text",
+      "text": "Actually, Wednesday."
+    },
+    {
+      "type": "text",
+      "text": "Wednesday, actually Saturday."
+    },
+    {
+      "type": "text",
+      "text": "Sunday or Sunday."
+    },
+    {
+      "type": "text",
+      "text": "I want an appointment Monday"
+    },
+    {
+      "type": "text",
+      "text": "today"
+    },
+    {
+      "type": "text",
+      "text": "I need an appointment on Monday or Wednesday"
+    },
+    {
+      "type": "text",
+      "text": "next Monday"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "start": "ConsentBoundary",
+  "context": {},
+  "steps": [
+    {
+      "type": "text",
+      "text": "I need an appointment on Thursday"
+    },
+    {
+      "type": "text",
+      "text": "Actually Friday"
+    }
+  ]
+}

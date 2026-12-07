@@ -1,0 +1,21 @@
+{
+  "start": "Disclosures",
+  "context": {},
+  "steps": [
+    {
+      "type": "text",
+      "text": "Before we talk price, please never ring me again",
+      "questionId": "old",
+      "planRevision": "r0"
+    },
+    {
+      "type": "event",
+      "event": "PlaybackDone",
+      "token": 1
+    },
+    {
+      "type": "event",
+      "event": "HangUp"
+    }
+  ]
+}

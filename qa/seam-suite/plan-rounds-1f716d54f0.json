@@ -1,0 +1,29 @@
+{
+  "start": "Decision",
+  "context": {
+    "callerDate": "2026-10-31"
+  },
+  "steps": [
+    {
+      "type": "plan",
+      "path": "plans/c371ea562022.json"
+    },
+    {
+      "type": "question",
+      "id": "fold",
+      "purpose": "callback"
+    },
+    {
+      "type": "text",
+      "text": "Sunday",
+      "questionId": "fold",
+      "planRevision": "fold"
+    },
+    {
+      "type": "text",
+      "text": "at 1:30 am",
+      "questionId": "fold",
+      "planRevision": "fold"
+    }
+  ]
+}

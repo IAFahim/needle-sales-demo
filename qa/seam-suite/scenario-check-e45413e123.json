@@ -1,0 +1,10 @@
+{
+  "start": "HumanReview",
+  "context": {},
+  "steps": [
+    {
+      "type": "event",
+      "event": "FixtureDirectYes"
+    }
+  ]
+}

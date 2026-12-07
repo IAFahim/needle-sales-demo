@@ -1,0 +1,63 @@
+{
+  "start": "Decision",
+  "context": {
+    "callerDate": "2026-12-07"
+  },
+  "steps": [
+    {
+      "type": "plan",
+      "path": "../plan-scenarios/friday-r1.json"
+    },
+    {
+      "type": "question",
+      "id": "q",
+      "purpose": "callback"
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "q",
+      "planRevision": "r1"
+    },
+    {
+      "type": "plan",
+      "path": "../plan-scenarios/friday-r1-reuse.json"
+    },
+    {
+      "type": "question",
+      "id": "q",
+      "purpose": "battery_inspection"
+    },
+    {
+      "type": "plan",
+      "path": "../plan-scenarios/monday-r2.json"
+    },
+    {
+      "type": "plan",
+      "path": "../plan-scenarios/friday-r1.json"
+    },
+    {
+      "type": "question",
+      "id": "q",
+      "purpose": "callback"
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "q",
+      "planRevision": "r1"
+    },
+    {
+      "type": "text",
+      "text": "Monday",
+      "questionId": "q",
+      "planRevision": "r2"
+    },
+    {
+      "type": "text",
+      "text": "next Monday",
+      "questionId": "q",
+      "planRevision": "r2"
+    }
+  ]
+}

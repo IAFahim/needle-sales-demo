@@ -1,0 +1,72 @@
+{
+  "start": "Decision",
+  "context": {
+    "callerDate": "2026-12-07"
+  },
+  "steps": [
+    {
+      "type": "plan",
+      "path": "../plan-scenarios/friday-r1.json"
+    },
+    {
+      "type": "question",
+      "id": "prior",
+      "purpose": "full_assessment"
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "prior",
+      "planRevision": "r1"
+    },
+    {
+      "type": "question",
+      "id": "q-2189",
+      "purpose": "full_assessment"
+    },
+    {
+      "type": "text",
+      "text": "Thursday",
+      "questionId": "q-2189",
+      "planRevision": "r1",
+      "final": false
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "prior",
+      "planRevision": "r1"
+    },
+    {
+      "type": "text",
+      "text": "Sunday",
+      "questionId": "q-2189",
+      "planRevision": "r0"
+    },
+    {
+      "type": "text",
+      "text": "Thursday",
+      "questionId": "q-2189",
+      "planRevision": "r1",
+      "final": false
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "prior",
+      "planRevision": "r1"
+    },
+    {
+      "type": "text",
+      "text": "Sunday",
+      "questionId": "q-2189",
+      "planRevision": "r0"
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "q-2189",
+      "planRevision": "r1"
+    }
+  ]
+}

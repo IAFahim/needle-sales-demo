@@ -1,0 +1,1 @@
+{"version": 1, "revision": "fold", "callerTimeZone": "America/New_York", "slots": [{"id": "early-fold", "purpose": "callback", "startsAt": "2026-11-01T01:30:00-04:00"}, {"id": "late-fold", "purpose": "callback", "startsAt": "2026-11-01T01:30:00-05:00"}]}

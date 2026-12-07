@@ -26,7 +26,7 @@ public sealed record MouthRecord(int Turn, string Source, long Prompt, long Toke
 
 public sealed record ClockRecord(int Seq, string Source, string Kind, string? Event, long? Token, long? AtMs);
 
-public sealed record MindContext(DateOnly? CallerDate, CalendarProposal? Prior);
+public sealed record MindContext(DateOnly? CallerDate, CalendarProposal? Prior, string? Purpose = null);
 
 public interface IEar
 {
@@ -93,6 +93,7 @@ public static class SeamGate
     static readonly HashSet<string> Kinds = new(StringComparer.Ordinal)
         { "Ignored", "Clarify", "Options", "Preference", "Corrected", "Withdrawn", "CallbackRequest", "IdentityQuestion" };
     static readonly HashSet<string> Replies = BuildReplies();
+    internal static IEnumerable<string> ReplyTexts => Replies;
     static readonly System.Text.RegularExpressions.Regex LanguageTag = new(@"\A[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})?\z",
         System.Text.RegularExpressions.RegexOptions.CultureInvariant | System.Text.RegularExpressions.RegexOptions.NonBacktracking);
 
@@ -160,13 +161,24 @@ public static class SeamGate
             (p.Reply is null || Replies.Contains(p.Reply));
     }
 
-    public static VoiceDecision? Floor(EarRecord ear, VoiceDecision proposed)
+    public static string? Words(EarRecord ear, ScenarioStep step) =>
+        ear.Failure != null || !ear.Heard ? null : ear.Text ?? (ear.HasText && step.Type == "text" ? step.Text : null);
+
+    public static VoiceDecision? Floor(EarRecord ear, string? words, VoiceDecision proposed)
     {
-        if (proposed.Event == VoiceEvent.Stop || ear.Failure != null || !ear.Heard || ear.Text == null) return null;
-        var floor = Boundary.Classify(ear.Text, true, ear.Quality ?? double.NaN, static (_, _) => default);
+        if (proposed.Event == VoiceEvent.Stop || words == null) return null;
+        var floor = Boundary.Classify(words, true, ear.Quality ?? double.NaN, static (_, _) => default);
         bool binding = floor.Event == VoiceEvent.Stop ||
-            floor.Event == VoiceEvent.IdentityQuestion && floor.Reason == "exact_identity_question";
+            floor.Event == VoiceEvent.IdentityQuestion && floor.Reason == "exact_identity_question" ||
+            floor.RequiresSafetyReview && !(proposed.RequiresSafetyReview && proposed.Reason != "ambiguous_context");
         return binding && (floor.Event != proposed.Event || floor.Reason != proposed.Reason) ? floor : null;
+    }
+
+    public static InquiryReport? HazardFloor(string? words, VoiceDecision decided, InquiryReport proposed)
+    {
+        if (decided.Event == VoiceEvent.Stop || proposed.Urgent || words == null) return null;
+        var observed = InquiryProbe.Observe(words, final: true);
+        return observed.Urgent ? observed : null;
     }
 
     public static bool Valid(MouthRecord receipt, int turn, long prompt) =>
@@ -216,7 +228,7 @@ public sealed class WhistleEar(Models? models) : IEar
 public abstract class LiveMind : IMind
 {
     public abstract string Name { get; }
-    protected abstract (VoiceDecision Decision, MindInference? Inference) Decide(string text, double quality);
+    protected abstract (VoiceDecision Decision, MindInference? Inference) Decide(string text, double quality, MindContext context);
 
     public MindRecord Propose(int turn, ScenarioStep step, EarRecord ear, MindContext context)
     {
@@ -225,7 +237,7 @@ public abstract class LiveMind : IMind
         if (!ear.Heard || !ear.HasText || ear.Text == null)
             return new(turn, Name, new VoiceDecision(VoiceEvent.Unclear, "ear_unheard"), Zero, null, null, null, SeamGate.InquiryEmpty);
         string text = ear.Text;
-        var (decision, inference) = Decide(text, ear.Quality ?? double.NaN);
+        var (decision, inference) = Decide(text, ear.Quality ?? double.NaN, context);
         var calendar = CalendarProbe.Observe(text, true, context.CallerDate, context.Prior);
         CalendarProposal? lead = null;
         if (text.IndexOfAny(['.', '?', ';']) is int split && split > 0 &&
@@ -240,7 +252,7 @@ public abstract class LiveMind : IMind
 public sealed class NeedleMind(Models? models) : LiveMind
 {
     public override string Name => "needle";
-    protected override (VoiceDecision, MindInference?) Decide(string text, double quality)
+    protected override (VoiceDecision, MindInference?) Decide(string text, double quality, MindContext context)
     {
         if (models == null) throw new InvalidDataException("Final text and WAV steps require --needle.");
         var decision = models.Classify(text, quality);
@@ -252,8 +264,27 @@ public sealed class NeedleMind(Models? models) : LiveMind
 public sealed class ExtractorMind : LiveMind
 {
     public override string Name => "extractors";
-    protected override (VoiceDecision, MindInference?) Decide(string text, double quality) =>
+    protected override (VoiceDecision, MindInference?) Decide(string text, double quality, MindContext context) =>
         (Boundary.Classify(text, true, quality, static (_, _) => default), Zero);
+}
+
+public sealed class CandidateSeamMind(CandidateMind model) : LiveMind
+{
+    public override string Name => "candidate:" + model.Sha256[..12];
+
+    protected override (VoiceDecision, MindInference?) Decide(string text, double quality, MindContext context)
+    {
+        VoiceProposal? global = null, local = null;
+        var decision = Boundary.Classify(text, true, quality, (t, pass) =>
+        {
+            var proposal = model.Propose(t, pass, context.Purpose);
+            if (pass == VoicePass.Global) global = proposal;
+            else local = proposal;
+            return proposal;
+        });
+        return (decision, new(global == null ? 0 : 1, local == null ? 0 : 1, global == null ? null : "candidate",
+            local == null ? null : "candidate", global?.Confidence, local?.Confidence));
+    }
 }
 
 public sealed class FixedMouth : IMouth
@@ -627,9 +658,33 @@ public static class SeamFactory
         "needle" => new NeedleMind(models),
         "extractors" => new ExtractorMind(),
         "recorded" => new RecordedMind(Bytes(choice), c),
-        "candidate" => throw new InvalidDataException("The candidate mind is not built into this CLI yet."),
+        "candidate" => new CandidateSeamMind(Candidate(choice.File!)),
         _ => throw new InvalidDataException("Unknown mind.")
     };
+
+    public static CandidateMind Candidate(string file)
+    {
+        string card = Path.Combine(Path.GetDirectoryName(file) ?? ".", "model-card.json");
+        string? sha = null;
+        try
+        {
+            if (File.Exists(card) && new FileInfo(card).Length <= 1024 * 1024)
+            {
+                using var doc = JsonDocument.Parse(File.ReadAllBytes(card));
+                if (doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty("model", out var model) &&
+                    model.ValueKind == JsonValueKind.Object && model.TryGetProperty("sha256", out var value) &&
+                    value.ValueKind == JsonValueKind.String) sha = value.GetString();
+            }
+        }
+        catch (JsonException) { sha = null; }
+        if (sha is not { Length: 64 } || !sha.All(char.IsAsciiHexDigit))
+            throw new InvalidDataException("The candidate mind needs a model-card.json next to the model that names its sha256.");
+        if (!File.Exists(file)) throw new InvalidDataException("The candidate model could not be read.");
+        try { return CandidateMind.Load(file, sha); }
+        catch (KeyNotFoundException) { throw new InvalidDataException("Unsupported candidate model format."); }
+        catch (FormatException) { throw new InvalidDataException("Unsupported candidate model format."); }
+        catch (JsonException) { throw new InvalidDataException("Unsupported candidate model format."); }
+    }
 
     public static IMouth Mouth(ScenarioCase c, SeamChoice choice) => choice.Kind switch
     {

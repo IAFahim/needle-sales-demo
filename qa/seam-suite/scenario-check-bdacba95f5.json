@@ -1,0 +1,9 @@
+{
+  "start": "Pickup",
+  "steps": [
+    {
+      "type": "event",
+      "event": "HangUp"
+    }
+  ]
+}

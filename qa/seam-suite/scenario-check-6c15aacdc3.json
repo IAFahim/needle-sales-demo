@@ -1,0 +1,10 @@
+{
+  "start": "Qualification",
+  "context": {},
+  "steps": [
+    {
+      "type": "text",
+      "text": "Are you human?"
+    }
+  ]
+}

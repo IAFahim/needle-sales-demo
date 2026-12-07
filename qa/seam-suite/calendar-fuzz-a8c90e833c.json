@@ -1,0 +1,12 @@
+{
+  "start": "ConsentBoundary",
+  "context": {
+    "callerDate": "2026-12-07"
+  },
+  "steps": [
+    {
+      "type": "text",
+      "text": "I don't want you to stop calling me."
+    }
+  ]
+}

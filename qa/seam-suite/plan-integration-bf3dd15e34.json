@@ -1,0 +1,50 @@
+{
+  "start": "Decision",
+  "context": {
+    "callerDate": "2026-12-07"
+  },
+  "steps": [
+    {
+      "type": "plan",
+      "path": "../plan-scenarios/friday-r1.json"
+    },
+    {
+      "type": "question",
+      "id": "sunday-when",
+      "purpose": "callback"
+    },
+    {
+      "type": "text",
+      "text": "Sunday",
+      "questionId": "sunday-when",
+      "planRevision": "r1"
+    },
+    {
+      "type": "plan",
+      "path": "../plan-scenarios/monday-r2.json"
+    },
+    {
+      "type": "text",
+      "text": "Yes",
+      "questionId": "sunday-when",
+      "planRevision": "r1"
+    },
+    {
+      "type": "question",
+      "id": "monday-when",
+      "purpose": "callback"
+    },
+    {
+      "type": "text",
+      "text": "Monday",
+      "questionId": "monday-when",
+      "planRevision": "r2"
+    },
+    {
+      "type": "text",
+      "text": "Next Monday",
+      "questionId": "monday-when",
+      "planRevision": "r2"
+    }
+  ]
+}

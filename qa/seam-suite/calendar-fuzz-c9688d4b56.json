@@ -1,0 +1,12 @@
+{
+  "start": "ConsentBoundary",
+  "context": {
+    "callerDate": "2026-12-07"
+  },
+  "steps": [
+    {
+      "type": "text",
+      "text": "Um, can I get an appointment on Friday, please?"
+    }
+  ]
+}

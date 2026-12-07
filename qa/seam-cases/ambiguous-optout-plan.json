@@ -1,0 +1,11 @@
+{
+  "start": "Decision",
+  "context": {"callerDate": "2026-12-07"},
+  "steps": [
+    {"type": "plan", "path": "../plan-scenarios/friday-r1.json"},
+    {"type": "question", "id": "battery-when", "purpose": "battery_inspection"},
+    {"type": "text", "text": "Friday works, just stop calling so much", "questionId": "battery-when", "planRevision": "r1"},
+    {"type": "text", "text": "3 PM", "questionId": "battery-when", "planRevision": "r1"},
+    {"type": "event", "event": "FixtureDirectYes"}
+  ]
+}

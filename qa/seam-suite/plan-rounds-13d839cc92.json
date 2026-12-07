@@ -1,0 +1,98 @@
+{
+  "start": "Identity",
+  "context": {
+    "callerDate": "2028-02-28"
+  },
+  "steps": [
+    {
+      "type": "plan",
+      "path": "plans/4625a44ea6bd.json"
+    },
+    {
+      "type": "question",
+      "id": "key",
+      "purpose": "battery_inspection"
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "key",
+      "planRevision": "zone.a"
+    },
+    {
+      "type": "plan",
+      "path": "plans/b1f68d696b6b.json"
+    },
+    {
+      "type": "question",
+      "id": "key",
+      "purpose": "callback"
+    },
+    {
+      "type": "text",
+      "text": "Are you human?"
+    },
+    {
+      "type": "event",
+      "event": "FixtureIdentityVerified"
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "key",
+      "planRevision": "zone.a"
+    },
+    {
+      "type": "question",
+      "id": "new",
+      "purpose": "full_assessment"
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "key",
+      "planRevision": "zone.a"
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "new",
+      "planRevision": "ZONE.a"
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "new",
+      "planRevision": "zone.a"
+    },
+    {
+      "type": "plan",
+      "path": "plans/caaee8198bd0.json"
+    },
+    {
+      "type": "plan",
+      "path": "plans/c1dabd49d964.json"
+    },
+    {
+      "type": "plan",
+      "path": "plans/4625a44ea6bd.json"
+    },
+    {
+      "type": "question",
+      "id": "new",
+      "purpose": "callback"
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "new",
+      "planRevision": "zone.a"
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "new",
+      "planRevision": "zone.b"
+    }
+  ]
+}

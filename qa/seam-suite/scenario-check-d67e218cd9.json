@@ -1,0 +1,28 @@
+{
+  "start": "Pickup",
+  "context": {},
+  "steps": [
+    {
+      "type": "event",
+      "event": "PersonSpeaks"
+    },
+    {
+      "type": "text",
+      "text": "Please do not call me again.",
+      "final": false
+    },
+    {
+      "type": "text",
+      "text": "Please do not call me again.",
+      "final": true
+    },
+    {
+      "type": "event",
+      "event": "HangUp"
+    },
+    {
+      "type": "text",
+      "text": "okay"
+    }
+  ]
+}

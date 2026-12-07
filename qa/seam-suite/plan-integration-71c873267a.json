@@ -1,0 +1,69 @@
+{
+  "start": "Pickup",
+  "context": {
+    "callerDate": "2026-12-07"
+  },
+  "steps": [
+    {
+      "type": "plan",
+      "path": "../plan-scenarios/friday-r1.json"
+    },
+    {
+      "type": "question",
+      "id": "too-early",
+      "purpose": "callback"
+    },
+    {
+      "type": "event",
+      "event": "PersonSpeaks"
+    },
+    {
+      "type": "event",
+      "event": "BargeIn"
+    },
+    {
+      "type": "event",
+      "event": "CallerDone"
+    },
+    {
+      "type": "event",
+      "event": "PlaybackDone",
+      "token": 1
+    },
+    {
+      "type": "event",
+      "event": "PlaybackDone"
+    },
+    {
+      "type": "event",
+      "event": "PlaybackDone"
+    },
+    {
+      "type": "event",
+      "event": "PlaybackDone"
+    },
+    {
+      "type": "event",
+      "event": "PlaybackDone"
+    },
+    {
+      "type": "event",
+      "event": "PlaybackDone"
+    },
+    {
+      "type": "event",
+      "event": "PlaybackDone"
+    },
+    {
+      "type": "question",
+      "id": "approved-time-question",
+      "purpose": "callback"
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "approved-time-question",
+      "planRevision": "r1"
+    }
+  ]
+}

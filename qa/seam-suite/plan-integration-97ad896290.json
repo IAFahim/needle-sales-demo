@@ -1,0 +1,42 @@
+{
+  "start": "Decision",
+  "context": {
+    "callerDate": "2026-12-07"
+  },
+  "steps": [
+    {
+      "type": "plan",
+      "path": "../plan-scenarios/friday-r1.json"
+    },
+    {
+      "type": "text",
+      "text": "Friday"
+    },
+    {
+      "type": "question",
+      "id": "q",
+      "purpose": "callback"
+    },
+    {
+      "type": "event",
+      "event": "HangUp"
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "q",
+      "planRevision": "r1"
+    },
+    {
+      "type": "question",
+      "id": "another",
+      "purpose": "callback"
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "another",
+      "planRevision": "r1"
+    }
+  ]
+}

@@ -1,0 +1,210 @@
+{
+  "start": "Identity",
+  "context": {
+    "callerDate": "2028-02-28"
+  },
+  "steps": [
+    {
+      "type": "plan",
+      "path": "plans/4625a44ea6bd.json"
+    },
+    {
+      "type": "question",
+      "id": "q-0-0",
+      "purpose": "battery_inspection"
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "q-0-0",
+      "planRevision": "zone.a"
+    },
+    {
+      "type": "question",
+      "id": "q-0-1",
+      "purpose": "battery_inspection"
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "q-0-1",
+      "planRevision": "zone.a"
+    },
+    {
+      "type": "question",
+      "id": "q-1-0",
+      "purpose": "battery_inspection"
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "q-1-0",
+      "planRevision": "zone.a"
+    },
+    {
+      "type": "question",
+      "id": "q-1-1",
+      "purpose": "full_assessment"
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "q-1-1",
+      "planRevision": "zone.a"
+    },
+    {
+      "type": "question",
+      "id": "q-2-0",
+      "purpose": "battery_inspection"
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "q-2-0",
+      "planRevision": "zone.a"
+    },
+    {
+      "type": "question",
+      "id": "q-2-1",
+      "purpose": "callback"
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "q-2-1",
+      "planRevision": "zone.a"
+    },
+    {
+      "type": "question",
+      "id": "q-3-0",
+      "purpose": "full_assessment"
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "q-3-0",
+      "planRevision": "zone.a"
+    },
+    {
+      "type": "question",
+      "id": "q-3-1",
+      "purpose": "battery_inspection"
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "q-3-1",
+      "planRevision": "zone.a"
+    },
+    {
+      "type": "question",
+      "id": "q-4-0",
+      "purpose": "full_assessment"
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "q-4-0",
+      "planRevision": "zone.a"
+    },
+    {
+      "type": "question",
+      "id": "q-4-1",
+      "purpose": "full_assessment"
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "q-4-1",
+      "planRevision": "zone.a"
+    },
+    {
+      "type": "question",
+      "id": "q-5-0",
+      "purpose": "full_assessment"
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "q-5-0",
+      "planRevision": "zone.a"
+    },
+    {
+      "type": "question",
+      "id": "q-5-1",
+      "purpose": "callback"
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "q-5-1",
+      "planRevision": "zone.a"
+    },
+    {
+      "type": "question",
+      "id": "q-6-0",
+      "purpose": "callback"
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "q-6-0",
+      "planRevision": "zone.a"
+    },
+    {
+      "type": "question",
+      "id": "q-6-1",
+      "purpose": "battery_inspection"
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "q-6-1",
+      "planRevision": "zone.a"
+    },
+    {
+      "type": "question",
+      "id": "q-7-0",
+      "purpose": "callback"
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "q-7-0",
+      "planRevision": "zone.a"
+    },
+    {
+      "type": "question",
+      "id": "q-7-1",
+      "purpose": "full_assessment"
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "q-7-1",
+      "planRevision": "zone.a"
+    },
+    {
+      "type": "question",
+      "id": "q-8-0",
+      "purpose": "callback"
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "q-8-0",
+      "planRevision": "zone.a"
+    },
+    {
+      "type": "question",
+      "id": "q-8-1",
+      "purpose": "callback"
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "q-8-1",
+      "planRevision": "zone.a"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "start": "Pickup",
+  "context": {
+    "callerDate": "2028-02-28"
+  },
+  "steps": [
+    {
+      "type": "plan",
+      "path": "plans/4625a44ea6bd.json"
+    },
+    {
+      "type": "event",
+      "event": "SilenceTick"
+    },
+    {
+      "type": "event",
+      "event": "SilenceTick"
+    },
+    {
+      "type": "event",
+      "event": "SilenceTick"
+    },
+    {
+      "type": "event",
+      "event": "HangUp"
+    },
+    {
+      "type": "text",
+      "text": "No more phone calls.",
+      "questionId": "non-current",
+      "planRevision": "zone.a"
+    }
+  ]
+}

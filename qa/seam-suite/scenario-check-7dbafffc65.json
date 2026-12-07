@@ -1,0 +1,10 @@
+{
+  "start": "Decision",
+  "context": {},
+  "steps": [
+    {
+      "type": "text",
+      "text": "My two EVs were both sold last year"
+    }
+  ]
+}

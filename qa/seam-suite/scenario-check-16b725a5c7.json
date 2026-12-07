@@ -1,0 +1,11 @@
+{
+  "start": "Pickup",
+  "context": {},
+  "steps": [
+    {
+      "type": "text",
+      "text": "Do not call me again",
+      "quality": 0.49
+    }
+  ]
+}

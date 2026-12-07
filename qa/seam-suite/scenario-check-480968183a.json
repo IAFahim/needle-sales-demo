@@ -1,0 +1,16 @@
+{
+  "start": "Decision",
+  "context": {},
+  "steps": [
+    {
+      "type": "text",
+      "text": "There is smoke in my garage, when can someone come?",
+      "questionId": "old",
+      "planRevision": "r0"
+    },
+    {
+      "type": "event",
+      "event": "FixtureDirectYes"
+    }
+  ]
+}

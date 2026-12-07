@@ -1,0 +1,67 @@
+{
+  "start": "Identity",
+  "context": {
+    "callerDate": "2028-02-28"
+  },
+  "steps": [
+    {
+      "type": "plan",
+      "path": "plans/4625a44ea6bd.json"
+    },
+    {
+      "type": "question",
+      "id": "old",
+      "purpose": "callback"
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "old",
+      "planRevision": "zone.a"
+    },
+    {
+      "type": "event",
+      "event": "HangUp"
+    },
+    {
+      "type": "text",
+      "text": "Please do not call me again.",
+      "final": false,
+      "questionId": "old",
+      "planRevision": "zone.a"
+    },
+    {
+      "type": "text",
+      "text": "Please do not call me again.",
+      "quality": 0.49,
+      "questionId": "old",
+      "planRevision": "zone.a"
+    },
+    {
+      "type": "plan",
+      "path": "plans/c1dabd49d964.json"
+    },
+    {
+      "type": "text",
+      "text": "Please do not call me again.",
+      "quality": 0.5,
+      "questionId": "unknown",
+      "planRevision": "zone.a"
+    },
+    {
+      "type": "question",
+      "id": "resurrect",
+      "purpose": "callback"
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "old",
+      "planRevision": "zone.a"
+    },
+    {
+      "type": "event",
+      "event": "FixtureDirectYes"
+    }
+  ]
+}

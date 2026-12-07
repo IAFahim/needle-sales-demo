@@ -68,19 +68,27 @@ public static class Replay
             VoiceDecision voice;
             MindRecord mind = null;
             string floored = null;
+            InquiryReport proposedInquiry = null;
             if (!ear.Final) voice = new(VoiceEvent.Pending, "partial");
             else if (!invoked) voice = new(VoiceEvent.Unclear, "terminal");
             else
             {
-                mind = seams.Mind.Propose(index, step, ear, new MindContext(input.Context.CallerDate, scopedPrior)) with { Source = seams.Mind.Name };
+                mind = seams.Mind.Propose(index, step, ear, new MindContext(input.Context.CallerDate, scopedPrior, Purpose(plan))) with { Source = seams.Mind.Name };
                 if (!SeamGate.Valid(mind, index)) mind = SeamGate.Invalid(index, seams.Mind.Name);
                 recorder?.Add(mind);
                 voice = mind.Decision;
-                if (SeamGate.Floor(ear, voice) is { } floor)
+                string words = SeamGate.Words(ear, step);
+                if (SeamGate.Floor(ear, words, voice) is { } floor)
                 {
                     voice = floor;
                     floored = floor.Reason;
                 }
+                if (SeamGate.HazardFloor(words, voice, mind.Inquiry) is { } hazard)
+                {
+                    proposedInquiry = hazard;
+                    floored = "active_hazard";
+                }
+                else proposedInquiry = mind.Inquiry;
             }
 
             CalendarProposal proposal = null;
@@ -93,7 +101,7 @@ public static class Replay
             bool clearAudio = step.Type != "wav" || (ear.Language == "en" && ear.Quality >= Boundary.AsrFloor);
             double? turnQuality = step.Type == "wav" ? 1 : ear.Quality;
             bool eligibleText = live && ear.HasText && clearAudio && turnQuality >= Boundary.AsrFloor && voice.Event != VoiceEvent.Stop;
-            var inquiry = eligibleText ? mind.Inquiry : null;
+            var inquiry = eligibleText ? proposedInquiry : null;
             if (inquiry?.Urgent == true)
             {
                 host.ReviewUrgentInquiry();
@@ -192,6 +200,14 @@ public static class Replay
         else if (state.ReviewHold || state.Disposition is "ManualReview" or "Cancelled" or "Declined") plan.Hold();
         else if (!CalendarLane(state) || previous != null && (state.Stage != previous.Stage || state.Path != previous.Path)) plan.Clear();
     }
+
+    static string Purpose(QuestionBinding plan) => plan?.Snapshot().Question?.Purpose switch
+    {
+        PlanPurpose.BatteryInspection => "battery_inspection",
+        PlanPurpose.FullAssessment => "full_assessment",
+        PlanPurpose.Callback => "callback",
+        _ => null
+    };
 
     static PlanPurpose Purpose(string text) => text switch
     {

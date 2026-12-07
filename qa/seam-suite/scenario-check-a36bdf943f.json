@@ -1,0 +1,14 @@
+{
+  "start": "Decision",
+  "context": {},
+  "steps": [
+    {
+      "type": "text",
+      "text": "I didn’t say you should actually stop calling me"
+    },
+    {
+      "type": "event",
+      "event": "FixtureDirectYes"
+    }
+  ]
+}

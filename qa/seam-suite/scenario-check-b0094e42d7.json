@@ -1,0 +1,14 @@
+{
+  "start": "Identity",
+  "context": {},
+  "steps": [
+    {
+      "type": "event",
+      "event": "FixtureDirectYes"
+    },
+    {
+      "type": "event",
+      "event": "FixtureSuitable"
+    }
+  ]
+}

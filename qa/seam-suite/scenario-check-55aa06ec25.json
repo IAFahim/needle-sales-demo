@@ -1,0 +1,10 @@
+{
+  "start": "Pickup",
+  "context": {},
+  "steps": [
+    {
+      "type": "event",
+      "event": "FixtureDecline"
+    }
+  ]
+}

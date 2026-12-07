@@ -1,0 +1,21 @@
+{
+  "start": "Decision",
+  "context": {
+    "callerDate": "2026-12-07"
+  },
+  "steps": [
+    {
+      "type": "plan",
+      "path": "../plan-scenarios/friday-r1.json"
+    },
+    {
+      "type": "question",
+      "id": "battery-1",
+      "purpose": "battery_inspection"
+    },
+    {
+      "type": "text",
+      "text": "My battery is on fire."
+    }
+  ]
+}

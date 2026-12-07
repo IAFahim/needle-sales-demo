@@ -1,0 +1,10 @@
+{
+  "start": "SimulatedRequest",
+  "context": {},
+  "steps": [
+    {
+      "type": "text",
+      "text": "Are you human?"
+    }
+  ]
+}
