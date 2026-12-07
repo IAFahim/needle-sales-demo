@@ -389,6 +389,24 @@ class GeneratorTests(unittest.TestCase):
         self.assertIn("How much is it?", text)
         self.assertIn("Friday works.", text)
 
+    def test_a_bare_acknowledgement_at_consent_is_labelled_hold(self):
+        for rows in (generate.generate(), generate.compose()):
+            for row in rows:
+                if row["start"] != "ConsentBoundary":
+                    continue
+                for turn in row["turns"]:
+                    if turn["expect"] != "continue":
+                        break
+                    self.assertNotIn(generate.bare(turn["text"]), generate.CONSENT_ACKS, row["id"])
+
+    def test_the_consent_rule_holds_the_first_bare_acknowledgement_only(self):
+        conv = {"start": "ConsentBoundary", "turns": [{"text": "Mm hmm.", "expect": "continue"},
+                                                      {"text": "How much is it?", "expect": "continue"}]}
+        held = generate.consent_rule(conv)
+        self.assertEqual([t["expect"] for t in held["turns"]], ["hold", "any"])
+        later = {"start": "Quote", "turns": [{"text": "Okay.", "expect": "continue"}]}
+        self.assertEqual(generate.consent_rule(later)["turns"][0]["expect"], "continue")
+
     def test_default_generator_output_is_unchanged_by_the_composer(self):
         with open(simlib.CORPUS / "gen.jsonl", encoding="utf-8") as handle:
             frozen = [json.loads(line) for line in handle if line.strip()]

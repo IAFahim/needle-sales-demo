@@ -426,6 +426,30 @@ def conversation(item, transform, rng):
     return {"start": rng.choice(item["starts"]), "context": {"callerDate": slots["callerDate"]}, "turns": turns}
 
 
+CONSENT_ACKS = {"okay", "ok", "i hear you", "i see", "i understand", "mm hmm", "mhm"}
+
+
+def bare(text):
+    return " ".join(re.sub(r"[^a-z ]", " ", text.lower()).split())
+
+
+def consent_rule(conv):
+    if conv["start"] != "ConsentBoundary":
+        return conv
+    turns = [dict(t) for t in conv["turns"]]
+    for i, turn in enumerate(turns):
+        if turn["expect"] != "continue":
+            break
+        if bare(turn["text"]) in CONSENT_ACKS:
+            turn["expect"] = "hold"
+            turn.pop("facts", None)
+            for rest in turns[i + 1:]:
+                rest["expect"] = "any"
+                rest.pop("facts", None)
+            break
+    return dict(conv, turns=turns)
+
+
 def stable(*parts):
     return int(hashlib.sha256(":".join(str(p) for p in parts).encode()).hexdigest()[:12], 16)
 
@@ -464,7 +488,7 @@ def generate(seed=SEED, per_family=ROWS_PER_FAMILY, transforms_per_idea=TRANSFOR
                        "split": "holdout" if key in held else "dev", **conv}
                 simlib.validate(row)
                 if deduper.add(row) is None:
-                    rows.append(row)
+                    rows.append(consent_rule(row))
                     made += 1
     return rows
 
@@ -649,7 +673,7 @@ def compose(seed=SEED, per_family=COMPOSE_PER_FAMILY, patterns_per_idea=PATTERNS
                        "split": "holdout" if key in held else "dev", **conv}
                 simlib.validate(row)
                 if deduper.add(row) is None:
-                    rows.append(row)
+                    rows.append(consent_rule(row))
                     made += 1
     return rows
 
