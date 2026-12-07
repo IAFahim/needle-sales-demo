@@ -50,3 +50,5 @@ Opens "Hi, (Lead Name)? (short pause)". It makes claims like "state-sponsored" a
 ## Not done
 
 Transcription. It needs a whisper model (for example `ggml-base.en.bin`) attached to the release, because model hosts were unreachable, and Fahim's own yes to build and run `whisper.cpp`, because running a downloaded program needs his word. A coordinator note saying to go ahead was not taken as his yes. The question is still open. Transcripts would go to the project files, not the repos.
+
+Since Dec 7, the Whistle speech model runs offline in this project ([03-tooling.md](03-tooling.md)). Nothing in the repos has run it on these recordings. Whether to transcribe them, and with which model, is still Fahim's call ([09-open-items.md](09-open-items.md)).
