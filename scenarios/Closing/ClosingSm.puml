@@ -55,7 +55,8 @@ state Closing {
             state PoliteClose
             state AcknowledgingStop
             AcknowledgingStop : enter / offerPending = false; stopRequested = true; callBack = false; appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; humanCallback = false;
-            AcknowledgingStop : (STOP, QUESTION, BYE)
+            AcknowledgingStop : (STOP, BYE)
+            AcknowledgingStop : QUESTION / stopQuestion = true;
             state AnsweringAfterStop
             AnsweringAfterStop : (STOP, QUESTION, BYE)
             state AnsweringLastQuestion
@@ -118,6 +119,7 @@ Closing --> HangingUp : SILENCE_TICK
 AgentSpeaking --> WaitingForBye : SPEECH_DONE
 FinalGoodbye --> HangingUp : SPEECH_DONE
 AnsweringAfterStop --> HangingUp : SPEECH_DONE
+AcknowledgingStop --> AnsweringAfterStop : SPEECH_DONE [stopQuestion]
 Goodbye --> HangingUp : BYE
 Goodbye --> AnsweringAfterStop : QUESTION [stopRequested]
 Goodbye --> AnsweringLastQuestion : QUESTION [lastQuestions < maxLastQuestions] / lastQuestions += 1;
@@ -183,6 +185,7 @@ AutoExpandedVars = """
     public bool callbackOpen;
     public bool callbackForSpecialist;
     public bool offerPending;
+    public bool stopQuestion;
     // the runtime sends SILENCE_TICK after waitMs of quiet in the current state
     public int waitMs;
     // counters and limits

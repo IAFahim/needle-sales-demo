@@ -117,6 +117,7 @@ namespace Machines
             public bool callbackOpen;
             public bool callbackForSpecialist;
             public bool offerPending;
+            public bool stopQuestion;
             // the runtime sends SILENCE_TICK after waitMs of quiet in the current state
             public int waitMs;
             // counters and limits
@@ -396,8 +397,9 @@ namespace Machines
                     switch (eventId)
                     {
                         case EventId.STOP: ACKNOWLEDGINGSTOP_stop(); break;
-                        case EventId.QUESTION: ACKNOWLEDGINGSTOP_question(); break;
                         case EventId.BYE: ACKNOWLEDGINGSTOP_bye(); break;
+                        case EventId.QUESTION: ACKNOWLEDGINGSTOP_question(); break;
+                        case EventId.SPEECH_DONE: ACKNOWLEDGINGSTOP_speech_done(); break;
                         case EventId.NOT_INTERESTED: GOODBYE_not_interested(); break; // First ancestor handler for this event
                         case EventId.OTHER_TIME: GOODBYE_other_time(); break; // First ancestor handler for this event
                         case EventId.HUMAN_ASKED: GOODBYE_human_asked(); break; // First ancestor handler for this event
@@ -406,7 +408,6 @@ namespace Machines
                         case EventId.LINE_DROPPED: CLOSING_line_dropped(); break; // First ancestor handler for this event
                         case EventId.CALL_ENDED: CLOSING_call_ended(); break; // First ancestor handler for this event
                         case EventId.TRANSFER_CONNECTED: CLOSING_transfer_connected(); break; // First ancestor handler for this event
-                        case EventId.SPEECH_DONE: AGENTSPEAKING_speech_done(); break; // First ancestor handler for this event
                         case EventId.PERSON_SPEAKS: AGENTSPEAKING_person_speaks(); break; // First ancestor handler for this event
                         case EventId.CALLEE_YES: GOODBYE_callee_yes(); break; // First ancestor handler for this event
                         case EventId.CALLEE_NO: GOODBYE_callee_no(); break; // First ancestor handler for this event
@@ -1543,7 +1544,7 @@ namespace Machines
             bool consume_event = false;
 
             // AcknowledgingStop behavior
-            // uml: (STOP, QUESTION, BYE)
+            // uml: (STOP, BYE)
             {
                 // Consume event `bye`.
                 consume_event = true;
@@ -1562,11 +1563,12 @@ namespace Machines
             bool consume_event = false;
 
             // AcknowledgingStop behavior
-            // uml: (STOP, QUESTION, BYE)
+            // uml: QUESTION / { stopQuestion = true; }
             {
                 // Consume event `question`.
                 consume_event = true;
-                // Step 1: execute action ``
+                // Step 1: execute action `stopQuestion = true;`
+                this.vars.stopQuestion = true;
             } // end of behavior for AcknowledgingStop
 
             // Check if event has been consumed before calling ancestor handler.
@@ -1576,12 +1578,39 @@ namespace Machines
             }
         }
 
+        private void ACKNOWLEDGINGSTOP_speech_done()
+        {
+            bool consume_event = false;
+
+            // AcknowledgingStop behavior
+            // uml: SPEECH_DONE [stopQuestion] TransitionTo(AnsweringAfterStop)
+            if (this.vars.stopQuestion)
+            {
+                // Step 1: Exit states until we reach `AgentSpeaking` state (Least Common Ancestor for transition).
+                ACKNOWLEDGINGSTOP_exit();
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `AnsweringAfterStop`.
+                ANSWERINGAFTERSTOP_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for AcknowledgingStop
+
+            // Check if event has been consumed before calling ancestor handler.
+            if (!consume_event)
+            {
+                AGENTSPEAKING_speech_done();
+            }
+        }
+
         private void ACKNOWLEDGINGSTOP_stop()
         {
             bool consume_event = false;
 
             // AcknowledgingStop behavior
-            // uml: (STOP, QUESTION, BYE)
+            // uml: (STOP, BYE)
             {
                 // Consume event `stop`.
                 consume_event = true;

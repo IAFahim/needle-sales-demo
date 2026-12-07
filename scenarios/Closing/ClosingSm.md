@@ -10,7 +10,11 @@ Vertex: AcknowledgingStop
 ### Behaviors
     enter / { offerPending = false; stopRequested = true; callBack = false; appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; humanCallback = false; }
 
-    (STOP, QUESTION, BYE)
+    (STOP, BYE)
+
+    QUESTION / { stopQuestion = true; }
+
+    SPEECH_DONE [stopQuestion] TransitionTo(AnsweringAfterStop)
 
 
 Vertex: AgentHungUp

@@ -106,14 +106,22 @@ namespace Machines
                 Cs("stopAsked", "QUESTION", "HANGUP"), "CALLERHUNGUP cb=False appt=False cbk=False stop=True xfer=False human=False wait=0");
 
             var rt = Call("-", "s:PersonSpeaks s:Stop s:Question s:Question drain");
-            check("K1h replay: two questions during the acknowledgement, it plays in full and nothing else plays",
-                Plays(rt) + " cut=" + Cut(rt) + " " + Ended(rt), "Disclosures.segment,Closing.ACKNOWLEDGINGSTOP cut=Disclosures.segment StopCalling Closing.AGENTHUNGUP");
+            check("K1h replay: two questions during the acknowledgement: it plays in full, then one after-stop line",
+                Plays(rt) + " cut=" + Cut(rt) + " " + Ended(rt), "Disclosures.segment,Closing.ACKNOWLEDGINGSTOP,Closing.ANSWERINGAFTERSTOP cut=Disclosures.segment StopCalling Closing.AGENTHUNGUP");
             rt = Call("-", "s:PersonSpeaks s:Stop r s:Question s:Question drain");
             check("K1i replay: questions after the acknowledgement get one after-stop line, then the hang-up",
                 Plays(rt) + " cut=" + Cut(rt) + " " + Ended(rt), "Disclosures.segment,Closing.ACKNOWLEDGINGSTOP,Closing.ANSWERINGAFTERSTOP cut=Disclosures.segment StopCalling Closing.AGENTHUNGUP");
             rt = Call("middle=ReachedBooking", "s:PersonSpeaks " + Parts + " n r s:Yes s:Stop s:Bye s:Question r s:Question drain");
             check("K1j replay: a stop after a confirmed visit, then bye and questions: only stop lines, played in full",
                 Plays(rt) + " cut=" + Cut(rt) + " " + Ended(rt), "Disclosures.segment,Disclosures.segment,Disclosures.segment,Disclosures.segment,Disclosures.segment,Disclosures.segment,Closing.CONFIRMINGAPPOINTMENT,Closing.THANKINGFORBOOKING,Closing.ACKNOWLEDGINGSTOP,Closing.ANSWERINGAFTERSTOP cut=Closing.THANKINGFORBOOKING StopCalling Closing.AGENTHUNGUP");
+
+            check("K6a a question during the stop acknowledgement is answered by the after-stop line once it ends",
+                Cs("stopAsked", "QUESTION", "SPEECH_DONE"), "ANSWERINGAFTERSTOP cb=False appt=False cbk=False stop=True xfer=False human=False wait=0");
+            check("K6b with no question, the acknowledgement still waits for the bye",
+                Cs("stopAsked", "SPEECH_DONE"), "WAITINGFORBYE cb=False appt=False cbk=False stop=True xfer=False human=False wait=2000");
+            rt = Call("-", "s:Stop s:Question r drain");
+            check("K6c replay: 'who is this?' over the acknowledgement at pickup gets the after-stop line, both in full",
+                Plays(rt) + " cut=" + Cut(rt) + " " + Ended(rt), "Closing.ACKNOWLEDGINGSTOP,Closing.ANSWERINGAFTERSTOP cut= StopCalling Closing.AGENTHUNGUP");
 
             check("K2a 'a real person?' during a disclosure part ends the disclosures there",
                 Ds("", "SEGMENT_DONE", "SEGMENT_DONE", "HUMAN_ASKED"), "HUMANASKED seg=2 barge=0");
