@@ -90,6 +90,9 @@ public static class InquiryProbe
         @"(?:can|could|should|will|would|do|does|is|are)\b");
     static readonly Regex Ev = R(@"\b" + Vehicle + @"\b");
     static readonly Regex Rooms = R(@"\b" + Room + @"\b");
+    static readonly Regex GarageDenied = R(@"(?:\bno|\bnot|\bnever|\bnone|\bwithout|n't|n’t)\b[^.!?;]{0,40}\z");
+    static readonly Regex SingleGarage = R(@"\b(?:(?:just|only)\s+(?:the\s+|a\s+)?(?:one\s+|single\s+)?|(?:one|1|a single)\s+)garage\b");
+    static bool Disowned(ReadOnlySpan<char> before) => GarageDenied.IsMatch(before) || NotReport.IsMatch(before);
     static readonly Regex Second = R(@"\b(?:(?:a |the |my |our )?(?:second|another) garage|(?:two|2) garages)\b");
     static readonly Regex Owner = R(@"\b(?:(?:i|we)(?: (?:do|also|currently|still|really))? (?:have|own)(?: got)?|" +
         @"(?:i|we)(?:'ve|’ve) got|(?:i|we) got|(?:i|we) drive|(?:my|our|the) (?:house|home|property) has|my|our)" +
@@ -203,10 +206,13 @@ public static class InquiryProbe
             void Mark(Regex pattern, InquiryTopic topic)
             {
                 var match = pattern.Match(raw);
-                if (match.Success) found.TryAdd(topic, new(clause.Index + match.Index, match.Value, null, false));
+                if (!match.Success) return;
+                if (topic == InquiryTopic.SecondGarage && Disowned(raw.AsSpan(0, match.Index))) return;
+                found.TryAdd(topic, new(clause.Index + match.Index, match.Value, null, false));
             }
         }
 
+        if (found.ContainsKey(InquiryTopic.SecondGarage) && SingleGarage.IsMatch(text)) found.Remove(InquiryTopic.SecondGarage);
         if (Brand.IsMatch(text)) Conflict(InquiryTopic.ElectricVehicles);
         if (ExtraVehicle.IsMatch(text)) Conflict(InquiryTopic.ElectricVehicles);
         if (Pending.IsMatch(text)) Conflict(null);

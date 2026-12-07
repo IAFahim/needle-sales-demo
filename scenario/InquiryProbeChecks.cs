@@ -123,6 +123,25 @@ public static class InquiryProbeChecks
         })
             Check(Get(text, InquiryTopic.ElectricVehicles, conflict: true) is null, text);
 
+        foreach (string text in new[]
+        {
+            "We don't have a second garage.", "We don't have uh a second garage", "We do not have a second garage.",
+            "WE DON'T HAVE A SECOND GARAGE.", "We never had a second garage.", "There's no second garage here.",
+            "We haven't got a second garage.", "Imagine we had a second garage. Would it lower the price?",
+            "If we had a second garage, would that change it?", "Two garages, no, one garage.",
+            "We have two garages. Actually no, just the one garage.",
+            "anyway the car is paid off and we don't have a second garage"
+        })
+        {
+            Check(Read(text).Facts.All(f => f.Topic != InquiryTopic.SecondGarage), text);
+            count++;
+        }
+        foreach (string text in new[] { "We have a second garage.", "We do have a second garage, not a carport.", "I have two garages" })
+        {
+            Check(Read(text).Facts.Any(f => f.Topic == InquiryTopic.SecondGarage), text);
+            count++;
+        }
+
         foreach (string amount in new[] { "0", "1", "5", "12", "20", "100", "999" })
         {
             foreach (var (noun, topic) in new[] { ("EVs", InquiryTopic.ElectricVehicles), ("rooms", InquiryTopic.Rooms) })
