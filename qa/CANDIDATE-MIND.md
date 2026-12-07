@@ -294,7 +294,7 @@ The safety checks collect every failing row before they fail, so a run lists all
 | Compare on dev | `python3 qa/candidate_compare.py --split dev --out /tmp/dev.json` | table above |
 | Score a holdout once | `python3 qa/candidate_compare.py --split holdout --historical --out data/candidate/holdout-v4-report.json` | table above |
 | Latency | `dotnet qa/candidate/bin/Release/net10.0/CandidateRunner.dll latency data/candidate/candidate-mind.json data/candidate/dev.jsonl` | table above |
-| Gates | `/home/claude/wt/gates.sh /home/claude/wt/w5-candidate /tmp/gates-w5` | overall PASS |
+| Gates | `qa/gates.sh <needle-cs dir>` | overall PASS |
 
 ## Limitations and what was not measured
 

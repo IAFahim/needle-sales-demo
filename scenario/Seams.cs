@@ -100,7 +100,7 @@ public static class SeamGate
     {
         var set = new HashSet<string>(StringComparer.Ordinal)
         {
-            "What day works for a callback?", "Which calendar date do you mean?", "What is the caller’s local date?",
+            "What day works for a callback?", "Which calendar date do you mean?", "Which date do you mean?", "What is the caller’s local date?",
             "That day is not in the current proposal.", CalendarProbe.IdentityReply
         };
         foreach (var day in Enum.GetNames<DayOfWeek>()) set.Add($"By {day}, do you mean today or next {day}?");

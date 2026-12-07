@@ -10,7 +10,7 @@
   <ItemGroup>
     <Compile Include="Program.cs" />
     <Compile Include="../../scenario/CandidateMind.cs;../../scenario/CandidateMindChecks.cs" />
-    <Compile Include="../../scenario/CalendarProbe.cs;../../scenario/InquiryProbe.cs" />
+    <Compile Include="../../scenario/CalendarProbe.cs;../../scenario/CalendarProbeSpoken.cs;../../scenario/InquiryProbe.cs" />
     <Compile Include="../../voice/Boundary.cs" />
   </ItemGroup>
 </Project>

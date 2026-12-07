@@ -182,6 +182,7 @@ public static class SeamChecks
             bool invoked = (string?)row["decision"]!["reason"] is not ("partial" or "terminal");
             t.Check(t.Conformance, "mind", invoked == (mind != null), name + " mind presence " + i);
             if (mind == null) continue;
+            t.Check(t.Conformance, "mind", (string?)mind["reason"] != "invalid_proposal", name + " the mind gate refused an honest live proposal " + i);
             t.Check(t.Conformance, "mind", (string?)mind["schema"] == SeamSchema.Mind && (int?)mind["turn"] == i &&
                 (string?)mind["intent"] == (string?)row["decision"]!["event"] && (string?)mind["reason"] == (string?)row["decision"]!["reason"] &&
                 mind.AsObject().All(p => MindKeys.Contains(p.Key)) &&

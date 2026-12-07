@@ -107,7 +107,7 @@ A Mind cannot write words the agent says: `reply` is a closed set. It cannot pro
 | brain | snapshots carry only the brain keys; the invariants below hold on the plain run |
 | replay | record once, then swap only the Ear, only the Mind, only the Mouth, only the Clock, and all four, with and without text: each replay equals the first run except the `source` names |
 
-A new implementation is accepted only when it passes its seam's set and the full-call gates (`/home/claude/wt/gates.sh` and the model gates) stay green.
+A new implementation is accepted only when it passes its seam's set and the full-call gates (`qa/gates.sh` and the model gates) stay green.
 
 ## Hostile set
 
