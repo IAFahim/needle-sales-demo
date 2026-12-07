@@ -22,6 +22,7 @@ state Pickup {
 
             state OneWayAudio
             OneWayAudio : enter / hearAsks += 1;
+            OneWayAudio : BEEP [messageStarted]
             OneWayAudio --> OneWayAudio : HELLO_REPEATED [hearAsks < maxHearAsks]
             OneWayAudio --> CallBackLater : HELLO_REPEATED
             OneWayAudio --> AskingForLead : (AGENT_HEARD, PERSON_SPEAKS) [askedForLead]
@@ -78,6 +79,7 @@ state Pickup {
             WaitingForBeep --> LeavingMessage : SILENCE_TICK
             WaitingForBeep : MACHINE_GREETING / vmQuietTicks = 0;
             WaitingForBeep : PICKUP_TIMEOUT [beepWaits < maxBeepWaits] / beepWaits += 1;
+            LeavingMessage : enter / messageStarted = true;
             LeavingMessage : PICKUP_TIMEOUT
             LeavingMessage : BEEP [messageRestarts < 1] / messageRestarts += 1;
             LeavingMessage --> LeftMessage : MESSAGE_DONE
@@ -165,6 +167,7 @@ AutoExpandedVars = """
     public bool pickedUpDuringMessage;
     public int vmQuietTicks;
     public int messageRestarts;
+    public bool messageStarted;
     public int beepWaits;
     public int maxBeepWaits;
     public int screenerBeeps;

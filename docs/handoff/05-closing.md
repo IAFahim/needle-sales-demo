@@ -49,6 +49,8 @@ See [06-recordings.md](06-recordings.md).
 - **`cancelTransfer`** (round 1). Leaving the hold for any reason sets it, so the runtime pulls the transfer back. A rep who picks up late still gets the call, unless the person said stop or "not interested".
 - **`callbackOpen`** (round 5). If their own callback time was asked and not yet answered when they asked for a person, turning the person down leaves that question open.
 - **After turning a person down, "another time" asks when a specialist should call** (round 5), and the visit stays, unconfirmed. The words may be about either, so the safe reading keeps both.
+- **`callbackForSpecialist`** (gap 1). Set each time a callback is agreed: whether a specialist makes it. Declining a later hold or offer keeps that.
+- **`offerPending`** (round 6). An offer of a person they asked for (the hold, or a specialist callback) is open. A no or "not interested" in the goodbye while it is open goes to `OfferDeclined`, the same as at the offer. A no there only does so when they have a callback of their own to keep, so `C.Z1h` still moves the visit.
 - **Reschedules**: one move goes back to booking; a second becomes a callback. The limit applies after confirming too (round 1).
 
 ## Five break rounds
@@ -62,20 +64,28 @@ Method in [08-break-rounds-method.md](08-break-rounds-method.md). Every attack a
 | 3 | 6 | 5 | 291 | `C.T…` | `lastAsked` (most of these were opened by round 2's fixes) |
 | 4 | 3 | 3 | 306 | `C.V…` | `OfferDeclined` keeps what was agreed before the offer |
 | 5 | 3 | 3 | 328 | `C.Z…`, `C.X1` | `callbackOpen`; only a specialist offer they asked for goes to `OfferDeclined` |
+| gaps | 3 | 3 | 346 | `C.G…`, `C.X2` | `callbackForSpecialist`; a no or "not interested" at the offer keeps or clears only what it should |
+| 6 | 10 | 3 | 362 | `C.N…` | `offerPending`: "bye" before the answer no longer changes what the answer does |
+| 7 | 3 | 1 | 365 | `C.M…` | after a declined person, "another time" keeps the owner of an agreed callback |
+| 8 | 3 | 0 | 365 | | none |
 
-23 real holes fixed. Not-real attacks that were cheap were sometimes hardened anyway; `rounds.md` says which.
+23 real holes fixed in rounds 1 to 5, then the 3 known gaps and 4 more in rounds 6 to 8. Not-real attacks that were cheap were sometimes hardened anyway; `rounds.md` says which.
 
 In round 5 the breaker searched every event order 11 deep from all 512 hand-offs (2.7 million paths) against the dialer rules and found no rule broken; its three attacks came from round 4's fix. That search was kept, smaller, as check `C.X1` (see [07-checks.md](07-checks.md)).
 
-The machine grew from 22 to 25 states, 41 to 56 arrows and 27 to 31 variables over the rounds. The generated `.cs` has about 74 decision points.
+The machine grew from 22 to 25 states, 41 to 56 arrows and 27 to 31 variables over rounds 1 to 5. The gap fixes and rounds 6 to 8 added two arrows (a no and a "not interested" in the goodbye going to `OfferDeclined`) and two variables (`callbackForSpecialist`, `offerPending`): 25 states, 58 arrows, 33 variables. The generated `.cs` has about 74 decision points.
 
-## Known gaps, left on purpose (rare)
+## The three known gaps, and rounds 6 to 8
 
-1. An agreed specialist callback becomes an agent callback after they decline a second hold.
-2. "Bye" to the specialist offer, then "nah, don't bother", also drops their own earlier callback.
-3. "Not interested" to a person they asked for keeps their own unanswered callback.
+After round 5, three rare gaps were left on purpose. They are now fixed, each with a check that failed on `main` first:
 
-Each would need another variable or state for a sequence that is unlikely on a real call. They are listed again in [09-open-items.md](09-open-items.md).
+1. An agreed specialist callback became an agent callback after they declined a second hold. Now the specialist still calls (`callbackForSpecialist`, checks `C.G1…`).
+2. "Bye" to the specialist offer, then "nah, don't bother", also dropped their own earlier callback. Now the "nah" turns off the offer only (checks `C.G2…`).
+3. "Not interested" to a person they asked for kept their own unanswered callback. Now it is dropped; an agreed callback and a booked visit stay (checks `C.G3…`).
+
+The search `C.X2` carries a record of what was agreed along every event order 8 deep, and fails if an agreement is lost or something they turned down is created.
+
+Rounds 6 to 8 then found 4 more real holes (round 6: 3, round 7: 1, round 8: 0). The main change is `offerPending`: an offer of a person they asked for is open, so a no or "not interested" said after "bye" acts as it would at the offer. These rounds were played by one session as breaker and judge, not by separate agents. Details in `scenarios/Closing/rounds.md`. What is left is in [09-open-items.md](09-open-items.md).
 
 ## What the runtime must do (assumptions, also in the scenario README)
 

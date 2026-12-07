@@ -23,8 +23,10 @@ The prompts are kept word for word in `rounds/pickup/` and `rounds/closing/` (`b
 
 | Stage | Attacks per round | Real per round | Fixed |
 |---|---|---|---|
-| Pickup | 8, 8, 8, 8, 5 | 6, 7, 7, 5, 2 | 27 |
-| Closing | 10, 8, 6, 3, 3 | 6, 6, 5, 3, 3 | 23 |
+| Pickup | 8, 8, 8, 8, 5, then 9, 2, 1 | 6, 7, 7, 5, 2, then 1, 0, 0 | 28 |
+| Closing | 10, 8, 6, 3, 3, then 3 known gaps, then 10, 3, 3 | 6, 6, 5, 3, 3, then 3, then 3, 1, 0 | 30 |
+
+Rounds 6 to 8 were not run by separate agents: no subagent tool was available, so one session played the breaker and then the judge. The breaker leaned on code: the searches `C.X1` and `C.X2` 10 deep, a Pickup search 8 deep, and a differential search that compares answering an offer at once with saying "bye" first. A useful lesson from them: **compare two routes to the same intent.** Gap 2 and three of round 6's holes were the same words giving a different result after a "bye".
 
 ## Lessons
 

@@ -126,6 +126,7 @@ namespace Machines
             public bool pickedUpDuringMessage;
             public int vmQuietTicks;
             public int messageRestarts;
+            public bool messageStarted;
             public int beepWaits;
             public int maxBeepWaits;
             public int screenerBeeps;
@@ -392,6 +393,7 @@ namespace Machines
                 case StateId.ONEWAYAUDIO:
                     switch (eventId)
                     {
+                        case EventId.BEEP: ONEWAYAUDIO_beep(); break;
                         case EventId.HELLO_REPEATED: ONEWAYAUDIO_hello_repeated(); break;
                         case EventId.AGENT_HEARD: ONEWAYAUDIO_agent_heard(); break;
                         case EventId.PERSON_SPEAKS: ONEWAYAUDIO_person_speaks(); break;
@@ -406,7 +408,6 @@ namespace Machines
                         case EventId.UNREACHABLE: PICKUP_unreachable(); break; // First ancestor handler for this event
                         case EventId.RELAY_OPERATOR: IDENTIFYING_relay_operator(); break; // First ancestor handler for this event
                         case EventId.MACHINE_GREETING: IDENTIFYING_machine_greeting(); break; // First ancestor handler for this event
-                        case EventId.BEEP: IDENTIFYING_beep(); break; // First ancestor handler for this event
                         case EventId.SCREENER_PROMPT: IDENTIFYING_screener_prompt(); break; // First ancestor handler for this event
                         case EventId.BOT_DETECTED: IDENTIFYING_bot_detected(); break; // First ancestor handler for this event
                         case EventId.BUSINESS_GREETING: IDENTIFYING_business_greeting(); break; // First ancestor handler for this event
@@ -1585,6 +1586,26 @@ namespace Machines
             // No ancestor handles this event.
         }
 
+        private void ONEWAYAUDIO_beep()
+        {
+            bool consume_event = false;
+
+            // OneWayAudio behavior
+            // uml: BEEP [messageStarted]
+            if (this.vars.messageStarted)
+            {
+                // Consume event `beep`.
+                consume_event = true;
+                // Step 1: execute action ``
+            } // end of behavior for OneWayAudio
+
+            // Check if event has been consumed before calling ancestor handler.
+            if (!consume_event)
+            {
+                IDENTIFYING_beep();
+            }
+        }
+
         private void ONEWAYAUDIO_hello_repeated()
         {
             bool consume_event = false;
@@ -2489,6 +2510,13 @@ namespace Machines
         private void LEAVINGMESSAGE_enter()
         {
             this.stateId = StateId.LEAVINGMESSAGE;
+
+            // LeavingMessage behavior
+            // uml: enter / { messageStarted = true; }
+            {
+                // Step 1: execute action `messageStarted = true;`
+                this.vars.messageStarted = true;
+            } // end of behavior for LeavingMessage
         }
 
         private void LEAVINGMESSAGE_exit()

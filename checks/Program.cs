@@ -370,7 +370,7 @@ Check("C.Z1e no visit: 'call me later' after declining the hold is a specialist 
 Check("C.Z1f then 'no' to that callback: the visit keeps its confirm call", Cl("appointmentBooked,transferAvailable",CE.CALLEE_YES,CE.SPEECH_DONE,CE.HUMAN_ASKED,CE.CALLEE_NO,CE.SPEECH_DONE,CE.OTHER_TIME,CE.SPEECH_DONE,CE.CALLEE_NO,CE.SPEECH_DONE,CE.BYE,CE.CALL_ENDED), "AGENTHUNGUP cb=True appt=False cbk=False stop=False xfer=False human=False tent=True cancelXfer=True");
 Check("C.Z1g a stop after the decline: 'another time' brings no callback", Cl("appointmentBooked,transferAvailable",CE.CALLEE_YES,CE.SPEECH_DONE,CE.HUMAN_ASKED,CE.CALLEE_NO,CE.STOP,CE.OTHER_TIME), "ACKNOWLEDGINGSTOP cb=False appt=False cbk=False stop=True xfer=False human=False cancelXfer=True");
 Check("C.Z1h a no to the callback in the goodbye, then 'another time': the visit still moves", St(Cl("appointmentBooked",CE.HUMAN_ASKED,CE.SPEECH_DONE,CE.OTHER_TIME,CE.SPEECH_DONE,CE.OTHER_TIME,CE.SPEECH_DONE,CE.CALLEE_NO,CE.SPEECH_DONE,CE.OTHER_TIME)), "BACKTOBOOKING");
-Check("C.Z1i agreed specialist callback, asked again, declined, 'another time': the callback moves, not back to booking", Cl("appointmentBooked",CE.HUMAN_ASKED,CE.CALLEE_YES,CE.HUMAN_ASKED,CE.CALLEE_NO,CE.OTHER_TIME), "CONFIRMINGCALLBACK cb=True appt=False cbk=False stop=False xfer=False human=False tent=True");
+Check("C.Z1i agreed specialist callback, asked again, declined, 'another time': the callback moves, not back to booking", Cl("appointmentBooked",CE.HUMAN_ASKED,CE.CALLEE_YES,CE.HUMAN_ASKED,CE.CALLEE_NO,CE.OTHER_TIME), "CONFIRMINGCALLBACK cb=True appt=False cbk=False stop=False xfer=False human=True tent=True");
 Check("C.Z2a asked for a callback, then a person, nobody free, 'no thanks': their callback stays", Cl("callbackAsked",CE.SPEECH_DONE,CE.HUMAN_ASKED,CE.SPEECH_DONE,CE.CALLEE_NO,CE.SPEECH_DONE,CE.BYE,CE.CALL_ENDED), "AGENTHUNGUP cb=True appt=False cbk=False stop=False xfer=False human=False");
 Check("C.Z2b the same with 'never mind' on hold", Cl("callbackAsked,transferAvailable",CE.SPEECH_DONE,CE.HUMAN_ASKED,CE.CALLEE_NO,CE.SPEECH_DONE,CE.BYE,CE.CALL_ENDED), "AGENTHUNGUP cb=True appt=False cbk=False stop=False xfer=False human=False cancelXfer=True");
 Check("C.Z2c then a 'yes' answers their callback time", Cl("callbackAsked",CE.SPEECH_DONE,CE.HUMAN_ASKED,CE.SPEECH_DONE,CE.CALLEE_NO,CE.SPEECH_DONE,CE.CALLEE_YES), "WAITINGFORBYE cb=True appt=False cbk=True stop=False xfer=False human=False");
@@ -454,6 +454,8 @@ Check("C.P5 bot, goodbye said", PC(false,P.BOT_DETECTED,P.GOODBYE_DONE), "DONOTC
 Check("C.P6 stop at pickup gets acknowledged", PC(false,P.STOP), "STOPCALLING -> ACKNOWLEDGINGSTOP cb=False stop=True");
 Check("C.P7 dead number", PC(false,P.NOT_IN_SERVICE), "DONOTCALLBACK -> HANGINGUP cb=False stop=False");
 
+ClosingGapChecks.Run(Check);
+PickupRoundChecks.Run(Check);
 CallFlowChecks.Run(Check);
 OfflineSalesPathChecks.Run(Check);
 VoiceFlowChecks.Run(Check);

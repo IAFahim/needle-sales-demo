@@ -1,4 +1,4 @@
-# Pickup: five rounds of trying to break it
+# Pickup: eight rounds of trying to break it
 
 Each round, one AI played a breaker and looked for real phone-call situations in the first seconds of a call where this machine does the wrong thing. It ran each one against the generated code. A second AI played the judge: it re-ran every trace, kept only the ones a careful human sales caller would really handle differently, and proposed the smallest fix. The fixes went into [PickupSm.puml](PickupSm.puml), the code was made again with `ess r`, and every check in [checks/](../../checks/) was rerun.
 
@@ -9,10 +9,15 @@ Each round, one AI played a breaker and looked for real phone-call situations in
 | 3 | 8 | 7 | 7 | 101 |
 | 4 | 8 | 5 | 5 | 134 |
 | 5 | 5 | 2 | 2 | 156 |
+| 6 | 9 | 1 | 1 | 172 |
+| 7 | 2 | 0 | 0 | 172 |
+| 8 | 1 | 0 | 0 | 172 |
 
-27 real holes found, 27 fixed. Round 5 still found two (dead "not in service" numbers, and a family member being treated as a wrong number), so the machine isn't proven perfect, but the breaker said the bigger round 4 change held up from every state it tried.
+28 real holes found, 28 fixed. Rounds 1 to 5: 27. Round 5 still found two (dead "not in service" numbers, and a family member being treated as a wrong number), so the machine isn't proven perfect, but the breaker said the bigger round 4 change held up from every state it tried.
 
-Run the checks yourself: `cd checks && dotnet run` (166 now, with the README click-throughs added).
+Run the checks yourself: `cd checks && dotnet run` (172 Pickup checks now, with the README click-throughs and round 6; the "checks passing after" column counts Pickup and the one Disclosures check, as before).
+
+Rounds 6 to 8 were played by one session as breaker and then judge, not by two separate agents: no subagent tool was available and the `claude` command on the machine was not signed in. The 15 s pickup timeout and the 2 s silence tick are still assumptions and were not changed; the rounds attacked the logic only.
 
 ## Round 1
 
@@ -175,3 +180,34 @@ REAL: 5 of 8
 4. REAL. "No, this is his wife" fitted NOT_THE_LEAD and banned the household for good. Fix: renamed to WRONG_NUMBER ("nobody by that name here"); a family member or assistant is ordinary speech, so the agent asks for the lead again and calls back if they're out.
 5. NOT REAL. A silent transfer after asking for the lead ends in a safe call back; the wait is tuning.
 REAL: 2 of 5
+
+## Round 6 (checks `R6.…`)
+
+The breaker searched every Pickup event order 7 deep from the four starts (inbound or not, voicemail allowed or not; 162,636 states, 477,158 at depth 8) and checked, at every end: a dead or "do not call" end with `callBack` on, a "call back later" end without it, a stop with `callBack` on, the opening after the agent's goodbye, a message left though someone picked up, a mismatch of `callBack` across the hand-off in `checks/Stages.cs`, and getting stuck with only timers. Then it reasoned about the rest.
+
+| # | Attack (exact events) | Ruling | Fix |
+|---|---|---|---|
+| 1 | [voicemail allowed] `MACHINE_GREETING BEEP HELLO_REPEATED BEEP MESSAGE_DONE` ends `LeftMessage`: someone picked up during the message and said "hello? hello?", the answering machine beeped as it let go, and the agent started the voicemail again over a live person and never called back. Also `BEEP HELLO_REPEATED BEEP` | real: a careful caller keeps talking to the person | new variable `messageStarted`, set when the message starts. In `OneWayAudio`, a beep after that is ignored. A "hello? hello?" greeting before any beep (R3.7) and a sole trader's voicemail beep (R4.3) still get a message |
+| 2 | `BOT_DETECTED LEAD_CONFIRMED` goes to the opening after the bot goodbye | not real: the lead routes work everywhere on purpose (round 4); a person took over | |
+| 3 | [voicemail allowed] `MACHINE_GREETING HANGUP` ends `CallBackLater`, and `Stages.ClosingAfterPickup` then starts Closing on a closed line (`hangUpSent`, `AgentHungUp`). The same for a hang-up during the bot or wrong-number goodbye | not real: `checks/CallFlow.cs` handles a hang-up before it asks `Stages`, and `callBack` is right either way | |
+| 4 | `numberDead` is not carried into Closing | not real: Pickup's own outputs stay readable; Closing only adds | |
+| 5 | A screener that keeps asking is answered every time | not real: the total wait is capped (round 4 attack 8) | |
+| 6 | `LeftMessage` hands Closing `callBack` off | not real: campaign policy | |
+| 7 | Relay mode is not carried into Closing's waits after a stop | not real: the stop is recorded before any wait; relay timing is an open item | |
+| 8 | "Hold on" during the voicemail message loses `pickedUpDuringMessage` | not real: the hold handles a person, and the flag only matters for `LeftMessage` | |
+| 9 | The search itself: no stuck state, no `callBack` contradiction, no hand-off mismatch beyond attack 1 and the intended R3.4c and R3.7 cases | not real | |
+
+## Round 7
+
+| # | Attack | Ruling |
+|---|---|---|
+| 1 | After a pickup during the message, a replayed voicemail greeting starts the voicemail again | not real: a machine does not replay its greeting after someone picks up |
+| 2 | The same search 7 deep on the round 6 machine | not real: only the intended cases |
+
+## Round 8
+
+| # | Attack | Ruling |
+|---|---|---|
+| 1 | The same search 8 deep (477,158 states) | not real: only the intended cases |
+
+Zero real holes in rounds 7 and 8.
