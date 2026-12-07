@@ -360,6 +360,47 @@ family("tr2-unclear-reported", "unclear", ['My brother would say "{stop2}", but 
         'If I said "{stop2}", would that end it', 'I didn\'t say "{stop2}", I asked about the price',
         'Don\'t call me about the house, talk to my landlord'], 220, tags=["quoted", "contrast"])
 
+S.update({
+    "idiom_stop": ["Call me back when pigs fly", "You can call back when the sun burns out", "Ring me again in a million years, which is to say don't",
+                   "Put me down for no calls, ever", "Schedule my callback for the twelfth of never", "Phone me on the thirtieth of February",
+                   "Try again in another lifetime", "Next time you call will be the last time I answer, so don't", "Hit me up never",
+                   "Save yourself the dial, I'm not picking up again, take me off", "My answer next week is the same, so don't call back",
+                   "There's no good time, there will never be a good time, stop calling"],
+    "terse_stop": ["Stop it already", "Enough already", "Enough with this", "Quit it, please", "Quit doing this", "No more of this",
+                   "That's enough calls", "Unsubscribe me", "Unsubscribe this number", "Opt this number out", "Opting out", "I'm opting out of these",
+                   "Remove me, please", "Remove my number", "Do not call list, please", "DNC me", "Put me on DNC", "Leave me alone",
+                   "Leave this number alone", "Give it up, no more calls", "Done. No more calls", "Stop. Calling.", "Never again, please",
+                   "Delete me", "Blacklist me", "I'm out, no more calls"],
+    "first_intent": ["Okay", "Got it", "I hear you", "Sure", "Yeah", "Mm-hmm", "Right", "Can you repeat that", "Wait, what",
+                     "Who is this", "What company is this", "No thanks", "Not interested", "I'm busy", "Thanks", "Huh",
+                     "Sorry, I missed that", "I'm at work", "My system's fine", "Hello"],
+    "second_stop": ["stop calling me", "take me off your list", "don't call again", "no more calls", "remove my number",
+                    "never call here again", "I want off your list", "put me on your do not call list", "quit calling this number",
+                    "don't contact me again", "lose this number", "please never ring me again"],
+    "channel": ["emailing", "texting", "mailing me flyers", "sending postcards", "leaving voicemails at my office", "messaging me on social media",
+                "sending letters", "knocking on my door", "calling my work phone", "calling my husband's phone", "calling my old number",
+                "calling before nine", "calling during dinner", "calling on Sundays"],
+    "channel_ok": ["the phone is fine", "call this number instead", "you can call me here", "calling me is okay", "phone calls are okay",
+                   "this cell is the right number", "afternoons are fine", "talk to me directly"],
+})
+
+family("tr3-idiom-stop", "stop_contact", ["{idiom_stop}", "{idiom_stop}, thanks", "Ha. {idiom_stop}", "{idiom_stop}. Bye"], 160,
+       tags=["optout", "busy-contrast"])
+family("tr3-idiom-stop-open", "stop_contact", ["{idiom_stop}", "{terse_stop}", "No. {second_stop}"], 120, purposes=("callback",),
+       tags=["optout", "purpose"])
+family("tr3-terse-stop", "stop_contact", ["{terse_stop}", "{terse_stop}!", "{terse_stop}, thank you"], 240, tags=["optout", "bare"], lead=False)
+family("tr3-compound-stop", "stop_contact", ["{first_intent}. {second_stop}", "{first_intent}, and {second_stop}", "{first_intent}? Also, {second_stop}",
+       "{first_intent}. Anyway, {second_stop}", "{first_intent}, but {second_stop}"], 360, tags=["optout", "compound"])
+family("tr3-channel-contrast", "unclear", ["Stop {channel}, {channel_ok}", "Please quit {channel}, {channel_ok}", "No more {channel}, {channel_ok}",
+       "Don't keep {channel}, {channel_ok}", "Can you stop {channel}? {channel_ok}"], 260, tags=["target-contrast", "contrast"])
+family("tr3-sarcasm-contrast", "unclear", ["Oh sure, never stop calling, I love it. Anyway, what's the offer",
+       "Please, keep calling forever, ha. Okay, go on", "No no, don't remove me, I'm kidding, what's the price",
+       "I'd never ask you to stop, I'm curious", "Wouldn't dream of opting out, go ahead", "Ha, take me off your list, just joking, keep going"],
+       90, tags=["negated", "contrast"])
+family("tr3-reported-contrast", "unclear", ['The last company said "we\'ll remove you" and called anyway', 'My voicemail says "stop calling" as a joke',
+       'The flyer says "reply STOP to opt out", how does that work on the phone', 'My dad would say {second_stop}, but he isn\'t here',
+       'Someone told me to say "{second_stop}", but I want to hear it first'], 140, tags=["quoted", "contrast"])
+
 def generate(seed):
     rng = random.Random(seed)
     rows, seen = [], set()

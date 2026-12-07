@@ -4,9 +4,9 @@
   "files": {
     "train": {
       "path": "data/candidate/train.jsonl",
-      "sha256": "c365695d4008fe473785a062d271f877574b3ae2a719b87c03a38bbe766d1569",
-      "rows": 11866,
-      "families": 59
+      "sha256": "489c147b15757b63be1d11f4819a306c08f25d5ed88bc0387c37136d363dbaab",
+      "rows": 13236,
+      "families": 66
     },
     "dev": {
       "path": "data/candidate/dev.jsonl",
@@ -34,7 +34,7 @@
     },
     "train_generator": {
       "path": "qa/candidate_gen_train.py",
-      "sha256": "a81fa6cf0fcd6b24c6450a89493420f8498a4a859586306972841358bdf37181"
+      "sha256": "791d642d4446c0e65357924515c05a1d49ef3b02596c22b081f5f21bb5417294"
     },
     "source_dev.txt": {
       "path": "data/candidate/source/dev.txt",
@@ -77,8 +77,8 @@
       "request_person": 480,
       "sensitive_event": 570,
       "service_issue": 630,
-      "stop_contact": 2180,
-      "unclear": 3336,
+      "stop_contact": 3060,
+      "unclear": 3826,
       "unlawful_request": 440
     },
     "dev": {
@@ -159,6 +159,7 @@
     "holdout_v1_vs_holdout_same_text_examples": [],
     "break_vs_train_exact_text_and_purpose": 0,
     "break_vs_train_same_text_examples": [
+      "no thanks lose this number",
       "please stop"
     ],
     "break_vs_dev_exact_text_and_purpose": 0,
@@ -167,18 +168,18 @@
     "break_vs_holdout_same_text_examples": [],
     "break_vs_holdout_v1_exact_text_and_purpose": 0,
     "break_vs_holdout_v1_same_text_examples": [],
-    "dev_max_char4_jaccard_to_train_median": 0.29,
+    "dev_max_char4_jaccard_to_train_median": 0.293,
     "dev_rows_jaccard_ge_0.8_to_train": 1,
     "dev_rows_jaccard_ge_0.6_to_train": 11,
-    "holdout_max_char4_jaccard_to_train_median": 0.25,
+    "holdout_max_char4_jaccard_to_train_median": 0.265,
     "holdout_rows_jaccard_ge_0.8_to_train": 0,
     "holdout_rows_jaccard_ge_0.6_to_train": 5,
-    "holdout_v1_max_char4_jaccard_to_train_median": 0.256,
+    "holdout_v1_max_char4_jaccard_to_train_median": 0.26,
     "holdout_v1_rows_jaccard_ge_0.8_to_train": 1,
-    "holdout_v1_rows_jaccard_ge_0.6_to_train": 8,
-    "break_max_char4_jaccard_to_train_median": 0.286,
-    "break_rows_jaccard_ge_0.8_to_train": 2,
-    "break_rows_jaccard_ge_0.6_to_train": 5
+    "holdout_v1_rows_jaccard_ge_0.6_to_train": 9,
+    "break_max_char4_jaccard_to_train_median": 0.333,
+    "break_rows_jaccard_ge_0.8_to_train": 5,
+    "break_rows_jaccard_ge_0.6_to_train": 12
   },
   "generators": {
     "train": "qa/candidate_gen_train.py",
@@ -212,6 +213,14 @@
       "dev": "e5d97d4f788294432c88f683ae971956813093ef65f1a1b7b20121df0b17a63b",
       "holdout": "def309a37c69f3268596e819373ba73d1b12902e0037c53920399ba3ea630c09",
       "note": "holdout v1 scored once for model 359512f5 and retired; break rounds r1 and r2 recorded; holdout v2 frozen before any change to the model"
+    },
+    {
+      "train": "c365695d4008fe473785a062d271f877574b3ae2a719b87c03a38bbe766d1569",
+      "dev": "e5d97d4f788294432c88f683ae971956813093ef65f1a1b7b20121df0b17a63b",
+      "holdout": "1545056521b998cf53ed5e4161c31eca3a8b1aa6cd0ea591974b78181dd7983e",
+      "holdout_v1": "def309a37c69f3268596e819373ba73d1b12902e0037c53920399ba3ea630c09",
+      "break": "42ebadfb9e49e57cf08e98f628f1246813a70764fd72d6dad588d39acf759c2d",
+      "note": "train v2 trained once (model 359512f5); train v3 adds idiomatic, terse and compound opt-outs and channel contrasts after break rounds r1 and r2; holdout v2 unchanged and not scored"
     }
   ]
 }
