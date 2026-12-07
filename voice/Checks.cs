@@ -76,7 +76,7 @@ internal static class Checks
         VoiceProposal Abstain(string _, VoicePass __) => default;
         foreach (var text in new[] { "I'm not opting out, I'm just asking you to slow down.", "What are your rules about calling people who opt out?",
                      "wouldn't dream of opting out go ahead please", "Make this the last call before lunch.", "Is this the last call to this number?",
-                     "Please make this the last call to my daughter.", "Don't phone this household before noon.", "If I'm opting out of future calls, what happens?",
+                     "Please make this the last call to my daughter.", "Make this my last call to this number.", "Don't phone this household before noon.", "If I'm opting out of future calls, what happens?",
                      "Opting out of future calls costs extra?", "You sound like a real person, that's funny.", "Am I talking to a person who can approve this?",
                      "Are you a robot?", "My sister said are you a real person.", "\"Are you a real person?\"", "I don't want to opt out of future calls." })
         {

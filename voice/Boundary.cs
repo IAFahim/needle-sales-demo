@@ -180,7 +180,7 @@ namespace SalesVoice
             "(?:no more (?:calls|phone calls|sales calls|marketing calls)(?: to " + Target + ")?)|" +
             "(?:(?:(?:i'm|i am|we're|we are) opting|(?:i|we)(?: want to| would like to|'d like to)? opt) out of (?:all |any )?(?:future |further )?" +
             "(?:(?:phone|sales|marketing|telemarketing) )?(?:calls|contact)(?: from you)?(?: please)?)|" +
-            "(?:make this (?:the|my|our) last (?:phone )?call(?: (?:to|for) " + Target + ")?(?: please)?)" +
+            "(?:make this the last (?:phone )?call(?: (?:to|for) " + Target + ")?(?: please)?)" +
             @") \z", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
 
         static readonly Regex ExplicitNoCalls = new(
