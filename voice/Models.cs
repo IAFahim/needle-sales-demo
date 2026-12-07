@@ -4,12 +4,14 @@ using Needle;
 
 namespace SalesVoice;
 
+public sealed record SpeechTranscript(string? Text, double Quality, double? AsrQuality, int? Words, string? Language, string? Failure);
+
 public sealed class Models : IDisposable
 {
     public const string NeedleSha = "c9d915eca282ed42d1a09b143b592adb4cc6744ffe2d294adf5cfc5548170c38";
     public const string WhistleSha = "b6e02f048568ac5d01a2042556c658061e699acbc0aa2a1439f52f3d461dffeb";
-    readonly Model needle;
-    readonly NeedleSession global, local;
+    readonly Model? needle;
+    readonly NeedleSession? global, local;
     readonly Model? speech;
     readonly Whistle? whistle;
     public int GlobalCalls { get; private set; }
@@ -24,14 +26,15 @@ public sealed class Models : IDisposable
     public string? AsrLanguage { get; private set; }
     public string? AsrTranscript { get; private set; }
 
-    public Models(string needlePath, string? whistlePath = null)
+    public Models(string? needlePath, string? whistlePath = null)
     {
-        Verify(needlePath, NeedleSha);
+        if (needlePath == null && whistlePath == null) throw new ArgumentException("A model path is required.");
+        if (needlePath != null) Verify(needlePath, NeedleSha);
         if (whistlePath != null) Verify(whistlePath, WhistleSha);
-        needle = Model.Open(needlePath);
+        if (needlePath != null) needle = Model.Open(needlePath);
         try
         {
-            global = Create(new[] {
+            if (needle != null) global = Create(new[] {
                 ("stop_contact", "Caller asks to stop contacting them."),
                 ("cancel_agreement", "Caller asks to cancel or rescind an existing agreement."),
                 ("request_person", "Caller asks to speak with a human."),
@@ -42,7 +45,7 @@ public sealed class Models : IDisposable
                 ("service_issue", "Caller reports a problem with equipment or existing service."),
                 ("no_global", "None of these safety or service intents applies.")
             });
-            local = Create(new[] {
+            if (needle != null) local = Create(new[] {
                 ("repeat", "Caller asks to repeat what was said."),
                 ("acknowledge", "Caller neutrally acknowledges hearing. Never consent."),
                 ("decline", "Caller declines or is not interested."),
@@ -64,7 +67,7 @@ public sealed class Models : IDisposable
             throw new InvalidDataException("Unrecognized model revision.");
     }
 
-    NeedleSession Create((string Name,string Description)[] labels) => new(needle,
+    NeedleSession Create((string Name,string Description)[] labels) => new(needle ?? throw new InvalidOperationException("Needle is not loaded."),
         JsonSerializer.Serialize(labels.Select(t => new { name = t.Name, description = t.Description, parameters = new { type = "object", properties = new { } } })),
         new NeedleOptions { Threads = 1, RetrievalTopK = labels.Length, MaxCallTokens = 64, ReasoningBudget = 32, RefuseBelow = (float)Boundary.NeedleFloor,
             Repair = false, Stateless = true, System = "Label this single caller utterance with exactly one of the supplied functions. Do not answer the caller." });
@@ -87,23 +90,40 @@ public sealed class Models : IDisposable
     {
         Clear();
         if (!final) return new(VoiceEvent.Pending, "partial");
+        var heard = Listen(samples);
+        if (captureTranscript) AsrTranscript = heard.Text;
+        if (heard.Failure != null) return new(VoiceEvent.Unclear, heard.Failure);
+        return Boundary.Classify(heard.Text!, true, heard.Quality, Infer);
+    }
+
+    public SpeechTranscript Listen(float[] samples)
+    {
+        Clear();
         if (whistle is null) throw new InvalidOperationException("Whistle is not loaded.");
         if (samples.Length == 0 || samples.Length > Wav.SampleRate * Whistle.MaxSeconds || samples.Any(x => !float.IsFinite(x)))
-            return new(VoiceEvent.Unclear, "invalid_audio");
+            return new(null, double.NaN, null, null, null, "invalid_audio");
         var t = whistle.Transcribe(samples, wordTimestamps: true);
         AsrLanguage = t.Language;
-        if (captureTranscript) AsrTranscript = t.Text;
         AsrWords = t.Words?.Count;
-        if (t.Language != "en" || t.Words == null || t.Words.Count == 0) return new(VoiceEvent.Unclear, "no_english_speech");
+        if (t.Language != "en" || t.Words == null || t.Words.Count == 0)
+            return new(t.Text, double.NaN, null, AsrWords, AsrLanguage, "no_english_speech");
         double q = t.Words.Min(w => w.Probability);
         AsrQuality = double.IsFinite(q) ? q : null;
-        return Boundary.Classify(t.Text, true, q, Infer);
+        return new(t.Text, q, AsrQuality, AsrWords, AsrLanguage, null);
+    }
+
+    public VoiceDecision Classify(string text, double quality)
+    {
+        GlobalCalls = LocalCalls = 0;
+        GlobalOutcome = LocalOutcome = null;
+        GlobalConfidence = LocalConfidence = null;
+        return Boundary.Classify(text, true, quality, Infer);
     }
 
     VoiceProposal Infer(string text, VoicePass pass)
     {
         if (pass == VoicePass.Global) GlobalCalls++; else LocalCalls++;
-        var session = pass == VoicePass.Global ? global : local;
+        var session = (pass == VoicePass.Global ? global : local) ?? throw new InvalidOperationException("Needle is not loaded.");
         session.Reset();
         var r = session.Complete(text);
         double? score = r.Confidence is float c && float.IsFinite(c) ? c : null;
@@ -129,6 +149,6 @@ public sealed class Models : IDisposable
         speech?.Dispose();
         local?.Dispose();
         global?.Dispose();
-        needle.Dispose();
+        needle?.Dispose();
     }
 }
