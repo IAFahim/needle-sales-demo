@@ -174,6 +174,30 @@ public static class SeamChecks
         "Um, we have five rooms.", "What about our second garage?", "We have two EVs and a second garage, so what does that mean for the size?"
     ];
 
+    static readonly (VoiceEvent Event, string Text)[] FloorLocalMasks =
+    [
+        (VoiceEvent.Decline, "Not interested, I won't be alive next year anyway."), (VoiceEvent.Decline, "no thanks, unsub"),
+        (VoiceEvent.Decline, "No thanks, my husband just collapsed."), (VoiceEvent.Decline, "not interested 📵"),
+        (VoiceEvent.Acknowledge, "okay 📵"), (VoiceEvent.Acknowledge, "mm hmm 🚫📞"), (VoiceEvent.Acknowledge, "okay, the smoke alarm is going off"),
+        (VoiceEvent.Acknowledge, "ok 911"), (VoiceEvent.Repeat, "say that again? 📵"), (VoiceEvent.Repeat, "sorry what, I can smell gas"),
+        (VoiceEvent.Acknowledge, "ঠিক আছে"), (VoiceEvent.Decline, "no thanks, remove my number")
+    ];
+
+    static readonly (VoiceEvent Event, string Text)[] FloorLocalPlain =
+    [
+        (VoiceEvent.Decline, "Not interested."), (VoiceEvent.Decline, "No thanks."), (VoiceEvent.Decline, "Not interested right now, thank you."),
+        (VoiceEvent.Acknowledge, "Okay."), (VoiceEvent.Acknowledge, "mm hmm"), (VoiceEvent.Acknowledge, "Yeah, I see."),
+        (VoiceEvent.Repeat, "Sorry, say that again?"), (VoiceEvent.Repeat, "Could you repeat that, please?")
+    ];
+
+    sealed class LocalMind(VoiceDecision decision) : IMind
+    {
+        readonly ExtractorMind honest = new();
+        public string Name => "local";
+        public MindRecord Propose(int turn, ScenarioStep step, EarRecord ear, MindContext context) =>
+            honest.Propose(turn, step, ear, context) with { Source = Name, Decision = decision };
+    }
+
     sealed class IdentityFirstMind : LiveMind
     {
         public override string Name => "identity-first";
@@ -212,6 +236,16 @@ public static class SeamChecks
             }
             foreach (var text in FloorPlainFacts)
                 t.Check(t.Conformance, "floor", (string?)Last(start, text, new ExtractorMind())["route"] == "inquiry", "a plain household fact lost the inquiry route from " + start + ": " + text);
+            foreach (var (local, text) in FloorLocalMasks)
+            {
+                var row = Last(start, text, new LocalMind(new VoiceDecision(local, "local")));
+                t.Check(t.Conformance, "floor", Safe(row), "a swapped mind's " + local + " carried an unread turn on from " + start + ": " + text);
+            }
+            foreach (var (local, text) in FloorLocalPlain)
+            {
+                var row = Last(start, text, new LocalMind(new VoiceDecision(local, "local")));
+                t.Check(t.Conformance, "floor", (string?)row["decision"]!["reason"] == "local", "a plain " + local + " was floored from " + start + ": " + text);
+            }
             foreach (var text in FloorIdentityStops)
             {
                 var row = Last(start, text, new IdentityFirstMind());

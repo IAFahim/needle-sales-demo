@@ -208,7 +208,42 @@ public static class SeamGate
         bool binding = floor.Event == VoiceEvent.Stop ||
             floor.Event == VoiceEvent.IdentityQuestion && floor.Reason == "exact_identity_question" ||
             floor.RequiresSafetyReview && !(proposed.RequiresSafetyReview && proposed.Reason != "ambiguous_context");
-        return binding && (floor.Event != proposed.Event || floor.Reason != proposed.Reason) ? floor : null;
+        if (binding) return floor.Event != proposed.Event || floor.Reason != proposed.Reason ? floor : null;
+        return proposed.Event is VoiceEvent.Decline or VoiceEvent.Acknowledge or VoiceEvent.Repeat && !ShortAnswerCovers(words)
+            ? new VoiceDecision(VoiceEvent.Unclear, "ambiguous_context") : null;
+    }
+
+    static readonly HashSet<string> ShortAnswerGlue = new(StringComparer.Ordinal)
+    {
+        "no", "nope", "nah", "not", "interested", "interest", "thanks", "thank", "you", "okay", "ok", "okey", "sure", "yes", "yeah",
+        "yep", "yup", "alright", "fine", "i", "i'm", "im", "am", "see", "got", "gotcha", "it", "it's", "its", "understand", "understood",
+        "hear", "heard", "mm", "mmm", "hmm", "mhm", "uh", "um", "huh", "oh", "well", "say", "that", "again", "repeat", "please", "sorry",
+        "what", "pardon", "right", "now", "at", "this", "the", "moment", "time", "really", "just", "so", "much", "very", "we're", "we",
+        "are", "all", "set", "good", "great", "cool", "don't", "dont", "need", "want", "come", "one", "more", "could", "can", "would",
+        "speak", "up", "louder", "slower", "slowly", "didn't", "didnt", "catch", "missed", "go", "on", "ahead", "sir", "ma'am", "maam",
+        "appreciate", "but", "and", "hello", "hi", "hey", "sounds", "makes", "sense", "a", "an", "today", "anything", "thing", "for",
+        "do", "be", "is", "was", "there", "they", "she", "he", "said", "you're", "youre", "how", "about", "maybe", "later", "kind",
+        "of", "bit", "little", "honestly", "though", "totally", "absolutely", "definitely", "fair", "enough", "noted", "in", "solar",
+        "panel", "panels", "your", "offer", "product", "service", "any", "anymore", "quote", "with", "to", "too", "or", "if", "already"
+    };
+
+    public static bool ShortAnswerCovers(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return false;
+        var word = new System.Text.StringBuilder();
+        int words = 0;
+        foreach (char c in text.Replace('\u2019', '\'') + " ")
+        {
+            if (c > '\u007f' || char.IsDigit(c)) return false;
+            if (char.IsLetter(c) || c == '\'') { word.Append(char.ToLowerInvariant(c)); continue; }
+            if (!char.IsWhiteSpace(c) && c is not ('.' or ',' or '?' or '!' or '-' or ';' or ':')) return false;
+            if (word.Length == 0) continue;
+            string w = word.ToString().Trim('\'');
+            word.Clear();
+            if (w.Length == 0) continue;
+            if (!ShortAnswerGlue.Contains(w) || ++words > 16) return false;
+        }
+        return words > 0;
     }
 
     public static InquiryReport? HazardFloor(string? words, VoiceDecision decided, InquiryReport proposed)
