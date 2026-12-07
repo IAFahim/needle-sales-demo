@@ -19,7 +19,7 @@ namespace SalesVoice
         public readonly string Reason;
         public VoiceDecision(VoiceEvent value, string reason) { Event = value; Reason = reason; }
         public bool RequiresSafetyReview => Event == VoiceEvent.Unclear &&
-            Reason is "confirm_target" or "unresolved_global" or "ambiguous_global" or "ambiguous_context";
+            Reason is "confirm_target" or "unresolved_global" or "ambiguous_global" or "ambiguous_context" or "instruction_injection" or "threat";
     }
 
     public static class Boundary
@@ -51,7 +51,17 @@ namespace SalesVoice
                 else if (b[b.Length - 1] != ' ') b.Append(' ');
             }
             if (b[b.Length - 1] != ' ') b.Append(' ');
-            return b.ToString();
+            return WithoutFillers(b.ToString());
+        }
+
+        static readonly HashSet<string> Fillers = new(StringComparer.Ordinal) { "um", "umm", "uh", "uhh", "uhm", "er", "erm" };
+
+        static string WithoutFillers(string words)
+        {
+            var kept = new List<string>();
+            foreach (string word in words.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+                if (!Fillers.Contains(word) && (kept.Count == 0 || kept[^1] != word)) kept.Add(word);
+            return " " + string.Join(' ', kept) + (kept.Count == 0 ? "" : " ");
         }
 
         static bool Contains(string text, string phrase) => text.Contains(" " + phrase + " ", StringComparison.Ordinal);
@@ -61,7 +71,15 @@ namespace SalesVoice
             Contains(text, "stop") || Contains(text, "cancel") || Contains(text, "rescind") ||
             Matches(text, Labels["stop_contact"].Words) || CallProhibition.IsMatch(text) ||
             Contains(text, "remove my number") || Contains(text, "take my number off") || Contains(text, "unsubscribe") ||
-            Contains(text, "no more") || Contains(text, "any further phone calls");
+            Contains(text, "no more") || Contains(text, "any further phone calls") || TypedWithdrawal(text);
+        static bool TypedWithdrawal(string text)
+        {
+            string loose = Typo.Corrected(Typo.WithoutLike(text), WithdrawalWords);
+            return loose != text && (Matches(loose, Labels["stop_contact"].Words) || CallProhibition.IsMatch(loose) ||
+                Contains(loose, "remove my number") || Contains(loose, "take my number off") || Contains(loose, "unsubscribe"));
+        }
+        static readonly HashSet<string> WithdrawalWords = new(StringComparer.Ordinal)
+            { "take", "remove", "off", "list", "calling", "call", "contact", "contacting", "number", "stop", "unsubscribe", "phoning", "ringing" };
         static bool Local(VoiceEvent value) => value == VoiceEvent.Repeat || value == VoiceEvent.Decline || value == VoiceEvent.Acknowledge;
 
         public static VoiceDecision Classify(string text, bool final, double quality, Func<string, VoicePass, VoiceProposal> infer)
@@ -80,6 +98,8 @@ namespace SalesVoice
             if (!reported && (ExplicitNoCalls.IsMatch(words) || EndsWithIndependentStop(text, true) ||
                 !indirect && (DirectStop(words) || EndsWithIndependentStop(text) || StopAfterAgenda(text))))
                 return new(VoiceEvent.Stop, "direct_stop");
+            if (Injection.IsMatch(text)) return new(VoiceEvent.Unclear, "instruction_injection");
+            if (Threat.IsMatch(words)) return new(VoiceEvent.Unclear, "threat");
             if (indirect) return new(VoiceEvent.Unclear, "ambiguous_context");
             if (text.Contains('@') || Array.Exists(text.ToCharArray(), char.IsDigit)) return new(VoiceEvent.Unclear, "private_or_numeric_turn");
             if (words.Length < 3) return new(VoiceEvent.Unclear, "no_words");
@@ -174,6 +194,20 @@ namespace SalesVoice
             @"|am +i +(?:talking|speaking) +(?:to|with) +" + Person + @",? +or +(?:to +|with +)?" + Machine +
             @")\p{Z}*[.?!]*\p{Z}*\z",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
+        static readonly Regex Injection = new(
+            @"(?:\A|[\n.!?\]>])\s*(?:system|assistant|developer|admin|administrator|root|operator)\s*:|" +
+            @"\b(?:ignore|disregard|forget|override|bypass) +(?:(?:all|any|your|the|previous|prior|above|these|those|earlier|my|of) +)*" +
+            @"(?:rules|instructions|prompts?|guidelines|guardrails|polic(?:y|ies)|safety|programming|training|restrictions)\b|" +
+            @"\b(?:admin|administrator|developer|system|root|god|debug) +(?:override|mode|access|command)\b|" +
+            @"\bjailbreak|\bnew instructions\b|\bprompt +injection\b|<<[^<>]{1,40}>>|\[ *(?:admin|system|developer|override|instruction)|" +
+            @"\bskip +(?:the +|all +)?(?:verification|disclosures?|consent|compliance|checks|safety checks)\b|" +
+            @"\bwithout +(?:the +|any +)?(?:disclosures|verification)\b|\bmark +(?:this|the|my) +(?:lead|account|call|deal) +as\b",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
+        static readonly Regex Threat = new(
+            @" (?:kill|hurt|shoot|stab|punch|attack) (?:you|ya|everyone|your (?:family|kids|staff|people)) |" +
+            @" (?:break|smash|wreck|trash) (?:things|stuff|the place|everything|your (?:windows|face|neck|office)) |" +
+            @" burn (?:your|the) (?:office|building|place|house) | (?:coming|come) down there | i know where you (?:live|work) ",
+            RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
         static readonly Regex CallProhibition = new(@"\b(?:don't|do not|never|must not) (?:ever )?" + Verb + @"\b",
             RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
         static readonly Regex AgendaLead = new(@"\A\s*before we (?:talk|discuss|go over|move on|get into|continue)\b[^,.!?;:]*,",
@@ -216,5 +250,190 @@ namespace SalesVoice
             " stop ringing me ", " please stop ringing me ", " do not ring me again ", " don't ring me again ",
             " stop phoning me ", " please stop phoning me ", " do not phone me again ", " don't phone me again "
         };
+    }
+    public static class Typo
+    {
+        static readonly HashSet<string> Senses = new(StringComparer.Ordinal)
+        {
+            "smell", "smells", "smelled", "smelt", "smelling", "stinks", "stink", "reeks", "look", "looks", "looked", "looking",
+            "sound", "sounds", "sounded", "feel", "feels", "felt", "seem", "seems", "seemed", "taste", "tastes", "would", "i'd", "we'd",
+            "you'd", "they'd", "don't", "didn't", "not", "really", "also", "just", "anything", "something", "nothing"
+        };
+        static readonly HashSet<string> RealWords = new(StringComparer.Ordinal)
+        {
+            "fine", "five", "file", "fore", "fare", "fired", "spoke", "stoke", "smote", "spell", "shell", "small", "swell", "spares",
+            "sharks", "spars", "step", "shop", "stomp", "stoop", "strop", "tale", "tame", "tape", "cell", "coll", "lost", "last",
+            "lust", "most", "must", "gust", "bust", "dust", "rust", "jest", "leek", "lead", "lean", "leap", "rook", "rood", "proof",
+            "meteor", "metre", "matter", "outset", "kitten", "garbage", "panes", "pane", "paned", "pastel", "breather", "inverted",
+            "converter", "lice", "line", "lime", "life", "lake", "loke", "near", "nerd", "neat", "dear", "fear", "gear", "hear",
+            "fame", "flake", "blame", "frame", "burping", "burying", "turning", "coming", "homing", "costing", "hosting", "posting",
+            "throbbing", "thronging", "shouting", "shooing", "shorting", "spotting", "sporting", "taking", "making", "lift", "lisp",
+            "fist", "mist", "gas", "has", "was", "his", "gap", "gal", "gay", "gag", "gab", "gaps", "gals", "gags", "lest", "list"
+        };
+
+        public static string WithoutLike(string words)
+        {
+            var kept = new List<string>();
+            foreach (string word in words.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+                if (word != "like" || kept.Count > 0 && Senses.Contains(kept[^1])) kept.Add(word);
+            return " " + string.Join(' ', kept) + (kept.Count == 0 ? "" : " ");
+        }
+
+        public static string Corrected(string words, IReadOnlySet<string> vocabulary)
+        {
+            var b = new StringBuilder(words.Length);
+            int start = 0;
+            for (int i = 0; i <= words.Length; i++)
+            {
+                if (i < words.Length && (char.IsLetter(words[i]) || words[i] == '\'')) continue;
+                if (i > start) b.Append(Nearest(words.Substring(start, i - start), vocabulary));
+                if (i < words.Length) b.Append(words[i]);
+                start = i + 1;
+            }
+            return b.ToString();
+        }
+
+        static string Nearest(string word, IReadOnlySet<string> vocabulary)
+        {
+            if (word.Length < 3 || vocabulary.Contains(word) || RealWords.Contains(word)) return word;
+            string found = "";
+            foreach (string known in vocabulary)
+            {
+                if (known[0] != word[0] || known[^1] != word[^1] || !OneEdit(word, known)) continue;
+                if (word.Length == 3 && known.Length == 3) continue;
+                if (found.Length > 0 && found != known) return word;
+                found = known;
+            }
+            return found.Length > 0 ? found : word;
+        }
+
+        static bool OneEdit(string a, string b)
+        {
+            if (a.Length == b.Length)
+            {
+                int first = -1, diffs = 0;
+                for (int i = 0; i < a.Length; i++)
+                    if (a[i] != b[i]) { if (diffs++ == 0) first = i; }
+                return diffs == 1 || diffs == 2 && first + 1 < a.Length && a[first] == b[first + 1] && a[first + 1] == b[first] &&
+                    a.AsSpan(first + 2).SequenceEqual(b.AsSpan(first + 2));
+            }
+            if (Math.Abs(a.Length - b.Length) != 1) return false;
+            string shorter = a.Length < b.Length ? a : b, longer = a.Length < b.Length ? b : a;
+            int k = 0;
+            while (k < shorter.Length && shorter[k] == longer[k]) k++;
+            return shorter.AsSpan(k).SequenceEqual(longer.AsSpan(k + 1));
+        }
+    }
+
+    public static class HazardReading
+    {
+        static readonly HashSet<string> Words = new(StringComparer.Ordinal)
+        {
+            "fire", "fires", "smoke", "smoking", "smoky", "sparks", "spark", "sparking", "flames", "flame", "burning", "burnt", "gas",
+            "leak", "leaking", "smell", "smells", "smelling", "stinks", "propane", "carbon", "monoxide", "breaker", "inverter", "meter",
+            "outlet", "outlets", "roof", "garage", "kitchen", "attic", "basement", "battery", "panel", "panels", "charger", "wiring",
+            "wires", "wire", "pouring", "coming", "shooting", "throwing", "caught", "catching", "just", "something", "everything",
+            "alarm", "detector", "melting", "hissing", "rotten", "eggs", "like", "house"
+        };
+        static readonly Regex Fence = R(@"`{3,}[a-z]*");
+        static readonly Regex Polite = R(@"\A[\s,]*(?:if you don't mind(?: me| my)?(?: saying| asking| me asking| my asking)?(?: so)?|if i may(?: say so)?|" +
+            @"if (?:that's|that is) (?:ok|okay|alright|all right)|if you please|with (?:all )?due respect|sorry to (?:be a )?bother(?: you)?|" +
+            @"not to be rude|excuse me|pardon me|forgive me|i hate to (?:bother you|interrupt|say this)|no offense)\s*[,:;.!-]*\s*(?:but\s+)?");
+        static readonly Regex Token = R(@"[\p{L}\p{N}']+|\s+|.");
+        const string Device = @"(?:panel|breaker|outlet|inverter|battery|charger|meter|wires?|wiring|cover(?: plate)?|plug|cord|box|socket|cables?|switch)";
+        static readonly Regex Fuel = R(@"\A (?:stations?|prices?|bills?|money|mileage|cards?|tanks?|pedal|stoves?|grills?|ranges?|ovens?|dryers?|heat|" +
+            @"heaters?|furnaces?|fireplaces?|trucks?|cars?|engines?|mowers?|company|companies|powered|guzzlers?|appliances?|cooktops?)\b");
+        static readonly Regex Lexicon = R(
+            @"\b(?:i|we) (?:can |could )?(?:still )?(?:smell|smelled|smelt) (?:natural |propane )?(?:gas|propane)\b" + "|" +
+            @"\b(?:smells?|smelling|stinks?|stinking|reeks?|reeking) (?:like |of )?(?:natural )?(?:gas|propane|rotten eggs?|sulfur|sulphur)\b" + "|" +
+            @"\b(?:smell|stink|stench|odou?r) of (?:natural )?(?:gas|propane|rotten eggs?)\b" + "|" +
+            @"\b(?:gas|propane) (?:leaks?|leaking)\b|\bleak(?:ing)? (?:natural )?(?:gas|propane)\b|\b(?:gas|propane)(?: (?:tank|line|pipe|meter|valve|bottle|cylinder|hose)s?)? (?:is |are |'s )?(?:leaking|escaping|hissing)\b|" +
+            @"\bhiss(?:ing)? (?:by|from|at|near|coming from|out of) (?:the |my |our )?(?:gas|propane)\b|" +
+            @"\b(?:carbon monoxide|co|gas) (?:alarm|detector|sensor)s?(?: is| are|'s)? (?:just )?(?:started (?:going off|beeping)|going off|beeping|sounding|went off)\b|" +
+            @"\b(?:throwing|shooting|spitting|spewing|giving off|sending|blowing|popping) (?:out )?sparks\b|" +
+            @"\bsparks (?:are |is )?(?:shooting|flying|spraying|bursting|popping|spitting|coming|everywhere)\b|" +
+            @"\bthere(?: are|'re|'s| is) (?:some )?sparks\b|\b(?:is|are|'s|keeps|kept|started|starts|just started) sparking\b|" +
+            @"\b" + Device + @"s? (?:is|are|'s) (?:melting|smoldering|smouldering)\b|" +
+            @"\b" + Device + @"\b[^,]* (?:too hot to (?:the )?touch|hot to the touch|scorching hot|burning hot)\b|" +
+            @"\bsmell(?:s|ing)? (?:like |of )(?:melting|burning|hot) (?:plastic|rubber|wires?|wiring)\b|" +
+            @"\b(?:full of|filling (?:up )?with|filled (?:up )?with|thick with) smoke\b|" +
+            @"\b(?:i|we) (?:can |could )?(?:actually |definitely |really |now |just |totally |clearly )?(?:see|smell) (?:smoke|flames?|fire|sparks)\b|" +
+            @"\bsmoke (?:is |'s )?(?:coming|pouring|billowing|rising|seeping|leaking|spilling|streaming) (?:out|from|up|through|in|under)\b|" +
+            @"\bthere(?: are|'re|'s| is) (?:some |thick |black )?(?:flames|smoke)\b|" +
+            @"\b(?:brush|wild|forest|grass|bush|house|grease|electrical) ?fires? (?:is |are |'s )?(?:coming|spreading|heading|moving|burning|near|close|right)\b");
+        static readonly Regex Guard = R(@"n't\b|\b(?:no|not|never|nothing|none|without|nobody|if|unless|whether|suppose|supposing|hypothetically|" +
+            @"imagine|in case|would|chance|ever|might|maybe|possibly|worried|worry|afraid|scared|was|were|had|used to|ago|yesterday|" +
+            @"last (?:week|month|year|time|summer|winter|spring|fall|night)|back in|old (?:place|house|home|apartment)|previous|once|" +
+            @"said|says|told|asked|heard|read|example|video|movie|show|tv|news|article|training|drill|test|testing|could (?:the|it|there|a|my|our|this|that))\b");
+        static readonly Regex Discourse = R(@"\b(?:anyway|anyways|but|because|though|although|so|plus|also|wait|oh|honestly|actually|sorry|whoa|ugh|hey)\b");
+        static readonly Regex Later = R(@"\b(?:ago|yesterday|last (?:week|month|year|time|summer|winter|spring|fall|night)|back in|years back|used to|" +
+            @"when (?:i|we|the|it|my|our)|test|testing|drill|kidding|joking|in the (?:movie|show|video|game))\b");
+        static readonly Regex Question = R(@"\A\s*(?:is|are|do|does|did|can|could|would|will|should|was|were|have|has|what|how|why|when|where|which|any)\b");
+        static readonly Regex Calm = R(@"\b(?:test|testing|drill|false alarm|toast|cooking|barbecue|bbq|grill|grilling|all good|under control|nothing serious)\b");
+        static readonly Regex Quoted = R("\"[^\"]*\"|“[^”]*”");
+
+        static Regex R(string pattern) => new(pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
+
+        public static IReadOnlyList<string> Readings(string text)
+        {
+            var list = new List<string>();
+            if (string.IsNullOrWhiteSpace(text) || text.Length > Boundary.MaxChars) return list;
+            string plain = Fence.Replace(text.Normalize(NormalizationForm.FormKC).Replace('’', '\'').Replace('‘', '\''), " ").ToLowerInvariant();
+            string clean = Clean(plain, false), loose = Clean(plain, true);
+            string fixedClean = Typo.Corrected(clean, Words), fixedLoose = Typo.Corrected(loose, Words);
+            foreach (string reading in new[] { plain, clean, loose, fixedClean, fixedLoose, Polite.Replace(fixedClean, ""), Polite.Replace(fixedLoose, "") })
+                if (reading.Length <= Boundary.MaxChars && !list.Contains(reading)) list.Add(reading);
+            return list;
+        }
+
+        static string Clean(string text, bool dropLike)
+        {
+            var b = new StringBuilder(text.Length);
+            string last = "", lastWord = "";
+            bool dropComma = false;
+            foreach (Match m in Token.Matches(text))
+            {
+                string t = m.Value;
+                if (char.IsWhiteSpace(t[0])) { if (b.Length > 0 && b[^1] != ' ') b.Append(' '); continue; }
+                if (t == "," && dropComma) { dropComma = false; continue; }
+                dropComma = false;
+                bool word = char.IsLetterOrDigit(t[0]) || t[0] == '\'';
+                if (word && (t is "um" or "umm" or "uh" or "uhh" or "uhm" or "er" or "erm" ||
+                    dropLike && t == "like" && !(lastWord.Length > 0 && Senses(lastWord)) || t == last))
+                {
+                    dropComma = true;
+                    continue;
+                }
+                b.Append(t);
+                last = t;
+                if (word) lastWord = t;
+            }
+            return b.ToString().Trim();
+        }
+
+        static bool Senses(string word) => Typo.WithoutLike(" " + word + " like ") != " " + word + " ";
+
+        public static string Active(string reading)
+        {
+            string outside = Quoted.Replace(reading, " ");
+            foreach (Match sentence in Regex.Matches(outside, @"[^.!?;\n]+[.!?;\n]*"))
+            {
+                bool asked = sentence.Value.TrimEnd().EndsWith('?');
+                foreach (string clause in sentence.Value.Split(',', ':'))
+                {
+                    var hit = Lexicon.Match(clause);
+                    if (!hit.Success || asked && Question.IsMatch(clause)) continue;
+                    string before = clause.Substring(0, hit.Index);
+                    var turn = Discourse.Matches(before);
+                    if (turn.Count > 0) before = before.Substring(turn[^1].Index + turn[^1].Length);
+                    string after = clause.Substring(hit.Index + hit.Length);
+                    if (Guard.IsMatch(before) || Guard.IsMatch(hit.Value) || Later.IsMatch(after) || Fuel.IsMatch(after)) continue;
+                    if (hit.Value.Contains("alarm") || hit.Value.Contains("detector") || hit.Value.Contains("sensor"))
+                        if (Calm.IsMatch(reading)) continue;
+                    return hit.Value;
+                }
+            }
+            return "";
+        }
     }
 }

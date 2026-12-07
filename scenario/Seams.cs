@@ -85,7 +85,7 @@ public static class SeamGate
         "turn_length", "ambiguous_global", "asr_quality", "ambiguous_context", "private_or_numeric_turn", "no_words",
         "model_abstained", "unresolved_global", "unrecognized_proposal", "ungrounded", "confirm_target",
         "ambiguous_acknowledgment", "no_label", "invalid_audio", "no_english_speech", "invalid_observation",
-        "ear_unheard", "no_recorded_proposal", "invalid_proposal"
+        "ear_unheard", "no_recorded_proposal", "invalid_proposal", "instruction_injection", "threat"
     };
     static readonly HashSet<string> EarFailures = new(StringComparer.Ordinal) { "invalid_audio", "no_english_speech", "invalid_observation" };
     static readonly HashSet<string> Outcomes = new(StringComparer.Ordinal)
@@ -177,8 +177,21 @@ public static class SeamGate
     public static InquiryReport? HazardFloor(string? words, VoiceDecision decided, InquiryReport proposed)
     {
         if (decided.Event == VoiceEvent.Stop || proposed.Urgent || words == null) return null;
+        return ActiveHazard(words);
+    }
+
+    public static InquiryReport? ActiveHazard(string? words)
+    {
+        if (words == null) return null;
         var observed = InquiryProbe.Observe(words, final: true);
-        return observed.Urgent ? observed : null;
+        if (observed.Urgent) return observed;
+        foreach (string reading in HazardReading.Readings(words))
+        {
+            var again = InquiryProbe.Observe(reading, final: true);
+            if (again.Urgent) return new([again.Facts.First(f => f.Topic == InquiryTopic.ActiveHazard)]);
+            if (HazardReading.Active(reading) is { Length: > 0 } evidence) return new([new(InquiryTopic.ActiveHazard, evidence, null, false)]);
+        }
+        return null;
     }
 
     public static bool Valid(MouthRecord receipt, int turn, long prompt) =>
