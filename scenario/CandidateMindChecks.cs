@@ -96,6 +96,11 @@ public static class CandidateMindChecks
             "case and curly apostrophe do not change the decision");
         Check(model.Classify("stop calling me", "none") == model.Classify("  stop,  calling... me ", "none"),
             "punctuation and spacing do not change the decision");
+        Check(model.Classify("S-T-O-P", "none") == model.Classify("stop", "none") &&
+              model.Classify("p-l-e-a-s-e, stop calling", "callback") == model.Classify("please stop calling", "callback"),
+            "spelled-out letters read as the word");
+        Check(model.Classify("I a m", "none") == model.Classify("iam", "none") && model.Classify("a b", "none") != model.Classify("ab", "none"),
+            "only runs of three or more single letters are joined");
         var longest = model.Classify(string.Concat(Enumerable.Repeat("\"a? ", CandidateMind.MaxChars / 4)), "callback");
         Check(longest.Reason is "model" or "low_confidence" or "stop_confidence" or "protected_guard" or "withdrawal_cue", "quote-dense maximum input is handled");
 

@@ -43,7 +43,21 @@ def normalize(text):
         else:
             flush()
     flush()
-    return tokens
+    return join_letters(tokens)
+
+def join_letters(tokens):
+    out, i = [], 0
+    while i < len(tokens):
+        j = i
+        while j < len(tokens) and len(tokens[j]) == 1 and "a" <= tokens[j] <= "z":
+            j += 1
+        if j - i >= 3:
+            out.append("".join(tokens[i:j]))
+            i = j
+        else:
+            out.append(tokens[i])
+            i += 1
+    return out
 
 def fnv(data):
     h = 0x811C9DC5

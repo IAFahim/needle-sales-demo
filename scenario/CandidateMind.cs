@@ -210,7 +210,37 @@ public sealed class CandidateMind
             }
         }
         Close(line, ref at, ref current, starts, lengths, ref tokens);
-        return at;
+        return JoinLetters(line, starts, lengths, ref tokens);
+    }
+
+    static bool Letter(ReadOnlySpan<char> line, ReadOnlySpan<int> starts, ReadOnlySpan<int> lengths, int index) =>
+        lengths[index] == 1 && line[starts[index]] is >= 'a' and <= 'z';
+
+    static int JoinLetters(Span<char> line, Span<int> starts, Span<int> lengths, ref int tokens)
+    {
+        int write = 1, kept = 0, i = 0;
+        while (i < tokens)
+        {
+            int j = i;
+            while (j < tokens && Letter(line, starts, lengths, j)) ++j;
+            int start = write;
+            if (j - i >= 3)
+            {
+                for (int k = i; k < j; ++k) line[write++] = line[starts[k]];
+                i = j;
+            }
+            else
+            {
+                int from = starts[i], length = lengths[i];
+                for (int k = 0; k < length; ++k) line[write++] = line[from + k];
+                ++i;
+            }
+            starts[kept] = start;
+            lengths[kept++] = write - start;
+            line[write++] = ' ';
+        }
+        tokens = kept;
+        return write;
     }
 
     static void Close(Span<char> line, ref int at, ref int current, Span<int> starts, Span<int> lengths, ref int tokens)
