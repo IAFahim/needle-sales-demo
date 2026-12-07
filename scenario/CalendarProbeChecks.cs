@@ -15,6 +15,9 @@ public static class CalendarProbeChecks
         Check(CalendarProbe.ObserveTime("At 3 PM.") == new TimeOnly(15, 0), "explicit 12-hour time");
         Check(CalendarProbe.ObserveTime("15:30") == new TimeOnly(15, 30), "explicit 24-hour time");
         Check(CalendarProbe.ObserveTime("at 3:05 pm") == new TimeOnly(15, 5), "explicit minute");
+        Check(CalendarProbe.ObserveTime("15:00:30") == new TimeOnly(15, 0, 30), "explicit 24-hour second");
+        Check(CalendarProbe.ObserveTime("At 3:00:30 p.m.") == new TimeOnly(15, 0, 30), "explicit 12-hour second");
+        Check(CalendarProbe.ObserveTime("15:00:60") is null, "invalid second");
         Check(CalendarProbe.ObserveTime("3") is null && CalendarProbe.ObserveTime("maybe at 3 PM") is null &&
             CalendarProbe.ObserveTime("do not call me at 3 PM") is null, "no guessed/negated time");
 

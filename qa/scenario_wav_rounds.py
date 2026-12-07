@@ -247,8 +247,12 @@ def main():
     folder = args.folder.resolve()
     rows = json.loads((folder / 'manifest.json').read_text())
     if args.action == 'dialogs':
+        if not any(r['suite'] == 'A' for r in rows):
+            cli.error('no WAV dialog cases match the manifest')
         return run_dialogs(args,folder,rows)
     rows = [r for r in rows if r['suite'] in args.suites]
+    if not rows:
+        cli.error('no WAV cases match the selected suites')
     grouping, errors, exact = defaultdict(Counter), Counter(), Counter()
     args.output.mkdir(parents=True, exist_ok=True)
     with (args.output / 'observations.jsonl').open('w') as f, ThreadPoolExecutor(args.jobs) as workers:

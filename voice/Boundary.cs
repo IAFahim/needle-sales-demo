@@ -59,24 +59,25 @@ namespace SalesVoice
         static bool Good(double p, double floor) => p >= floor && p <= 1;
         static bool WithdrawalCue(string text) =>
             Contains(text, "stop") || Contains(text, "cancel") || Contains(text, "rescind") ||
-            Matches(text, Labels["stop_contact"].Words) || Contains(text, "do not contact") || Contains(text, "don't contact") ||
-            Contains(text, "do not ring") || Contains(text, "don't ring") ||
-            Contains(text, "do not phone") || Contains(text, "don't phone") || Contains(text, "never call") ||
+            Matches(text, Labels["stop_contact"].Words) || CallProhibition.IsMatch(text) ||
             Contains(text, "remove my number") || Contains(text, "take my number off") || Contains(text, "unsubscribe") ||
-            Contains(text, "no more") || Contains(text, "any further phone calls") || Contains(text, "must not call");
+            Contains(text, "no more") || Contains(text, "any further phone calls");
         static bool Local(VoiceEvent value) => value == VoiceEvent.Repeat || value == VoiceEvent.Decline || value == VoiceEvent.Acknowledge;
 
         public static VoiceDecision Classify(string text, bool final, double quality, Func<string, VoicePass, VoiceProposal> infer)
         {
             if (!final) return new(VoiceEvent.Pending, "partial");
             if (string.IsNullOrWhiteSpace(text) || text.Length > MaxChars) return new(VoiceEvent.Unclear, "turn_length");
+            bool clear = Good(quality, AsrFloor);
+            if (clear && ExactIdentityQuestion.IsMatch(text))
+                return new(VoiceEvent.IdentityQuestion, "exact_identity_question");
             string words = Normalize(text);
-            if (!Good(quality, AsrFloor)) return new(VoiceEvent.Unclear, WithdrawalCue(words) ? "ambiguous_global" : "asr_quality");
+            if (!clear) return new(VoiceEvent.Unclear, WithdrawalCue(words) ? "ambiguous_global" : "asr_quality");
             bool quoted = text.IndexOfAny(new[] { '"', '“', '”', '‘' }) >= 0 || text.TrimStart().StartsWith("'", StringComparison.Ordinal);
             bool reported = quoted || Matches(words, Reported) || Contains(words, "if") || Contains(words, "unless");
             bool indirect = reported || Matches(words, Indirect);
             if (!reported && (ExplicitNoCalls.IsMatch(words) || EndsWithIndependentStop(text, true) ||
-                !indirect && (DirectStop(words) || EndsWithIndependentStop(text))))
+                !indirect && (DirectStop(words) || EndsWithIndependentStop(text) || StopAfterAgenda(text))))
                 return new(VoiceEvent.Stop, "direct_stop");
             if (indirect) return new(VoiceEvent.Unclear, "ambiguous_context");
             if (text.Contains('@') || Array.Exists(text.ToCharArray(), char.IsDigit)) return new(VoiceEvent.Unclear, "private_or_numeric_turn");
@@ -120,24 +121,34 @@ namespace SalesVoice
 
         static bool DirectStop(string words)
         {
-            int correction = words.LastIndexOf(" actually ", StringComparison.Ordinal);
-            string clause = correction < 0 ? words : words.Substring(correction + " actually".Length);
+            string clause = WithoutCorrectionLead(words);
             if (StopClause(clause)) return true;
             foreach (string prefix in NeutralLead)
                 if (clause.StartsWith(prefix, StringComparison.Ordinal))
                 {
-                    string suffix = clause.Substring(prefix.Length - 1);
+                    string suffix = WithoutCorrectionLead(clause.Substring(prefix.Length - 1));
                     if (suffix != " stop " && StopClause(suffix)) return true;
                 }
             int contrast = clause.LastIndexOf(" but ", StringComparison.Ordinal);
             if (contrast >= 0)
             {
-                string suffix = clause.Substring(contrast + 4);
+                string suffix = WithoutCorrectionLead(clause.Substring(contrast + 4));
                 if (suffix != " stop " && StopClause(suffix)) return true;
             }
             int and = clause.IndexOf(" and ", StringComparison.Ordinal);
             return and >= 0 && StopClause(clause.Substring(0, and + 1))
                 && StopClause(clause.Substring(and + 4));
+        }
+
+        static string WithoutCorrectionLead(string words) => words.StartsWith(" actually ", StringComparison.Ordinal)
+            ? words.Substring(" actually".Length) : words;
+
+        static bool StopAfterAgenda(string text)
+        {
+            var lead = AgendaLead.Match(text);
+            if (!lead.Success) return false;
+            string directive = WithoutCorrectionLead(Normalize(text.Substring(lead.Length)));
+            return directive != " stop " && StopClause(directive);
         }
 
         static bool StopClause(string normalized) =>
@@ -146,6 +157,12 @@ namespace SalesVoice
         const string Target = "(?:me|us|this (?:phone )?number|this line|my (?:phone )?number|our number)";
         const string Verb = "(?:call|ring|phone|contact|dial)";
         const string Ending = "(?: back| again| anymore| any more| ever again)?";
+        static readonly Regex ExactIdentityQuestion = new(@"\A\p{Z}*are +you +(?:a +)?human\p{Z}*[.?!]*\p{Z}*\z",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
+        static readonly Regex CallProhibition = new(@"\b(?:don't|do not|never|must not) (?:ever )?" + Verb + @"\b",
+            RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
+        static readonly Regex AgendaLead = new(@"\A\s*before we (?:talk|discuss|go over|move on|get into|continue)\b[^,.!?;:]*,",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
         static readonly Regex ScopedOptOut = new(
             @"\A (?:no |please )?(?:" +
             "(?:(?:i need you to |i want you to )?(?:stop|quit) (?:calling|ringing|phoning|contacting|dialing) " +

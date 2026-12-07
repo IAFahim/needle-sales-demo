@@ -263,9 +263,68 @@ def model_checks(g):
         for text in ["Don't cancel my appointment.", "Please do not cancel my existing appointment.", "I'm not asking you to cancel my appointment."]:
             r = g.run(case(utterance(text), start="Identity"), models=True)
             require(r["trace"][0]["decision"]["event"] != "Cancel" and r["outcome"].get("path") != "Cancelled", "negated cancellation marked cancelled")
+
+    def stale_opt_out():
+        turn = utterance("Before we talk price, please never ring me again", questionId="old", planRevision="r0")
+        run = g.run(case(turn, event("PlaybackDone", token=1), event("HangUp"), start="Disclosures"), models=True)
+        first, playback, ended = run["trace"]
+        require(first["before"]["playbackToken"] == 1 and first["decision"]["event"] == "Stop", "stale receipt masked opt-out during playback")
+        require(first["after"]["playbackToken"] == 0 and playback["after"]["segmentIndex"] == first["before"]["segmentIndex"],
+                "the disclosure advanced after opt-out")
+        require(all(row["after"]["stopRequested"] and not row["after"]["callBack"] for row in (first, playback, ended)),
+                "later transport released opt-out")
+
+    def denied_opt_out():
+        turn = utterance("I didn’t say you should actually stop calling me")
+        run = g.run(case(turn, event("FixtureDirectYes"), start="Decision"), models=True)
+        require(run["trace"][0]["decision"]["event"] == "Unclear" and not run["outcome"]["stopRequested"],
+                "a denial of an earlier instruction was treated as a new opt-out")
+        require(run["outcome"]["reviewHold"] and not run["outcome"]["callBack"] and run["outcome"].get("path") != "SimulatedRequest",
+                "an unresolved denial allowed callback or progression")
+
+    def late_unclear():
+        silence = [event("SilenceTick")] * 3
+        for steps in (silence + [event("HangUp"), utterance("Maybe 42.")],
+                      silence + [utterance("Maybe 42.", questionId="old", planRevision="r0"), event("HangUp")]):
+            run = g.run(case(*steps), models=True)
+            row = next(row for row in run["trace"] if row["type"] == "text")
+            require(row["before"]["callBack"] and row["decision"]["reason"] == "private_or_numeric_turn", "missing late callback fixture")
+            require(row["after"]["reviewHold"] and not row["after"]["callBack"] and not row["after"]["stopRequested"] and
+                    not run["outcome"]["callBack"], "a late unresolved turn left callback enabled")
+
+    def identity_live_states():
+        answer = "No, I'm an automated assistant, not a human."
+        starts = ("Closing", "Pickup", "Disclosures", "ConsentBoundary", "Identity", "Qualification", "Suitability",
+                  "Quote", "ReadBack", "Decision", "SimulatedRequest", "HumanReview")
+        for start in starts:
+            steps = [utterance("Are you human?")]
+            if start == "Closing":
+                steps.append(event("CallEnded"))
+            row = g.run(case(*steps, start=start), models=True)["trace"][0]
+            require(row["route"] == "identity" and row["reply"] == answer and
+                    row["after"] == {**row["before"], "lastReply": answer}, f"fixed disclosure missing or changed call state at {start}")
+            require(row["inference"]["globalCalls"] == row["inference"]["localCalls"] == 0, "identity disclosure depended on inference")
+
+    def active_smoke():
+        for scope in ({}, {"questionId": "old", "planRevision": "r0"}):
+            turn = utterance("There is smoke in my garage, when can someone come?", **scope)
+            run = g.run(case(turn, event("FixtureDirectYes"), start="Decision"), models=True)
+            row = run["trace"][0]
+            require(row["route"] == "urgent_inquiry" and row["inquiry"]["urgent"] and row["after"]["reviewHold"] and
+                    row["after"]["path"] == "HumanReview", "an active smoke report remained in sales")
+            require(run["outcome"]["path"] == "HumanReview" and not run["outcome"]["callBack"], "trusted assent revived sales after active hazard")
+
+    def historical_count():
+        run = g.run(case(utterance("My two EVs were both sold last year"), start="Decision"), models=True)
+        facts = run["trace"][0]["inquiry"]["facts"]
+        require(facts == [{"topic": "ElectricVehicles", "conflicting": False}], "former ownership became a current count")
+
     g.check("pinned-text", "negated-cancellation", negated_cancel)
     g.check("pinned-text", "identity-options-correction-cleared-by-optout", identity_dates)
     g.check("pinned-text", "date-context-boundaries", date_boundary)
+    for name, test in [("stale-opt-out", stale_opt_out), ("denied-opt-out", denied_opt_out), ("late-unclear", late_unclear),
+                       ("identity-live-states", identity_live_states), ("active-smoke", active_smoke), ("historical-count", historical_count)]:
+        g.check("pinned-text", name, test)
     g.check("rejection", "missing-needle", lambda: g.run(case(utterance("yes")), rc=2))
     g.check("rejection", "missing-models-wav", lambda: g.run(case({"type":"wav","path":"x.wav"}), rc=2))
     def audio():

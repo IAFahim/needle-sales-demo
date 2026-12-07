@@ -65,6 +65,13 @@ namespace Machines
 
         public void Hear(VoiceEvent signal) => Hear(signal, false);
 
+        internal void ReviewUrgentInquiry()
+        {
+            if (StopRequested) return;
+            ReviewHold = true;
+            if (flow.Stage != CallStage.Ended) End(VoiceDisposition.ManualReview, OfflineSalesPath.Signal.Human);
+        }
+
         void Hear(VoiceEvent signal, bool requiresSafetyReview)
         {
             if (signal == VoiceEvent.Unclear && !StopRequested) ReviewHold = true;

@@ -14,6 +14,8 @@ public static class InquiryProbeChecks
             "I smell smoke.", "I see flames at the battery.", "Our panels are burning.",
             "The smoke alarm is going off.", "Could you tell me about solar? My battery is smoking.",
             "I have two EVs. The house is on fire.", "The charger is smoking.",
+            "There is smoke in my garage, when can someone come?", "I see smoke and when can someone come?",
+            "There is smoke in my garage when can someone come?",
             "That says \"smoke here.\" I see smoke now.",
             "He said ‘there was smoke.’ My garage is on fire now."
         })
@@ -32,6 +34,9 @@ public static class InquiryProbeChecks
             "I see smoke in the video.", "I see smoke on the screen.", "I don't smell smoke.",
             "There is no smoke in the garage.", "My garage is not on fire.",
             "She said there is smoke in the garage.", "Example: my house is on fire.",
+            "When there is smoke in my garage, when should I call?",
+            "I see smoke in the video, when can someone come?",
+            "There is smoke when I run the test, when can someone review it?",
             "\"There is smoke in the garage.\"", "‘My garage is on fire.’",
             "What are the fire safety requirements for my solar panels?"
         })
@@ -92,6 +97,10 @@ public static class InquiryProbeChecks
             ("I have two EV chargers", InquiryTopic.ElectricVehicles, null),
             ("I have three EVs on order", InquiryTopic.ElectricVehicles, null),
             ("I have two EVs but not anymore", InquiryTopic.ElectricVehicles, null),
+            ("My two EVs were both sold last year", InquiryTopic.ElectricVehicles, null),
+            ("I sold my two EVs last year", InquiryTopic.ElectricVehicles, null),
+            ("My two EVs have both been traded in", InquiryTopic.ElectricVehicles, null),
+            ("My two EVs were both serviced last year", InquiryTopic.ElectricVehicles, 2),
             ("we have 2.5 EVs", InquiryTopic.ElectricVehicles, null),
             ("we have -2 EVs", InquiryTopic.ElectricVehicles, null),
             ("we have two EVs; we own two EVs", InquiryTopic.ElectricVehicles, 2),

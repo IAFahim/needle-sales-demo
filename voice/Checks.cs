@@ -28,6 +28,14 @@ internal static class Checks
         Eq(VoiceEvent.Unclear, Boundary.Classify("I don't want a human", true, 1, Fail));
         Eq(VoiceEvent.Unclear, Boundary.Classify("If I say stop calling me", true, 1, Fail));
         Eq(VoiceEvent.Stop, Boundary.Classify("Wait. Actually stop calling me.", true, 1, Fail));
+        Eq(VoiceEvent.Stop, Boundary.Classify("Before we talk price, please never ring me again.", true, 1, Fail));
+        Eq(VoiceEvent.Stop, Boundary.Classify("Before we discuss the quote, actually please stop contacting me.", true, 1, Fail));
+        Eq(VoiceEvent.Unclear, Boundary.Classify("I didn’t say you should actually stop calling me", true, 1, (_,_) => new("stop_contact", 1)));
+        Eq(VoiceEvent.Unclear, Boundary.Classify("You should not actually stop calling me", true, 1, (_,_) => new("stop_contact", 1)));
+        Eq(VoiceEvent.Unclear, Boundary.Classify("Before we talk price, please never ring my daughter again.", true, 1, (_,_) => new("stop_contact", 1)));
+        Eq(VoiceEvent.IdentityQuestion, Boundary.Classify(" Are you human? ", true, 1, Fail));
+        Eq(VoiceEvent.Unclear, Boundary.Classify("“Are you human?”", true, 1, Fail));
+        Eq(VoiceEvent.Unclear, Boundary.Classify("Are you human?", true, 0.49, Fail));
         Eq(VoiceEvent.Stop, Boundary.Classify("Please take me off the list and do not call me again.", true, 1, Fail));
         Eq(VoiceEvent.Unclear, Boundary.Classify("He said please take me off the list and do not call me again", true, 1, Fail));
         Eq(VoiceEvent.Stop, Boundary.Classify("I have another question, but please stop calling me.", true, 1, Fail));

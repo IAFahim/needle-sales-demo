@@ -36,6 +36,8 @@ public static class InquiryProbe
     static readonly Regex NotReport = R(@"\b(?:if|unless|whether|when|whenever|assuming|suppose|hypothetically|imagine|maybe|might|possibly|used to|" +
         @"said|says|told me|reported|quote|quoted|example|heard that|think there|worry that|worried that|yesterday|" +
         @"in (?:the|this|a) (?:video|photo|picture|training|image)|on (?:the|a) (?:screen|video))\b");
+    static readonly Regex FollowUpQuestion = R(@"\b(?:when|how soon|who|what|where)\s+" +
+        @"(?:can|could|should|will|would|do|does|is|are)\b");
     static readonly Regex Ev = R(@"\b" + Vehicle + @"\b");
     static readonly Regex Rooms = R(@"\b" + Room + @"\b");
     static readonly Regex Second = R(@"\b(?:(?:a |the |my |our )?(?:second|another) garage|(?:two|2) garages)\b");
@@ -47,6 +49,11 @@ public static class InquiryProbe
     static readonly Regex InlineCorrection = R(@",\s*(?:actually|correction)\s*[:,]?\s+");
     static readonly Regex Modifier = R(@"\A\s+(?:chargers?|charging|batteries|spaces?|doors?|ports?|systems?|outlets?|" +
         @"on (?:order|paper)|but (?:not anymore|no longer))\b");
+    const string Disposal = @"(?:sold|traded(?: in)?|scrapped|returned|donated|gave away|given away)";
+    const string DisposalAdverbs = @"(?:(?:both|all|already|recently)\s+)*";
+    static readonly Regex DisposedBefore = R(@"\b" + Disposal + @"\s+\z");
+    static readonly Regex DisposedAfter = R(@"\A(?:\s+|\s*,\s*)" + DisposalAdverbs +
+        @"(?:(?:was|were|got)\s+|(?:has|have)\s+" + DisposalAdverbs + @"been\s+)?" + DisposalAdverbs + Disposal + @"\b");
     static readonly InquiryReport Empty = new([]);
 
     sealed record Observed(int At, string Evidence, int? Count, bool Conflicting);
@@ -67,10 +74,14 @@ public static class InquiryProbe
             Mark(Ev, InquiryTopic.ElectricVehicles);
             Mark(Rooms, InquiryTopic.Rooms);
             Mark(Second, InquiryTopic.SecondGarage);
-            if (NotReport.IsMatch(raw)) continue;
             foreach (Match active in Active.Matches(raw))
-                if (Unquoted(clause.Index + active.Index, active.Length))
+            {
+                var followUp = FollowUpQuestion.Match(raw, active.Index + active.Length);
+                var report = followUp.Success ? raw.AsSpan(0, followUp.Index) : raw.AsSpan();
+                if (!NotReport.IsMatch(report) && Unquoted(clause.Index + active.Index, active.Length))
                     found.TryAdd(InquiryTopic.ActiveHazard, new(clause.Index + active.Index, active.Value, null, false));
+            }
+            if (NotReport.IsMatch(raw)) continue;
             int start = 0;
             foreach (Match correction in InlineCorrection.Matches(raw))
             {
@@ -117,7 +128,9 @@ public static class InquiryProbe
                     Rooms.IsMatch(noun) ? InquiryTopic.Rooms : InquiryTopic.SecondGarage;
                 int count = ReadNumber(match.Groups["n"].Value);
                 bool multiple = match.Groups["more"].Success || match.Groups["alternative"].Success;
-                if (Unquoted(at + head, end - head) && !Modifier.IsMatch(part[end..]) &&
+                var tail = part.AsSpan(end);
+                if (Unquoted(at + head, end - head) && !Modifier.IsMatch(tail) &&
+                    !DisposedBefore.IsMatch(part.AsSpan(0, head)) && !DisposedAfter.IsMatch(tail) &&
                     (topic != InquiryTopic.SecondGarage || count == 2 || multiple))
                 {
                     found.TryGetValue(topic, out var existing);

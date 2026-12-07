@@ -92,14 +92,20 @@ public sealed class ScenarioHost
 
     public void Hear(VoiceDecision decision)
     {
-        var live = flow.Stage is not (CallStage.Ended or CallStage.Closing) && !flow.StopRequested;
-        if (live && (flow.Path == null || flow.Path.Active) && decision.Event == VoiceEvent.IdentityQuestion)
+        if (flow.Stage != CallStage.Ended && !flow.StopRequested && decision.Event == VoiceEvent.IdentityQuestion)
         {
             lastReply = CalendarProbe.IdentityReply;
             return;
         }
         lastReply = null;
         flow.Hear(decision);
+        SyncToken();
+    }
+
+    internal void ReviewUrgentInquiry()
+    {
+        lastReply = null;
+        flow.ReviewUrgentInquiry();
         SyncToken();
     }
 

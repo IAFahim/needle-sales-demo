@@ -60,9 +60,7 @@ try
 
     var host = new ScenarioHost(input.Start, input.Context.AdmtRequired, input.Context.Inbound, input.Context.VoicemailAllowed);
     var initial = host.Snapshot();
-    QuestionBinding plan = input.Steps.Any(x => x.Type is "plan" or "question" || x.QuestionId != null)
-        ? new QuestionBinding() : null;
-    SyncPlan(plan, initial);
+    QuestionBinding plan = null;
     var trace = new List<object>(input.Steps.Length);
     using var models = model ? new Models(needle, speech ? whistle : null) : null;
     CalendarProposal prior = null;
@@ -71,6 +69,12 @@ try
         var before = host.Snapshot();
         if (step.Type is "plan" or "question")
         {
+            if (plan == null)
+            {
+                plan = new QuestionBinding();
+                prior = null;
+                SyncPlan(plan, before);
+            }
             bool ok = step.Type == "plan"
                 ? plan.ApplyCatalog(PlanCatalog.Read(Path.GetFullPath(step.Path, input.Directory)))
                 : CalendarLane(before) && plan.Open(step.Id, Purpose(step.Purpose));
@@ -101,23 +105,31 @@ try
         }
 
         CalendarProposal proposal = null;
-        QuestionResult? result = !step.Final && plan != null
-            ? plan.Observe(step.QuestionId, step.PlanRevision, null, final: false) : null;
-        var stage = before.Stage;
-        string route = stage == "Ended" && voice.Event != VoiceEvent.Stop ? "terminal_observation" : "voice";
+        bool scoped = step.QuestionId != null;
+        bool planning = plan != null || scoped;
+        var missingPlan = before.StopRequested ? QuestionResult.Stopped : before.ReviewHold ? QuestionResult.Held :
+            step.Final ? QuestionResult.Stale : QuestionResult.Partial;
+        QuestionResult? result = !step.Final && planning
+            ? plan?.Observe(step.QuestionId, step.PlanRevision, null, final: false) ?? missingPlan : null;
+        bool live = invoked && before.Stage != "Ended";
+        string route = before.Stage == "Ended" && voice.Event != VoiceEvent.Stop ? "terminal_observation" : "voice";
         bool clearAudio = step.Type != "wav" || (models?.AsrLanguage == "en" && models?.AsrQuality >= Boundary.AsrFloor);
-        bool eligibleText = invoked && !Terminal(before) && observed != null && clearAudio &&
-            step.Quality >= Boundary.AsrFloor && voice.Event is not (VoiceEvent.Stop or VoiceEvent.Cancel or VoiceEvent.Unlawful);
+        bool eligibleText = live && observed != null && clearAudio && step.Quality >= Boundary.AsrFloor && voice.Event != VoiceEvent.Stop;
         var inquiry = eligibleText ? InquiryProbe.Observe(observed, final: true) : null;
         if (inquiry?.Urgent == true)
         {
-            host.Hear(new VoiceDecision(VoiceEvent.Human, "urgent_inquiry"));
+            host.ReviewUrgentInquiry();
             route = "urgent_inquiry";
         }
-        else if (eligibleText && voice.Event != VoiceEvent.Sensitive &&
+        else if (live && voice.Event == VoiceEvent.IdentityQuestion && voice.Reason == "exact_identity_question")
+        {
+            proposal = CalendarProbe.Identity;
+            route = "identity";
+        }
+        else if (eligibleText && CalendarLane(before) && voice.Event == VoiceEvent.Unclear &&
             (!voice.RequiresSafetyReview || voice.Reason == "ambiguous_context"))
         {
-            var scopedPrior = plan == null ? prior : plan.Prior(step.QuestionId, step.PlanRevision);
+            var scopedPrior = planning ? plan?.Prior(step.QuestionId, step.PlanRevision) : prior;
             proposal = CalendarProbe.Observe(observed, true, input.Context.CallerDate, scopedPrior);
             if (proposal.Kind == "Ignored" && plan != null && scopedPrior != null && inquiry?.Facts.Count > 0 &&
                 observed.IndexOfAny(['.', '?', ';']) is int split && split > 0 &&
@@ -127,35 +139,29 @@ try
                 if (first.Kind is "Clarify" or "Options" or "Preference" or "Corrected") proposal = first;
             }
             string kind = proposal.Kind;
-            if (kind == "IdentityQuestion" && (before.Path == null || ActivePath(before)))
-            {
-                host.Hear(new VoiceDecision(VoiceEvent.IdentityQuestion, "exact_identity_question"));
-                route = "identity";
-            }
-            else if (CalendarLane(before) && voice.Event == VoiceEvent.Unclear && kind == "CallbackRequest" &&
-                plan != null && (step.QuestionId == null || plan.Matches(step.QuestionId, step.PlanRevision)) &&
+            if (kind == "CallbackRequest" &&
+                plan != null && (!scoped || plan.Matches(step.QuestionId, step.PlanRevision)) &&
                 plan.Open("auto-callback-" + index.ToString(System.Globalization.CultureInfo.InvariantCulture), PlanPurpose.Callback))
             {
                 route = "callback_request";
             }
-            else if (CalendarLane(before) && voice.Event == VoiceEvent.Unclear && kind is ("Clarify" or "Options" or "Preference" or "Corrected" or "Withdrawn"))
+            else if (kind is "Clarify" or "Options" or "Preference" or "Corrected" or "Withdrawn")
             {
-                if (plan == null)
+                if (!planning)
                 {
                     prior = kind == "Withdrawn" ? null : proposal;
                     route = "calendar_proposal_only";
                 }
                 else
                 {
-                    result = plan.Observe(step.QuestionId, step.PlanRevision, proposal);
+                    result = plan?.Observe(step.QuestionId, step.PlanRevision, proposal) ?? missingPlan;
                     route = "plan_observation";
                     if (result is QuestionResult.Stale or QuestionResult.Held or QuestionResult.Stopped) proposal = null;
                 }
             }
-            else if (CalendarLane(before) && voice.Event == VoiceEvent.Unclear && plan != null &&
-                CalendarProbe.ObserveTime(observed) is TimeOnly localTime)
+            else if (planning && CalendarProbe.ObserveTime(observed) is TimeOnly localTime)
             {
-                result = plan.ObserveTime(step.QuestionId, step.PlanRevision, localTime);
+                result = plan?.ObserveTime(step.QuestionId, step.PlanRevision, localTime) ?? missingPlan;
                 proposal = null;
                 route = "plan_observation";
             }
@@ -163,17 +169,15 @@ try
         }
         if (route == "voice" && voice.Event == VoiceEvent.Unclear && !voice.RequiresSafetyReview &&
             inquiry?.Facts.Count > 0) route = "inquiry";
-        if (invoked && route == "voice" && plan != null && step.QuestionId != null &&
+        if (invoked && route == "voice" && scoped &&
             voice.Event is (VoiceEvent.Unclear or VoiceEvent.Acknowledge or VoiceEvent.Repeat) &&
-            !voice.RequiresSafetyReview && !plan.Matches(step.QuestionId, step.PlanRevision))
+            !voice.RequiresSafetyReview && (plan == null || !plan.Matches(step.QuestionId, step.PlanRevision)))
         {
-            result = plan.Observe(step.QuestionId, step.PlanRevision, null);
-            route = "plan_observation";
+            result = plan?.Observe(step.QuestionId, step.PlanRevision, null) ?? missingPlan;
+            if (voice.Event != VoiceEvent.Unclear || CalendarLane(before) && !before.CallBack) route = "plan_observation";
         }
-        if (invoked && route == "voice") host.Hear(voice);
-        if (invoked && route == "terminal_observation" && (voice.Event == VoiceEvent.Cancel ||
-            voice.Event == VoiceEvent.Unclear && (voice.RequiresSafetyReview ||
-                step.Type == "wav" && voice.Reason is ("asr_quality" or "no_english_speech"))))
+        if (invoked && route is ("voice" or "identity")) host.Hear(voice);
+        if (invoked && route == "terminal_observation" && voice.Event is (VoiceEvent.Cancel or VoiceEvent.Unclear))
         {
             host.Hear(voice);
             route = "terminal_review_hold";

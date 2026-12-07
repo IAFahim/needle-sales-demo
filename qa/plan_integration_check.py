@@ -473,6 +473,38 @@ def ambiguous_slot(suite):
            offered(rows[3]["plan"]) == ["edt-fold","est-fold"], "ambiguous local time silently chose one actual instant")
 
 
+def plan_activation_preserves_prefix(suite):
+    first = text("I need an appointment on Thursday.")
+    original = suite.invoke(case(first), needle=True)["trace"][0]
+    expect(original["route"] == "calendar_proposal_only" and original["calendar"]["dates"] == ["2026-12-10"],
+           "legacy request did not project Thursday")
+    for later in (load_plan("friday-r1.json"), question("later", "callback")):
+        run = suite.invoke(case(first, later), needle=True)
+        expect(run["trace"][0] == original and "calendar" not in run, "a later planning step changed the earlier trace or retained legacy state")
+    scoped = suite.invoke(case(first, utterance("Friday", final=False), utterance("Friday")), needle=True)
+    rows = scoped["trace"]
+    expect(rows[0] == original and [row["binding"] for row in rows[1:]] == ["Partial", "Stale"] and
+           "plan" not in scoped and scoped["calendar"] == original["calendar"], "an unbound receipt changed legacy planning state")
+
+
+def second_precision_selection(suite):
+    catalog = {"version": 1, "revision": "seconds", "callerTimeZone": "America/New_York", "slots": [
+        {"id": "minute", "purpose": "callback", "startsAt": "2026-12-11T15:00:00-05:00"},
+        {"id": "seconds", "purpose": "callback", "startsAt": "2026-12-11T15:00:30-05:00"},
+    ]}
+    (suite.directory / "seconds.json").write_text(json.dumps(catalog), encoding="utf-8")
+    turns = [utterance(value, revision="seconds") for value in ("Friday", "3 PM", "15:00:30", "15:00:31", "3:00:30 PM")]
+    run = suite.invoke(case(load_plan("seconds.json"), question("q", "callback"), *turns), needle=True)
+    clean(run)
+    rows = run["trace"]
+    expect(offered(rows[2]["plan"]) == ["minute", "seconds"], "catalog lost an exact instant")
+    for index, slot in ((3, "minute"), (4, "seconds"), (6, "seconds")):
+        expect(rows[index]["binding"] == "Selected" and rows[index]["plan"]["selected"]["id"] == slot,
+               "time failed to select its exact slot")
+    expect(rows[5]["binding"] == "Clarify" and "selected" not in rows[5]["plan"], "nearby seconds were rounded to an offered instant")
+    expect(run["outcome"]["path"] == "Decision", "exact slot selection committed a booking")
+
+
 def run_checks(suite):
     load_fixtures(suite)
     groups = {
@@ -480,7 +512,7 @@ def run_checks(suite):
         "06": (schema_checks, stale_turn, revision_identity, long_revision),
         "07": (mixed_media, provisional, proposals_are_not_bookings),
         "08": (rollover, opt_out, missing_question, hold_prevents_revision_revival, disclosure_transport,
-               selection_scope, ambiguous_slot),
+               selection_scope, ambiguous_slot, plan_activation_preserves_prefix, second_precision_selection),
     }
     for ident, checks in groups.items():
         if suite.args.review_round and suite.args.review_round != ident:

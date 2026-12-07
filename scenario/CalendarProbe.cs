@@ -35,9 +35,10 @@ public static class CalendarProbe
     static readonly Regex WithdrawDay = new(@"\b" + Day + @"\b", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
     static readonly CalendarProposal None = new("Ignored", [], [], null);
     internal const string IdentityReply = "No, I'm an automated assistant, not a human.";
-    static readonly CalendarProposal Identity = new("IdentityQuestion", [], [], IdentityReply);
+    internal static readonly CalendarProposal Identity = new("IdentityQuestion", [], [], IdentityReply);
     static readonly CalendarProposal Withdrawn = new("Withdrawn", [], [], null);
     static readonly CalendarProposal Callback = new("CallbackRequest", [], [], "What day works for a callback?");
+    static readonly string[] TimeFormats = ["h tt", "h:mm tt", "HH:mm", "h:mm:ss tt", "HH:mm:ss"];
 
     public static TimeOnly? ObserveTime(string? text)
     {
@@ -45,7 +46,7 @@ public static class CalendarProbe
         var local = text.Trim().ToUpperInvariant().Replace("P.M.", "PM", StringComparison.Ordinal)
             .Replace("A.M.", "AM", StringComparison.Ordinal).TrimEnd('.', '?', '!').Trim();
         if (local.StartsWith("AT ", StringComparison.Ordinal)) local = local[3..].TrimStart();
-        return TimeOnly.TryParseExact(local, ["h tt", "h:mm tt", "HH:mm"], CultureInfo.InvariantCulture,
+        return TimeOnly.TryParseExact(local, TimeFormats, CultureInfo.InvariantCulture,
             DateTimeStyles.None, out var resolved) ? resolved : null;
     }
 
