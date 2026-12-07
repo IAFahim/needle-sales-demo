@@ -1,15 +1,76 @@
 # The checks
 
-Every behaviour that was designed, attacked or fixed is pinned by a check: a sequence of events replayed through the generated C# machine, with the expected end state and outputs. 365 for the three stage machines (328 before the gap fixes and rounds 6 to 8). With the call-flow, offline-path and voice checks in the same run, `dotnet run` prints 690 `ok` lines.
+Every behaviour that was designed, attacked or fixed is pinned by a check: a sequence of events replayed through the generated C# machine, with the expected end state and outputs.
 
-## Run them
+## How many
+
+`cd checks && dotnet run -c Release` on `main` `5c99cc4` prints 795 `ok` lines and 0 `FAIL`.
+
+| Group | `ok` lines | Names | File |
+|---|---|---|---|
+| Disclosures playing | 1 | `D` | `Program.cs` |
+| Pickup | 171 | `1` to `18b`, `R1.…` to `R6.…`, `README …` | `Program.cs`, `PickupRoundChecks.cs` |
+| Closing | 193 | `C.…` | `Program.cs`, `ClosingGapChecks.cs` |
+| Call flow | 75 | `Flow.…` | `CallFlowChecks.cs` |
+| Offline sales path | 229 | `path: …` | `OfflineSalesPathChecks.cs` |
+| Voice flow | 21 | `VF …` | `VoiceFlowChecks.cs` |
+| Runtime | 105 | `RT.…` | `CallRuntimeChecks.cs`, see [11-runtime.md](11-runtime.md) |
+| **Total** | **795** | | |
+
+How it grew:
+
+| Commit | `ok` lines | What was added |
+|---|---|---|
+| `fd8aba0` (Closing merged) | 328 (from the docs; not rerun) | the stage checks |
+| `b959cae` (offline pipeline) | 653 | call flow, offline path, voice flow |
+| `f276d45` (Closing gaps, rounds 6 to 8) | 690 (from this file at that commit; not rerun) | `C.G`, `C.N`, `C.M`, `C.X2`, `R6` |
+| `5c99cc4` (round 1 merged) | 795 | `RT.…` |
+
+653 and 795 are from runs on 2026-12-07.
+
+## Run every gate
+
+`qa/gates.sh` builds everything with `-warnaserror` and runs every gate. From the repo root:
+
+```
+qa/gates.sh ../needle-cs /tmp/gates
+```
+
+The first argument is a needle-cs checkout. The second is where each gate's full output goes, one `.txt` per gate. It prints one line per gate and ends with `overall: PASS` or `overall: FAIL`. It exits 1 if any gate failed.
+
+If `ref/hf/needle3.cact` and `ref/hf/whistle/whistle.cact` are in the needle-cs checkout, it also runs the four model gates. If not, it prints `model gates: not run` and runs the rest. The model-free gates took 92 seconds from a fresh clone. The full run took about 11 minutes on this shared machine, with other jobs running.
+
+Results on `5c99cc4` (one run, 2026-12-07, output in `/tmp/gates-r2-docs`):
+
+| Gate | What it runs | Result |
+|---|---|---|
+| build-scenario, build-voice, build-candidate | `dotnet build -warnaserror` | 0 warnings, rc 0 |
+| checks | `checks/`, this page | 795 ok, 0 FAIL |
+| host-checks | `ScenarioCli host-checks` | 2409 |
+| calendar-checks | `ScenarioCli calendar-checks` | 2801 |
+| plan-checks | `ScenarioCli plan-checks` | 45 catalog, 266,270 binding |
+| inquiry-checks | `ScenarioCli inquiry-checks` | 319 |
+| seam-checks | `ScenarioCli seam-checks`, see [qa/SEAMS.md](../../qa/SEAMS.md) | 21 cases, 1024 conformance, 751 hostile, unsafe 0, effects 0 |
+| candidate-checks | `CandidateRunner checks`, see [qa/CANDIDATE-MIND.md](../../qa/CANDIDATE-MIND.md) | 5868 |
+| selftest | `SalesVoice selftest` | 61 voice boundary cases |
+| unittest | `python3 -m unittest` over `qa/test_*.py` | 29 tests OK |
+| scenario-check | `qa/scenario_check.py`, models | 126 of 126 |
+| plan-integration | `qa/plan_integration_check.py`, models | 75 of 75 |
+| calendar-fuzz | `qa/scenario_calendar_fuzz.py`, models | 146 of 203 correct projections |
+| scenario-language | `qa/scenario_language.py --audio`, models | text 6 of 13, clean audio 5 of 13 |
+
+`scenario-language` is a benchmark, not a pass or fail gate: the script prints its counts and does not count them toward `overall`. `calendar-fuzz` passes with misses: it reports them as findings.
+
+## Run only `checks/`
 
 ```
 cd checks
 dotnet run
 ```
 
-Each line starts `ok` or `FAIL`, then the check's name and what it got. About 3 seconds once built. `Checks.csproj` compiles every `scenarios/*/*.cs` (C# 9, .NET 10) plus `Program.cs` and `Stages.cs`, so a regenerated machine is picked up with no other change. Set `X1TIME=1` to print how long `C.X1` took.
+Each line starts `ok` or `FAIL`, then the check's name and what it got. The `checks` gate took 8 seconds here, build included. `Checks.csproj` compiles every `scenarios/*/*.cs` (C# 9, .NET 10), every `.cs` in `checks/` and `voice/Boundary.cs`, so a regenerated machine is picked up with no other change. Set `X1TIME=1` to print how long `C.X1` took.
+
+The three stage machines:
 
 | Scenario | Checks | Names |
 |---|---|---|
