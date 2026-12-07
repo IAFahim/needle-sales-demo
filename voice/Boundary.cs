@@ -68,6 +68,7 @@ namespace SalesVoice
         {
             if (!final) return new(VoiceEvent.Pending, "partial");
             if (string.IsNullOrWhiteSpace(text) || text.Length > MaxChars) return new(VoiceEvent.Unclear, "turn_length");
+            text = WithoutStrayQuote(text);
             bool clear = Good(quality, AsrFloor);
             if (clear && ExactIdentityQuestion.IsMatch(text))
                 return new(VoiceEvent.IdentityQuestion, "exact_identity_question");
@@ -105,6 +106,13 @@ namespace SalesVoice
                 return new(label.Value, pass == VoicePass.Global ? "global" : "local");
             }
             return new(VoiceEvent.Unclear, "no_label");
+        }
+
+        public static string WithoutStrayQuote(string text)
+        {
+            string trimmed = text.TrimStart();
+            return trimmed.StartsWith("\"", StringComparison.Ordinal) && trimmed.IndexOf('"', 1) < 0 &&
+                trimmed.IndexOfAny(new[] { '“', '”', '‘' }) < 0 ? trimmed.Substring(1).TrimStart() : text;
         }
 
         static bool EndsWithIndependentStop(string text, bool mustFollowDecline = false)
@@ -154,8 +162,8 @@ namespace SalesVoice
         static bool StopClause(string normalized) =>
             Array.IndexOf(DirectStops, normalized) >= 0 || ScopedOptOut.IsMatch(normalized);
 
-        const string Target = "(?:me|us|this (?:phone )?number|this line|my (?:phone )?number|our number|this household|our household|my household)";
-        const string Verb = "(?:call|ring|phone|contact|dial)";
+        const string Target = "(?:me|us|this (?:phone )?number|this line|my (?:phone )?number|our number|this household|our household|my household|my phone)";
+        const string Verb = "(?:call|ring|phone|telephone|contact|dial)";
         const string Ending = "(?: back| again| anymore| any more| ever again)?";
         const string Person = @"(?:a +)?(?:human(?: +being)?|real +person|live +person|real +human|actual +person|person)";
         const string Machine = @"(?:a +|an +)?(?:software|machine|computer|robot|bot|recording|ai|automated +system)";
@@ -172,7 +180,7 @@ namespace SalesVoice
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
         static readonly Regex ScopedOptOut = new(
             @"\A (?:no |please )?(?:" +
-            "(?:(?:i need you to |i want you to )?(?:stop|quit) (?:calling|ringing|phoning|contacting|dialing) " +
+            "(?:(?:i need you to |i want you to )?(?:stop|quit) (?:calling|ringing|phoning|telephoning|contacting|dialing) " +
             Target + "(?: please| for good| from now on)?)|" +
             "(?:(?:don't|do not|never|you must not) (?:ever )?" + Verb + " " + Target + Ending + "(?: please)?)|" +
             "(?:(?:remove|take) " + Target + " (?:off(?: of)?|from) (?:the|your) (?:(?:call|calling|contact|phone|sales|marketing) )?list(?: please)?)|" +
@@ -184,7 +192,8 @@ namespace SalesVoice
             @") \z", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
 
         static readonly Regex ExplicitNoCalls = new(
-            @"\A (?:i (?:do not|don't) want|i no longer want) (?:any )?(?:more |further )?(?:phone |sales |marketing )?calls(?: from you)?(?: please)? \z",
+            @"\A (?:(?:i (?:do not|don't) want|i no longer want) (?:any )?(?:more |further )?(?:phone |sales |marketing )?calls(?: from you)?(?: please)?|" +
+            "i (?:do not|don't) want you to (?:ever )?" + Verb + " " + Target + Ending + @") \z",
             RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
 
         static readonly string[] NeutralLead = { " i can hear you ", " yes i can hear you ", " okay ", " all right ", " no thanks " };

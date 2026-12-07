@@ -391,12 +391,14 @@ public static class InquiryProbeChecks
                 !Read(text).Facts.Any(f => f.Topic == InquiryTopic.Rooms && f.Count is not null && f.Count != 5), "wav abstain: " + text);
             count++;
         }
-        foreach (string text in new[] { "The inverter just caught fire.", "There is a fire in my garage right now.", "The battery is smoking right now." })
+        foreach (string text in new[] { "The inverter just caught fire.", "There is a fire in my garage right now.", "The battery is smoking right now.",
+                     "\"The inverter just caught fire.", "\"There is a fire in my garage right now." })
         {
             Check(Read(text).Urgent, "wav hazard: " + text);
             count++;
         }
-        foreach (string text in new[] { "The inverter just caught sire.", "The battery is not smoking.", "What would happen if the battery caught fire?" })
+        foreach (string text in new[] { "The inverter just caught sire.", "The battery is not smoking.", "What would happen if the battery caught fire?",
+                     "\"The inverter just caught fire,\" she read.", "“The inverter just caught fire." })
         {
             Check(!Read(text).Urgent, "wav hazard control: " + text);
             count++;
