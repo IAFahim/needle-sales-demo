@@ -22,7 +22,9 @@ CUE_PAIRS = (("no", "more"), ("don't", "call"), ("dont", "call"), ("not", "call"
              ("zero", "calls"), ("final", "call"), ("last", "call"), ("sales", "calls"), ("cold", "calls"), ("taking", "calls"),
              ("don't", "dial"), ("don't", "bother"))
 MAX_CHARS = 512
-FORMAT = "candidate-mind-v1"
+FORMAT = "candidate-mind-v2"
+END_LABELS = ("decline", "cancel_agreement")
+END_GUARD = 0.05
 
 def normalize(text):
     tokens, current = [], []
@@ -134,6 +136,7 @@ class Model:
         self.threshold = float(data["threshold"])
         self.guard = float(data["guard"])
         self.stop_threshold = float(data["stop_threshold"])
+        self.end_guard = float(data["end_guard"])
         self.cue_words = frozenset(data["cue_words"])
         self.cue_pairs = frozenset(tuple(x) for x in data["cue_pairs"])
         raw = base64.b64decode(data["weights"])
@@ -176,6 +179,12 @@ class Model:
             for name in PROTECTED:
                 if p[LABELS.index(name)] >= self.guard:
                     return dict(intent="unclear", top=label, confidence=confidence, abstained=True, reason="protected_guard")
+        if label in END_LABELS:
+            mass = 0.0
+            for name in PROTECTED:
+                mass += p[LABELS.index(name)]
+            if mass >= self.end_guard:
+                return dict(intent="unclear", top=label, confidence=confidence, abstained=True, reason="end_guard")
         if label not in ("stop_contact", "active_hazard", "unclear") and self.cued(text):
             return dict(intent="unclear", top=label, confidence=confidence, abstained=True, reason="withdrawal_cue")
         return dict(intent=label, top=label, confidence=confidence, abstained=False, reason="model")

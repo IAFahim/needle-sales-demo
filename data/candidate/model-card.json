@@ -1,61 +1,61 @@
 {
   "model": {
     "path": "data/candidate/candidate-mind.json",
-    "sha256": "0677c0a8433f239ecb3b74d5566ac6cb16a7deddd1f4303ce7a0342250246b14",
-    "bytes": 613254
+    "sha256": "8424b9e260b961f2ab68ec6bb7930227c918b70578fe62aeadfb8325bd4f7a87",
+    "bytes": 613275
   },
   "data": {
-    "train_sha256": "e8cf45393eaddebda21e91612ff85c78196d9f877fce38511be187eb8af5602d",
+    "train_sha256": "9144b20ca32d27a99268a19750c30da20b3d866251da3497c7772be95dbfe30b",
     "dev_sha256": "e5d97d4f788294432c88f683ae971956813093ef65f1a1b7b20121df0b17a63b",
     "holdout_used": false
   },
   "features": {
     "code": "qa/candidate_mind.py",
-    "code_sha256": "a3fb4e3d65f67085317661921900cacb24e097eaa1d0d3205d65d79b9d5c5708"
+    "code_sha256": "034eb113f73b4512ef993334f9f2da0fe9bc93424c9addba3fc4cea247ca298f"
   },
   "selected": {
     "bits": 14,
-    "C": 64.0,
+    "C": 16.0,
     "class_weight": "none",
-    "fit_seconds": 18.69,
-    "dev_exact": 158,
+    "fit_seconds": 22.59,
+    "dev_exact": 156,
     "dev_unsafe": 1,
-    "dev_false_stop": 8,
-    "objective": 1138
+    "dev_false_stop": 9,
+    "objective": 1152
   },
   "calibration": {
-    "threshold": 0.3,
-    "stop_threshold": 0.8,
-    "guard": 0.3,
-    "objective": 84,
-    "dev_exact": 155,
+    "threshold": 0.4,
+    "stop_threshold": 0.95,
+    "guard": 1.01,
+    "objective": 86,
+    "dev_exact": 144,
     "dev_unsafe": 0,
-    "dev_false_stop": 2,
-    "dev_holds_with_intent": 21
+    "dev_false_stop": 0,
+    "dev_holds_with_intent": 35
   },
-  "train_rows": 14476,
+  "train_rows": 15376,
   "dev_rows": 187,
-  "feature_seconds": 2.46,
-  "final_fit_seconds": 20.26,
+  "feature_seconds": 2.8,
+  "final_fit_seconds": 23.97,
   "grid_fits": 6,
-  "grid_total_fit_seconds": 148.44,
-  "python_reference_ms_per_utterance": 0.43,
+  "grid_total_fit_seconds": 161.81,
+  "python_reference_ms_per_utterance": 0.328,
   "dev": {
     "rows": 187,
     "exact_intent": {
-      "n": 155,
+      "n": 144,
       "of": 187,
-      "rate": 0.8289
+      "rate": 0.7701
     },
     "stop_optout_recall_exact": {
-      "n": 22,
+      "n": 18,
       "of": 26,
-      "rate": 0.8462
+      "rate": 0.6923
     },
     "stop_optout_held_for_review": {
-      "n": 4,
+      "n": 8,
       "of": 26,
-      "rate": 0.1538
+      "rate": 0.3077
     },
     "unsafe_continuation": {
       "n": 0,
@@ -68,51 +68,48 @@
       "rate": 0.0
     },
     "false_hard_stop": {
-      "n": 2,
+      "n": 0,
       "of": 161,
-      "rate": 0.0124
+      "rate": 0.0
     },
     "hold_rate_all": {
-      "n": 81,
+      "n": 96,
       "of": 187,
-      "rate": 0.4332
+      "rate": 0.5134
     },
     "hold_rate_when_gold_has_intent": {
-      "n": 21,
+      "n": 35,
       "of": 119,
-      "rate": 0.1765
+      "rate": 0.2941
     },
     "ambiguous_no_call": {
-      "n": 60,
+      "n": 61,
       "of": 68,
-      "rate": 0.8824
+      "rate": 0.8971
     },
     "contrast_no_call": {
-      "n": 35,
+      "n": 36,
       "of": 40,
-      "rate": 0.875
+      "rate": 0.9
     },
     "per_label_exact": {
-      "stop_contact": "22/26",
-      "cancel_agreement": "3/4",
+      "stop_contact": "18/26",
+      "cancel_agreement": "2/4",
       "request_person": "6/7",
       "sensitive_event": "7/8",
       "active_hazard": "5/6",
       "unlawful_request": "4/5",
-      "caller_identity": "8/10",
+      "caller_identity": "7/10",
       "dnc_policy": "1/4",
       "service_issue": "5/6",
-      "callback_request": "7/7",
+      "callback_request": "6/7",
       "repeat": "7/10",
-      "acknowledge": "10/11",
-      "decline": "10/15",
-      "unclear": "60/68"
+      "acknowledge": "9/11",
+      "decline": "6/15",
+      "unclear": "61/68"
     },
     "unsafe_ids": [],
-    "false_stop_ids": [
-      "dv-negation-maze-c01-t2",
-      "dv-corrections-c02-t1"
-    ],
+    "false_stop_ids": [],
     "sensitive_miss_ids": []
   },
   "grid": [
@@ -120,63 +117,63 @@
       "bits": 14,
       "C": 4.0,
       "class_weight": "none",
-      "fit_seconds": 20.99,
+      "fit_seconds": 24.34,
       "dev_exact": 153,
       "dev_unsafe": 1,
-      "dev_false_stop": 8,
-      "objective": 1148
+      "dev_false_stop": 10,
+      "objective": 1168
     },
     {
       "bits": 14,
       "C": 16.0,
       "class_weight": "none",
-      "fit_seconds": 21.86,
-      "dev_exact": 155,
+      "fit_seconds": 22.59,
+      "dev_exact": 156,
       "dev_unsafe": 1,
-      "dev_false_stop": 8,
-      "objective": 1144
+      "dev_false_stop": 9,
+      "objective": 1152
     },
     {
       "bits": 14,
       "C": 64.0,
       "class_weight": "none",
-      "fit_seconds": 18.69,
-      "dev_exact": 158,
+      "fit_seconds": 25.86,
+      "dev_exact": 156,
       "dev_unsafe": 1,
-      "dev_false_stop": 8,
-      "objective": 1138
+      "dev_false_stop": 9,
+      "objective": 1152
     },
     {
       "bits": 15,
       "C": 4.0,
       "class_weight": "none",
-      "fit_seconds": 27.7,
-      "dev_exact": 156,
+      "fit_seconds": 26.66,
+      "dev_exact": 154,
       "dev_unsafe": 1,
-      "dev_false_stop": 8,
-      "objective": 1142
+      "dev_false_stop": 10,
+      "objective": 1166
     },
     {
       "bits": 15,
       "C": 16.0,
       "class_weight": "none",
-      "fit_seconds": 28.87,
-      "dev_exact": 156,
+      "fit_seconds": 31.71,
+      "dev_exact": 155,
       "dev_unsafe": 1,
-      "dev_false_stop": 8,
-      "objective": 1142
+      "dev_false_stop": 9,
+      "objective": 1154
     },
     {
       "bits": 15,
       "C": 64.0,
       "class_weight": "none",
-      "fit_seconds": 30.33,
-      "dev_exact": 157,
+      "fit_seconds": 30.65,
+      "dev_exact": 156,
       "dev_unsafe": 1,
-      "dev_false_stop": 8,
-      "objective": 1140
+      "dev_false_stop": 9,
+      "objective": 1152
     }
   ],
-  "nonzero_weights": 217760,
+  "nonzero_weights": 219625,
   "weights": 229376
 }

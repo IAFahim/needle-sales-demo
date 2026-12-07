@@ -10,7 +10,7 @@ public readonly record struct CandidateDecision(string Intent, string Top, doubl
 
 public sealed class CandidateMind
 {
-    public const string Format = "candidate-mind-v1";
+    public const string Format = "candidate-mind-v2";
     public const int MaxChars = 512;
     public const string NoCall = "unclear";
     public static readonly string[] Labels = { "stop_contact", "cancel_agreement", "request_person", "sensitive_event",
@@ -38,10 +38,11 @@ public sealed class CandidateMind
     public double Threshold { get; }
     public double Guard { get; }
     public double StopThreshold { get; }
+    public double EndGuard { get; }
     public long Bytes { get; }
 
     CandidateMind(short[] weights, int[] bias, int buckets, double scale, double threshold, double guard, double stopThreshold,
-        string[] cueWords, string[] cueFirst, string[] cueSecond, string sha, long bytes)
+        double endGuard, string[] cueWords, string[] cueFirst, string[] cueSecond, string sha, long bytes)
     {
         this.cueWords = cueWords;
         this.cueFirst = cueFirst;
@@ -54,6 +55,7 @@ public sealed class CandidateMind
         Threshold = threshold;
         Guard = guard;
         StopThreshold = stopThreshold;
+        EndGuard = endGuard;
         Sha256 = sha;
         Bytes = bytes;
     }
@@ -96,9 +98,11 @@ public sealed class CandidateMind
         if (buckets < 2 || buckets > 1 << 20 || (buckets & (buckets - 1)) != 0)
             throw new InvalidDataException("Candidate model bucket count must be a power of two.");
         double scale = root.GetProperty("scale").GetDouble(), threshold = root.GetProperty("threshold").GetDouble(),
-            guard = root.GetProperty("guard").GetDouble(), stopThreshold = root.GetProperty("stop_threshold").GetDouble();
+            guard = root.GetProperty("guard").GetDouble(), stopThreshold = root.GetProperty("stop_threshold").GetDouble(),
+            endGuard = root.GetProperty("end_guard").GetDouble();
         if (!double.IsFinite(scale) || scale <= 0 || !double.IsFinite(threshold) || threshold is < 0 or > 1 ||
-            !double.IsFinite(guard) || guard < 0 || !double.IsFinite(stopThreshold) || stopThreshold is < 0 or > 1)
+            !double.IsFinite(guard) || guard < 0 || !double.IsFinite(stopThreshold) || stopThreshold is < 0 or > 1 ||
+            !double.IsFinite(endGuard) || endGuard < 0)
             throw new InvalidDataException("Candidate model calibration is invalid.");
         var biasElement = root.GetProperty("bias");
         if (biasElement.GetArrayLength() != Labels.Length) throw new InvalidDataException("Candidate model bias has the wrong size.");
@@ -115,7 +119,7 @@ public sealed class CandidateMind
             if (p.GetArrayLength() != 2) throw new InvalidDataException("Candidate model cue pair must have two tokens.");
             return (Token(p[0]), Token(p[1]));
         }).ToArray();
-        return new CandidateMind(weights, bias, buckets, scale, threshold, guard, stopThreshold, cueWords,
+        return new CandidateMind(weights, bias, buckets, scale, threshold, guard, stopThreshold, endGuard, cueWords,
             pairs.Select(p => p.Item1).ToArray(), pairs.Select(p => p.Item2).ToArray(), sha, bytes.Length);
     }
 
@@ -348,6 +352,12 @@ public sealed class CandidateMind
         if (Array.IndexOf(ProtectedIndexes, top) < 0 && label != NoCall)
             foreach (int k in ProtectedIndexes)
                 if (e[k] / total >= Guard) return new(NoCall, label, confidence, true, "protected_guard");
+        if (top is 1 or 12)
+        {
+            double mass = 0;
+            foreach (int k in ProtectedIndexes) mass += e[k] / total;
+            if (mass >= EndGuard) return new(NoCall, label, confidence, true, "end_guard");
+        }
         if (top != 0 && top != 4 && label != NoCall && Cued(line, starts, lengths, tokens))
             return new(NoCall, label, confidence, true, "withdrawal_cue");
         return new(label, label, confidence, false, "model");
