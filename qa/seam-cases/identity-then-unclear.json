@@ -1,0 +1,9 @@
+{
+  "start": "Decision",
+  "steps": [
+    {"type": "text", "text": "Are you human?"},
+    {"type": "text", "text": "I'm going to pass, but thanks anyway."},
+    {"type": "text", "text": "No thank you."},
+    {"type": "event", "event": "FixtureDirectYes"}
+  ]
+}

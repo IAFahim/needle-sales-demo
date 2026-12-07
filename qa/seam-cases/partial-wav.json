@@ -1,0 +1,8 @@
+{
+  "start": "Disclosures",
+  "steps": [
+    {"type": "wav", "path": "not-read-while-partial.wav", "final": false},
+    {"type": "event", "event": "PlaybackDone"},
+    {"type": "event", "event": "Stop"}
+  ]
+}

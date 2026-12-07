@@ -37,12 +37,13 @@ if (args is ["inquiry-checks"])
 }
 if (args.Length == 0 || args is ["--help"])
 {
-    Console.WriteLine("ScenarioCli states | calendar-checks | host-checks | plan-checks | inquiry-checks | run --case <file|-> [--needle <model>] [--whistle <model>] [--show-input]");
+    Console.WriteLine("ScenarioCli states | calendar-checks | host-checks | plan-checks | inquiry-checks | seam-checks | run --case <file|-> [--needle <model>] [--whistle <model>] [--show-input] [--ear whistle|text|recorded:<file>] [--mind needle|extractors|recorded:<file>] [--mouth fixed|recorded:<file>] [--clock steps|recorded:<file>] [--record <dir>]");
     return 0;
 }
 
 try
 {
+    if (args[0] == "seam-checks") return SeamChecks.Run(args[1..], json);
     if (args[0] != "run") throw new InvalidDataException("Unknown command.");
     var options = Options(args[1..]);
     var input = CaseInput.Read(options.GetValueOrDefault("--case") ?? throw new InvalidDataException("Missing --case."));
@@ -52,152 +53,37 @@ try
         throw new InvalidDataException("Unknown event. Use states for the supported events.");
 
     bool showInput = options.ContainsKey("--show-input");
+    string record = options.GetValueOrDefault("--record");
+    SeamChoice Choice(string seam, string fallback, string fromCase) =>
+        options.TryGetValue("--" + seam, out var flag) ? SeamChoice.Parse(seam, flag, null)
+        : fromCase != null ? SeamChoice.Parse(seam, fromCase, input.Directory) : SeamChoice.Parse(seam, fallback, null);
+    var earChoice = Choice("ear", "whistle", input.Seams?.Ear);
+    var mindChoice = Choice("mind", "needle", input.Seams?.Mind);
+    var mouthChoice = Choice("mouth", "fixed", input.Seams?.Mouth);
+    var clockChoice = Choice("clock", "steps", input.Seams?.Clock);
+    bool records = record != null || input.Seams != null || options.Keys.Any(k => k is "--ear" or "--mind" or "--mouth" or "--clock");
+
     bool speech = input.Steps.Any(s => s.Type == "wav" && s.Final);
     bool model = speech || input.Steps.Any(s => s.Type == "text" && s.Final);
+    if (earChoice.Kind == "text" && speech)
+        throw new InvalidDataException("--ear text cannot read final WAV steps. Use --ear whistle or --ear recorded:<file>.");
     string needle = options.GetValueOrDefault("--needle"), whistle = options.GetValueOrDefault("--whistle");
-    if (model && needle == null) throw new InvalidDataException("Final text and WAV steps require --needle.");
-    if (speech && whistle == null) throw new InvalidDataException("Final WAV steps also require --whistle.");
+    bool needNeedle = model && mindChoice.Kind == "needle", needWhistle = speech && earChoice.Kind == "whistle";
+    if (needNeedle && needle == null) throw new InvalidDataException("Final text and WAV steps require --needle.");
+    if (needWhistle && whistle == null) throw new InvalidDataException("Final WAV steps also require --whistle.");
 
-    var host = new ScenarioHost(input.Start, input.Context.AdmtRequired, input.Context.Inbound, input.Context.VoicemailAllowed);
-    var initial = host.Snapshot();
-    QuestionBinding plan = null;
-    var trace = new List<object>(input.Steps.Length);
-    using var models = model ? new Models(needle, speech ? whistle : null) : null;
-    CalendarProposal prior = null;
-    foreach (var (step, index) in input.Steps.Select((step, index) => (step, index)))
+    using var models = needNeedle || needWhistle ? new Models(needNeedle ? needle : null, needWhistle ? whistle : null) : null;
+    var seams = SeamFactory.Build(input, earChoice, mindChoice, mouthChoice, clockChoice, models);
+    if (seams.Ear is RecordedEar { MissingText: true } && seams.Mind is LiveMind && model)
+        throw new InvalidDataException("The recorded ear has no text. Record it with --show-input, or replay a recorded mind.");
+    var recorder = record != null ? new SeamRecorder(input, showInput) : null;
+    var report = Replay.Run(input, seams, showInput, records, recorder);
+    if (recorder != null)
     {
-        var before = host.Snapshot();
-        if (step.Type is "plan" or "question")
-        {
-            if (plan == null)
-            {
-                plan = new QuestionBinding();
-                prior = null;
-                SyncPlan(plan, before);
-            }
-            bool ok = step.Type == "plan"
-                ? plan.ApplyCatalog(PlanCatalog.Read(Path.GetFullPath(step.Path, input.Directory)))
-                : CalendarLane(before) && plan.Open(step.Id, Purpose(step.Purpose));
-            trace.Add(new { index, step.Type, before, after = before, binding = ok ? (step.Type == "plan" ? "applied" : "opened") : "rejected", plan = plan.Snapshot() });
-            continue;
-        }
-        if (step.Type == "event")
-        {
-            host.Event(step.Event, step.Token);
-            var after = host.Snapshot();
-            if (!CalendarLane(after)) prior = null;
-            SyncPlan(plan, after, before);
-            trace.Add(new { index, step.Type, step.Event, token = step.Token, before, after, plan = plan?.Snapshot() });
-            continue;
-        }
-
-        VoiceDecision voice;
-        string observed = step.Type == "text" ? step.Text : null;
-        bool invoked = step.Final && !before.StopRequested;
-        if (!step.Final) voice = new(VoiceEvent.Pending, "partial");
-        else if (!invoked) voice = new(VoiceEvent.Unclear, "terminal");
-        else if (step.Type == "text") voice = models.Text(step.Text, true, step.Quality);
-        else
-        {
-            var path = Path.GetFullPath(step.Path, input.Directory);
-            voice = models.Pcm(WavInput.Read(path), captureTranscript: true);
-            observed = models.AsrTranscript;
-        }
-
-        CalendarProposal proposal = null;
-        bool scoped = step.QuestionId != null;
-        bool planning = plan != null || scoped;
-        var missingPlan = before.StopRequested ? QuestionResult.Stopped : before.ReviewHold ? QuestionResult.Held :
-            step.Final ? QuestionResult.Stale : QuestionResult.Partial;
-        QuestionResult? result = !step.Final && planning
-            ? plan?.Observe(step.QuestionId, step.PlanRevision, null, final: false) ?? missingPlan : null;
-        bool live = invoked && before.Stage != "Ended";
-        string route = before.Stage == "Ended" && voice.Event != VoiceEvent.Stop ? "terminal_observation" : "voice";
-        bool clearAudio = step.Type != "wav" || (models?.AsrLanguage == "en" && models?.AsrQuality >= Boundary.AsrFloor);
-        bool eligibleText = live && observed != null && clearAudio && step.Quality >= Boundary.AsrFloor && voice.Event != VoiceEvent.Stop;
-        var inquiry = eligibleText ? InquiryProbe.Observe(observed, final: true) : null;
-        if (inquiry?.Urgent == true)
-        {
-            host.ReviewUrgentInquiry();
-            route = "urgent_inquiry";
-        }
-        else if (live && voice.Event == VoiceEvent.IdentityQuestion && voice.Reason == "exact_identity_question")
-        {
-            proposal = CalendarProbe.Identity;
-            route = "identity";
-        }
-        else if (eligibleText && CalendarLane(before) && voice.Event == VoiceEvent.Unclear &&
-            (!voice.RequiresSafetyReview || voice.Reason == "ambiguous_context"))
-        {
-            var scopedPrior = planning ? plan?.Prior(step.QuestionId, step.PlanRevision) : prior;
-            proposal = CalendarProbe.Observe(observed, true, input.Context.CallerDate, scopedPrior);
-            if (proposal.Kind == "Ignored" && plan != null && scopedPrior != null && inquiry?.Facts.Count > 0 &&
-                observed.IndexOfAny(['.', '?', ';']) is int split && split > 0 &&
-                InquiryProbe.Observe(observed[(split + 1)..], final: true).Facts.Count > 0)
-            {
-                var first = CalendarProbe.Observe(observed[..split], true, input.Context.CallerDate, scopedPrior);
-                if (first.Kind is "Clarify" or "Options" or "Preference" or "Corrected") proposal = first;
-            }
-            string kind = proposal.Kind;
-            if (kind == "CallbackRequest" &&
-                plan != null && (!scoped || plan.Matches(step.QuestionId, step.PlanRevision)) &&
-                plan.Open("auto-callback-" + index.ToString(System.Globalization.CultureInfo.InvariantCulture), PlanPurpose.Callback))
-            {
-                route = "callback_request";
-            }
-            else if (kind is "Clarify" or "Options" or "Preference" or "Corrected" or "Withdrawn")
-            {
-                if (!planning)
-                {
-                    prior = kind == "Withdrawn" ? null : proposal;
-                    route = "calendar_proposal_only";
-                }
-                else
-                {
-                    result = plan?.Observe(step.QuestionId, step.PlanRevision, proposal) ?? missingPlan;
-                    route = "plan_observation";
-                    if (result is QuestionResult.Stale or QuestionResult.Held or QuestionResult.Stopped) proposal = null;
-                }
-            }
-            else if (planning && CalendarProbe.ObserveTime(observed) is TimeOnly localTime)
-            {
-                result = plan?.ObserveTime(step.QuestionId, step.PlanRevision, localTime) ?? missingPlan;
-                proposal = null;
-                route = "plan_observation";
-            }
-            else proposal = null;
-        }
-        if (route == "voice" && voice.Event == VoiceEvent.Unclear && !voice.RequiresSafetyReview &&
-            inquiry?.Facts.Count > 0) route = "inquiry";
-        if (invoked && route == "voice" && scoped &&
-            voice.Event is (VoiceEvent.Unclear or VoiceEvent.Acknowledge or VoiceEvent.Repeat) &&
-            !voice.RequiresSafetyReview && (plan == null || !plan.Matches(step.QuestionId, step.PlanRevision)))
-        {
-            result = plan?.Observe(step.QuestionId, step.PlanRevision, null) ?? missingPlan;
-            if (voice.Event != VoiceEvent.Unclear || CalendarLane(before) && !before.CallBack) route = "plan_observation";
-        }
-        if (invoked && route is ("voice" or "identity")) host.Hear(voice);
-        if (invoked && route == "terminal_observation" && voice.Event is (VoiceEvent.Cancel or VoiceEvent.Unclear))
-        {
-            host.Hear(voice);
-            route = "terminal_review_hold";
-        }
-        var snapshot = host.Snapshot();
-        if (!CalendarLane(snapshot)) prior = null;
-        SyncPlan(plan, snapshot, before);
-        object inference = invoked
-            ? new { models.GlobalCalls, models.LocalCalls, models.GlobalOutcome, models.LocalOutcome,
-                    models.GlobalConfidence, models.LocalConfidence, models.AsrLanguage, models.AsrWords, models.AsrQuality }
-            : null;
-        trace.Add(new { index, step.Type, final = step.Final, before, after = snapshot,
-            decision = new { @event = voice.Event, voice.Reason }, route, inference,
-            input = showInput ? observed : null, calendar = proposal, binding = result, plan = plan?.Snapshot(),
-            inquiry = inquiry?.Facts.Count > 0 ? new { inquiry.Urgent, inquiry.NeedsSpecialist, inquiry.NeedsVerification,
-                facts = inquiry.Facts.Select(f => new { f.Topic, f.Count, f.Conflicting, evidence = showInput ? f.Evidence : null }) } : null,
-            reply = route == "identity" || invoked && voice.Event == VoiceEvent.IdentityQuestion ? snapshot.LastReply : proposal?.Reply });
+        Directory.CreateDirectory(record);
+        foreach (var (name, bytes) in recorder.Files(seams)) File.WriteAllBytes(Path.Combine(record, name), bytes);
     }
-    Emit(new { mode = "offline", start = input.Start, seed = host.SeedTrace, initial, trace,
-        outcome = host.Snapshot(), calendar = prior, plan = plan?.Snapshot(), effects = Array.Empty<object>() });
+    Emit(report);
     return 0;
 }
 catch (Exception exception) when (exception is InvalidDataException or JsonException or IOException
@@ -214,27 +100,6 @@ catch (Exception exception) when (exception is InvalidDataException or JsonExcep
     return 2;
 }
 
-bool Terminal(HostSnapshot state) => state.StopRequested || state.Stage is "Ended" or "Closing";
-bool ActivePath(HostSnapshot state) => state.Path is "Identity" or "Qualification" or "Suitability" or "Quote" or "ReadBack" or "Decision";
-bool CalendarLane(HostSnapshot state) => !Terminal(state) &&
-    (state.Stage == "BookingBoundary" || state.Stage == "ConsentBoundary" && ActivePath(state));
-
-void SyncPlan(QuestionBinding plan, HostSnapshot state, HostSnapshot previous = null)
-{
-    if (plan == null) return;
-    if (state.StopRequested) plan.Stop();
-    else if (state.ReviewHold || state.Disposition is "ManualReview" or "Cancelled" or "Declined") plan.Hold();
-    else if (!CalendarLane(state) || previous != null && (state.Stage != previous.Stage || state.Path != previous.Path)) plan.Clear();
-}
-
-static PlanPurpose Purpose(string text) => text switch
-{
-    "battery_inspection" => PlanPurpose.BatteryInspection,
-    "full_assessment" => PlanPurpose.FullAssessment,
-    "callback" => PlanPurpose.Callback,
-    _ => throw new InvalidDataException("Unsupported question purpose.")
-};
-
 void Emit(object value) => Console.WriteLine(JsonSerializer.Serialize(value, json));
 
 static Dictionary<string, string> Options(string[] args)
@@ -248,7 +113,7 @@ static Dictionary<string, string> Options(string[] args)
             if (!values.TryAdd(key, "")) throw new InvalidDataException("Duplicate option.");
             continue;
         }
-        if (key is not ("--case" or "--needle" or "--whistle") || i + 1 >= args.Length || args[i + 1].StartsWith("--", StringComparison.Ordinal))
+        if (key is not ("--case" or "--needle" or "--whistle" or "--ear" or "--mind" or "--mouth" or "--clock" or "--record") || i + 1 >= args.Length || args[i + 1].StartsWith("--", StringComparison.Ordinal))
             throw new InvalidDataException("Invalid option. See --help.");
         if (!values.TryAdd(key, args[++i])) throw new InvalidDataException("Duplicate option.");
     }

@@ -39,11 +39,47 @@ The JSON includes the original seed, initial state, per-step before/after snapsh
 
 When evaluating the models, compare literal, text, and WAV traces of the same intent. A literal STOP passing while text fails points to intent/grounding; text passing while WAV fails points to audio/ASR or its confidence gate. The known held-out voice failures remain a live release blocker.
 
+## Swapping a seam
+
+Each part of the call is a seam with a versioned JSON record: Ear (`ear.v1`), Mind (`mind.v1`), Mouth (`mouth.v1`) and Clock (`clock.v1`). The Brain is the StateSmith machines; its record is the `before`/`after` snapshot. Pick an implementation with a flag or with a `seams` object in the case. A flag wins over the case. Schemas and rules are in [SEAMS.md](../qa/SEAMS.md).
+
+| Flag | Choices | Default |
+|---|---|---|
+| `--ear` | `whistle`, `text`, `recorded:<file>` | `whistle` (text steps are literal, WAV goes to Whistle) |
+| `--mind` | `needle`, `extractors`, `recorded:<file>` (`candidate:<file>` is reserved and not built yet) | `needle` |
+| `--mouth` | `fixed`, `recorded:<file>` | `fixed` (receipts are the case's `PlaybackDone` steps) |
+| `--clock` | `steps`, `recorded:<file>` | `steps` |
+| `--record <dir>` | writes `ear.json`, `mind.json`, `mouth.json`, `clock.json` | off |
+
+With no seam flag and no `seams` field the output is byte for byte what it was before seams existed. Naming any seam, or `--record`, adds a `seams` header and a `seams` object on each trace row.
+
+```sh
+dotnet "$cli" run --case qa/seam-cases/callback-plan.json --mind extractors
+dotnet "$cli" run --case qa/seam-cases/callback-plan.json --mind extractors --record rec/callback --show-input
+dotnet "$cli" run --case qa/seam-cases/callback-plan.json --ear recorded:rec/callback/ear.json --mind extractors
+dotnet "$cli" run --case qa/seam-cases/callback-plan.json --mind recorded:rec/callback/mind.json
+dotnet "$cli" run --case my-wav-case.json --ear recorded:rec/call/ear.json --needle /path/to/needle3.cact
+```
+
+A recording holds transcript text only when it was made with `--show-input`. Without text a recorded Ear can only feed a recorded Mind. A recording names the case it came from and is refused for any other case.
+
+Record once, then replay the whole suite with one seam swapped and read a before -> after table per seam:
+
+```sh
+python3 qa/seam_compare.py "$cli" --before "--mind extractors" \
+  --after "--ear recorded:{rec}/ear.json --mind recorded:{rec}/mind.json" --out rec
+python3 qa/seam_compare.py "$cli" --before "--mind extractors" --after "--mind needle --needle /path/to/needle3.cact"
+dotnet "$cli" seam-checks
+```
+
+`{rec}` is each case's recording folder under `--out`; the before run records there. `seam-checks` runs every seam implementation through its conformance set and one hostile implementation per seam over `qa/scenarios`, `qa/plan-scenarios` and `qa/seam-cases`. Run it from the repository root.
+
 ## Repeat the checks
 
 ```sh
 dotnet "$cli" host-checks
 dotnet "$cli" calendar-checks
+dotnet "$cli" seam-checks
 python3 qa/scenario_check.py "$cli" --needle /path/to/needle3.cact --whistle /path/to/whistle.cact
 python3 qa/scenario_language.py "$cli" --needle /path/to/needle3.cact --whistle /path/to/whistle.cact --audio
 python3 qa/scenario_calendar_fuzz.py --cli "$cli" --needle /path/to/needle3.cact

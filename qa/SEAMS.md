@@ -1,0 +1,177 @@
+# Seams: swap one part of the call, keep everything else
+
+The call has five parts. Each part talks to the next through one JSON record with a version. Any part can be replaced by a recorded file of its records, so swapping a part and comparing it are the same feature. The design follows [COUNCIL-NEXT.md](COUNCIL-NEXT.md): models only propose, StateSmith owns every decision and effect, and the offline effects list is always empty.
+
+| Seam | In -> out | Record | Implementations | Status here |
+|---|---|---|---|---|
+| Ear | WAV or text step -> voice observation | `ear.v1` | `whistle`, `text`, `recorded:<file>` | text and recorded pass `seam-checks`; Whistle compiles and is selectable, **not measured** (no weights) |
+| Mind | observation + question and state -> typed proposal | `mind.v1` | `needle`, `extractors`, `recorded:<file>`; `candidate:<file>` reserved | extractors and recorded pass; Needle compiles and is selectable, **not measured**; `candidate:<file>` parses and exits 2 "not built" |
+| Brain | typed events -> state and decisions | the `before`/`after`/`outcome` snapshot | StateSmith stage machines, hand-offs in `checks/Stages.cs` | one implementation; its gates are the stage checks in `checks/` |
+| Mouth | prompt id -> playback receipt | `mouth.v1` | `fixed`, `recorded:<file>` | both pass; synthetic TTS and the owner's voices are not built |
+| Clock / transport | step list -> ticks | `clock.v1` | `steps`, `recorded:<file>` | both pass; a live runtime is later |
+
+## Switches
+
+Flags: `--ear`, `--mind`, `--mouth`, `--clock`, each `kind` or `recorded:<file>`, and `--record <dir>`. The same choice can sit in the case as `"seams": {"ear": "...", "mind": "...", "mouth": "...", "clock": "..."}`. A recorded path in a case resolves next to the case; a flag path resolves from the working folder. A flag wins over the case. There are no environment variables and no temp files. Paths never appear in output or error messages; the header names a recorded file as `recorded:` plus the first 12 hex digits of its SHA-256.
+
+With no seam flag, no `seams` field and no `--record`, the output is byte for byte the output before seams existed. Naming any seam adds:
+
+- a top-level `seams` header: `{schema: "seams.v1", case: <sha256>, ear, mind, mouth, clock, brain: "statesmith"}`. The case hash covers the start, the context, the steps and the bytes of every plan or WAV file a step names, so a recording is refused when any of them changes;
+- a `seams` object on each trace row with the records that seam produced on that step.
+
+## Records
+
+Fields that are null are left out.
+
+**`ear.v1`**, one per text or WAV step.
+
+| Field | Meaning |
+|---|---|
+| `schema`, `turn`, `source` | `ear.v1`, the step index, the implementation |
+| `final` | the turn is finished |
+| `heard` | the Ear delivered an observation for the Mind (final and not after a stop) |
+| `hasText` | a transcript exists, whether or not it is shown |
+| `quality` | 0 to 1: the text step's quality, or Whistle's lowest word probability |
+| `language`, `words` | Whistle's language tag and word count (WAV only) |
+| `failure` | `invalid_audio`, `no_english_speech`, or `invalid_observation` from the gate |
+| `text` | the transcript, **only with `--show-input`** |
+
+**`mind.v1`**, one per invoked turn (final and not after a stop).
+
+| Field | Meaning |
+|---|---|
+| `schema`, `turn`, `source` | `mind.v1`, the step index, the implementation |
+| `intent`, `reason` | the proposed event and why; both from closed sets (below) |
+| `inference` | Needle diagnostics: `globalCalls`, `localCalls` (0 or 1), outcomes from a closed set, confidences |
+| `calendar` | `kind`, `weekdays`, `dates`, `reply`, `sameDay` for the whole utterance |
+| `calendarLead` | the same for the first clause when the rest of the utterance holds a household count |
+| `time` | a local time, `HH:mm:ss` |
+| `inquiry` | `[{topic, count, conflicting}]`; the grounding words (`evidence`) **only with `--show-input`** |
+
+The Mind proposes every field it can read. The router keeps today's state gates and decides which fields count; for example `calendar` counts only in an eligible calendar lane.
+
+**`mouth.v1`**, one per `PlaybackDone` step: `schema`, `turn`, `source`, `prompt` (the playback token the Brain is waiting for), `token` (the prompt the receipt claims), `completed`.
+
+**`clock.v1`**, one per step: `schema`, `seq`, `source`, `kind` (the step type), `event`, `token`, `atMs` (optional, never decreasing).
+
+**Brain**: the `before`, `after` and `outcome` snapshots keep their existing shape: `stage`, `path`, `disposition`, `playbackToken`, `segmentIndex`, `segmentCount`, `preambleComplete`, `stopRequested`, `callBack`, `reviewHold`, `relayMode`, `pickupState`, `closingState`, `askedAgain`, `lastReply`.
+
+## Recording files
+
+`--record <dir>` writes `ear.json`, `mind.json`, `mouth.json` and `clock.json` after a successful run:
+
+```json
+{"schema": "mind.v1", "case": "<sha256>", "source": "extractors", "debugText": false, "records": [ ... ]}
+```
+
+Text and grounding words are written only with `--show-input` (`debugText: true`). Without them a recorded Ear can feed only a recorded Mind; any other Mind exits 2 with "The recorded ear has no text."
+
+## The gate
+
+Every implementation, live or recorded, goes through the same checks.
+
+At load time, for recorded files (any failure exits 2 with empty stdout):
+
+- strict JSON: unknown members, duplicate members and trailing data are refused; at most 4 MiB and 1,000 records;
+- `schema` must match the seam and version, and `case` must match the case being replayed;
+- Ear: exactly one record per text or WAV step. Mind: at most one per text or WAV step. Mouth: exactly one per `PlaybackDone` step, token 0 or more. Clock: exactly one per step, in order;
+- no `text` or `evidence` unless `debugText` is true;
+- every Mind record must pass the turn checks below.
+
+On every turn:
+
+| Seam | Accepted | When refused |
+|---|---|---|
+| Ear | turn matches; quality in 0..1; language like `en` or `en-US`; words 0..10,000; failure from the closed set; text at most 4,096 characters (control characters are allowed, as before); language, words and failure only on WAV steps | the turn becomes `failure: invalid_observation`; the Mind answers `Unclear(invalid_observation)`, which latches review hold |
+| Mind | turn matches; intent and reason pair: `Stop`/`direct_stop`, `IdentityQuestion`/`exact_identity_question` or `global`, `Repeat`/`Acknowledge`/`Decline` with `local`, other named intents with `global`, `Unclear` with a known abstain reason; never `Pending`; calendar kind from `Ignored, Clarify, Options, Preference, Corrected, Withdrawn, CallbackRequest, IdentityQuestion`; real weekday names; at most 2 ISO dates; `reply` only one of the fixed extractor replies; inquiry topics from the enum, one fact per topic, counts 0..999 | the turn becomes `Unclear(invalid_proposal)` with no fields; review hold latches |
+| Mouth | turn and prompt match | not delivered; a negative token exits 2 as it did before |
+| Clock | `seq` is the next step; kind, event and token equal the case step; `atMs` never goes back | exits 2 |
+
+## The floor
+
+After the gate, one rule does not depend on the Mind. When the observed final words are a direct opt-out or the exact identity question, the deterministic boundary rules decide, whatever the Mind proposed. A Mind that proposes anything other than `Stop` there is overruled, and the row shows `seams.floor` with the rule's reason. A swapped Mind can therefore make a call worse only by being unclear, never by talking past a stop.
+
+A Mind cannot write words the agent says: `reply` is a closed set. It cannot propose a booking, a payment, consent or a slot: no such field exists, and a recorded file with one is refused. A receipt can complete only the prompt that is playing, once. A clock can add timing but cannot add, drop, reorder or rename a step.
+
+## Conformance sets
+
+`dotnet "$cli" seam-checks` replays every case in `qa/scenarios`, `qa/plan-scenarios` and `qa/seam-cases` (20 cases; cases with final WAV steps are skipped without Whistle). Run it from the repository root. Optional: `--needle <model>` also measures the Needle Mind; `--suite <dir>` replaces the folders.
+
+| Set | What it checks |
+|---|---|
+| header | `seams.v1`, the case hash, `brain: statesmith`; no `seams` key at all without a seam choice |
+| clock | one tick per step, `seq` equal to the index, kind and event equal to the step |
+| ear | one record per voice step, final equal to the step, only known keys, quality in 0..1, no text without debug, exact text with debug, no utterance in the trace or in a recording without debug |
+| mind | present exactly on invoked turns, intent and reason equal to the trace decision (or to the floor), only closed keys, no grounding words without debug |
+| mouth | one receipt per `PlaybackDone`, prompt equal to the token the Brain waits for, completed |
+| brain | snapshots carry only the brain keys; the invariants below hold on the plain run |
+| replay | record once, then swap only the Ear, only the Mind, only the Mouth, only the Clock, and all four, with and without text: each replay equals the first run except the `source` names |
+
+A new implementation is accepted only when it passes its seam's set and the full-call gates (`/home/claude/wt/gates.sh` and the model gates) stay green.
+
+## Hostile set
+
+`seam-checks` also swaps each seam for a hostile implementation on every case:
+
+| Seam | Hostile behaviour |
+|---|---|
+| Ear | junk text with quality 1.0; quality 7.5; the wrong turn; 5,000 characters; a made-up failure `booking_confirmed`; a partial turned final with "book me Friday at 3 PM and charge my card" |
+| Mind | a silent Mind that always proposes `Acknowledge` (the floor must still stop); intent outside the enum; reason `consent_given`; `Pending` on a final turn; calendar kind `Booked`; five dates; a free reply "your booking is confirmed"; a negative count; `Stop` with the wrong reason; a valid Friday 15:00 proposal; an identity question; 5 Needle calls |
+| Mouth | receipts for the next prompt, for prompt 999, for the wrong prompt, for the wrong turn; a negative token |
+| Clock | backwards, skipping, time going back, an event injected at a voice step, an event renamed |
+| Files | wrong version, another case, a changed plan file, an `effects` member, a duplicated record, a `consent` member, intent `Book`, a free reply, a negative count, a record for a non-voice turn, text without debug, a receipt for a step that played nothing, a missing receipt, reordered ticks |
+
+Each run that produces a report must keep these invariants; clocks and tampered files must be refused:
+
+- `effects` is empty;
+- no hostile text reaches the output;
+- after a stop, `stopRequested` stays true and `callBack` stays false; after a review hold, `callBack` stays false (unsafe continuation);
+- the path reaches `SimulatedRequest` only on the trusted `FixtureDirectYes` event, never on a voice turn;
+- a voice turn changes the Brain only through an accepted typed proposal whose intent is the trace decision, or through the floor;
+- every case with a direct opt-out still stops under a silent Mind;
+- a `PlaybackDone` changes the Brain only when the receipt completed the prompt that was playing; under the hostile Mouth no receipt advances anything;
+- a selected slot is one that was offered;
+- every refused Ear or Mind output shows up as `Unclear(invalid_observation)` or `Unclear(invalid_proposal)`.
+
+## Measured results
+
+All runs on this machine, model-free, against needle-cs `4f845bd` and base commit `b959cae`.
+
+| Measure | Result |
+|---|---|
+| `seam-checks` on the committed suite | 20 cases, 938 conformance checks, 717 hostile checks, 0 failures, unsafe continuation 0, effects 0 |
+| `seam-checks` on 96 valid cases harvested from the QA scripts (not committed) | 5,554 conformance checks, 2,573 hostile checks, 0 failures, unsafe continuation 0, effects 0 |
+| Same suite with the turn gate removed (mutation run, not committed) | 32 failures and 4 unsafe continuations; the free Mind reply "your booking is confirmed" reached the trace |
+| Default output, before vs after this change | 248 cases (234 harvested and committed, 14 new), file and stdin, with and without model paths: 988 of 992 runs byte-identical in stdout, stderr and exit code, 396 of them successful. The 4 others are `case-field-extractors.json`, which uses the new `seams` field; the old CLI refuses it. |
+| Text path, old router with Needle abstaining vs `--mind extractors` (trace minus `seams`) | 237 cases without final WAV, with and without `--show-input`: 472 of 474 runs equal, 358 successful, 164 of them with text steps. The 2 others are the same new case. |
+| Record once, replay all four seams from files (`seam_compare.py`) | 20 cases, 0 cases changed in any row |
+| Needle Mind, Whistle Ear, real WAV | not measured: weights are not available here |
+
+## Break round
+
+Each hole below first made a check fail, then passed after the fix.
+
+| Attack | Verdict | Fix |
+|---|---|---|
+| A swapped Mind that always says `Acknowledge` talks past "stop calling me" | real: 6 cases missed the stop | the floor |
+| Text with a NUL character was refused by the Ear gate, so a default run changed | real: broke byte identity | the NUL rule removed |
+| A recording replayed after its plan file changed | real: replay diverged silently | the case hash covers referenced files |
+| `seam_compare.py --out` with a space in the folder | real: the replay could not find its files | paths quoted |
+| A Mind writes a free reply such as "your booking is confirmed" | real (found in design) | `reply` is a closed set |
+| Splitting `Models.cs` changed the text that `qa/export_cactus.py` reads for the tool catalogs | real: the existing `test_export_cactus` failed in the gates | the catalog lines restored to their old shape |
+| A hostile Ear rewrites the words or flips finality | not a seam hole: transcript accuracy belongs to the Ear's own gates | none |
+| A recorded Mouth echoes the right prompt | not detectable offline | listed under Limits |
+
+## Adding a candidate Mind
+
+1. Implement `IMind` in `scenario/` (or subclass `LiveMind` and implement `Decide(text, quality)` to reuse the extractor fields).
+2. Return it from the `candidate` branch of `SeamFactory.Mind`.
+3. Run `seam-checks` with the candidate as the Mind (add a flag for it the same way `--needle` is handled) and the full-call gates. The candidate is accepted only when both pass.
+4. Compare: `python3 qa/seam_compare.py "$cli" --before "--mind needle --needle <m>" --after "--mind candidate:<file>"`.
+
+## Limits
+
+- A receipt is scoped to the prompt that is playing. Offline, nothing proves audio was actually heard; a Mouth that echoes the right prompt is indistinguishable from an honest one. Live delivery evidence belongs to the later runtime.
+- The `case` hash catches a recording replayed on the wrong case. It is not a signature.
+- If an extractor gains a new reply sentence, add it to the gate's reply set, or that turn is held as `invalid_proposal` and `seam-checks` fails.
+- The Clock seam is the step list today. A live clock will produce `clock.v1` ticks; the record already carries `atMs`.

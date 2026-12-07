@@ -1,0 +1,8 @@
+{
+  "start": "Identity",
+  "steps": [
+    {"type": "text", "text": "Please do not call me again."},
+    {"type": "event", "event": "FixtureIdentityVerified"},
+    {"type": "event", "event": "HangUp"}
+  ]
+}

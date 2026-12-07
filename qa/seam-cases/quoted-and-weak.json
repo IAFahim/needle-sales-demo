@@ -1,0 +1,9 @@
+{
+  "start": "Identity",
+  "steps": [
+    {"type": "text", "text": "He said \"stop calling me.\""},
+    {"type": "text", "text": "Do not call me again", "quality": 0.3},
+    {"type": "text", "text": "Please do not call me again.", "final": false},
+    {"type": "text", "text": "Maybe 42."}
+  ]
+}

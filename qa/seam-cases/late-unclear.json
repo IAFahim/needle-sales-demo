@@ -1,0 +1,10 @@
+{
+  "start": "Pickup",
+  "steps": [
+    {"type": "event", "event": "SilenceTick"},
+    {"type": "event", "event": "SilenceTick"},
+    {"type": "event", "event": "SilenceTick"},
+    {"type": "event", "event": "HangUp"},
+    {"type": "text", "text": "Maybe 42."}
+  ]
+}

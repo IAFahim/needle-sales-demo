@@ -1,0 +1,9 @@
+{
+  "start": "Quote",
+  "context": {"callerDate": "2026-12-07"},
+  "seams": {"ear": "text", "mind": "extractors"},
+  "steps": [
+    {"type": "text", "text": "I want an appointment on Friday."},
+    {"type": "text", "text": "Please do not call me again."}
+  ]
+}
