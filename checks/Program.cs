@@ -5,6 +5,7 @@ using P = Machines.PickupSm.EventId;
 using D = Machines.DisclosuresPlayingSm.EventId;
 using CE = Machines.ClosingSm.EventId;
 if (args.Length == 2 && args[0] == "--voice-replay") return VoiceReplay.Run(args[1]);
+if (args.Length >= 3 && args[0] == "--rt-replay") return CallRuntimeChecks.Replay(args[1], args[2], args.Length > 3);
 static string Run(bool inbound, bool vm, params P[] es){ var m=new PickupSm(); m.vars.inbound=inbound; m.vars.voicemailAllowed=vm; m.Start(); foreach(var e in es) m.DispatchEvent(e); return m.stateId.ToString(); }
 int failed = 0;
 void Check(string name, string got, string want)
@@ -457,4 +458,5 @@ Check("C.P7 dead number", PC(false,P.NOT_IN_SERVICE), "DONOTCALLBACK -> HANGINGU
 CallFlowChecks.Run(Check);
 OfflineSalesPathChecks.Run(Check);
 VoiceFlowChecks.Run(Check);
+CallRuntimeChecks.Run(Check);
 return failed == 0 ? 0 : 1;
