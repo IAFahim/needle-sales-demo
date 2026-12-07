@@ -1,14 +1,15 @@
 # Repos and history
 
-## The three repos
+## The four repos
 
-All are private, under `IAFahim` on GitHub.
+All four are public, under `IAFahim` on GitHub.
 
 | Repo | What it holds | Branches that matter |
 |---|---|---|
 | `needle-sales-demo` | the StateSmith machines, one folder per call stage, the checks, this hand-off folder | `main` (the work), `gh-pages` (the simulator site), `claude/pickup-split` (the split experiment, not merged), `claude/closing` (merged into `main`), `claude/handoff` (this folder) |
 | `needle-sales-learning` | the research: the 400-round debate, the final plan, the 96 call states | `main` |
 | `ess` | Fahim's tool that runs StateSmith and turns its C# output into structs. The first scenario was drafted here before the two repos above existed | `main`; `claude/project-thread-ygka5r` holds an early copy of the disclosures scenario, now out of date |
+| `needle-cs` | the engine: C# inference for Needle 3 and Whistle. It knows nothing about sales. `needle-sales-demo` depends on it, never the other way. `tools/ref.lock` pins the model files by SHA-256 | `main`; pre-release `models-2026-12-07` mirrors the Needle 3 and Whistle files, because Hugging Face can be blocked |
 
 ### needle-sales-demo layout
 
@@ -27,9 +28,21 @@ scenarios/
 checks/
   Program.cs            the checks for every scenario (dotnet run)
   Stages.cs             the hand-off from one stage to the next
+  CallRuntime.cs        the linked call on a virtual clock (see 11-runtime.md)
   Checks.csproj         compiles every scenarios/*/*.cs
+scenario/               the scenario CLI: replay a call from events, text or WAVs; seams; extractors
+voice/                  the Whistle and Needle classifier (SalesVoice)
+qa/                     gate script (gates.sh), Python checks, fuzzers, test cases, the QA write-ups
+  candidate/            the candidate Mind runner
+data/                   synthetic data only
+  candidate/            the candidate Mind's model, splits and reports
+  historical/           earlier synthetic speech and training sets
+  plan-audio/           synthetic WAVs for the plan and inquiry checks
+  plan-oracle/          time-zone dates the plan checks compare against
 docs/handoff/           this folder
 ```
+
+`scenario/` and `voice/` build against a `needle-cs` checkout (MSBuild property `NeedleRoot`, default `../needle-cs`).
 
 The `gh-pages` branch holds only `index.html`, `.nojekyll` and each scenario's `.sim.html` at the same path as on `main`.
 
@@ -69,6 +82,23 @@ Dates are 2026.
 ### Dec 6: this hand-off
 
 Fahim asked for all the research and rounds to be written down, in case the conversation is dropped and the work moves to a different AI.
+
+### Dec 7: the offline pipeline, then five workstreams
+
+1. The offline voice pipeline was merged (`c37497e` to `b959cae`): the scenario CLI, the Whistle and Needle classifier, the plan and inquiry layers, the QA scripts and the synthetic data. The README at `b959cae` says the repo is public. `checks/` printed 653 `ok` lines at `b959cae`.
+2. Five workstreams then ran in parallel, each on its own `claude/w…` branch, and were merged at `5c99cc4`:
+
+| Branch | What it did | Write-up |
+|---|---|---|
+| `claude/w1-closing` | fixed Closing's three known gaps; rounds 6 to 8 | [05-closing.md](05-closing.md) |
+| `claude/w2-seams` | swappable Ear, Mind, Mouth and Clock seams, with `seam-checks` | [qa/SEAMS.md](../../qa/SEAMS.md) |
+| `claude/w3-runtime` | the linked call on a virtual clock | [11-runtime.md](11-runtime.md) |
+| `claude/w4-mind-text` | the extractor rounds: spoken dates, times and counts | [qa/EXTRACTOR-ROUNDS.md](../../qa/EXTRACTOR-ROUNDS.md) |
+| `claude/w5-candidate` | the candidate Mind, a small classifier trained on synthetic data | [qa/CANDIDATE-MIND.md](../../qa/CANDIDATE-MIND.md) |
+
+3. The integration commit `5c99cc4` added the gate script `qa/gates.sh`. `checks/` now prints 795 `ok` lines. Gate numbers are in [07-checks.md](07-checks.md).
+4. The round 1 receipt was posted on issue #1 of `needle-sales-demo`.
+5. Fahim mirrored the Needle 3 and Whistle files on the needle-cs pre-release `models-2026-12-07`, because Hugging Face can be blocked. They must print OK against needle-cs `tools/ref.lock` ([03-tooling.md](03-tooling.md)).
 
 ## Where else things were kept
 
