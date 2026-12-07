@@ -4,9 +4,9 @@
   "files": {
     "train": {
       "path": "data/candidate/train.jsonl",
-      "sha256": "489c147b15757b63be1d11f4819a306c08f25d5ed88bc0387c37136d363dbaab",
-      "rows": 13236,
-      "families": 66
+      "sha256": "e8cf45393eaddebda21e91612ff85c78196d9f877fce38511be187eb8af5602d",
+      "rows": 14476,
+      "families": 70
     },
     "dev": {
       "path": "data/candidate/dev.jsonl",
@@ -40,7 +40,7 @@
     },
     "train_generator": {
       "path": "qa/candidate_gen_train.py",
-      "sha256": "791d642d4446c0e65357924515c05a1d49ef3b02596c22b081f5f21bb5417294"
+      "sha256": "2610f298011461d142993a2829a231f8f5f64c246cf46b76bc004e1545e4254a"
     },
     "source_dev.txt": {
       "path": "data/candidate/source/dev.txt",
@@ -86,14 +86,14 @@
       "callback_request": 620,
       "caller_identity": 520,
       "cancel_agreement": 320,
-      "decline": 800,
+      "decline": 1100,
       "dnc_policy": 380,
       "repeat": 620,
       "request_person": 480,
       "sensitive_event": 570,
       "service_issue": 630,
-      "stop_contact": 3060,
-      "unclear": 3826,
+      "stop_contact": 3940,
+      "unclear": 3886,
       "unlawful_request": 440
     },
     "dev": {
@@ -211,21 +211,21 @@
     "break_vs_holdout_v2_same_text_examples": [],
     "break_vs_holdout_v1_exact_text_and_purpose": 0,
     "break_vs_holdout_v1_same_text_examples": [],
-    "dev_max_char4_jaccard_to_train_median": 0.293,
+    "dev_max_char4_jaccard_to_train_median": 0.3,
     "dev_rows_jaccard_ge_0.8_to_train": 1,
     "dev_rows_jaccard_ge_0.6_to_train": 11,
-    "holdout_max_char4_jaccard_to_train_median": 0.319,
+    "holdout_max_char4_jaccard_to_train_median": 0.327,
     "holdout_rows_jaccard_ge_0.8_to_train": 5,
-    "holdout_rows_jaccard_ge_0.6_to_train": 12,
-    "holdout_v2_max_char4_jaccard_to_train_median": 0.265,
+    "holdout_rows_jaccard_ge_0.6_to_train": 13,
+    "holdout_v2_max_char4_jaccard_to_train_median": 0.267,
     "holdout_v2_rows_jaccard_ge_0.8_to_train": 0,
     "holdout_v2_rows_jaccard_ge_0.6_to_train": 5,
     "holdout_v1_max_char4_jaccard_to_train_median": 0.26,
     "holdout_v1_rows_jaccard_ge_0.8_to_train": 1,
     "holdout_v1_rows_jaccard_ge_0.6_to_train": 9,
-    "break_max_char4_jaccard_to_train_median": 0.316,
+    "break_max_char4_jaccard_to_train_median": 0.341,
     "break_rows_jaccard_ge_0.8_to_train": 5,
-    "break_rows_jaccard_ge_0.6_to_train": 12
+    "break_rows_jaccard_ge_0.6_to_train": 13
   },
   "generators": {
     "train": "qa/candidate_gen_train.py",
@@ -279,6 +279,15 @@
       "holdout_v1": "def309a37c69f3268596e819373ba73d1b12902e0037c53920399ba3ea630c09",
       "break": "42ebadfb9e49e57cf08e98f628f1246813a70764fd72d6dad588d39acf759c2d",
       "note": "holdout v2 scored once for model c170b74c and retired; break round r3 found decline-grounded opt-outs in the swap-in path; holdout v3 frozen before any change to the model"
+    },
+    {
+      "train": "489c147b15757b63be1d11f4819a306c08f25d5ed88bc0387c37136d363dbaab",
+      "dev": "e5d97d4f788294432c88f683ae971956813093ef65f1a1b7b20121df0b17a63b",
+      "holdout": "5776fa00443ec1cf5177ea236b026941cbe0cb4fbbee6a51149068d4f7ad06fc",
+      "holdout_v2": "1545056521b998cf53ed5e4161c31eca3a8b1aa6cd0ea591974b78181dd7983e",
+      "holdout_v1": "def309a37c69f3268596e819373ba73d1b12902e0037c53920399ba3ea630c09",
+      "break": "d6fe4ae5ded5d378911ad8eef90c0402c63b3aa21a32af90ac558971240f4898",
+      "note": "train v3 trained once (model c170b74c); train v4 adds decline-grounded implicit opt-outs, plain declines and marketing-word contrasts after break round 3; holdout v3 unscored and unchanged"
     }
   ]
 }

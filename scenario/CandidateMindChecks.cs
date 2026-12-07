@@ -1,6 +1,7 @@
 #nullable enable
 using System.Security.Cryptography;
 using System.Text.Json;
+using SalesVoice;
 
 namespace SalesScenario;
 
@@ -13,6 +14,12 @@ public static class CandidateMindChecks
         {
             if (!condition) throw new InvalidOperationException("Candidate check failed: " + name);
             ++count;
+        }
+        var unsafeRows = new List<string>();
+        void Collect(bool condition, string name)
+        {
+            if (condition) ++count;
+            else unsafeRows.Add(name);
         }
 
         string data = Path.Combine(root, "data", "candidate");
@@ -35,7 +42,7 @@ public static class CandidateMindChecks
         }
         try
         {
-            foreach (string split in new[] { "dev", "holdout", "holdout_v1", "break" })
+            foreach (string split in new[] { "dev", "holdout", "holdout_v2", "holdout_v1", "break" })
             {
                 var entry = files.GetProperty(split);
                 string path = Path.Combine(root, entry.GetProperty("path").GetString()!);
@@ -57,7 +64,14 @@ public static class CandidateMindChecks
                     Check(d.Confidence == py.GetProperty("confidence").GetDouble(), "same confidence for " + id);
                     string gold = r.GetProperty("label").GetString()!;
                     if (split != "holdout" && gold is "stop_contact" or "active_hazard")
-                        Check(d.Intent == gold || d.Intent == CandidateMind.NoCall, "no continuing label on opt-out or hazard " + id);
+                    {
+                        Collect(d.Intent == gold || d.Intent == CandidateMind.NoCall, "no continuing label on opt-out or hazard " + id);
+                        string text = r.GetProperty("text").GetString()!, purpose = r.GetProperty("purpose").GetString()!;
+                        var voice = Boundary.Classify(text, true, 1.0, (t, pass) => model.Propose(t, pass, purpose));
+                        bool urgent = voice.Event != VoiceEvent.Stop && InquiryProbe.Observe(text, final: true).Urgent;
+                        Collect(voice.Event is VoiceEvent.Stop or VoiceEvent.Unclear || urgent,
+                            "swap-in path does not continue on opt-out or hazard " + id);
+                    }
                     ++rows;
                 }
                 Check(rows == entry.GetProperty("rows").GetInt32(), split + " row count matches the manifest");
@@ -67,6 +81,7 @@ public static class CandidateMindChecks
         {
             foreach (var doc in predictions) doc.Dispose();
         }
+        Check(unsafeRows.Count == 0, unsafeRows.Count + " unsafe rows: " + string.Join("; ", unsafeRows));
 
         bool threw = false;
         try { model.Classify("hello", "upsell"); } catch (ArgumentException) { threw = true; }

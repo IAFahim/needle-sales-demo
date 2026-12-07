@@ -12,11 +12,15 @@ PURPOSE_CODES = {"-": "none", "bat": "battery_inspection", "full": "full_assessm
 PROTECTED = ("stop_contact", "active_hazard", "sensitive_event")
 CUE_WORDS = ("stop", "stopping", "quit", "quitting", "never", "enough", "remove", "removed", "removing", "unsubscribe", "opt",
              "optout", "opting", "dnc", "blacklist", "delete", "erase", "purge", "scram", "report", "sue", "lawyer",
-             "attorney", "complaint", "harassment", "harassing", "police")
+             "attorney", "complaint", "harassment", "harassing", "police", "solicit", "solicited", "solicitation", "solicitations",
+             "solicitor", "solicitors", "soliciting", "registry", "telemarketing", "telemarketer", "telemarketers", "marketing",
+             "contacted", "refrain", "objection")
 CUE_PAIRS = (("no", "more"), ("don't", "call"), ("dont", "call"), ("not", "call"), ("don't", "ring"), ("don't", "contact"),
              ("don't", "phone"), ("lose", "my"), ("lose", "this"), ("lose", "our"), ("cut", "it"), ("knock", "it"),
              ("hell", "freezes"), ("leave", "me"), ("your", "list"), ("the", "list"), ("call", "list"), ("calling", "list"),
-             ("take", "us"), ("me", "off"), ("us", "off"), ("number", "off"))
+             ("take", "us"), ("me", "off"), ("us", "off"), ("number", "off"), ("further", "calls"), ("further", "contact"),
+             ("zero", "calls"), ("final", "call"), ("last", "call"), ("sales", "calls"), ("cold", "calls"), ("taking", "calls"),
+             ("don't", "dial"), ("don't", "bother"))
 MAX_CHARS = 512
 FORMAT = "candidate-mind-v1"
 

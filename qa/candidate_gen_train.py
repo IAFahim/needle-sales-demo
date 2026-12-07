@@ -401,6 +401,39 @@ family("tr3-reported-contrast", "unclear", ['The last company said "we\'ll remov
        'The flyer says "reply STOP to opt out", how does that work on the phone', 'My dad would say {second_stop}, but he isn\'t here',
        'Someone told me to say "{second_stop}", but I want to hear it first'], 140, tags=["quoted", "contrast"])
 
+S.update({
+    "decline_lead": ["No thanks", "Not interested", "No thank you", "I'm not interested", "Nope", "We'll pass", "We're not interested",
+                     "Thanks but no", "Pass", "Nah, not interested"],
+    "grounded": ["this phone doesn't accept sales pitches", "we don't accept telemarketing on this line", "this number is registered against sales calls",
+                 "we're listed with the government registry for no calls", "this home doesn't allow solicitors, and that includes phone calls",
+                 "no soliciting applies to the phone too", "we don't welcome solicitation calls", "mark this phone as do not contact",
+                 "write in your file that we don't want to be contacted", "flag us as no contact", "no further contact, please",
+                 "we want no further calls of any kind", "this is the only call from you I'll ever accept", "treat this as your last call to us",
+                 "not one more call from here on", "this line is closed to marketing", "this isn't a line for marketing",
+                 "I don't take cold calls on this phone", "this phone is family only, not for sales", "we refuse marketing calls at this address",
+                 "I object to being called like this", "my permission to call is withdrawn", "kindly don't reach out to us again",
+                 "please refrain from phoning this house", "I'm finished with these calls for good", "don't dial this house anymore",
+                 "don't ring this line ever again", "we're not taking calls about this, now or later", "I'm not accepting any more of these calls",
+                 "we don't do telemarketing, period", "keep this number out of your campaigns", "scrub us from your records",
+                 "we're a no-sales-calls household", "this number is on the national do-not-call registry", "I registered this line to stop these calls",
+                 "we never agreed to be contacted", "contacting us again isn't okay", "solicitors aren't welcome to call here",
+                 "your marketing calls aren't welcome", "I don't want to be solicited by phone"],
+    "plain_decline": ["we already have panels", "we rent, so it's not up to us", "it's not in the budget", "we're happy with our setup",
+                      "the inspection isn't something we need", "maybe some other year", "the roof's too old anyway", "we're selling the house",
+                      "my brother-in-law handles all that", "we just had it serviced"],
+    "marketing_benign": ["Is this a marketing call or a service call", "I used to work in telemarketing, so go ahead and pitch",
+                         "My daughter does marketing for a solar firm, what's yours", "Which registry are you talking about",
+                         "Is the inspection part of a marketing promotion", "Did you get my name from a marketing list or my installer"],
+})
+
+family("tr4-grounded-optout", "stop_contact", ["{decline_lead}, {grounded}", "{decline_lead}. {grounded}", "{decline_lead}, and {grounded}",
+       "{decline_lead}; {grounded}"], 520, tags=["optout", "decline-contrast"])
+family("tr4-grounded-bare", "stop_contact", ["{grounded}", "Just so you know, {grounded}", "For the record, {grounded}",
+       "Okay, I understand, but {grounded}", "I see. Well, {grounded}"], 360, tags=["optout"])
+family("tr4-plain-decline", "decline", ["{decline_lead}, {plain_decline}", "{decline_lead}. {plain_decline}", "{plain_decline}, so {decline_lead}"],
+       300, purposes=("none", "battery_inspection", "full_assessment"), tags=["decline", "decline-contrast"])
+family("tr4-marketing-benign", "unclear", ["{marketing_benign}?", "{marketing_benign}"], 60, tags=["contrast"], lead=False)
+
 def generate(seed):
     rng = random.Random(seed)
     rows, seen = [], set()
