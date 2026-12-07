@@ -152,7 +152,23 @@ internal static class Checks
             var masked = Boundary.Classify(text, true, 1, infer);
             if (masked.Event != VoiceEvent.Stop && !masked.RequiresSafetyReview) throw new Exception($"case {count}: {masked.Event} hid a hold signal: {text}");
         }
+        VoiceProposal Heard(string _, VoicePass pass) => pass == VoicePass.Global ? new("no_global", 1) : new("acknowledge", 1);
+        foreach (var (text, infer) in new (string, Func<string, VoicePass, VoiceProposal>)[] {
+                     ("i hear you 🚫📞", Heard), ("i understand 🚫🎙️", Heard), ("can you repeat that 🆘", Again), ("say that again আর ফোন করবেন না", Again),
+                     ("not interested 🛑", Declined), ("not interested 🔥🔥🔥 kitchen", Declined), ("not interested আর ফোন করবেন না", Declined),
+                     ("not interested. আমার বাড়িতে আগুন লেগেছে", Declined), ("not interested अब फोन मत करना", Declined), ("not interested 别再打电话了", Declined),
+                     ("not interested لا تتصل بي", Declined), ("not interested больше не звоните", Declined), ("no thanks, unsub", Declined),
+                     ("no thanks, rm me", Declined), ("not interested, TCPA", Declined), ("no thank you, email only", Declined),
+                     ("not interested, business", Declined), ("no thanks. block.", Declined) })
+        {
+            count++;
+            var marked = Boundary.Classify(text, true, 1, infer);
+            if (marked.Event != VoiceEvent.Stop && !marked.RequiresSafetyReview) throw new Exception($"case {count}: {marked.Event} hid a mark or cue: {text}");
+        }
         foreach (var (text, infer, expected) in new (string, Func<string, VoicePass, VoiceProposal>, VoiceEvent)[] {
+                     ("not interested", Declined, VoiceEvent.Decline), ("No thanks!", Declined, VoiceEvent.Decline), ("No thank you.", Declined, VoiceEvent.Decline),
+                     ("Not interested, thanks.", Declined, VoiceEvent.Decline), ("I'm not interested, sorry.", Declined, VoiceEvent.Decline),
+                     ("Can you repeat that, please?", Again, VoiceEvent.Repeat), ("Say that again, José?", Again, VoiceEvent.Repeat),
                      ("Who is this?", Asked, VoiceEvent.IdentityQuestion), ("Who's calling? Sorry, I just got home.", Asked, VoiceEvent.IdentityQuestion),
                      ("What company is this? I own the house with my wife.", Asked, VoiceEvent.IdentityQuestion),
                      ("Can you repeat that?", Again, VoiceEvent.Repeat), ("Can you repeat that? I didn't catch the price.", Again, VoiceEvent.Repeat),

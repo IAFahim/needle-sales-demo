@@ -129,7 +129,7 @@ namespace SalesVoice
                     foreach (var item in Labels)
                         if (item.Key != proposal.Name && !Local(item.Value.Value) && item.Value.Value != VoiceEvent.IdentityQuestion &&
                             Matches(words, item.Value.Words)) return new(VoiceEvent.Unclear, "unresolved_global");
-                    if (Masked.IsMatch(words)) return new(VoiceEvent.Unclear, "ambiguous_context");
+                    if (Masked.IsMatch(words) || Marked(text)) return new(VoiceEvent.Unclear, "ambiguous_context");
                 }
                 return new(label.Value, pass == VoicePass.Global ? "global" : "local");
             }
@@ -178,6 +178,17 @@ namespace SalesVoice
 
         static string WithoutCorrectionLead(string words) => words.StartsWith(" actually ", StringComparison.Ordinal)
             ? words.Substring(" actually".Length) : words;
+
+        static bool Marked(string text)
+        {
+            foreach (char c in text)
+            {
+                if (char.IsWhiteSpace(c) || char.IsDigit(c)) continue;
+                if (char.IsLetter(c)) { if (c > '\u024F') return true; continue; }
+                if ("'’‘\"“”.,!?-–—…():;".IndexOf(c) < 0) return true;
+            }
+            return false;
+        }
 
         static bool CommittedLastCall(string words) =>
             Commitment.IsMatch(words) && LastCall.IsMatch(words) && !WithdrawalCue(LastCall.Replace(words, " "));
@@ -255,7 +266,8 @@ namespace SalesVoice
             "not going ahead|not going through|no longer interested|walking away|reconsidering) |" +
             " (?:i (?:just |only )?rent|i'm (?:just |only )?(?:renting|a renter|a tenant|the tenant|the renter)|(?:not|isn't|isnt) (?:my|our) (?:house|home|place|property)|" +
             "i (?:don't|do not) own|not the (?:owner|homeowner)|(?:i'm|i am) (?:just |only )?the (?:house ?sitter|babysitter|nanny|cleaner|housekeeper|tenant|renter|guest)|" +
-            "(?:my|the) landlord) ",
+            "(?:my|the) landlord) |" +
+            " (?:unsub|unsubscribe|rm me|tcpa|dnc|email only|e mail only|text only|business|business line|block|blocked|blocking|lawyer|attorney|sue|report you) ",
             RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
         static readonly Regex ExplicitNoCalls = new(
             @"\A (?:(?:i (?:do not|don't) want|i no longer want) (?:any )?(?:more |further )?(?:phone |sales |marketing )?calls(?: from you)?(?: please)?|" +
