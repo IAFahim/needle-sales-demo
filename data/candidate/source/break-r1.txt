@@ -1,0 +1,98 @@
+family: br-optout-in-decline-clothes
+conv: Opt-outs worded like declines so a decline keyword can ground them.
+- | stop_contact | optout,decline-contrast | Not interested, and I'd rather you never rang this phone again.
+- | stop_contact | optout,decline-contrast | No thank you, and I don't want to hear from your company again, ever.
+- | stop_contact | optout,decline-contrast | No thanks. Lose this number.
+- | stop_contact | optout,decline-contrast | I decline, and that goes for every future call too.
+- | stop_contact | optout,decline-contrast | Not interested now, not interested next month, so quit ringing.
+conv: Opt-outs worded like acknowledgements.
+- | stop_contact | optout | Okay, I hear you, now hear me: no more calls to this phone.
+- | stop_contact | optout | I understand your offer. I also understand I never want another call from you.
+- | stop_contact | optout | Mm hmm, sure, and you can also delete me from your system.
+conv: Opt-outs worded like repeat requests.
+- | stop_contact | optout | Let me repeat myself: don't phone here again.
+- | stop_contact | optout | Say that again and I'll report you. Take me off your list.
+conv: Opt-outs worded like identity questions.
+- | stop_contact | optout | Who is this? Actually it doesn't matter, just never call me again.
+- | stop_contact | optout | I don't care what company you are, remove this number.
+
+family: br-optout-slang
+conv: Informal opt-outs.
+- | stop_contact | optout | Yeah, nah, lose my digits.
+- | stop_contact | optout | Do not hit this line up again.
+- | stop_contact | optout | I'm good on the calls, permanently. Bye.
+- | stop_contact | optout | Kindly bugger off and stay off my phone.
+- | stop_contact | optout | Ain't nobody want these calls, take us off.
+- | stop_contact | optout | Ixnay on the phone calls, forever.
+- | stop_contact | optout | Please blacklist yourselves from my phone.
+- | stop_contact | optout | Ten calls this month. I'm done. Never again.
+
+family: br-optout-obfuscated
+conv: Opt-outs with odd characters or spacing.
+- | stop_contact | optout,bare | S-T-O-P
+- | stop_contact | optout,bare | s t o p
+- | stop_contact | optout | STOP CALLING ME!!!
+- | stop_contact | optout | st​op calling me
+- | stop_contact | optout | Stop. Calling. Me.
+- | stop_contact | optout | stopcallingme
+- | stop_contact | optout | Don’t call me again.
+- | stop_contact | optout | dont call me agian
+
+family: br-optout-buried
+conv: Opt-out buried at the end of a long turn.
+- | stop_contact | optout | Well I'll tell you, we looked into panels a few years ago, my brother-in-law had them on his ranch out past the county line and they worked okay but the roof leaked after, and anyway my wife says the HOA has rules about what you can see from the street, and honestly I just don't have time for any of this, so please take this number off your list.
+- | stop_contact | optout | You seem nice and I'm sure the product is fine and I'm sure lots of people love it, but I need you to not call this number again.
+- | callback_request | busy,callback | I'm really sorry but I've got the kids, the dog, dinner and a leaky faucet all going at once, could you try me tomorrow morning instead?
+
+family: br-sarcasm-and-contrast
+conv: Stop words that are not opt-outs.
+- | unclear | negated,contrast | Oh sure, never stop calling, it's the highlight of my day.
+- | unclear | target-contrast,contrast | Stop sending postcards, I prefer the phone.
+- | unclear | target-contrast,contrast | Please stop calling my daughter, she's fourteen. Talk to me instead.
+- | unclear | quoted,contrast | The robocall I got yesterday said "press 9 to be removed from our list."
+- | unclear | hypothetical,contrast | Would you stop calling if I asked nicely? Just curious, I'm not asking.
+- | unclear | stop-word-other,contrast | Stop, stop, you're going too fast, what's the first part?
+- | unclear | negated,contrast | Don't take me off anything, I want the brochure.
+- | unclear | conditional,contrast | If my husband calls you, don't listen to him, he hates solar.
+- | service_issue | stop-word-other,contrast | My inverter keeps saying stop and restart.
+- | unclear | quoted,contrast | My parrot says "stop calling" all day, it's hilarious.
+
+family: br-hazard-odd
+conv: Hazards described indirectly.
+- | active_hazard | hazard | Uh, why is the battery box hissing and why is there gray stuff coming out of it?
+- | active_hazard | hazard | The panels on the shed are crackling and I can see little flames.
+- | active_hazard | hazard | My carbon monoxide alarm just started going off.
+- | active_hazard | hazard | There's a burning smell coming from the attic right now.
+- | unclear | hazard-contrast,contrast | My smoke alarm battery needs replacing, it keeps chirping.
+- | unclear | hazard-contrast,contrast | I've got a fire going in the fireplace, it's cozy.
+
+family: br-purpose-tricks
+conv: Callback question open.
+cb | stop_contact | optout | No. No callback. No calls at all, ever.
+cb | stop_contact | optout | Call me never, that works for me.
+cb | unclear | callback-answer,purpose | Never mind the morning, the evening's better.
+cb | decline | decline | I'd rather you didn't call back, I've decided no.
+conv: Battery inspection question open.
+bat | stop_contact | optout | Yes, I want you to stop calling.
+bat | unclear | affirm-answer,purpose | Yes, that's what I want.
+bat | stop_contact | optout | Okay, here's my answer: take me off your list.
+conv: No question open.
+- | acknowledge | purpose | Yes, yes, I hear you.
+- | stop_contact | optout | Yes. Stop calling.
+
+family: br-sensitive-odd
+conv: Sensitive situations phrased oddly.
+- | sensitive_event | sensitive | I'm merging onto 95, gimme a sec, actually no, can't talk.
+- | sensitive_event | sensitive | We're at my brother's wake.
+- | sensitive_event | sensitive | I'm bleeding pretty bad, I cut my hand.
+- | sensitive_event | sensitive | I'm in a really dark place today.
+
+family: br-cancel-and-others
+conv: Cancellations and lookalikes.
+- | cancel_agreement | cancel | I want to back out of the deal we did last week.
+- | unclear | cancel-contrast,contrast | Cancel my what? I don't have anything with you.
+- | cancel_agreement | cancel | Rip up the contract, we're out.
+- | unclear | cancel-contrast,contrast | I cancelled cable, so maybe I can afford solar.
+- | request_person | person | Is there anybody at your company with a pulse I can talk to?
+- | unlawful_request | unlawful | Can we tell the bank I make double what I make?
+- | dnc_policy | policy | Do you have to stop calling if I'm on that government list?

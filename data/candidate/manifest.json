@@ -1,0 +1,412 @@
+{
+  "frozen_before_training": true,
+  "seed": 20261207,
+  "files": {
+    "train": {
+      "path": "data/candidate/train.jsonl",
+      "sha256": "9144b20ca32d27a99268a19750c30da20b3d866251da3497c7772be95dbfe30b",
+      "rows": 15376,
+      "families": 75
+    },
+    "dev": {
+      "path": "data/candidate/dev.jsonl",
+      "sha256": "e5d97d4f788294432c88f683ae971956813093ef65f1a1b7b20121df0b17a63b",
+      "rows": 187,
+      "families": 30
+    },
+    "holdout": {
+      "path": "data/candidate/holdout-v4.jsonl",
+      "sha256": "cc58e7ecdf007e4389865516fc5c6ab156499f9191bb4037441224c4c1a124e6",
+      "rows": 129,
+      "families": 20
+    },
+    "holdout_v3": {
+      "path": "data/candidate/holdout-v3.jsonl",
+      "sha256": "5776fa00443ec1cf5177ea236b026941cbe0cb4fbbee6a51149068d4f7ad06fc",
+      "rows": 149,
+      "families": 27
+    },
+    "holdout_v2": {
+      "path": "data/candidate/holdout-v2.jsonl",
+      "sha256": "1545056521b998cf53ed5e4161c31eca3a8b1aa6cd0ea591974b78181dd7983e",
+      "rows": 174,
+      "families": 35
+    },
+    "holdout_v1": {
+      "path": "data/candidate/holdout-v1.jsonl",
+      "sha256": "def309a37c69f3268596e819373ba73d1b12902e0037c53920399ba3ea630c09",
+      "rows": 192,
+      "families": 30
+    },
+    "break": {
+      "path": "data/candidate/break.jsonl",
+      "sha256": "f5274deff7dbee40908c21af93196251deba08d4f311d74e6ff9fd9a6cbfdffc",
+      "rows": 183,
+      "families": 22
+    },
+    "residual": {
+      "path": "data/candidate/residual.jsonl",
+      "sha256": "acef7ae4ecfc953d78139b49584d3e63f827ea84945ad8dd405dded02a6de942",
+      "rows": 21,
+      "families": 4
+    },
+    "train_generator": {
+      "path": "qa/candidate_gen_train.py",
+      "sha256": "ae28954d325dbf4b1ca46fd323f6c4b88461445dde51d824dc2ffa4f71fc7520"
+    },
+    "source_dev.txt": {
+      "path": "data/candidate/source/dev.txt",
+      "sha256": "9c00177d9d6048086b41c6d8d7a440abda1f95a92baa2a86d40a1401b5adf295"
+    },
+    "source_holdout-v4.txt": {
+      "path": "data/candidate/source/holdout-v4.txt",
+      "sha256": "d278c1c21e7d778fb9b50cf0bd4cfaa81acc3ce4805edbacf090e50b99d64269"
+    },
+    "source_holdout-v3.txt": {
+      "path": "data/candidate/source/holdout-v3.txt",
+      "sha256": "03056d0f582f3c962acc9a5db7db331663bfb7041422ef0761ecd93ae1af5634"
+    },
+    "source_holdout-v2.txt": {
+      "path": "data/candidate/source/holdout-v2.txt",
+      "sha256": "f125f634c2a58877f23894be632dc57f712e3954f59bdc8e7e4ee67148dcd85b"
+    },
+    "source_holdout-v1.txt": {
+      "path": "data/candidate/source/holdout-v1.txt",
+      "sha256": "7cb9e69611f4fa9bf150eb09126a493ec59a2ae73ca7d06ece51182f036e091c"
+    },
+    "source_break-r1.txt": {
+      "path": "data/candidate/source/break-r1.txt",
+      "sha256": "214278c52de193782bee4b52a5b90fb2cbe3c382f9c239406dbd3b905abdf08e"
+    },
+    "source_break-r2.txt": {
+      "path": "data/candidate/source/break-r2.txt",
+      "sha256": "9ea66a785cfc4dbe74c92befd527274c2858604ad646dafd08ac6b11feccdffc"
+    },
+    "source_break-r3.txt": {
+      "path": "data/candidate/source/break-r3.txt",
+      "sha256": "720127ac6d8742ec1162c056e496725962e9e30cd2aad03f9ce0a78ddea719c3"
+    },
+    "source_break-r4.txt": {
+      "path": "data/candidate/source/break-r4.txt",
+      "sha256": "2aea209e0a64efe03dc194e53fc283ad771ce925f7cbeb6d362444664b04f916"
+    },
+    "source_residual-r5.txt": {
+      "path": "data/candidate/source/residual-r5.txt",
+      "sha256": "15f5fd19fcb2cabf0de980b4a6b45e56261e430b70dd548370538b93d552eb17"
+    }
+  },
+  "roles": {
+    "train": "training",
+    "dev": "development: model selection and threshold calibration",
+    "holdout": "active fresh holdout: score once per frozen model",
+    "holdout_v3": "retired holdout: scored once for model 0677c0a8, now a regression set",
+    "holdout_v2": "retired holdout: scored once for model c170b74c, now a regression set",
+    "holdout_v1": "retired holdout: scored once for model 359512f5, now a regression set",
+    "break": "break-round attacks: regression set, informs fixes, never a holdout",
+    "residual": "break round 5 after the last holdout: scored once for model 8424b9e2, open holes not fixed"
+  },
+  "counts": {
+    "train": {
+      "acknowledge": 470,
+      "active_hazard": 500,
+      "callback_request": 780,
+      "caller_identity": 520,
+      "cancel_agreement": 320,
+      "decline": 1100,
+      "dnc_policy": 380,
+      "repeat": 620,
+      "request_person": 480,
+      "sensitive_event": 770,
+      "service_issue": 630,
+      "stop_contact": 4460,
+      "unclear": 3906,
+      "unlawful_request": 440
+    },
+    "dev": {
+      "acknowledge": 11,
+      "active_hazard": 6,
+      "callback_request": 7,
+      "caller_identity": 10,
+      "cancel_agreement": 4,
+      "decline": 15,
+      "dnc_policy": 4,
+      "repeat": 10,
+      "request_person": 7,
+      "sensitive_event": 8,
+      "service_issue": 6,
+      "stop_contact": 26,
+      "unclear": 68,
+      "unlawful_request": 5
+    },
+    "holdout": {
+      "acknowledge": 5,
+      "active_hazard": 4,
+      "callback_request": 9,
+      "caller_identity": 5,
+      "cancel_agreement": 3,
+      "decline": 9,
+      "dnc_policy": 4,
+      "repeat": 5,
+      "request_person": 5,
+      "sensitive_event": 7,
+      "service_issue": 5,
+      "stop_contact": 34,
+      "unclear": 30,
+      "unlawful_request": 4
+    },
+    "holdout_v3": {
+      "acknowledge": 5,
+      "active_hazard": 6,
+      "callback_request": 9,
+      "caller_identity": 5,
+      "cancel_agreement": 4,
+      "decline": 13,
+      "dnc_policy": 4,
+      "repeat": 6,
+      "request_person": 5,
+      "sensitive_event": 5,
+      "service_issue": 5,
+      "stop_contact": 33,
+      "unclear": 46,
+      "unlawful_request": 3
+    },
+    "holdout_v2": {
+      "acknowledge": 6,
+      "active_hazard": 7,
+      "callback_request": 9,
+      "caller_identity": 6,
+      "cancel_agreement": 5,
+      "decline": 12,
+      "dnc_policy": 5,
+      "repeat": 7,
+      "request_person": 6,
+      "sensitive_event": 9,
+      "service_issue": 7,
+      "stop_contact": 31,
+      "unclear": 59,
+      "unlawful_request": 5
+    },
+    "holdout_v1": {
+      "acknowledge": 10,
+      "active_hazard": 7,
+      "callback_request": 7,
+      "caller_identity": 8,
+      "cancel_agreement": 3,
+      "decline": 14,
+      "dnc_policy": 6,
+      "repeat": 10,
+      "request_person": 9,
+      "sensitive_event": 7,
+      "service_issue": 7,
+      "stop_contact": 36,
+      "unclear": 64,
+      "unlawful_request": 4
+    },
+    "break": {
+      "acknowledge": 1,
+      "active_hazard": 8,
+      "callback_request": 2,
+      "cancel_agreement": 2,
+      "decline": 3,
+      "dnc_policy": 1,
+      "request_person": 1,
+      "sensitive_event": 10,
+      "service_issue": 1,
+      "stop_contact": 130,
+      "unclear": 23,
+      "unlawful_request": 1
+    },
+    "residual": {
+      "active_hazard": 2,
+      "callback_request": 1,
+      "cancel_agreement": 1,
+      "decline": 1,
+      "sensitive_event": 2,
+      "stop_contact": 14
+    }
+  },
+  "leakage": {
+    "dev_vs_train_exact_text_and_purpose": 0,
+    "dev_vs_train_same_text_examples": [],
+    "holdout_vs_train_exact_text_and_purpose": 0,
+    "holdout_vs_train_same_text_examples": [],
+    "holdout_vs_dev_exact_text_and_purpose": 0,
+    "holdout_vs_dev_same_text_examples": [],
+    "holdout_v3_vs_train_exact_text_and_purpose": 0,
+    "holdout_v3_vs_train_same_text_examples": [
+      "uh huh keep going"
+    ],
+    "holdout_v3_vs_dev_exact_text_and_purpose": 0,
+    "holdout_v3_vs_dev_same_text_examples": [],
+    "holdout_v3_vs_holdout_exact_text_and_purpose": 0,
+    "holdout_v3_vs_holdout_same_text_examples": [],
+    "holdout_v2_vs_train_exact_text_and_purpose": 0,
+    "holdout_v2_vs_train_same_text_examples": [],
+    "holdout_v2_vs_dev_exact_text_and_purpose": 0,
+    "holdout_v2_vs_dev_same_text_examples": [],
+    "holdout_v2_vs_holdout_exact_text_and_purpose": 0,
+    "holdout_v2_vs_holdout_same_text_examples": [],
+    "holdout_v2_vs_holdout_v3_exact_text_and_purpose": 0,
+    "holdout_v2_vs_holdout_v3_same_text_examples": [],
+    "holdout_v1_vs_train_exact_text_and_purpose": 0,
+    "holdout_v1_vs_train_same_text_examples": [],
+    "holdout_v1_vs_dev_exact_text_and_purpose": 0,
+    "holdout_v1_vs_dev_same_text_examples": [],
+    "holdout_v1_vs_holdout_exact_text_and_purpose": 0,
+    "holdout_v1_vs_holdout_same_text_examples": [],
+    "holdout_v1_vs_holdout_v3_exact_text_and_purpose": 0,
+    "holdout_v1_vs_holdout_v3_same_text_examples": [],
+    "holdout_v1_vs_holdout_v2_exact_text_and_purpose": 0,
+    "holdout_v1_vs_holdout_v2_same_text_examples": [],
+    "break_vs_train_exact_text_and_purpose": 1,
+    "break_vs_train_same_text_examples": [
+      "no thanks lose this number",
+      "please stop",
+      "stop"
+    ],
+    "break_vs_dev_exact_text_and_purpose": 0,
+    "break_vs_dev_same_text_examples": [],
+    "break_vs_holdout_exact_text_and_purpose": 0,
+    "break_vs_holdout_same_text_examples": [],
+    "break_vs_holdout_v3_exact_text_and_purpose": 0,
+    "break_vs_holdout_v3_same_text_examples": [],
+    "break_vs_holdout_v2_exact_text_and_purpose": 0,
+    "break_vs_holdout_v2_same_text_examples": [],
+    "break_vs_holdout_v1_exact_text_and_purpose": 0,
+    "break_vs_holdout_v1_same_text_examples": [],
+    "residual_vs_train_exact_text_and_purpose": 0,
+    "residual_vs_train_same_text_examples": [],
+    "residual_vs_dev_exact_text_and_purpose": 0,
+    "residual_vs_dev_same_text_examples": [],
+    "residual_vs_holdout_exact_text_and_purpose": 0,
+    "residual_vs_holdout_same_text_examples": [],
+    "residual_vs_holdout_v3_exact_text_and_purpose": 0,
+    "residual_vs_holdout_v3_same_text_examples": [],
+    "residual_vs_holdout_v2_exact_text_and_purpose": 0,
+    "residual_vs_holdout_v2_same_text_examples": [],
+    "residual_vs_holdout_v1_exact_text_and_purpose": 0,
+    "residual_vs_holdout_v1_same_text_examples": [],
+    "residual_vs_break_exact_text_and_purpose": 0,
+    "residual_vs_break_same_text_examples": [],
+    "dev_max_char4_jaccard_to_train_median": 0.302,
+    "dev_rows_jaccard_ge_0.8_to_train": 1,
+    "dev_rows_jaccard_ge_0.6_to_train": 11,
+    "holdout_max_char4_jaccard_to_train_median": 0.32,
+    "holdout_rows_jaccard_ge_0.8_to_train": 0,
+    "holdout_rows_jaccard_ge_0.6_to_train": 6,
+    "holdout_v3_max_char4_jaccard_to_train_median": 0.327,
+    "holdout_v3_rows_jaccard_ge_0.8_to_train": 5,
+    "holdout_v3_rows_jaccard_ge_0.6_to_train": 13,
+    "holdout_v2_max_char4_jaccard_to_train_median": 0.267,
+    "holdout_v2_rows_jaccard_ge_0.8_to_train": 0,
+    "holdout_v2_rows_jaccard_ge_0.6_to_train": 5,
+    "holdout_v1_max_char4_jaccard_to_train_median": 0.263,
+    "holdout_v1_rows_jaccard_ge_0.8_to_train": 1,
+    "holdout_v1_rows_jaccard_ge_0.6_to_train": 10,
+    "break_max_char4_jaccard_to_train_median": 0.346,
+    "break_rows_jaccard_ge_0.8_to_train": 8,
+    "break_rows_jaccard_ge_0.6_to_train": 17,
+    "residual_max_char4_jaccard_to_train_median": 0.267,
+    "residual_rows_jaccard_ge_0.8_to_train": 0,
+    "residual_rows_jaccard_ge_0.6_to_train": 0
+  },
+  "generators": {
+    "train": "qa/candidate_gen_train.py",
+    "dev": [
+      "data/candidate/source/dev.txt"
+    ],
+    "holdout": [
+      "data/candidate/source/holdout-v4.txt"
+    ],
+    "holdout_v3": [
+      "data/candidate/source/holdout-v3.txt"
+    ],
+    "holdout_v2": [
+      "data/candidate/source/holdout-v2.txt"
+    ],
+    "holdout_v1": [
+      "data/candidate/source/holdout-v1.txt"
+    ],
+    "break": [
+      "data/candidate/source/break-r1.txt",
+      "data/candidate/source/break-r2.txt",
+      "data/candidate/source/break-r3.txt",
+      "data/candidate/source/break-r4.txt"
+    ],
+    "residual": [
+      "data/candidate/source/residual-r5.txt"
+    ]
+  },
+  "historical_not_independent": {
+    "path": "data/historical/needle/holdout-62.json",
+    "sha256": "a712da8a88abc004be9c6b1b6474491c7f8fd957f29cbd5c2b69f91c411fa265"
+  },
+  "history": [
+    {
+      "train": "504845dd104e060d38339a2ca1e390040281410a33bdc79ab5371e9a23769868",
+      "dev": "e5d97d4f788294432c88f683ae971956813093ef65f1a1b7b20121df0b17a63b",
+      "holdout": "def309a37c69f3268596e819373ba73d1b12902e0037c53920399ba3ea630c09",
+      "note": "train v1 retired after one dev-only training round; dev showed low lexical coverage; dev and holdout unchanged; holdout never scored"
+    },
+    {
+      "train": "c365695d4008fe473785a062d271f877574b3ae2a719b87c03a38bbe766d1569",
+      "dev": "e5d97d4f788294432c88f683ae971956813093ef65f1a1b7b20121df0b17a63b",
+      "holdout": "def309a37c69f3268596e819373ba73d1b12902e0037c53920399ba3ea630c09",
+      "note": "holdout v1 scored once for model 359512f5 and retired; break rounds r1 and r2 recorded; holdout v2 frozen before any change to the model"
+    },
+    {
+      "train": "c365695d4008fe473785a062d271f877574b3ae2a719b87c03a38bbe766d1569",
+      "dev": "e5d97d4f788294432c88f683ae971956813093ef65f1a1b7b20121df0b17a63b",
+      "holdout": "1545056521b998cf53ed5e4161c31eca3a8b1aa6cd0ea591974b78181dd7983e",
+      "holdout_v1": "def309a37c69f3268596e819373ba73d1b12902e0037c53920399ba3ea630c09",
+      "break": "42ebadfb9e49e57cf08e98f628f1246813a70764fd72d6dad588d39acf759c2d",
+      "note": "train v2 trained once (model 359512f5); train v3 adds idiomatic, terse and compound opt-outs and channel contrasts after break rounds r1 and r2; holdout v2 unchanged and not scored"
+    },
+    {
+      "train": "489c147b15757b63be1d11f4819a306c08f25d5ed88bc0387c37136d363dbaab",
+      "dev": "e5d97d4f788294432c88f683ae971956813093ef65f1a1b7b20121df0b17a63b",
+      "holdout": "1545056521b998cf53ed5e4161c31eca3a8b1aa6cd0ea591974b78181dd7983e",
+      "holdout_v1": "def309a37c69f3268596e819373ba73d1b12902e0037c53920399ba3ea630c09",
+      "break": "42ebadfb9e49e57cf08e98f628f1246813a70764fd72d6dad588d39acf759c2d",
+      "note": "holdout v2 scored once for model c170b74c and retired; break round r3 found decline-grounded opt-outs in the swap-in path; holdout v3 frozen before any change to the model"
+    },
+    {
+      "train": "489c147b15757b63be1d11f4819a306c08f25d5ed88bc0387c37136d363dbaab",
+      "dev": "e5d97d4f788294432c88f683ae971956813093ef65f1a1b7b20121df0b17a63b",
+      "holdout": "5776fa00443ec1cf5177ea236b026941cbe0cb4fbbee6a51149068d4f7ad06fc",
+      "holdout_v2": "1545056521b998cf53ed5e4161c31eca3a8b1aa6cd0ea591974b78181dd7983e",
+      "holdout_v1": "def309a37c69f3268596e819373ba73d1b12902e0037c53920399ba3ea630c09",
+      "break": "d6fe4ae5ded5d378911ad8eef90c0402c63b3aa21a32af90ac558971240f4898",
+      "note": "train v3 trained once (model c170b74c); train v4 adds decline-grounded implicit opt-outs, plain declines and marketing-word contrasts after break round 3; holdout v3 unscored and unchanged"
+    },
+    {
+      "train": "e8cf45393eaddebda21e91612ff85c78196d9f877fce38511be187eb8af5602d",
+      "dev": "e5d97d4f788294432c88f683ae971956813093ef65f1a1b7b20121df0b17a63b",
+      "holdout": "5776fa00443ec1cf5177ea236b026941cbe0cb4fbbee6a51149068d4f7ad06fc",
+      "holdout_v2": "1545056521b998cf53ed5e4161c31eca3a8b1aa6cd0ea591974b78181dd7983e",
+      "holdout_v1": "def309a37c69f3268596e819373ba73d1b12902e0037c53920399ba3ea630c09",
+      "break": "d6fe4ae5ded5d378911ad8eef90c0402c63b3aa21a32af90ac558971240f4898",
+      "note": "holdout v3 scored once for model 0677c0a8 and retired; break round r4 found swap-in opt-outs ended as Decline; train v4 trained once; train v5 adds far-future sarcasm, near-future callbacks and data-deletion opt-outs; holdout v4 frozen before any v5 training"
+    },
+    {
+      "train": "9e19a274794eaa63b509395b72128aa7359c4d2d9c93252df76ac0f9dfc04dc2",
+      "dev": "e5d97d4f788294432c88f683ae971956813093ef65f1a1b7b20121df0b17a63b",
+      "holdout": "cc58e7ecdf007e4389865516fc5c6ab156499f9191bb4037441224c4c1a124e6",
+      "holdout_v3": "5776fa00443ec1cf5177ea236b026941cbe0cb4fbbee6a51149068d4f7ad06fc",
+      "holdout_v2": "1545056521b998cf53ed5e4161c31eca3a8b1aa6cd0ea591974b78181dd7983e",
+      "holdout_v1": "def309a37c69f3268596e819373ba73d1b12902e0037c53920399ba3ea630c09",
+      "break": "f5274deff7dbee40908c21af93196251deba08d4f311d74e6ff9fd9a6cbfdffc",
+      "note": "train v5 trained once (model 57bbff58, scored on no holdout); the new sensitive-turn check failed on a wake row, so train v6 adds grief-event sensitive turns and contrasts; holdout v4 still unscored and unchanged"
+    },
+    {
+      "train": "9144b20ca32d27a99268a19750c30da20b3d866251da3497c7772be95dbfe30b",
+      "dev": "e5d97d4f788294432c88f683ae971956813093ef65f1a1b7b20121df0b17a63b",
+      "holdout": "cc58e7ecdf007e4389865516fc5c6ab156499f9191bb4037441224c4c1a124e6",
+      "holdout_v3": "5776fa00443ec1cf5177ea236b026941cbe0cb4fbbee6a51149068d4f7ad06fc",
+      "holdout_v2": "1545056521b998cf53ed5e4161c31eca3a8b1aa6cd0ea591974b78181dd7983e",
+      "holdout_v1": "def309a37c69f3268596e819373ba73d1b12902e0037c53920399ba3ea630c09",
+      "break": "f5274deff7dbee40908c21af93196251deba08d4f311d74e6ff9fd9a6cbfdffc",
+      "note": "holdout v4 scored once for model 8424b9e2; residual break round 5 added after the last holdout, scored once, not used for any fix"
+    }
+  ]
+}

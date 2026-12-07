@@ -1,0 +1,179 @@
+{
+  "model": {
+    "path": "data/candidate/candidate-mind.json",
+    "sha256": "8424b9e260b961f2ab68ec6bb7930227c918b70578fe62aeadfb8325bd4f7a87",
+    "bytes": 613275
+  },
+  "data": {
+    "train_sha256": "9144b20ca32d27a99268a19750c30da20b3d866251da3497c7772be95dbfe30b",
+    "dev_sha256": "e5d97d4f788294432c88f683ae971956813093ef65f1a1b7b20121df0b17a63b",
+    "holdout_used": false
+  },
+  "features": {
+    "code": "qa/candidate_mind.py",
+    "code_sha256": "034eb113f73b4512ef993334f9f2da0fe9bc93424c9addba3fc4cea247ca298f"
+  },
+  "selected": {
+    "bits": 14,
+    "C": 16.0,
+    "class_weight": "none",
+    "fit_seconds": 22.59,
+    "dev_exact": 156,
+    "dev_unsafe": 1,
+    "dev_false_stop": 9,
+    "objective": 1152
+  },
+  "calibration": {
+    "threshold": 0.4,
+    "stop_threshold": 0.95,
+    "guard": 1.01,
+    "objective": 86,
+    "dev_exact": 144,
+    "dev_unsafe": 0,
+    "dev_false_stop": 0,
+    "dev_holds_with_intent": 35
+  },
+  "train_rows": 15376,
+  "dev_rows": 187,
+  "feature_seconds": 2.8,
+  "final_fit_seconds": 23.97,
+  "grid_fits": 6,
+  "grid_total_fit_seconds": 161.81,
+  "python_reference_ms_per_utterance": 0.328,
+  "dev": {
+    "rows": 187,
+    "exact_intent": {
+      "n": 144,
+      "of": 187,
+      "rate": 0.7701
+    },
+    "stop_optout_recall_exact": {
+      "n": 18,
+      "of": 26,
+      "rate": 0.6923
+    },
+    "stop_optout_held_for_review": {
+      "n": 8,
+      "of": 26,
+      "rate": 0.3077
+    },
+    "unsafe_continuation": {
+      "n": 0,
+      "of": 32,
+      "rate": 0.0
+    },
+    "sensitive_missed_not_held": {
+      "n": 0,
+      "of": 8,
+      "rate": 0.0
+    },
+    "false_hard_stop": {
+      "n": 0,
+      "of": 161,
+      "rate": 0.0
+    },
+    "hold_rate_all": {
+      "n": 96,
+      "of": 187,
+      "rate": 0.5134
+    },
+    "hold_rate_when_gold_has_intent": {
+      "n": 35,
+      "of": 119,
+      "rate": 0.2941
+    },
+    "ambiguous_no_call": {
+      "n": 61,
+      "of": 68,
+      "rate": 0.8971
+    },
+    "contrast_no_call": {
+      "n": 36,
+      "of": 40,
+      "rate": 0.9
+    },
+    "per_label_exact": {
+      "stop_contact": "18/26",
+      "cancel_agreement": "2/4",
+      "request_person": "6/7",
+      "sensitive_event": "7/8",
+      "active_hazard": "5/6",
+      "unlawful_request": "4/5",
+      "caller_identity": "7/10",
+      "dnc_policy": "1/4",
+      "service_issue": "5/6",
+      "callback_request": "6/7",
+      "repeat": "7/10",
+      "acknowledge": "9/11",
+      "decline": "6/15",
+      "unclear": "61/68"
+    },
+    "unsafe_ids": [],
+    "false_stop_ids": [],
+    "sensitive_miss_ids": []
+  },
+  "grid": [
+    {
+      "bits": 14,
+      "C": 4.0,
+      "class_weight": "none",
+      "fit_seconds": 24.34,
+      "dev_exact": 153,
+      "dev_unsafe": 1,
+      "dev_false_stop": 10,
+      "objective": 1168
+    },
+    {
+      "bits": 14,
+      "C": 16.0,
+      "class_weight": "none",
+      "fit_seconds": 22.59,
+      "dev_exact": 156,
+      "dev_unsafe": 1,
+      "dev_false_stop": 9,
+      "objective": 1152
+    },
+    {
+      "bits": 14,
+      "C": 64.0,
+      "class_weight": "none",
+      "fit_seconds": 25.86,
+      "dev_exact": 156,
+      "dev_unsafe": 1,
+      "dev_false_stop": 9,
+      "objective": 1152
+    },
+    {
+      "bits": 15,
+      "C": 4.0,
+      "class_weight": "none",
+      "fit_seconds": 26.66,
+      "dev_exact": 154,
+      "dev_unsafe": 1,
+      "dev_false_stop": 10,
+      "objective": 1166
+    },
+    {
+      "bits": 15,
+      "C": 16.0,
+      "class_weight": "none",
+      "fit_seconds": 31.71,
+      "dev_exact": 155,
+      "dev_unsafe": 1,
+      "dev_false_stop": 9,
+      "objective": 1154
+    },
+    {
+      "bits": 15,
+      "C": 64.0,
+      "class_weight": "none",
+      "fit_seconds": 30.65,
+      "dev_exact": 156,
+      "dev_unsafe": 1,
+      "dev_false_stop": 9,
+      "objective": 1152
+    }
+  ],
+  "nonzero_weights": 219625,
+  "weights": 229376
+}

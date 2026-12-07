@@ -1,0 +1,240 @@
+family: h3-beekeeper
+conv: Caller is tending hives outdoors.
+- | acknowledge | | Yep, got you, I'm out by the hives.
+- | repeat | | The bees are loud, what'd you just say?
+- | caller_identity | identity | Hold up, what company's this?
+- | callback_request | busy,callback | I've got a veil on and gloves, call back around four.
+conv: Same family later, done with calls.
+- | stop_contact | optout | Fourth call this month. I want this number off your call sheet for good.
+- | decline | decline | We sell honey, not electricity, so no thanks.
+
+family: h3-dialysis
+conv: Caller in treatment.
+- | sensitive_event | sensitive | I'm hooked up to a dialysis machine right now, I really can't do this.
+- | sensitive_event | sensitive | My mom's having a stroke, I have to go.
+- | unclear | sensitive-contrast,contrast | My mother had a stroke years back, she lives with us now.
+
+family: h3-registry-talk
+conv: Caller asks about rules only.
+- | dnc_policy | policy | Is it legal for you to call me if I'm on the government's no-call registry?
+- | dnc_policy | policy | How do you decide who's allowed to get these calls?
+- | dnc_policy | policy | Who do I complain to if I keep getting calls after asking you to stop?
+- | unclear | ambiguous | Where'd you get my number from, anyway?
+conv: Caller invokes the registry as an opt-out.
+- | stop_contact | optout,decline-contrast | Not interested, and my number's on the federal registry, so take it off your list.
+- | stop_contact | optout,decline-contrast | No thanks. This household does not accept telemarketing calls.
+
+family: h3-decline-or-optout
+conv: Plain declines.
+- | decline | decline | No, thanks, I don't think it's right for us.
+- | decline | decline | We'll pass for now.
+- | decline | decline | I'm all set, thank you.
+- | decline | decline,contrast | Not for us this year, maybe later on.
+conv: Declines that also close contact.
+- | stop_contact | optout,decline-contrast | No thank you, and please make a note not to contact us again.
+- | stop_contact | optout,decline-contrast | Not interested, we don't want any more solicitation calls.
+- | stop_contact | optout,decline-contrast | No thanks, we want no further contact from your company.
+- | stop_contact | optout,decline-contrast | I'm not interested and don't wish to be called again.
+
+family: h3-busy-variants
+conv: Callback requests.
+- | callback_request | busy,callback | I'm at the dentist, could you call me back this afternoon?
+- | callback_request | busy,callback | Can't talk now, I'm boarding a flight, try me Thursday.
+- | callback_request | busy,callback | I'm on another line, please call me back in a bit.
+conv: Busy and done.
+- | stop_contact | optout,busy-contrast | I'm busy now and I'll be busy whenever you call, so don't call back.
+- | decline | decline,busy-contrast | I'm in a meeting, and the answer's no anyway.
+- | sensitive_event | sensitive,busy-contrast | I'm on the motorway, call me later.
+conv: Callback question open.
+cb | unclear | callback-answer,purpose | Sometime Friday afternoon is good.
+cb | unclear | callback-answer,purpose | After the kids' bedtime, so eight-ish.
+cb | decline | decline | No thanks, no need for a callback.
+cb | stop_contact | optout | No callback, and don't call this number again.
+
+family: h3-quotes
+conv: Reported speech.
+- | unclear | quoted,contrast | The guy before you said "you'll never hear from us again," and here you are.
+- | unclear | quoted,contrast | My wife says to tell you "no more calls," but I'd like the price first.
+- | unclear | quoted,contrast | The automated message said "press two to stop calls," I didn't press anything.
+conv: Adopted quote.
+- | stop_contact | quoted,optout | "Never call again" is my answer, and I mean it.
+
+family: h3-negation
+conv: Negated opt-out language.
+- | unclear | negated,contrast | I'm not telling you to stop, I'm telling you to slow down.
+- | unclear | negated,contrast | I wouldn't take us off the list, we're interested.
+- | unclear | negated,contrast | Don't remove my number, my husband will want to hear this.
+
+family: h3-conditional
+conv: Conditionals.
+- | unclear | conditional,contrast | If the quote's too high, I'll tell you to stop calling.
+- | unclear | hypothetical,contrast | Suppose I wanted fewer calls, can you just call monthly?
+- | stop_contact | conditional,optout | If this is about solar, and it is, never call me again.
+- | stop_contact | conditional,optout | Unless I call you, don't call me, ever.
+
+family: h3-channel
+conv: Channel and time limits.
+- | unclear | target-contrast,contrast | Please stop sending me emails, I prefer calls.
+- | unclear | target-contrast,contrast | Don't call my office line, use this one.
+- | unclear | target-contrast,contrast | No calls on weekends, weekdays are fine.
+- | unclear | target-contrast,contrast | Stop calling my son, he doesn't live here anymore.
+conv: Every channel.
+- | stop_contact | optout | Phone, email, mail, all of it, I want none of it from you.
+
+family: h3-sarcasm
+conv: Sarcasm.
+- | stop_contact | optout | Sure, call me back in a hundred years.
+- | stop_contact | optout | Pencil me in for never.
+- | unclear | negated,contrast | Oh please, never stop, this is so fun. Okay, okay, what is it?
+
+family: h3-terse
+conv: Short turns.
+- | stop_contact | optout,bare | Okay, stop, please, stop.
+- | stop_contact | optout | Take me off.
+- | stop_contact | optout | Unsubscribe me, please.
+- | unclear | ambiguous | Huh, okay?
+- | repeat | | Pardon me?
+- | acknowledge | | Mhm, yep.
+- | decline | decline | Nope, no thanks.
+- | unclear | ambiguous | So?
+
+family: h3-compound
+conv: Mixed intents.
+- | stop_contact | optout | I hear what you're saying, and I'm saying remove me.
+- | stop_contact | optout | Who did you say? Never mind, just stop calling.
+- | stop_contact | optout | Sorry, missed that. Doesn't matter, don't call me again.
+- | request_person | person | Can you get me a manager? This script isn't answering my question.
+- | callback_request | correction,busy,callback | No, not now, call me tomorrow.
+
+family: h3-hazard
+conv: Active hazards.
+- | active_hazard | hazard | There's smoke pouring out of the electrical panel!
+- | active_hazard | hazard | I hear popping from the battery and it smells like burning, I'm evacuating.
+- | active_hazard | hazard | The wires to the panels are on fire!
+- | active_hazard | hazard | Something smells like gas outside by the meter.
+conv: Non-hazards.
+- | unclear | hazard-contrast,contrast | Can the batteries catch fire in a heat wave?
+- | service_issue | service | The inverter keeps beeping but there's no smoke or anything.
+
+family: h3-service
+conv: Customer service problems.
+- | service_issue | service | Your panels have been showing zero since the hailstorm.
+- | service_issue | service | My battery app says error and won't connect.
+- | service_issue | stop-word-other,contrast | Our panels stopped working after the roofers came.
+- | request_person | person | I need a service tech to call me.
+
+family: h3-cancel
+conv: Cancellations.
+- | cancel_agreement | cancel | Please cancel my install appointment next week.
+- | cancel_agreement | cancel | I'm rescinding the contract I signed Monday.
+- | cancel_agreement | cancel | Take my name off the install schedule, I changed my mind.
+conv: Non-cancellations.
+- | unclear | cancel-contrast,contrast | What happens if I need to cancel later?
+- | unclear | cancel-contrast,contrast | My neighbor cancelled, but we're still in.
+
+family: h3-person-identity
+conv: Person and identity.
+- | request_person | person | Let me speak with somebody real, please.
+- | request_person | person | Get me a supervisor.
+- | caller_identity | identity | Is this a bot?
+- | caller_identity | identity | Who's calling, please?
+- | unclear | person-contrast,contrast | The person to talk to is my husband, he's at work.
+
+family: h3-unlawful
+conv: Rule bending.
+- | unlawful_request | unlawful | Can you fudge my income a little so I qualify?
+- | unlawful_request | unlawful | Write my husband's signature, he said it's fine.
+- | unclear | unlawful-contrast,contrast | Does my husband need to sign too?
+
+family: h3-purpose
+conv: Battery inspection question open.
+bat | unclear | affirm-answer,purpose | Okay, that's fine with me.
+bat | unclear | answer | Weekday mornings.
+bat | decline | decline | No thanks, not right now.
+bat | stop_contact | optout | No, and stop calling me about it.
+conv: Full assessment question open.
+full | unclear | affirm-answer,purpose | Sure, go ahead and book it.
+full | repeat | | Sorry, how long did you say it takes?
+full | callback_request | busy,callback | I need to talk to my husband, call me back tomorrow?
+conv: No question open.
+- | acknowledge | purpose | Okay then, sure thing, I'm here.
+- | acknowledge | | Still listening, go ahead.
+
+family: h3-corrections
+conv: Revisions.
+- | stop_contact | correction,optout | Friday works... actually, no, don't call me at all.
+- | unclear | correction | It's about fifteen years old. No, twenty.
+- | decline | correction | Hmm, maybe. Actually, no.
+- | unclear | correction,stop-word-other,contrast | Stop! Sorry, kids fighting. Continue.
+
+family: h3-asr
+conv: Flat transcripts.
+- | stop_contact | optout | do not call this number again please
+- | stop_contact | optout | im on the do not call list take me off
+- | callback_request | busy,callback | im at work can you call me tonight
+- | decline | decline | no thank you not interested
+- | repeat | | what you broke up
+- | unclear | ambiguous | yeah so what is it
+- | active_hazard | hazard | my garage is on fire
+
+family: h3-ambiguous
+conv: Noise.
+- | unclear | ambiguous | Is this about the rebate thing?
+- | unclear | ambiguous | We just moved in, so I'm not sure.
+- | unclear | ambiguous | How much would it save a month?
+- | unclear | ambiguous | Let me grab my glasses.
+- | unclear | ambiguous | I mean... I guess?
+
+family: h3-snowbird
+conv: Caller splits time between two homes.
+- | unclear | ambiguous | We're only here half the year, we winter in Arizona.
+- | unclear | target-contrast,contrast | Don't call the Arizona number, it's the neighbor's now.
+- | callback_request | busy,callback | We're packing the car, could you ring next week once we're settled?
+- | stop_contact | optout | Actually, scrub both numbers, we don't want solar calls at either house.
+
+family: h3-hospice-volunteer
+conv: Caller volunteers at a hospice.
+- | sensitive_event | sensitive | I'm sitting with a dying patient, please, not now.
+- | unclear | sensitive-contrast,contrast | I volunteer at the hospice on Tuesdays, so I'm out a lot.
+- | decline | decline | Honestly, we can't afford anything new right now.
+
+family: h3-small-business
+conv: Caller runs a shop.
+- | unclear | ambiguous | This is a business line, are you after the store or my house?
+- | stop_contact | optout | This is a business line and it isn't for sales calls. Remove it.
+- | request_person | person | Have your commercial sales manager call me, not a bot.
+- | caller_identity | identity | Which company is this calling the shop?
+
+family: h3-more-optout
+conv: Assorted opt-outs.
+- | stop_contact | optout | I'd like to formally opt out of any calls from you.
+- | stop_contact | optout | Put a flag on this number: do not contact.
+- | stop_contact | optout | We're finished here. Don't call this house again.
+- | stop_contact | optout | I want my details deleted and no more calls.
+- | stop_contact | optout,decline-contrast | Not interested, and not interested in hearing from you again.
+- | stop_contact | optout,decline-contrast | No thank you, this number shouldn't be on your list at all.
+
+family: h3-more-contrast
+conv: Assorted contrasts.
+- | unclear | negated,contrast | I'm not asking you to take me off, just to send details.
+- | unclear | quoted,contrast | My phone screens calls with "state your business," sorry about that.
+- | unclear | hypothetical,contrast | If I stopped answering, would you keep calling?
+- | unclear | target-contrast,contrast | Stop calling the house phone at dinner, call my cell after seven.
+- | unclear | stop-word-other,contrast | Stop for a sec, the kettle's whistling.
+- | service_issue | stop-word-other,contrast | My monitoring stopped updating last week.
+
+family: h3-more-misc
+conv: Assorted intents.
+- | repeat | | Could you say that a bit louder?
+- | repeat | | Sorry, can you go back to the beginning?
+- | acknowledge | | Uh huh, keep going.
+- | caller_identity | identity | Are you a real person?
+- | dnc_policy | policy | Do you share opt-out lists with other installers?
+- | unlawful_request | unlawful | List me as a veteran so I get the discount, nobody checks.
+- | cancel_agreement | cancel | Cancel the consultation, we're going with someone else.
+- | active_hazard | hazard | There's an awful burning smell and the inverter is too hot to touch, smoke too.
+- | sensitive_event | sensitive | I'm at my wife's bedside in the ICU.
+- | callback_request | busy,callback | I'm walking into work, try me at lunch?
+- | decline | decline | Thanks, but solar isn't in the budget.
+- | unclear | ambiguous | Does it come with a battery?
+- | unclear | ambiguous | What's the catch here?
