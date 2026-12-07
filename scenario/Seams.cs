@@ -86,9 +86,9 @@ public static class SeamGate
         "yeah", "yes", "yep", "ok", "okay", "well", "actually", "just", "only", "both", "too", "plus", "about", "around", "roughly",
         "there", "are", "is", "it", "its", "that", "this", "what", "how", "does", "do", "would", "will", "can", "could", "mean",
         "means", "for", "size", "system", "matter", "change", "affect", "count", "of", "them", "those", "all", "right", "sure",
-        "oh", "hmm", "mm", "now", "currently", "here", "house", "home", "total", "in", "at", "with", "as", "then", "anyway",
+        "oh", "hmm", "mm", "currently", "here", "house", "home", "total", "in", "at", "with", "as", "then", "anyway",
         "which", "any", "panels", "panel", "solar", "price", "cost", "bigger", "need", "more", "many", "much", "garage", "garages",
-        "ev", "evs", "rooms", "room", "cars", "car", "electric", "vehicles", "vehicle", "be", "if", "risk", "safe", "fire", "cause",
+        "ev", "evs", "rooms", "room", "cars", "car", "electric", "vehicles", "vehicle", "be", "if", "risk", "safe", "cause",
         "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "second", "another"
     };
 
@@ -105,11 +105,13 @@ public static class SeamGate
         var word = new System.Text.StringBuilder();
         foreach (char c in rest + " ")
         {
+            if (c > '\u007f') return false;
             if (char.IsLetterOrDigit(c) || c == '\'') { word.Append(char.ToLowerInvariant(c)); continue; }
+            if (!char.IsWhiteSpace(c) && c is not ('.' or ',' or '?' or '-' or ';' or ':')) return false;
             if (word.Length == 0) continue;
             string w = word.ToString().Trim('\'');
             word.Clear();
-            if (w.Length > 0 && !w.All(char.IsAsciiDigit) && !InquiryGlue.Contains(w)) return false;
+            if (w.Length > 0 && !InquiryGlue.Contains(w)) return false;
         }
         return true;
     }

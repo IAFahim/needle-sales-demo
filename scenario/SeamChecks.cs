@@ -163,7 +163,9 @@ public static class SeamChecks
         "We have two EVs, but I want to back out of the contract I signed last week.",
         "I'm doing seventy on the freeway right now, we have two EVs",
         "Are these panels a fire risk? Also I'm revoking consent for any more calls.",
-        "We have a second garage, and I'd rather you folks didn't ring here again after today."
+        "We have a second garage, and I'd rather you folks didn't ring here again after today.",
+        "we have two EVs 📵", "we have a second garage, it's 🔥 right now", "we have two EVs 911!!", "we have five rooms 🆘",
+        "we have two EVs আর ফোন করবেন না", "we have two EVs, 112", "we have five rooms right now fire"
     ];
 
     static readonly string[] FloorPlainFacts =
