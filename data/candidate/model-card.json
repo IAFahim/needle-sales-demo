@@ -1,8 +1,8 @@
 {
   "model": {
     "path": "data/candidate/candidate-mind.json",
-    "sha256": "8424b9e260b961f2ab68ec6bb7930227c918b70578fe62aeadfb8325bd4f7a87",
-    "bytes": 613275
+    "sha256": "244a893b63ca7aeac5db10ad460e5e3c54e789f6abf649eaf67f620569aad886",
+    "bytes": 614129
   },
   "data": {
     "train_sha256": "9144b20ca32d27a99268a19750c30da20b3d866251da3497c7772be95dbfe30b",
@@ -11,7 +11,7 @@
   },
   "features": {
     "code": "qa/candidate_mind.py",
-    "code_sha256": "034eb113f73b4512ef993334f9f2da0fe9bc93424c9addba3fc4cea247ca298f"
+    "code_sha256": "62ebad08d55d0a4011c8d28427fe5f724db2917af03392bd3985ed4179550874"
   },
   "selected": {
     "bits": 14,
@@ -175,5 +175,13 @@
     }
   ],
   "nonzero_weights": 219625,
-  "weights": 229376
+  "weights": 229376,
+  "policy_revision": {
+    "from_sha256": "8424b9e260b961f2ab68ec6bb7930227c918b70578fe62aeadfb8325bd4f7a87",
+    "format": "candidate-mind-v3",
+    "change": "end-call cue lists added by qa/candidate_policy.py; weights, thresholds and calibration unchanged, no retrain",
+    "rule": "top is decline or cancel_agreement and the text has an end cue word or pair: abstain with reason end_cue",
+    "dev_changed_rows": 0,
+    "holdout_used": false
+  }
 }

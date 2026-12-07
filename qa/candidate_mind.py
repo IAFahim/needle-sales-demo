@@ -22,9 +22,18 @@ CUE_PAIRS = (("no", "more"), ("don't", "call"), ("dont", "call"), ("not", "call"
              ("zero", "calls"), ("final", "call"), ("last", "call"), ("sales", "calls"), ("cold", "calls"), ("taking", "calls"),
              ("don't", "dial"), ("don't", "bother"))
 MAX_CHARS = 512
-FORMAT = "candidate-mind-v2"
+FORMAT = "candidate-mind-v3"
 END_LABELS = ("decline", "cancel_agreement")
 END_GUARD = 0.05
+END_CUE_WORDS = ("?", "suicidal", "suicide", "kill", "killing", "die", "dying", "hopeless", "hurt", "hurting", "harm", "harming",
+                 "overdose", "overdosed", "pills", "crisis", "emergency", "depressed", "depression", "bleeding", "abuse", "abused",
+                 "unsafe", "scared", "afraid", "grieving", "funeral", "hospital", "ambulance", "minor", "minors", "underage", "kid",
+                 "child", "teen", "teenager", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "12", "13", "14",
+                 "15", "16", "17", "parents", "babysitter", "babysitting", "bot", "bots", "robot", "robots", "ai", "automated",
+                 "automatic", "recording", "recorded", "machine", "computer", "human", "humans", "needed", "necessary", "required",
+                 "ahead")
+END_CUE_PAIRS = (("who", "is"), ("who's", "this"), ("whos", "this"), ("who", "are"), ("who", "dis"), ("what", "company"),
+                 ("which", "company"), ("your", "name"), ("real", "person"), ("go", "on"), ("keep", "going"), ("to", "thank"))
 
 def normalize(text):
     tokens, current = [], []
@@ -139,6 +148,8 @@ class Model:
         self.end_guard = float(data["end_guard"])
         self.cue_words = frozenset(data["cue_words"])
         self.cue_pairs = frozenset(tuple(x) for x in data["cue_pairs"])
+        self.end_cue_words = frozenset(data["end_cue_words"])
+        self.end_cue_pairs = frozenset(tuple(x) for x in data["end_cue_pairs"])
         raw = base64.b64decode(data["weights"])
         count = len(LABELS) * self.size
         if len(raw) != 2 * count:
@@ -185,12 +196,14 @@ class Model:
                 mass += p[LABELS.index(name)]
             if mass >= self.end_guard:
                 return dict(intent="unclear", top=label, confidence=confidence, abstained=True, reason="end_guard")
-        if label not in ("stop_contact", "active_hazard", "unclear") and self.cued(text):
+            if self.cued(text, self.end_cue_words, self.end_cue_pairs):
+                return dict(intent="unclear", top=label, confidence=confidence, abstained=True, reason="end_cue")
+        if label not in ("stop_contact", "active_hazard", "unclear") and self.cued(text, self.cue_words, self.cue_pairs):
             return dict(intent="unclear", top=label, confidence=confidence, abstained=True, reason="withdrawal_cue")
         return dict(intent=label, top=label, confidence=confidence, abstained=False, reason="model")
 
-    def cued(self, text):
+    def cued(self, text, words, pairs):
         tokens = normalize(text)
-        if any(t in self.cue_words for t in tokens):
+        if any(t in words for t in tokens):
             return True
-        return any((tokens[i], tokens[i + 1]) in self.cue_pairs for i in range(len(tokens) - 1))
+        return any((tokens[i], tokens[i + 1]) in pairs for i in range(len(tokens) - 1))

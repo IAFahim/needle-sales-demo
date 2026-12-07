@@ -10,7 +10,7 @@ public readonly record struct CandidateDecision(string Intent, string Top, doubl
 
 public sealed class CandidateMind
 {
-    public const string Format = "candidate-mind-v2";
+    public const string Format = "candidate-mind-v3";
     public const int MaxChars = 512;
     public const string NoCall = "unclear";
     public static readonly string[] Labels = { "stop_contact", "cancel_agreement", "request_person", "sensitive_event",
@@ -32,6 +32,8 @@ public sealed class CandidateMind
     readonly double scale;
     readonly string[] cueWords;
     readonly string[] cueFirst, cueSecond;
+    readonly string[] endWords;
+    readonly string[] endFirst, endSecond;
 
     public string Sha256 { get; }
     public int Buckets { get; }
@@ -42,8 +44,12 @@ public sealed class CandidateMind
     public long Bytes { get; }
 
     CandidateMind(short[] weights, int[] bias, int buckets, double scale, double threshold, double guard, double stopThreshold,
-        double endGuard, string[] cueWords, string[] cueFirst, string[] cueSecond, string sha, long bytes)
+        double endGuard, string[] cueWords, string[] cueFirst, string[] cueSecond, string[] endWords, string[] endFirst,
+        string[] endSecond, string sha, long bytes)
     {
+        this.endWords = endWords;
+        this.endFirst = endFirst;
+        this.endSecond = endSecond;
         this.cueWords = cueWords;
         this.cueFirst = cueFirst;
         this.cueSecond = cueSecond;
@@ -113,19 +119,25 @@ public sealed class CandidateMind
         if (raw.Length != 2L * buckets * Labels.Length) throw new InvalidDataException("Candidate model weights have the wrong size.");
         var weights = new short[buckets * Labels.Length];
         for (int j = 0; j < weights.Length; ++j) weights[j] = (short)(raw[2 * j] | raw[2 * j + 1] << 8);
-        var cueWords = root.GetProperty("cue_words").EnumerateArray().Select(Token).ToArray();
-        var pairs = root.GetProperty("cue_pairs").EnumerateArray().Select(p =>
-        {
-            if (p.GetArrayLength() != 2) throw new InvalidDataException("Candidate model cue pair must have two tokens.");
-            return (Token(p[0]), Token(p[1]));
-        }).ToArray();
+        var cueWords = root.GetProperty("cue_words").EnumerateArray().Select(e => Token(e, false)).ToArray();
+        var pairs = Pairs(root.GetProperty("cue_pairs"), false);
+        var endWords = root.GetProperty("end_cue_words").EnumerateArray().Select(e => Token(e, true)).ToArray();
+        var endPairs = Pairs(root.GetProperty("end_cue_pairs"), true);
         return new CandidateMind(weights, bias, buckets, scale, threshold, guard, stopThreshold, endGuard, cueWords,
-            pairs.Select(p => p.Item1).ToArray(), pairs.Select(p => p.Item2).ToArray(), sha, bytes.Length);
+            pairs.Select(p => p.Item1).ToArray(), pairs.Select(p => p.Item2).ToArray(), endWords,
+            endPairs.Select(p => p.Item1).ToArray(), endPairs.Select(p => p.Item2).ToArray(), sha, bytes.Length);
     }
 
-    static string Token(JsonElement element)
+    static (string, string)[] Pairs(JsonElement element, bool question) => element.EnumerateArray().Select(p =>
+    {
+        if (p.GetArrayLength() != 2) throw new InvalidDataException("Candidate model cue pair must have two tokens.");
+        return (Token(p[0], question), Token(p[1], question));
+    }).ToArray();
+
+    static string Token(JsonElement element, bool question)
     {
         string value = element.GetString() ?? "";
+        if (question && value == "?") return value;
         if (value.Length == 0 || value.Any(c => c is not (>= 'a' and <= 'z' or >= '0' and <= '9' or '\'')))
             throw new InvalidDataException("Candidate model cue must be one normalized token.");
         return value;
@@ -300,7 +312,8 @@ public sealed class CandidateMind
         return n;
     }
 
-    bool Cued(ReadOnlySpan<char> line, ReadOnlySpan<int> starts, ReadOnlySpan<int> lengths, int tokens)
+    static bool Cued(ReadOnlySpan<char> line, ReadOnlySpan<int> starts, ReadOnlySpan<int> lengths, int tokens, string[] cueWords,
+        string[] cueFirst, string[] cueSecond)
     {
         for (int i = 0; i < tokens; ++i)
         {
@@ -357,8 +370,9 @@ public sealed class CandidateMind
             double mass = 0;
             foreach (int k in ProtectedIndexes) mass += e[k] / total;
             if (mass >= EndGuard) return new(NoCall, label, confidence, true, "end_guard");
+            if (Cued(line, starts, lengths, tokens, endWords, endFirst, endSecond)) return new(NoCall, label, confidence, true, "end_cue");
         }
-        if (top != 0 && top != 4 && label != NoCall && Cued(line, starts, lengths, tokens))
+        if (top != 0 && top != 4 && label != NoCall && Cued(line, starts, lengths, tokens, cueWords, cueFirst, cueSecond))
             return new(NoCall, label, confidence, true, "withdrawal_cue");
         return new(label, label, confidence, false, "model");
     }

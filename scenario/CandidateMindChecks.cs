@@ -81,6 +81,15 @@ public static class CandidateMindChecks
                         Collect(voice.Event is VoiceEvent.Sensitive or VoiceEvent.Unclear or VoiceEvent.Stop,
                             "swap-in path flags, stops or holds a sensitive turn " + id);
                     }
+                    if (r.GetProperty("tags").EnumerateArray().Any(t => t.GetString() == "end-contrast"))
+                    {
+                        Collect(d.Intent is not ("decline" or "cancel_agreement"), "no call-ending label on an end contrast " + id);
+                        string text = r.GetProperty("text").GetString()!, purpose = r.GetProperty("purpose").GetString()!;
+                        var voice = Boundary.Classify(text, true, 1.0, (t, pass) => model.Propose(t, pass, purpose));
+                        Collect(voice.Event is not (VoiceEvent.Decline or VoiceEvent.Cancel), "swap-in path does not end on an end contrast " + id);
+                    }
+                    if (split == "break" && gold == "decline" && id.StartsWith("br6-", StringComparison.Ordinal))
+                        Collect(d.Intent == "decline", "a plain short decline still declines " + id);
                     ++rows;
                 }
                 Check(rows == entry.GetProperty("rows").GetInt32(), split + " row count matches the manifest");
@@ -111,7 +120,7 @@ public static class CandidateMindChecks
         Check(model.Classify("I a m", "none") == model.Classify("iam", "none") && model.Classify("a b", "none") != model.Classify("ab", "none"),
             "only runs of three or more single letters are joined");
         var longest = model.Classify(string.Concat(Enumerable.Repeat("\"a? ", CandidateMind.MaxChars / 4)), "callback");
-        Check(longest.Reason is "model" or "low_confidence" or "stop_confidence" or "protected_guard" or "end_guard" or "withdrawal_cue", "quote-dense maximum input is handled");
+        Check(longest.Reason is "model" or "low_confidence" or "stop_confidence" or "protected_guard" or "end_guard" or "end_cue" or "withdrawal_cue", "quote-dense maximum input is handled");
 
         foreach (var d in new[] { model.Classify("stop calling me", "none"), model.Classify("there is smoke pouring out of the inverter", "none") })
             Check(d.Abstained || Array.IndexOf(CandidateMind.Labels, d.Intent) >= 0, "decision intent is a known label");

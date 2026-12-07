@@ -12,7 +12,7 @@ from scipy.sparse import csr_matrix
 from sklearn.linear_model import LogisticRegression
 
 from candidate_metrics import score
-from candidate_mind import CUE_PAIRS, CUE_WORDS, END_GUARD, FORMAT, LABELS, PURPOSES, PROTECTED, Model, feature_strings, fnv, normalize, read_jsonl, sha256
+from candidate_mind import CUE_PAIRS, CUE_WORDS, END_CUE_PAIRS, END_CUE_WORDS, END_GUARD, FORMAT, LABELS, PURPOSES, PROTECTED, Model, feature_strings, fnv, normalize, read_jsonl, sha256
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "candidate"
@@ -55,6 +55,7 @@ def export(path, wq, bq, scale, size, threshold, guard, stop_threshold):
     data = {"format": FORMAT, "labels": list(LABELS), "purposes": list(PURPOSES), "protected": list(PROTECTED),
             "buckets": size, "scale": float(scale), "bias": [int(x) for x in bq], "threshold": threshold, "guard": guard, "stop_threshold": stop_threshold, "end_guard": END_GUARD,
             "cue_words": list(CUE_WORDS), "cue_pairs": [list(x) for x in CUE_PAIRS],
+            "end_cue_words": list(END_CUE_WORDS), "end_cue_pairs": [list(x) for x in END_CUE_PAIRS],
             "weights": base64.b64encode(weights).decode("ascii")}
     path.write_text(json.dumps(data, separators=(",", ":")) + "\n", encoding="utf-8")
 
