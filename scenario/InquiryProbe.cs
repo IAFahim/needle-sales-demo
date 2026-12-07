@@ -92,7 +92,24 @@ public static class InquiryProbe
     static readonly Regex Rooms = R(@"\b" + Room + @"\b");
     static readonly Regex GarageDenied = R(@"(?:\bno|\bnot|\bnever|\bnone|\bwithout|n't|n’t)\b[^.!?;]{0,40}\z");
     static readonly Regex SingleGarage = R(@"\b(?:(?:just|only)\s+(?:the\s+|a\s+)?(?:one\s+|single\s+)?|(?:one|1|a single)\s+)garage\b");
-    static bool Disowned(ReadOnlySpan<char> before) => GarageDenied.IsMatch(before) || NotReport.IsMatch(before);
+    static readonly Regex GarageAfter = R(@"\A\s*(?:sales?|doors?|openers?|fridges?|refrigerators?|freezers?|bays?|remotes?|keys?|codes?|" +
+        @"lights?|floors?|shelv(?:es|ing)|cabinets?|bands?|gyms?|spots?|spaces?|stalls?|apartments?|" +
+        @"(?:from|past|after|before|along|down|up|across)\b|(?:on|to) (?:the|your) (?:left|right)\b|in (?:the|that) (?:row|line|alley)\b)");
+    static readonly Regex GarageGone = R(@"\b(?:(?:tore|tear|tearing|torn|knock(?:ed|ing)?|pull(?:ed|ing)?|burn(?:ed|t)|came|fell)\s+(?:it\s+|them\s+)?down|" +
+        @"demolish(?:ed|ing)?|raz(?:e|ed|ing)|bulldoz(?:e|ed|ing)|convert(?:ed|ing)?|sold|no longer|got rid of)\b");
+    static readonly Regex ThirdParty = R(@"\b(?:neighbou?rs?|neighbou?r's|neighbou?rs'|he|she|they|his|her|their|friends?|friend's|brother|sister|" +
+        @"parents?|mom|mum|dad|mother|father|cousin|uncle|aunt|landlord|someone|somebody|everyone|everybody|next door)\b");
+    static readonly Regex FirstPerson = R(@"\b(?:i|we|my|our|us|me)\b");
+    static int LastIndex(Regex pattern, ReadOnlySpan<char> text)
+    {
+        int last = -1;
+        foreach (var match in pattern.EnumerateMatches(text)) last = match.Index;
+        return last;
+    }
+    static bool Disowned(ReadOnlySpan<char> before) => GarageDenied.IsMatch(before) || NotReport.IsMatch(before) ||
+        GarageGone.IsMatch(before) || LastIndex(ThirdParty, before) > LastIndex(FirstPerson, before);
+    static bool NotOwnedGarage(ReadOnlySpan<char> before, ReadOnlySpan<char> after) =>
+        Disowned(before) || GarageAfter.IsMatch(after) || GarageGone.IsMatch(after);
     static readonly Regex Second = R(@"\b(?:(?:a |the |my |our )?(?:second|another) garage|(?:two|2) garages)\b");
     static readonly Regex Owner = R(@"\b(?:(?:i|we)(?: (?:do|also|currently|still|really))? (?:have|own)(?: got)?|" +
         @"(?:i|we)(?:'ve|’ve) got|(?:i|we) got|(?:i|we) drive|(?:my|our|the) (?:house|home|property) has|my|our)" +
@@ -106,7 +123,10 @@ public static class InquiryProbe
     static readonly Regex ListBreak = R(@"\s*(?:,\s*(?:and\s+)?|\band\s+)");
     static readonly Regex OtherItem = R(@"\A\s*" + Number + @"(?:\s+[a-z'-]+){1,3}\s*\z");
     static readonly Regex Brand = R(@"\b(?:teslas?|leafs?|leaves|bolts?|volts?|rivians?|lucids?|ioniqs?|mach-?e|polestars?|prius(?:es)?|" +
-        @"hybrids?|plug-ins?|niros?|konas?|lightnings?|cybertrucks?|e-?trons?|taycans?)\b");
+        @"hybrids?|plug-ins?|niros?|konas?|lightnings?|cybertrucks?|e-?trons?|taycans?|electric (?:suvs?|trucks?|vans?|pickups?|crossovers?|" +
+        @"sedans?|minivans?|motorcycles?|motorbikes?|bikes?|scooters?|buses|bus|hatchbacks?|wagons?|coupes?|jeeps?|mopeds?))\b");
+    static readonly Regex Temporary = R(@"\b(?:loaners?|on loan|loaned|lent|borrow(?:ed|ing)?|rentals?|rented|renting|courtesy cars?|" +
+        @"demo cars?|test[- ]driv(?:e|es|ing))\b");
     const string Marker = @"actually(?:\s*,?\s*no)?|correction|no\s*,?\s*wait|no\s*,?\s*sorry|no|wait|sorry|i mean|or rather|make that|" +
         @"my bad|scratch that|oops|whoops|hold on";
     static readonly Regex HeadCorrection = R(@"\A\s*(?:" + Marker + @")\b\s*[:,]?\s*");
@@ -134,13 +154,20 @@ public static class InquiryProbe
     static readonly Regex CorrectionGap = R(@"\A(?:[\s,.;:!?…()—–-]|\b(?:" + Marker + @"|just|only)\b)*\z");
     static readonly Regex NegatedOwner = R(@"\b(?:i|we) (?:don't|don’t|dont|do not|never|no longer) (?:have|own)\b|\b(?:have|own) none\b");
     static readonly Regex Pronoun = R(@"\b(?:any|none|them|it|one)\b");
-    static readonly Regex Modifier = R(@"\A\s+(?:chargers?|charging|batteries|spaces?|doors?|ports?|systems?|outlets?|" +
+    static readonly Regex Modifier = R(@"\A\s+(?:chargers?|charging|batteries|spaces?|doors?|ports?|systems?|outlets?|parking|spots?|stalls?|" +
+        @"plates?|rebates?|credits?|tax|incentives?|lanes?|stations?|loaners?|rentals?|sales?|openers?|fridges?|freezers?|bays?|" +
+        @"more|fewer|less|than|extra|on loan|loaned|borrowed|rented|from the dealer(?:ship)?|" +
         @"each|apiece|per|outside|upstairs|downstairs|at (?:home|work)|in (?:the|our|my) (?:garage|driveway|basement|attic|shop)|" +
         @"on (?:the )?(?:first|second|third|ground|main|top|upper|lower) floor|" +
         @"on (?:order|paper|the way)|coming|arriving|being delivered|in transit|but (?:not anymore|no longer))\b");
+    static readonly Regex RoomModifier = R(@"\A[\s-]+(?:where|which|that|with|without|for|facing|getting|needing|left|free|empty|available|" +
+        @"cabins?|houses?|homes?|apartments?|flats?|condos?|places?|units?|cottages?|bungalows?|ranch(?:es)?|suites?|layouts?|plans?|" +
+        @"buildings?|rentals?|propert(?:y|ies)|setups?|additions?|extensions?|shacks?|lodges?|villas?|duplex(?:es)?|townhouses?|" +
+        @"trailers?|structures?|designs?)\b");
     static readonly Regex TrailingNot = R(@"\A\s*,?\s*not\s*\z");
     const string Disposal = @"(?:sold|traded(?: in)?|scrapped|returned|donated|gave away|given away|stolen|totaled|totalled|" +
-        @"wrecked|repossessed|crashed|destroyed|got rid of|get rid of|getting rid of|lost)";
+        @"wrecked|repossessed|crashed|destroyed|got rid of|get rid of|getting rid of|lost|tore down|torn down|knocked down|demolished|" +
+        @"razed|bulldozed)";
     const string DisposalAdverbs = @"(?:(?:both|all|already|recently)\s+)*";
     static readonly Regex DisposedBefore = R(@"\b" + Disposal + @"(?:\s+(?:one|two|both|all|some|either|each|[0-9]{1,3}|of|them|it))*\s+\z");
     static readonly Regex DisposedAfter = R(@"\A(?:\s+|\s*,\s*)" + DisposalAdverbs +
@@ -207,13 +234,14 @@ public static class InquiryProbe
             {
                 var match = pattern.Match(raw);
                 if (!match.Success) return;
-                if (topic == InquiryTopic.SecondGarage && Disowned(raw.AsSpan(0, match.Index))) return;
+                if (topic == InquiryTopic.SecondGarage &&
+                    NotOwnedGarage(raw.AsSpan(0, match.Index), raw.AsSpan(match.Index + match.Length))) return;
                 found.TryAdd(topic, new(clause.Index + match.Index, match.Value, null, false));
             }
         }
 
         if (found.ContainsKey(InquiryTopic.SecondGarage) && SingleGarage.IsMatch(text)) found.Remove(InquiryTopic.SecondGarage);
-        if (Brand.IsMatch(text)) Conflict(InquiryTopic.ElectricVehicles);
+        if (Brand.IsMatch(text) || Temporary.IsMatch(text)) Conflict(InquiryTopic.ElectricVehicles);
         if (ExtraVehicle.IsMatch(text)) Conflict(InquiryTopic.ElectricVehicles);
         if (Pending.IsMatch(text)) Conflict(null);
         if (lastTerm >= 0)
@@ -234,7 +262,8 @@ public static class InquiryProbe
             {
                 int mentionEnd = mention.Index + mention.Length;
                 if (!Unquoted(mention.Index, mention.Length) || consumed.Any(c => mention.Index < c.End && c.Start < mentionEnd) ||
-                    Modifier.IsMatch(text.AsSpan(mentionEnd))) continue;
+                    Modifier.IsMatch(text.AsSpan(mentionEnd)) ||
+                    Rooms.IsMatch(mention.Groups["noun"].Value) && RoomModifier.IsMatch(text.AsSpan(mentionEnd))) continue;
                 var topic = Ev.IsMatch(mention.Groups["noun"].Value) ? InquiryTopic.ElectricVehicles : InquiryTopic.Rooms;
                 int amount = ReadNumber(mention.Groups["n"].Value);
                 if (found.TryGetValue(topic, out var known) && known.Count is int counted &&
@@ -311,6 +340,8 @@ public static class InquiryProbe
                     match.Groups["rep"].Success && ReadNumber(match.Groups["rep"].Value) != count;
                 var tail = part.AsSpan(end);
                 if (Unquoted(at + head, end - head) && !Modifier.IsMatch(tail) && !TrailingNot.IsMatch(tail) &&
+                    (topic != InquiryTopic.Rooms || !RoomModifier.IsMatch(tail)) &&
+                    (topic != InquiryTopic.SecondGarage || !NotOwnedGarage(part.AsSpan(0, head), tail)) &&
                     !DisposedBefore.IsMatch(part.AsSpan(0, head)) && !DisposedAfter.IsMatch(tail) &&
                     (topic != InquiryTopic.SecondGarage || count == 2 || multiple))
                 {

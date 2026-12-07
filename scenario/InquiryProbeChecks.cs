@@ -425,7 +425,57 @@ public static class InquiryProbeChecks
         return count;
     }
 
-    public static int Run() => Safety() + Numbers() + SpokenRounds() + BreakRoundTwo() + BreakRoundThree() + BreakRoundFour() + WavRounds();
+    public static int BreakRoundFive()
+    {
+        int count = 0;
+        foreach (string text in new[]
+        {
+            "We're having a second garage sale this weekend.", "we had another garage sale last month", "we have two garage sales a year",
+            "we need a second garage door opener", "I want another garage door", "we bought a second garage fridge",
+            "we have another garage freezer", "we live at the second garage from the corner", "it's the second garage on the left",
+            "park by the second garage down the street", "my neighbor has a second garage", "our neighbour's second garage blocks the sun",
+            "the neighbors have two garages", "my brother has another garage", "we tore down the second garage",
+            "the second garage was torn down last year", "we demolished our second garage",
+            "we had a second garage but it burned down years ago", "we tore down one of our two garages"
+        })
+        {
+            Check(Read(text).Facts.All(f => f.Topic != InquiryTopic.SecondGarage), "W5 garage: " + text);
+            count++;
+        }
+        foreach (string text in new[]
+        {
+            "we have a second garage", "we have two garages", "my neighbor recommended you, we have a second garage",
+            "we have a second garage with a door opener", "our second garage is on the left"
+        })
+        {
+            Check(Read(text).Facts.Any(f => f.Topic == InquiryTopic.SecondGarage), "W5 garage kept: " + text);
+            count++;
+        }
+        int? Count(InquiryReport report, InquiryTopic topic) =>
+            report.Facts.FirstOrDefault(f => f.Topic == topic) is { Conflicting: false } fact ? fact.Count : null;
+        foreach (var (text, ev, rooms) in new (string, int?, int?)[]
+        {
+            ("we have one room where the breaker box is", null, null), ("we have a room for each kid", null, null),
+            ("we have 2 rooms more than the neighbors", null, null), ("we have a 4 room cabin", null, null),
+            ("my 4 room cabin", null, null), ("we have three rooms with south windows", null, null),
+            ("we have one EV parking spot", null, null), ("we have an EV parking space at work", null, null),
+            ("we have two EV spots", null, null), ("we have an EV loaner from the dealer", null, null),
+            ("we have two EVs, one is a loaner", null, null), ("we have an EV on loan", null, null),
+            ("we have two EVs but one is a rental", null, null), ("we have an electric SUV and an EV", null, null),
+            ("we have an electric SUV and an electric car", null, null), ("we have an electric truck and two EVs", null, null),
+            ("we have two EVs and five rooms", 2, 5), ("we have five rooms", null, 5), ("we have an EV", 1, null),
+            ("we have two EVs, one is red", 2, null), ("we have five rooms and a second garage", null, 5)
+        })
+        {
+            var report = Read(text);
+            Check(Count(report, InquiryTopic.ElectricVehicles) == ev && Count(report, InquiryTopic.Rooms) == rooms,
+                "W5 count: " + text);
+            count++;
+        }
+        return count;
+    }
+
+    public static int Run() => Safety() + Numbers() + SpokenRounds() + BreakRoundTwo() + BreakRoundThree() + BreakRoundFour() + BreakRoundFive() + WavRounds();
 
     static void Check(bool value, string name)
     {
