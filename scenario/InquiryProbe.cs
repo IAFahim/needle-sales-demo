@@ -21,11 +21,13 @@ public sealed class InquiryReport
 public static class SpeechCues
 {
     static readonly Regex OptOutCue = new(
-        @"\b(?:stop|quit|cease)\s+(?:calling|phoning|ringing|contacting|texting|dialing)\b|" +
+        @"\b(?:stop|quit|cease)\s+(?:calling|phoning|ringing|contacting|texting|dialing|bothering|bugging|harassing|pestering)\b|" +
         @"\b(?:do\s+not|don't|don’t|dont|never)\s+(?:ever\s+)?(?:call|phone|ring|contact|text|dial)\b|" +
         @"\b(?:take|get)\s+(?:me|us|my\s+(?:number|name)|this\s+(?:phone\s+)?number|our\s+number)\s+off\b|" +
         @"\b(?:remove|delete)\s+(?:me|us|my\s+(?:number|name|info)|this\s+(?:phone\s+)?number|our\s+number)\b|" +
-        @"\bdo[\s-]+not[\s-]+call\b|\bno\s+more\s+calls\b|\bunsubscribe\b|\bleave\s+(?:me|us)\s+alone\b|" +
+        @"\bdo[\s-]+not[\s-]+call\b|\b(?:no|any)\s+more\s+calls\b|\bunsubscribe\b|\bleave\s+(?:me|us)\s+alone\b|" +
+        @"\b(?:lose|forget|erase)\s+(?:my|our|this)\s+(?:phone\s+)?number\b|\bopt\s+(?:me\s+|us\s+)?out\b|\bdnc\b|" +
+        @"\b(?:not|never|don't|don’t|dont)\s+(?:[a-z']+\s+){0,3}be\s+(?:called|contacted|phoned)\b|" +
         @"(?:\A|[.!?;,])\s*(?:please\s+)?stop(?:\s+(?:it|now|please))?\s*(?:[.!?;,]|\z)",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
 
@@ -48,14 +50,21 @@ public static class InquiryProbe
         @"(?:there is|there are|there’s|there's|theres) (?:a fire|smoke|flames?|sparks)|" +
         @"(?:my|our|the) (?:electric )?(?:house|home|garage|roof|attic|kitchen|basement|panels?|battery|batteries|system|inverter|" +
         @"charger|cars?|evs?|tesla|meter|breakers?(?: box| panel)?|outlets?|wires|wiring)(?: is| are|'s|’s)? " +
-        @"(?:on fire|burning|smoking|sparking)|" +
+        @"(?:on fire|burning|smoking|sparking|full of smoke)|" +
+        @"(?:my|our|the) (?:electric )?(?:house|home|garage|roof|attic|kitchen|basement|panels?|battery|batteries|system|inverter|" +
+        @"charger|cars?|evs?|tesla|meter|breakers?(?: box| panel)?|outlets?|wires|wiring)(?:'s|’s)?(?: (?:just|has|have|already))* " +
+        @"caught (?:on )?fire|" +
+        @"(?:smoke|flames?|sparks)(?: is| are|'s|’s)? (?:coming|pouring|billowing) (?:out of|from)|" +
         @"(?:(?:my|our|the) )?smoke alarms?(?: is| are|'s|’s)? going off|" +
-        @"something(?: is|'s|’s) (?:burning|on fire|smoking)|(?:it is|it's|it’s) on fire)\b");
-    const string Conditional = @"if|unless|whether|when|whenever|assuming|suppose|hypothetically|imagine|used to|" +
-        @"said|says|told me|reported|quote|quoted|example|heard that|yesterday|" +
-        @"in (?:the|this|a) (?:video|photo|picture|training|image)|on (?:the|a) (?:screen|video)";
+        @"something(?: is|'s|’s) (?:burning|on fire|smoking)|(?:it is|it's|it’s|its) (?:on fire|smoking|burning|sparking))\b");
+    const string Elsewhere = @"when|whenever|used to|yesterday|" +
+        @"in (?:the|this|a|an) (?:video|photo|picture|training|image|example)|on (?:the|a) (?:screen|video)";
+    const string Past = @"last (?:week|month|year|time|summer|winter|spring|fall)|(?:days?|weeks?|months?|years?) ago";
+    const string Conditional = @"if|unless|whether|assuming|suppose|hypothetically|imagine|" +
+        @"said|says|told me|reported|quote|quoted|example|heard that|" + Elsewhere;
     static readonly Regex NotReport = R(@"\b(?:" + Conditional + @"|maybe|might|possibly|think there|worry that|worried that)\b");
-    static readonly Regex NotReportAfter = R(@"\b(?:" + Conditional + @")\b");
+    static readonly Regex NotReportAfter = R(@"\b(?:" + Elsewhere + "|" + Past + @")\b");
+    static readonly Regex QuestionLead = R(@"\b(?:is|are|was|were|does|do|did|would|could|can|will|should)\s+\z");
     static readonly Regex CountHedge = R(@"\b(?:say|let's say|lets say|once|in case|eventually|before|until|pretend|assume|someday|" +
         @"not like|not that|nobody|no one|by the time|next year|next month|soon|wish|planning|plan to|hope|hoping|thinking)\b");
     static readonly Regex FollowUpQuestion = R(@"\b(?:when|how soon|who|what|where)\s+" +
@@ -82,6 +91,12 @@ public static class InquiryProbe
         @"\b\s*[:,]?\s*");
     static readonly Regex PureNegation = R(@"\A\s*(?:no|nope|not really|wait)\s*\z");
     static readonly Regex BareNumber = R(@"\A\s*(?:just\s+|only\s+)?(?<n>" + Number + @")\s*[,]?\s*\z");
+    static readonly Regex Ellipsis = R(@"\b(?:" + Number + @"|a couple|a few|few|some|several)\s+(?:more|others?|extra|additional|spare)\b|" +
+        @"\banother\s+(?:one|e\.?\s?v|electric|car|vehicle|room)");
+    static readonly Regex EllipsisAside = R(@"\A\s+(?:things?|questions?|times?|minutes?|seconds?|days?|weeks?|months?|years?|calls?|" +
+        @"details?|points?|steps?)\b");
+    static readonly Regex LeadNumber = R(@"\A\s*(?:just\s+|only\s+)?" + Number + @"\b");
+    static readonly Regex CorrectionGap = R(@"\A(?:[\s,.;:!?…-]|\b(?:" + Marker + @"|just|only)\b)*\z");
     static readonly Regex NegatedOwner = R(@"\b(?:i|we) (?:don't|don’t|dont|do not|never|no longer) (?:have|own)\b|\b(?:have|own) none\b");
     static readonly Regex Pronoun = R(@"\b(?:any|none|them|it|one)\b");
     static readonly Regex Modifier = R(@"\A\s+(?:chargers?|charging|batteries|spaces?|doors?|ports?|systems?|outlets?|" +
@@ -105,6 +120,7 @@ public static class InquiryProbe
             text.Any(c => char.IsControl(c) && c is not ('\r' or '\n' or '\t'))) return Empty;
 
         var found = new Dictionary<InquiryTopic, Observed>();
+        int lastTerm = -1;
         var consumed = new List<(int Start, int End)>();
         var quoted = QuotedCharacters(text);
         bool Unquoted(int at, int length) =>
@@ -121,7 +137,8 @@ public static class InquiryProbe
                 int end = active.Index + active.Length;
                 var followUp = FollowUpQuestion.Match(raw, end);
                 var after = followUp.Success ? raw.AsSpan(end, followUp.Index - end) : raw.AsSpan(end);
-                if (!NotReport.IsMatch(raw.AsSpan(0, active.Index)) && !NotReportAfter.IsMatch(after) &&
+                var before = raw.AsSpan(0, active.Index);
+                if (!NotReport.IsMatch(before) && !QuestionLead.IsMatch(before) && !NotReportAfter.IsMatch(after) &&
                     Unquoted(clause.Index + active.Index, active.Length))
                     found.TryAdd(InquiryTopic.ActiveHazard, new(clause.Index + active.Index, active.Value, null, false));
             }
@@ -153,6 +170,8 @@ public static class InquiryProbe
         }
 
         if (Brand.IsMatch(text)) Conflict(InquiryTopic.ElectricVehicles);
+        foreach (Match more in Ellipsis.Matches(text))
+            if (!EllipsisAside.IsMatch(text.AsSpan(more.Index + more.Length)) && Unquoted(more.Index, more.Length)) Conflict(null);
         if (SpeechCues.OptOut(text))
             foreach (var topic in found.Keys.Where(t => t != InquiryTopic.ActiveHazard).ToArray()) found.Remove(topic);
         else
@@ -194,11 +213,15 @@ public static class InquiryProbe
                 var counted = found.Where(x => x.Value.Count is not null).ToArray();
                 var number = bare.Groups["n"];
                 consumed.Add((at + number.Index, at + number.Index + number.Length));
-                if (counted.Length == 1 && Unquoted(at + number.Index, number.Length))
+                bool adjacent = lastTerm >= 0 && lastTerm <= at + number.Index &&
+                    CorrectionGap.IsMatch(text.AsSpan(lastTerm, at + number.Index - lastTerm));
+                if (counted.Length == 1 && !adjacent) Conflict(null);
+                else if (counted.Length == 1 && Unquoted(at + number.Index, number.Length))
                     found[counted[0].Key] = counted[0].Value with { Evidence = number.Value, Count = ReadNumber(number.Value) };
                 else if (counted.Length > 1) Conflict(null);
                 return;
             }
+            if (correcting && LeadNumber.IsMatch(part) && !Term.IsMatch(part)) Conflict(null);
             HashSet<InquiryTopic>? corrected = correcting ? [] : null;
             if (correcting) ReadTerms(part, 0, 0, at, corrected, true);
             foreach (Match owner in Owner.Matches(part))
@@ -223,6 +246,7 @@ public static class InquiryProbe
                 }
                 int end = start + match.Length;
                 consumed.Add((at + start, at + end));
+                lastTerm = at + end;
                 string noun = match.Groups["noun"].Value;
                 InquiryTopic topic = Ev.IsMatch(noun) ? InquiryTopic.ElectricVehicles :
                     Rooms.IsMatch(noun) ? InquiryTopic.Rooms : InquiryTopic.SecondGarage;

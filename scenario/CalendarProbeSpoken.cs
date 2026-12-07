@@ -200,7 +200,9 @@ internal static class SpokenText
     static List<string>? Segments(string s, out bool marked)
     {
         var parts = Markers.Split(s).Select(p => p.Trim(',', ' ')).Where(p => p.Length > 0).ToList();
-        marked = Markers.IsMatch(s);
+        var markers = Markers.Matches(s);
+        marked = markers.Count != 0;
+        if (marked && s.AsSpan(markers[^1].Index + markers[^1].Length).Trim(", ").IsEmpty) return null;
         return parts.Count == 0 ? null : parts;
     }
 

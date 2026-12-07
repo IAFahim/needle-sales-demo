@@ -221,7 +221,59 @@ public static class InquiryProbeChecks
         return count;
     }
 
-    public static int Run() => Safety() + Numbers() + SpokenRounds();
+    public static int BreakRoundTwo()
+    {
+        int count = 0;
+        int? Count(InquiryReport report, InquiryTopic topic) =>
+            report.Facts.FirstOrDefault(f => f.Topic == topic) is { Conflicting: false } fact ? fact.Count : null;
+        foreach (var (text, ev) in new (string, int?)[]
+        {
+            ("we have two EVs and two more", null), ("we have two EVs plus two more", null), ("we have two EVs and another one", null),
+            ("we have two EVs and another EV", null), ("we have two EVs and three others", null),
+            ("we have two EVs and a big garage, actually three", null), ("we have two EVs, no, three kids", null),
+            ("we have two EVs, actually three", 3), ("we have two EVs. wait, three.", 3), ("we have two EVs and two kids", 2),
+            ("we have one EV and two on order", 1)
+        })
+        {
+            Check(Count(Read(text), InquiryTopic.ElectricVehicles) == ev, "W4 round two count: " + text);
+            count++;
+        }
+        foreach (string text in new[]
+        {
+            "we have two EVs. lose my number", "we have two EVs, stop bothering me", "we have two EVs but I don't want any more calls",
+            "we have two EVs, opt me out", "we have two EVs and I never want to be called again", "we have two EVs. DNC please",
+            "we have two EVs, quit bugging me", "forget my number, we have two EVs"
+        })
+        {
+            Check(Read(text).Facts.Count == 0, "W4 round two opt-out: " + text);
+            count++;
+        }
+        foreach (string text in new[]
+        {
+            "my garage is full of smoke", "smoke is coming out of the inverter", "the inverter caught fire", "the battery just caught fire",
+            "it's smoking", "flames are coming from the roof", "the house is on fire, if that matters",
+            "the house is on fire whether you believe it or not", "smoke coming out of the inverter", "the garage caught on fire",
+            "the battery has caught fire"
+        })
+        {
+            var report = Read(text);
+            Check(report.Urgent && report.Facts[0].Topic == InquiryTopic.ActiveHazard, "W4 round two hazard: " + text);
+            count++;
+        }
+        foreach (string text in new[]
+        {
+            "is smoke coming out of the inverter", "is the garage full of smoke", "the inverter caught fire last year",
+            "the battery caught fire two years ago", "what if the inverter caught fire", "the house caught fire in the video",
+            "my neighbor said the garage caught fire", "smoke is coming out of the inverter when it starts up"
+        })
+        {
+            Check(!Read(text).Urgent, "W4 round two hazard control: " + text);
+            count++;
+        }
+        return count;
+    }
+
+    public static int Run() => Safety() + Numbers() + SpokenRounds() + BreakRoundTwo();
 
     static void Check(bool value, string name)
     {

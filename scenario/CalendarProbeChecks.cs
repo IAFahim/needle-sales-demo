@@ -104,7 +104,36 @@ public static class CalendarProbeChecks
                 }
             }
         }
-        return count + SpokenRounds();
+        return count + SpokenRounds() + BreakRoundTwo();
+    }
+
+    public static int BreakRoundTwo()
+    {
+        int count = 0;
+        var monday = new DateOnly(2026, 12, 7);
+        var asked = new CalendarProposal("Clarify", [], [], null);
+        foreach (string text in new[]
+        {
+            "friday, no wait", "friday... actually", "friday, sorry", "friday, i mean", "friday or rather", "friday, actually no",
+            "december 11th, no wait", "thursday, no, friday, wait"
+        })
+        {
+            var r = CalendarProbe.Observe(text, true, monday, asked);
+            if (r.Dates.Length != 0) throw new InvalidOperationException("calendar round two retraction: " + text + " -> " + r.Kind);
+            count++;
+        }
+        foreach (string text in new[] { "3 pm, no wait", "3pm, actually", "3 pm, i mean", "3 pm, no, 4 pm, sorry" })
+        {
+            if (CalendarProbe.ObserveTime(text) is not null) throw new InvalidOperationException("calendar round two time retraction: " + text);
+            count++;
+        }
+        foreach (var (text, date) in new[] { ("friday, no, saturday", "2026-12-12"), ("actually, friday", "2026-12-11") })
+        {
+            if (!CalendarProbe.Observe(text, true, monday, asked).Dates.SequenceEqual([date]))
+                throw new InvalidOperationException("calendar round two kept: " + text);
+            count++;
+        }
+        return count;
     }
 
     public static int SpokenRounds()
