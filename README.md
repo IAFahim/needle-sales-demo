@@ -12,11 +12,15 @@ New to the project? Start with [docs/handoff/](docs/handoff/README.md): the rese
 | [Disclosures playing](scenarios/DisclosuresPlaying/) | [puml](scenarios/DisclosuresPlaying/DisclosuresPlayingSm.puml) | [sim.html](scenarios/DisclosuresPlaying/DisclosuresPlayingSm.sim.html) | [cs](scenarios/DisclosuresPlaying/DisclosuresPlayingSm.cs) | plays the fixed opening; talking over a part replays it; the third interruption gives up |
 | [Closing](scenarios/Closing/) | [puml](scenarios/Closing/ClosingSm.puml) | [sim.html](scenarios/Closing/ClosingSm.sim.html) | [cs](scenarios/Closing/ClosingSm.cs) | every way a call ends: confirming the appointment or callback, the goodbye and their bye, a stop, a transfer, silence, a hang-up or a dropped line, and the answer it leaves the dialer. Waits taken from real calls. Tested in [five rounds](scenarios/Closing/rounds.md) |
 
+## Offline voice pipeline
+
+`scenario/` is a replay CLI for the whole call: pick a starting state, feed events, text or WAVs, and read one trace of what Whistle heard, what Needle proposed and what StateSmith decided. Start with [qa/PLAN-ARCHITECTURE.md](qa/PLAN-ARCHITECTURE.md) and [scenario/README.md](scenario/README.md). `data/` holds the synthetic speech and training sets. Not ready for live calls: speech recognition of dates and compound inquiries still fails often.
+
 ## Open a simulator
 
 The simulators are on this repo's GitHub Pages site: Settings, Pages, Visit site. The site lists every scenario; click one, then click its events.
 
-The site is built from the `gh-pages` branch, which holds only the `.sim.html` files and a list page. Anyone with its link can open it, even though the repo is private. After you change a scenario, copy its new `.sim.html` to the same path on `gh-pages` and push.
+The site is built from the `gh-pages` branch, which holds only the `.sim.html` files and a list page. Anyone with its link can open it. After you change a scenario, copy its new `.sim.html` to the same path on `gh-pages` and push.
 
 Or open one locally: download the `.sim.html` and open it in a browser.
 
