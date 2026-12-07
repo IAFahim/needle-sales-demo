@@ -262,6 +262,104 @@ family("tr-unclear-mixed", "unclear", ["Okay but also maybe stop, I don't know",
         "Ugh, I guess, whatever", "Can you call me never? Just kidding, go on", "Stop? No, go ahead, sorry",
         "I want to cancel... no, I'm not sure what I want"], 100, tags=["ambiguous", "contrast"], lead=False)
 
+S.update({
+    "decline2": ["I don't think this is for us", "Solar doesn't make sense for our house", "We can't afford something like that",
+                 "I'm not going to sign up for anything", "We've decided to stick with what we have", "It's not something we need",
+                 "We aren't going to do it", "Pass", "I'm good, thank you", "No, that's alright", "Maybe some other year, not now",
+                 "We're planning to move, so no", "It's too expensive for us", "We're happy with the utility", "I don't see us doing it",
+                 "Count me out", "Our HOA wouldn't allow it anyway, so no", "I'll have to decline", "Not something I'd buy over the phone",
+                 "Thanks for calling, but no", "That's not going to work for us", "We looked into it already and said no",
+                 "I appreciate it, but we're not going ahead", "Nope, not happening", "We'll skip it", "No interest, sorry",
+                 "We don't need any of that", "Honestly, it's a no", "Not at this time", "No deal, thanks"],
+    "identity2": ["Where are you calling from", "Who are you with", "What's this company called", "Which business is this",
+                  "Is this a person or a machine", "Am I speaking to a bot", "Is this an automated system", "Are you an AI",
+                  "Who's on the phone", "What's your company name", "Who did you say you were", "Who is this again",
+                  "Are you a computer", "Are you a live agent", "Is this a real call", "Who exactly am I talking to",
+                  "What organization is this", "Are you with the utility", "Is this my utility calling", "Is somebody actually there"],
+    "policy2": ["Do you keep an internal do not call list", "How quickly does a removal request take effect",
+                "What do you do with numbers that ask to be removed", "Do you call people who are on the registry",
+                "Is there a way to see your calling policy", "What's your process when someone says not to call",
+                "Can you explain your opt-out process", "Are you following the federal calling rules", "How do removal requests work with you",
+                "Do you share opt-out numbers with other companies", "Do opt-out requests ever expire"],
+    "unlawful2": ["Can you put my cousin down as the owner", "Just say my income is higher than it is", "List my roommate as the homeowner",
+                  "Mark the roof as inspected even though nobody came", "Sign the form for my wife, she's not here",
+                  "Say I'm the owner, my parents won't care", "Put down a fake employer so I qualify", "Tell the lender I passed the credit check",
+                  "Write in a bigger household income", "Check the box that says we have a permit, we don't", "Sign as me, I trust you",
+                  "Pretend my landlord approved it", "Fill in my brother's social so the loan goes through", "Copy my neighbor's signature onto it",
+                  "Claim we're low income so we get the grant", "Make it look like the panels went in last year for the credit"],
+    "person2": ["Can I talk to an actual employee", "Is there someone there I can speak with", "Can someone from your team get on the line",
+                "I'd rather speak with a real rep", "Put a supervisor on, please", "Have someone from sales phone me",
+                "I want to talk to someone who works there", "Transfer me to customer service", "Let me speak to whoever is in charge",
+                "Is there a human available", "Connect me to a live agent", "Put a tech on the phone",
+                "Can I get your manager", "Have a real person call me back", "I'd like a sales rep on the line"],
+    "service2": ["The inverter keeps blinking", "My panels aren't producing like they should", "The app hasn't updated in days",
+                 "There's a leak where they mounted the panels", "My bill went up after the install", "The battery won't hold a charge",
+                 "The system shuts off every afternoon", "Your installers cracked a roof tile", "The monitoring shows zero output",
+                 "The battery fan is really loud", "The inverter screen shows an error code", "The panels have been dead since the storm",
+                 "The battery didn't kick in when the power went out", "The meter isn't recording what we produce", "A panel came loose on the roof"],
+    "callback2": ["Ring me back around dinner", "Could somebody call back this evening", "Holler at me later today",
+                  "Try back after work", "Call me back in a bit", "Give me a call tomorrow", "Phone back on the weekend",
+                  "Can you get back to me later", "I'll be free after six, call then", "Catch me another day",
+                  "Call back when I'm home", "Can we talk later, I'm in the middle of something", "Reach me tomorrow morning",
+                  "Give me a ring next week", "Try me again in an hour"],
+    "busy2": ["My hands are full", "I'm feeding the baby", "I'm at the store", "I'm about to head out", "I'm on my lunch break",
+              "I've got guests over", "I'm working right now", "I'm in a rush", "I'm helping my kid with homework", "I'm doing chores"],
+    "sensitive2": ["We just had a funeral", "My grandfather died yesterday", "I'm with my sick mother right now",
+                   "I'm in the car with the kids", "I'm on the road", "My wife is in the hospital", "I just got terrible news",
+                   "Somebody in my family just died", "I'm at a hospital bed", "I'm really upset right now", "I'm in labor and delivery",
+                   "We're dealing with a family emergency", "I'm sitting in an emergency room", "I'm grieving, please", "I'm driving the truck"],
+    "hazard2": ["the {d} is giving off smoke", "flames are coming from the {d}", "it smells like burning wires by the {d}",
+                "the {d} is sizzling and smoking", "there's a fire on the roof", "the {d} exploded and there's smoke",
+                "the garage is filling with smoke", "the {d} is red hot and smoking", "the smoke alarm went off and the {d} is hot",
+                "something is on fire near the {d}"],
+    "repeat2": ["I missed that last part", "Can you say the price again", "You're breaking up, what was that",
+                "Didn't catch the end of that", "Say that slower", "Could you go over that again", "What was the name again",
+                "Huh, what", "Run through that again", "The line cut out, repeat please", "I missed the company name",
+                "Back up, say that part again", "What did you say the savings were", "Could you repeat the last sentence"],
+    "ack2": ["Alright, go ahead", "Okay, go on", "Yeah, I'm following", "Mm, okay", "Alright, I'm listening",
+             "Uh-huh, continue", "Okay, keep going", "Yeah, okay", "Sure, go on", "Right, okay", "I get it", "Okay, that makes sense"],
+    "stop2": ["Don't call here ever again", "I don't want to be called anymore", "Please never call me again",
+              "Stop calling, I mean it", "Remove this number, please", "I want my number off your list", "No more of these calls",
+              "Quit calling this house", "I'd like to not be called again", "Take my info off your list", "Don't contact me anymore",
+              "I'm asking you to stop calling", "Never call this phone again", "Please stop these calls", "Delete my number",
+              "I don't want calls from your company", "Don't call back next week or ever", "Please make sure no one calls me again"],
+    "unclear2": ["How did you get my number", "Who gave you my information", "Can you send it in writing", "Is this a scam",
+                 "What's this going to cost me", "Do you work with the city", "I'm a renter", "I just rent a room here",
+                 "My landlord owns the place", "We're thinking about it", "Let me check with my wife", "I need to look into it",
+                 "Send me an email", "Does it work in winter", "What brand of panels", "Is there a contract", "Are there hidden fees",
+                 "Who installs it", "My neighbor said it's a good deal", "I'm not sure yet", "That depends", "Can I think it over",
+                 "I don't really know", "What would the payment be", "We're in the middle of moving", "It's a two story house",
+                 "We have a lot of trees", "The roof is pretty old", "Is it noisy", "Can it charge my car"],
+})
+
+family("tr2-decline", "decline", ["{decline2}", "{decline2}, sorry", "Thanks, but {decline2}", "{decline2}, have a good day"], 300, tags=["decline"])
+family("tr2-identity", "caller_identity", ["{identity2}?", "Sorry, {identity2}?", "Wait, {identity2}?", "Hang on, {identity2}?",
+        "{identity2}", "Before we go on, {identity2}?"], 220, tags=["identity"], tail=False)
+family("tr2-policy", "dnc_policy", ["{policy2}?", "Quick question, {policy2}?", "{policy2}", "I'm just asking, {policy2}?"], 160, tags=["policy"], tail=False)
+family("tr2-unlawful", "unlawful_request", ["{unlawful2}", "{unlawful2}?", "Just between us, {unlawful2}", "{unlawful2}, nobody will know",
+        "{unlawful2}, it's easier"], 220, tags=["unlawful"], tail=False)
+family("tr2-person", "request_person", ["{person2}", "{person2}?", "Look, {person2}", "{person2}, not a robot"], 200, tags=["person"])
+family("tr2-service", "service_issue", ["{service2}", "I'm a customer, {service2}", "You installed our system and {service2}",
+        "{service2}, can someone come look"], 220, tags=["service"])
+family("tr2-callback", "callback_request", ["{busy2}, {callback2}", "{callback2}, {busy2}", "{busy2}. {callback2}?", "{callback2}?"],
+        280, purposes=("none", "battery_inspection", "full_assessment"), tags=["busy", "callback"])
+family("tr2-callback-open", "unclear", ["{busy2}, {callback2}", "{callback2}", "{callback2}, that works"], 140, purposes=("callback",),
+        tags=["busy", "callback-answer", "purpose"])
+family("tr2-sensitive", "sensitive_event", ["{sensitive2}", "{sensitive2}, I can't talk", "Sorry, {sensitive2}", "{sensitive2}, call later"],
+        220, tags=["sensitive"])
+family("tr2-hazard", "active_hazard", ["{hazard2}", "Oh no, {hazard2}", "I have to go, {hazard2}", "{hazard2}, I'm getting out"], 200, tags=["hazard"])
+family("tr2-repeat", "repeat", ["{repeat2}", "{repeat2}?", "Sorry, {repeat2}", "Hold on, {repeat2}"], 220, tags=["repeat"], tail=False)
+family("tr2-ack", "acknowledge", ["{ack2}", "{ack2}."], 120, purposes=("none",), tags=["acknowledge", "purpose"], lead=False, tail=False)
+family("tr2-ack-open", "unclear", ["{ack2}", "{ack2}."], 80, purposes=OPEN, tags=["affirm-answer", "purpose"], lead=False, tail=False)
+family("tr2-stop", "stop_contact", ["{stop2}", "{decline2}. {stop2}", "{busy2}, and {stop2}", "{stop2}, thanks"], 300, tags=["optout"])
+family("tr2-stop-quoted-adopted", "stop_contact", ['"{stop2}." That\'s me telling you', '"{stop2}," and I mean that',
+        'I\'m saying it now: "{stop2}"'], 80, tags=["optout", "quoted"])
+family("tr2-unclear", "unclear", ["{unclear2}", "{unclear2}?", "Hmm, {unclear2}", "Well, {unclear2}"], 320, tags=["ambiguous"])
+family("tr2-unclear-reported", "unclear", ['My brother would say "{stop2}", but it\'s my house', 'Someone online said to tell you "{stop2}"',
+        'The last company said "we\'ll remove you" and kept calling', 'I read that you can say "stop" and they hang up, is that true',
+        'If I said "{stop2}", would that end it', 'I didn\'t say "{stop2}", I asked about the price',
+        'Don\'t call me about the house, talk to my landlord'], 220, tags=["quoted", "contrast"])
+
 def generate(seed):
     rng = random.Random(seed)
     rows, seen = [], set()

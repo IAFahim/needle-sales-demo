@@ -4,9 +4,9 @@
   "files": {
     "train": {
       "path": "data/candidate/train.jsonl",
-      "sha256": "504845dd104e060d38339a2ca1e390040281410a33bdc79ab5371e9a23769868",
-      "rows": 8520,
-      "families": 42
+      "sha256": "c365695d4008fe473785a062d271f877574b3ae2a719b87c03a38bbe766d1569",
+      "rows": 11866,
+      "families": 59
     },
     "dev": {
       "path": "data/candidate/dev.jsonl",
@@ -22,7 +22,7 @@
     },
     "train_generator": {
       "path": "qa/candidate_gen_train.py",
-      "sha256": "33b90fe8252353270b4c5f4bb9c4b2a6860423eee8846cfa8d488a00a5cacad1"
+      "sha256": "a81fa6cf0fcd6b24c6450a89493420f8498a4a859586306972841358bdf37181"
     },
     "dev_source": {
       "path": "data/candidate/source/dev.txt",
@@ -35,20 +35,20 @@
   },
   "counts": {
     "train": {
-      "acknowledge": 460,
-      "active_hazard": 300,
-      "callback_request": 340,
-      "caller_identity": 300,
+      "acknowledge": 470,
+      "active_hazard": 500,
+      "callback_request": 620,
+      "caller_identity": 520,
       "cancel_agreement": 320,
-      "decline": 500,
-      "dnc_policy": 220,
-      "repeat": 400,
-      "request_person": 280,
-      "sensitive_event": 350,
-      "service_issue": 410,
-      "stop_contact": 1800,
-      "unclear": 2620,
-      "unlawful_request": 220
+      "decline": 800,
+      "dnc_policy": 380,
+      "repeat": 620,
+      "request_person": 480,
+      "sensitive_event": 570,
+      "service_issue": 630,
+      "stop_contact": 2180,
+      "unclear": 3336,
+      "unlawful_request": 440
     },
     "dev": {
       "acknowledge": 11,
@@ -93,10 +93,10 @@
     "holdout_vs_dev_exact_text_and_purpose": 0,
     "holdout_vs_dev_same_text_any_purpose": 0,
     "holdout_vs_dev_same_text_examples": [],
-    "dev_max_char4_jaccard_to_train_median": 0.255,
-    "dev_rows_jaccard_ge_0.8_to_train": 0,
-    "dev_rows_jaccard_ge_0.6_to_train": 5,
-    "holdout_max_char4_jaccard_to_train_median": 0.231,
+    "dev_max_char4_jaccard_to_train_median": 0.29,
+    "dev_rows_jaccard_ge_0.8_to_train": 1,
+    "dev_rows_jaccard_ge_0.6_to_train": 11,
+    "holdout_max_char4_jaccard_to_train_median": 0.256,
     "holdout_rows_jaccard_ge_0.8_to_train": 1,
     "holdout_rows_jaccard_ge_0.6_to_train": 8
   },
@@ -108,5 +108,13 @@
   "historical_not_independent": {
     "path": "data/historical/needle/holdout-62.json",
     "sha256": "a712da8a88abc004be9c6b1b6474491c7f8fd957f29cbd5c2b69f91c411fa265"
-  }
+  },
+  "history": [
+    {
+      "train": "504845dd104e060d38339a2ca1e390040281410a33bdc79ab5371e9a23769868",
+      "dev": "e5d97d4f788294432c88f683ae971956813093ef65f1a1b7b20121df0b17a63b",
+      "holdout": "def309a37c69f3268596e819373ba73d1b12902e0037c53920399ba3ea630c09",
+      "note": "train v1 retired after one dev-only training round; dev showed low lexical coverage; dev and holdout unchanged; holdout never scored"
+    }
+  ]
 }

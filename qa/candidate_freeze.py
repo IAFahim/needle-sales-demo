@@ -54,6 +54,7 @@ def check(splits):
 def main(argv=None):
     p = argparse.ArgumentParser(description="Build and freeze the candidate Mind train, dev and holdout splits.")
     p.add_argument("--check-only", action="store_true")
+    p.add_argument("--note", default=None)
     a = p.parse_args(argv)
     generated = subprocess.run([sys.executable, str(ROOT / "qa" / "candidate_gen_train.py"), str(SEED)],
                                check=True, capture_output=True, text=True).stdout
@@ -75,6 +76,11 @@ def main(argv=None):
                                 "holdout": "data/candidate/source/holdout.txt"},
                     historical_not_independent={"path": "data/historical/needle/holdout-62.json",
                                                 "sha256": sha256(ROOT / "data/historical/needle/holdout-62.json")})
+    old = DATA / "manifest.json"
+    if old.exists():
+        previous = json.loads(old.read_text(encoding="utf-8"))
+        manifest["history"] = previous.get("history", [])
+        manifest["history"].append({k: previous["files"][k]["sha256"] for k in ("train", "dev", "holdout")} | {"note": a.note})
     for name, rows in splits.items():
         path = DATA / f"{name}.jsonl"
         write(path, rows)
