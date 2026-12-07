@@ -29,8 +29,9 @@ state Closing {
         ConfirmingCallback : enter / waitMs = 0; callBack = true; callbackAsks += 1; lastAsked = 2; offerPending = humanAsked && humanCallback;
         ConfirmingCallback --> ConfirmingCallback : (OTHER_TIME, PERSON_SPEAKS) [callbackAsks < maxCallbackAsks]
     }
-    WaitingForAnswer : SPEECH_DONE / waitMs = 4500;
-    WaitingForAnswer : SILENCE_TICK [stillThereAsks < maxStillThere] / stillThereAsks += 1; waitMs = 0;
+    WaitingForAnswer : SPEECH_DONE / waitMs = 4500; relayWaits = 0;
+    WaitingForAnswer : SILENCE_TICK [(!relayMode || relayWaits >= maxRelayWaits) && stillThereAsks < maxStillThere] / stillThereAsks += 1; waitMs = 0;
+    WaitingForAnswer : SILENCE_TICK [relayMode && relayWaits < maxRelayWaits] / relayWaits += 1;
     WaitingForAnswer : QUESTION [questions < maxQuestions] / questions += 1; waitMs = 0;
 
     state Transferring {
@@ -54,7 +55,10 @@ state Closing {
             state PoliteClose
             state AcknowledgingStop
             AcknowledgingStop : enter / offerPending = false; stopRequested = true; callBack = false; appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; humanCallback = false;
-            AcknowledgingStop : STOP
+            AcknowledgingStop : (STOP, BYE)
+            AcknowledgingStop : QUESTION / stopQuestion = true;
+            state AnsweringAfterStop
+            AnsweringAfterStop : (STOP, QUESTION, BYE)
             state AnsweringLastQuestion
             state FinalGoodbye
             FinalGoodbye : QUESTION
@@ -63,8 +67,10 @@ state Closing {
         AgentSpeaking : (PERSON_SPEAKS, SILENCE_TICK)
 
         state WaitingForBye
-        WaitingForBye : enter / waitMs = 2000;
-        WaitingForBye --> HangingUp : (PERSON_SPEAKS, SILENCE_TICK)
+        WaitingForBye : enter / waitMs = 2000; relayWaits = 0;
+        WaitingForBye --> HangingUp : PERSON_SPEAKS
+        WaitingForBye : SILENCE_TICK [relayMode] / relayWaits += 1;
+        WaitingForBye --> HangingUp : SILENCE_TICK [!relayMode || relayWaits > maxRelayWaits]
     }
     Goodbye : HUMAN_ASKED [stopRequested]
 
@@ -75,7 +81,7 @@ state Closing {
 }
 Closing : NOT_INTERESTED / offerPending = false; notInterested = true; callBack = false; appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; humanCallback = false;
 Closing : OTHER_TIME
-Closing : enter / maxConfirmAsks = 2; maxReschedules = 1; maxCallbackAsks = 2; maxStillThere = 2; maxQuestions = 2; maxLastQuestions = 1; stopRequested = stopAsked;
+Closing : enter / maxConfirmAsks = 2; maxReschedules = 1; maxCallbackAsks = 2; maxStillThere = 2; maxQuestions = 2; maxLastQuestions = 1; maxRelayWaits = 2; stopRequested = stopAsked;
 
 ' ---- answers while confirming
 ConfirmingAppointment --> ThankingForBooking : CALLEE_YES / appointmentConfirmed = true; appointmentTentative = false; callBack = false;
@@ -112,7 +118,10 @@ Closing --> HangingUp : SILENCE_TICK
 ' ---- goodbye
 AgentSpeaking --> WaitingForBye : SPEECH_DONE
 FinalGoodbye --> HangingUp : SPEECH_DONE
+AnsweringAfterStop --> HangingUp : SPEECH_DONE
+AcknowledgingStop --> AnsweringAfterStop : SPEECH_DONE [stopQuestion]
 Goodbye --> HangingUp : BYE
+Goodbye --> AnsweringAfterStop : QUESTION [stopRequested]
 Goodbye --> AnsweringLastQuestion : QUESTION [lastQuestions < maxLastQuestions] / lastQuestions += 1;
 Goodbye --> FinalGoodbye : QUESTION
 ' a yes, a no or another time in the goodbye answers what was asked last (lastAsked: 1 the read-back, 2 a callback or a person, 3 a person they declined, 0 nothing open)
@@ -141,6 +150,7 @@ Closing --> Transferred : TRANSFER_CONNECTED [!stopRequested && !notInterested] 
 ' ---- why we are closing: first match wins
 WhyClosing --> AcknowledgingStop : [stopAsked]
 WhyClosing --> HangingUp : [justHangUp]
+WhyClosing --> TransferOk : [appointmentBooked && humanAsked] / appointmentTentative = true; callBack = true;
 WhyClosing --> ConfirmingAppointment : [appointmentBooked]
 WhyClosing --> ConfirmingCallback : [callbackAsked] / humanCallback = humanAsked;
 WhyClosing --> TransferOk : [humanAsked]
@@ -158,6 +168,7 @@ AutoExpandedVars = """
     public bool humanAsked;
     public bool notInterested;
     public bool transferAvailable;
+    public bool relayMode;
     // how the call ended (read by the dialer)
     public bool callBack;
     public bool appointmentConfirmed;
@@ -174,6 +185,7 @@ AutoExpandedVars = """
     public bool callbackOpen;
     public bool callbackForSpecialist;
     public bool offerPending;
+    public bool stopQuestion;
     // the runtime sends SILENCE_TICK after waitMs of quiet in the current state
     public int waitMs;
     // counters and limits
@@ -189,6 +201,8 @@ AutoExpandedVars = """
     public int maxQuestions;
     public int lastQuestions;
     public int maxLastQuestions;
+    public int relayWaits;
+    public int maxRelayWaits;
 """
 [RenderConfig.CSharp]
 NameSpace = "Machines"

@@ -10,7 +10,11 @@ Vertex: AcknowledgingStop
 ### Behaviors
     enter / { offerPending = false; stopRequested = true; callBack = false; appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; humanCallback = false; }
 
-    STOP
+    (STOP, BYE)
+
+    QUESTION / { stopQuestion = true; }
+
+    SPEECH_DONE [stopQuestion] TransitionTo(AnsweringAfterStop)
 
 
 Vertex: AgentHungUp
@@ -34,6 +38,18 @@ Vertex: AgentSpeaking
     (PERSON_SPEAKS, SILENCE_TICK)
 
     SPEECH_DONE TransitionTo(WaitingForBye)
+
+
+Vertex: AnsweringAfterStop
+-----------------------------------------
+- Parent: AgentSpeaking
+- Type: State
+- Diagram Id: AnsweringAfterStop
+
+### Behaviors
+    (STOP, QUESTION, BYE)
+
+    SPEECH_DONE TransitionTo(HangingUp)
 
 
 Vertex: AnsweringLastQuestion
@@ -74,7 +90,7 @@ Vertex: Closing
 
     OTHER_TIME
 
-    enter / { maxConfirmAsks = 2; maxReschedules = 1; maxCallbackAsks = 2; maxStillThere = 2; maxQuestions = 2; maxLastQuestions = 1; stopRequested = stopAsked; }
+    enter / { maxConfirmAsks = 2; maxReschedules = 1; maxCallbackAsks = 2; maxStillThere = 2; maxQuestions = 2; maxLastQuestions = 1; maxRelayWaits = 2; stopRequested = stopAsked; }
 
     QUESTION / { humanCallback = true; } TransitionTo(ConfirmingCallback)
 
@@ -171,6 +187,8 @@ Vertex: Goodbye
 
     BYE TransitionTo(HangingUp)
 
+    QUESTION [stopRequested] TransitionTo(AnsweringAfterStop)
+
     QUESTION [lastQuestions < maxLastQuestions] / { lastQuestions += 1; } TransitionTo(AnsweringLastQuestion)
 
     QUESTION TransitionTo(FinalGoodbye)
@@ -212,7 +230,7 @@ Vertex: Transferring.\<InitialState>
 -----------------------------------------
 - Parent: Transferring
 - Type: InitialState
-- Diagram Id: line_37_column_8
+- Diagram Id: line_38_column_8
 
 ### Behaviors
     TransitionTo(OnHold)
@@ -358,9 +376,11 @@ Vertex: WaitingForAnswer
 - Diagram Id: WaitingForAnswer
 
 ### Behaviors
-    SPEECH_DONE / { waitMs = 4500; }
+    SPEECH_DONE / { waitMs = 4500; relayWaits = 0; }
 
-    SILENCE_TICK [stillThereAsks < maxStillThere] / { stillThereAsks += 1; waitMs = 0; }
+    SILENCE_TICK [(!relayMode || relayWaits >= maxRelayWaits) && stillThereAsks < maxStillThere] / { stillThereAsks += 1; waitMs = 0; }
+
+    SILENCE_TICK [relayMode && relayWaits < maxRelayWaits] / { relayWaits += 1; }
 
     QUESTION [questions < maxQuestions] / { questions += 1; waitMs = 0; }
 
@@ -376,9 +396,13 @@ Vertex: WaitingForBye
 - Diagram Id: WaitingForBye
 
 ### Behaviors
-    enter / { waitMs = 2000; }
+    enter / { waitMs = 2000; relayWaits = 0; }
 
-    (PERSON_SPEAKS, SILENCE_TICK) TransitionTo(HangingUp)
+    SILENCE_TICK [relayMode] / { relayWaits += 1; }
+
+    PERSON_SPEAKS TransitionTo(HangingUp)
+
+    SILENCE_TICK [!relayMode || relayWaits > maxRelayWaits] TransitionTo(HangingUp)
 
 
 Vertex: ROOT.\<ChoicePoint>(WhyClosing)
@@ -391,6 +415,8 @@ Vertex: ROOT.\<ChoicePoint>(WhyClosing)
     [stopAsked] TransitionTo(AcknowledgingStop)
 
     [justHangUp] TransitionTo(HangingUp)
+
+    [appointmentBooked && humanAsked] / { appointmentTentative = true; callBack = true; } TransitionTo(Closing.<ChoicePoint>(TransferOk))
 
     [appointmentBooked] TransitionTo(ConfirmingAppointment)
 

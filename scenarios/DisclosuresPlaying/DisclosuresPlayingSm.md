@@ -20,7 +20,11 @@ Vertex: CallerTalking
 - Diagram Id: CallerTalking
 
 ### Behaviors
+    TALK_TIMEOUT [relayMode] / { relayWaits += 1; }
+
     CALLER_DONE TransitionTo(Preamble.<ChoicePoint>(AfterBargeIn))
+
+    TALK_TIMEOUT [!relayMode || relayWaits > maxRelayWaits] TransitionTo(Preamble.<ChoicePoint>(AfterBargeIn))
 
 
 Vertex: Complete
@@ -64,6 +68,16 @@ Vertex: ROOT
 ### Behaviors
 
 
+Vertex: HumanAsked
+-----------------------------------------
+- Parent: ROOT
+- Type: State
+- Diagram Id: HumanAsked
+
+### Behaviors
+    enter / { humanAsked = true; }
+
+
 Vertex: HungUp
 -----------------------------------------
 - Parent: ROOT
@@ -77,7 +91,7 @@ Vertex: Preamble.\<InitialState>
 -----------------------------------------
 - Parent: Preamble
 - Type: InitialState
-- Diagram Id: line_11_column_4
+- Diagram Id: line_13_column_4
 
 ### Behaviors
     TransitionTo(Preamble.<ChoicePoint>(CountSegments))
@@ -105,6 +119,16 @@ Vertex: Preamble.\<ChoicePoint>(NextSegment)
     else TransitionTo(Complete)
 
 
+Vertex: NotInterested
+-----------------------------------------
+- Parent: ROOT
+- Type: State
+- Diagram Id: NotInterested
+
+### Behaviors
+    enter / { notInterested = true; }
+
+
 Vertex: PlayingSegment
 -----------------------------------------
 - Parent: Preamble
@@ -129,11 +153,15 @@ Vertex: Preamble
 - Initial State: Preamble.\<InitialState>
 
 ### Behaviors
-    enter / { segmentIndex = 0; bargeInCount = 0; maxBargeIns = 2; }
+    enter / { segmentIndex = 0; bargeInCount = 0; maxBargeIns = 2; relayWaits = 0; maxRelayWaits = 2; }
 
     STOP TransitionTo(StopRequested)
 
     HANGUP TransitionTo(HungUp)
+
+    HUMAN_ASKED TransitionTo(HumanAsked)
+
+    NOT_INTERESTED TransitionTo(NotInterested)
 
 
 Vertex: StopRequested

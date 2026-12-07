@@ -2,7 +2,7 @@
 
 The first seconds of a call. The line has opened, and the agent works out what answered before it says anything about the sale.
 
-This machine went through eight rounds of attempts to break it. 28 real problems were found and fixed: see [rounds.md](rounds.md). The picture is from before round 6 (it could not be redrawn offline); the simulator is current.
+This machine went through nine rounds of attempts to break it. 28 real problems were found and fixed: see [rounds.md](rounds.md). The picture is stale: it is from before round 6 and the round 2 exits for "not interested" and a person asked for, and could not be redrawn offline. The simulator is current.
 
 ![The Pickup machine](PickupSm.png)
 
@@ -23,7 +23,7 @@ The big box is **Pickup**. Inside it:
 
 `ReadyForOpening` is the good ending: a person who can hear the agent. The next machine is the opening disclosures. `CallEnded` holds every other ending.
 
-Some events work from anywhere in Pickup: `STOP`, `HANGUP`, `PICKUP_TIMEOUT`, `NOT_IN_SERVICE`, `UNREACHABLE`, and the four lead answers (`LEAD_CONFIRMED`, `LEAD_FETCHING`, `LEAD_UNAVAILABLE`, `WRONG_NUMBER`).
+Some events work from anywhere in Pickup: `STOP`, `HANGUP`, `PICKUP_TIMEOUT`, `NOT_IN_SERVICE`, `UNREACHABLE`, the four lead answers (`LEAD_CONFIRMED`, `LEAD_FETCHING`, `LEAD_UNAVAILABLE`, `WRONG_NUMBER`), and two global exits: "not interested" (`NOT_INTERESTED`) and "can I talk to a real person?" (`HUMAN_ASKED`). The two exits are ignored only while the agent says its goodbye to a bot or a wrong business (`NotOurCall`), and a person asked for is ignored during the goodbye when the lead is out (`LeadAway`), because the call is ending anyway.
 
 ## The states
 
@@ -54,6 +54,8 @@ If someone picks up during the voicemail, the agent stops the message and starts
 | `CallBackLater` | nobody could be reached properly. Try again later |
 | `DoNotCallBack` | a bot, a wrong number or a dead number. Don't call again for this campaign |
 | `StopCalling` | the person, or their call blocker, asked not to be called |
+| `NotInterested` | someone said "not interested". Closing closes politely, no callback |
+| `HumanAsked` | someone asked for a real person. Closing transfers, or offers a specialist callback |
 | `CallerHungUp` | the line closed. Try again later |
 
 ## Click through it in the simulator
@@ -70,8 +72,10 @@ When the simulator reaches a condition such as `inbound` or `voicemailAllowed`, 
 8. A wrong number: `BUSINESS_GREETING`, `WRONG_NUMBER`, `GOODBYE_DONE`. Ends in `DoNotCallBack`.
 9. A screener, then the owner: `SCREENER_PROMPT`, `PICKUP_TIMEOUT`, `PERSON_SPEAKS`. Ends in `ReadyForOpening`.
 10. A dead number: `NOT_IN_SERVICE`. Ends in `DoNotCallBack`.
+11. "Not interested" as they answer: `NOT_INTERESTED`. Ends in `NotInterested`.
+12. A person asked for while the lead is fetched: `BUSINESS_GREETING`, `LEAD_FETCHING`, `HUMAN_ASKED`. Ends in `HumanAsked`.
 
-All 172 Pickup checks, these click-throughs included, are in [checks/](../../checks/): `cd checks && dotnet run`.
+The 172 earlier Pickup checks, these click-throughs included, are in [checks/](../../checks/), and the round 2 checks `K3a` to `K3i` and `K4i` in `checks/MachineRound2Checks.cs`: `cd checks && dotnet run -c Release`.
 
 ## Events
 
@@ -100,6 +104,8 @@ All 172 Pickup checks, these click-throughs included, are in [checks/](../../che
 | `UNREACHABLE` | "all circuits are busy" or "the customer is not available" |
 | `GOODBYE_DONE` | the agent finished its short goodbye |
 | `STOP` | the person, or a recorded call blocker, asked to stop or not be called |
+| `NOT_INTERESTED` | "I'm not interested" |
+| `HUMAN_ASKED` | "can I talk to a real person?" |
 | `HANGUP` | the line closed |
 
 ## Variables
@@ -120,7 +126,7 @@ All 172 Pickup checks, these click-throughs included, are in [checks/](../../che
 | `agentGreeted` | the agent greeted an inbound caller |
 | `askedForLead` | the agent asked for the lead by name |
 | `pickedUpDuringMessage` | someone picked up during the voicemail |
-| `relayMode` | relay or captions are in use, so the rest of the call goes slower |
+| `relayMode` | relay or captions are in use, so the rest of the call goes slower. Carried to the disclosures and Closing |
 | `goodbyeSaid` | the agent said goodbye to a bot or wrong number |
 | `leadAway` | the lead was out |
 | `personOnLine` | true at `ReadyForOpening` |
@@ -128,6 +134,8 @@ All 172 Pickup checks, these click-throughs included, are in [checks/](../../che
 | `callBack` | true if this number should be tried again later |
 | `stopRequested` | true if they asked not to be called |
 | `numberDead` | true if the number is not in service |
+| `notInterested` | true at `NotInterested` |
+| `humanAsked` | true at `HumanAsked` |
 
 ## Files
 

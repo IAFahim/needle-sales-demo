@@ -12,6 +12,7 @@ Each round, one AI played a breaker and looked for real phone-call situations in
 | 6 | 9 | 1 | 1 | 172 |
 | 7 | 2 | 0 | 0 | 172 |
 | 8 | 1 | 0 | 0 | 172 |
+| 9 (round 2 of the project) | 2 | 0 | 0 | 172, plus 10 `K` checks |
 
 28 real holes found, 28 fixed. Rounds 1 to 5: 27. Round 5 still found two (dead "not in service" numbers, and a family member being treated as a wrong number), so the machine isn't proven perfect, but the breaker said the bigger round 4 change held up from every state it tried.
 
@@ -211,3 +212,16 @@ The breaker searched every Pickup event order 7 deep from the four starts (inbou
 | 1 | The same search 8 deep (477,158 states) | not real: only the intended cases |
 
 Zero real holes in rounds 7 and 8.
+
+## Round 9: the global exits (round 2 of the project, Dec 7)
+
+The runtime used to map "not interested" and "can I talk to a real person?" to `PERSON_SPEAKS` here, so the call went on to the opening and then to the pitch, and the decline or the request was lost. The judge pass ruled from the plan: its global exits ("request_human: warm transfer or booked consult", stop, and the others) fire from any state, and the hand-off notes put them on each stage's outer composite. A "not interested" heard while the agent is still working out what answered still comes from a person, but answering it with the opening would ignore it. So Pickup now ends in `NotInterested` or `HumanAsked`, and Closing takes over (`checks/Stages.cs`). The two exits are ignored during the goodbye to a bot or a wrong business, and a person asked for is ignored during the goodbye when the lead is out. Checks `K3a` to `K3i` failed on `main` and pass now.
+
+One session played breaker and judge, one after the other (no subagent tool).
+
+| # | Attack | Ruling |
+|---|---|---|
+| 1 | "Not interested" or a person asked for at pickup closes before any identification or AI designation | not real for the machine: a stop at pickup already does the same. The words of the closing line are the Mouth's (open item) |
+| 2 | A relay operator first heard after Pickup is never treated as relay | not real now: relay operators announce at the start (open item) |
+
+No real hole. In the default runtime search, 1,434 calls ended Pickup in `NotInterested` and 1,288 in `HumanAsked`.

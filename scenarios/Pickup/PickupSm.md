@@ -135,6 +135,16 @@ Vertex: HoldingForLead
     PERSON_SPEAKS / { leadAsks = 0; } TransitionTo(AskingForLead)
 
 
+Vertex: HumanAsked
+-----------------------------------------
+- Parent: CallEnded
+- Type: State
+- Diagram Id: HumanAsked
+
+### Behaviors
+    enter / { humanAsked = true; }
+
+
 Vertex: Identifying
 -----------------------------------------
 - Parent: Pickup
@@ -183,6 +193,8 @@ Vertex: LeadAway
 
     LEAD_UNAVAILABLE
 
+    HUMAN_ASKED
+
     GOODBYE_DONE TransitionTo(CallBackLater)
 
 
@@ -216,7 +228,7 @@ Vertex: Pickup.\<InitialState>
 -----------------------------------------
 - Parent: Pickup
 - Type: InitialState
-- Diagram Id: line_132_column_4
+- Diagram Id: line_136_column_4
 
 ### Behaviors
     TransitionTo(Identifying)
@@ -236,7 +248,7 @@ Vertex: Listening.\<InitialState>
 -----------------------------------------
 - Parent: Listening
 - Type: InitialState
-- Diagram Id: line_43_column_12
+- Diagram Id: line_45_column_12
 
 ### Behaviors
     TransitionTo(Listening.<ChoicePoint>(WhoStarted))
@@ -246,7 +258,7 @@ Vertex: Identifying.\<InitialState>
 -----------------------------------------
 - Parent: Identifying
 - Type: InitialState
-- Diagram Id: line_66_column_8
+- Diagram Id: line_68_column_8
 
 ### Behaviors
     TransitionTo(Listening)
@@ -256,7 +268,7 @@ Vertex: Voicemail.\<InitialState>
 -----------------------------------------
 - Parent: Voicemail
 - Type: InitialState
-- Diagram Id: line_74_column_12
+- Diagram Id: line_76_column_12
 
 ### Behaviors
     TransitionTo(WaitingForBeep)
@@ -286,6 +298,16 @@ Vertex: NoPersonYet
 ### Behaviors
 
 
+Vertex: NotInterested
+-----------------------------------------
+- Parent: CallEnded
+- Type: State
+- Diagram Id: NotInterested
+
+### Behaviors
+    enter / { notInterested = true; callBack = false; }
+
+
 Vertex: NotOurCall
 -----------------------------------------
 - Parent: Pickup
@@ -298,6 +320,8 @@ Vertex: NotOurCall
     PICKUP_TIMEOUT
 
     WRONG_NUMBER
+
+    (HUMAN_ASKED, NOT_INTERESTED)
 
     GOODBYE_DONE TransitionTo(DoNotCallBack)
 
@@ -351,6 +375,10 @@ Vertex: Pickup
     NOT_IN_SERVICE / { numberDead = true; } TransitionTo(DoNotCallBack)
 
     UNREACHABLE TransitionTo(CallBackLater)
+
+    NOT_INTERESTED TransitionTo(NotInterested)
+
+    HUMAN_ASKED TransitionTo(HumanAsked)
 
 
 Vertex: ROOT

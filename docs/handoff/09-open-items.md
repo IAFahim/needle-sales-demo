@@ -1,6 +1,6 @@
 # Open items
 
-What is left, as of 2026-12-06.
+What is left, as of 2026-12-07.
 
 ## Waiting on Fahim
 
@@ -10,13 +10,16 @@ What is left, as of 2026-12-06.
 
 ## Known gaps in the built machines
 
-Closing: the three gaps listed here before are fixed (checks `C.G1` to `C.G3`, search `C.X2`). Rounds 6 to 8 followed: 4 more real holes fixed in round 6 (3 Closing, 1 Pickup), 1 in round 7, none in round 8. See `scenarios/Closing/rounds.md` and `scenarios/Pickup/rounds.md`. Still open:
+Closing: the three gaps listed here before are fixed (checks `C.G1` to `C.G3`, search `C.X2`). Rounds 6 to 8 followed: 4 more real holes fixed in round 6 (3 Closing, 1 Pickup), 1 in round 7, none in round 8. Round 9 (2026-12-07) fixed the stage-machine items the runtime pointed to, and the gap of a hand-off with both `appointmentBooked` and `humanAsked`: the person is now offered first and the visit is kept unconfirmed (checks `K5a` to `K5d`). See `scenarios/Closing/rounds.md`, `scenarios/Pickup/rounds.md` and `scenarios/DisclosuresPlaying/rounds.md`. Still open:
 
-1. A hand-off with both `appointmentBooked` and `humanAsked` reads back the visit and never offers the person, because `WhyClosing` takes the first true flag. The commit stage, when it is built, should not hand over both unless the person request was already answered.
-2. Rounds 6 to 8 were played by one session as breaker and judge, not by separate agents (no subagent tool was available). A fresh round by independent agents would be stronger evidence.
-3. `ClosingSm.png` and `PickupSm.png` are stale: `tools/render5.mjs` needs `npm install` (mermaid, puppeteer and chromium) and could not run offline here. The simulators (`.sim.html`) are current.
+1. Rounds 6 to 9 were played by one session as breaker and judge, not by separate agents (no subagent tool was available). A fresh round by independent agents would be stronger evidence.
+2. `ClosingSm.png`, `PickupSm.png` and `DisclosuresPlayingSm.png` are stale: `tools/render5.mjs` needs `npm install` (mermaid, puppeteer and chromium) and could not run offline here. The simulators (`.sim.html`) are current.
+3. A call transferred to a rep after a booked visit keeps `appointmentTentative` on. The rep must confirm or cancel the visit; nothing in the machines does it.
+4. "Not interested" or "a real person" said before the opening has played reaches Closing, whose lines do not name the company or say that the caller is an AI. Closing has no input that says the opening has not played. The opening stage, when it is built, should decide what the first line after such an exit must say.
 
 Pickup: the 15 s pickup timeout and 2 s silence tick are assumptions, not measured.
+
+Relay calls: the two extra waits in Closing (13.5 s for an answer, 6 s for the bye) and in the disclosures (two more 30 s talk-over waits) are guesses, not measured. Relay mode is set only by Pickup; a relay operator heard after the pickup is treated as an ordinary caller. A relay talker's interjections still count towards the disclosures' interruption budget.
 
 Closing's 20 s transfer wait is a guess.
 
@@ -40,22 +43,22 @@ For each: one machine per stage, a `Stages.cs` function for each hand-off, five 
 
 ## Runtime
 
-Built offline on 2026-12-07: see [11-runtime.md](11-runtime.md). A virtual-clock runtime (`checks/CallRuntime.cs`) sends `SILENCE_TICK` after `waitMs` of quiet and re-arms when `waitMs` changes, sends `SPEECH_DONE` on the current playback receipt, caps the transfer leg at 20 s and pulls it back on `cancelTransfer`, and handles a hang-up from either side at any moment. Pickup, Disclosures playing, a clearly named middle stub and Closing run as one call. 105 checks, including a seeded search over 50,000 calls.
+Built offline on 2026-12-07: see [11-runtime.md](11-runtime.md). A virtual-clock runtime (`checks/CallRuntime.cs`) sends `SILENCE_TICK` after `waitMs` of quiet and re-arms when `waitMs` changes, sends `SPEECH_DONE` on the current playback receipt, caps the transfer leg at 20 s and pulls it back on `cancelTransfer`, and handles a hang-up from either side at any moment. Pickup, Disclosures playing, a clearly named middle stub and Closing run as one call. Its checks include a seeded search over 50,000 calls (`RT.X1`); sizes are now set with `--rt-seeds`, `--rt-steps`, `--depth` and `--time` instead of environment variables.
 
 Still open:
 
 - **Needle itself**: the training data per event (about 120 examples per tool), and the two passes per turn described in the plan.
 - **A real transport.** The runtime assumes every playback receipt arrives (or the line fails) and that pulling a transfer leg back is instant. A production transport must keep both promises, or report a connect that raced the pull-back in order.
-- **Waits not measured**: the 30 s turn cut, Pickup's 2 s and 15 s, the 20 s transfer cap.
+- **Waits not measured**: the 30 s turn cut (now sent to the disclosures as `TALK_TIMEOUT`), Pickup's 2 s and 15 s, the 20 s transfer cap, the relay waits.
 - **The middle stages** are a stub with scripted outcomes until they are built.
 
-Stage machine changes the runtime work points to (not made; no `.puml` was edited):
+Stage machine changes the runtime work pointed to: all five were made on 2026-12-07 (branch `claude/r2-machines`), each with checks that failed before and pass after:
 
-1. **Disclosures playing** handles only `STOP` and `HANGUP`. "Can I talk to a real person?" or "not interested" during the opening is dropped, and the call carries on to the pitch. It needs the global exits the plan lists (`HUMAN_ASKED`, `NOT_INTERESTED` at least).
-2. **Pickup** has no "not interested" or "a real person" either; the runtime maps those to `PERSON_SPEAKS`, so the call goes on to the disclosures.
-3. **Closing** answers a question after a stop: in `AcknowledgingStop`, `QUESTION` goes to `AnsweringLastQuestion`, which cuts off the "I've taken your number off our list" line before it finishes. A second question goes to `FinalGoodbye`, whose README line is "The specialist will cover that on Tuesday", though a stop has just cancelled any visit. Replay: `--rt-replay "-" "s:PersonSpeaks s:Stop s:Question drain"`. A guard such as `Goodbye : QUESTION [stopRequested]` answered only by an identity line, or `AcknowledgingStop : QUESTION` consumed until the line ends, would close it. The runtime's search allows these two prompts after a stop for now and says so.
-4. **Relay mode** stops at Pickup. Disclosures and Closing have no relay flag, so a relay call gets the normal 4.5 s answer wait. Closing would need an input like `relayMode` that lengthens `waitMs`.
-5. **A talk-over timeout in Disclosures**, like Pickup's `PICKUP_TIMEOUT` in `AlreadyTalking`, would let the machine decide what happens to an endless talker. Today the runtime's 30 s turn cut and the interruption budget end it.
+1. **Disclosures playing** now has `HUMAN_ASKED` and `NOT_INTERESTED` exits, handed to Closing (`K2a` to `K2h`).
+2. **Pickup** has both exits too; the runtime no longer maps them to `PERSON_SPEAKS` (`K3a` to `K3i`).
+3. **Closing** lets the stop acknowledgement play to its end. A question asked over it is answered after it by one neutral line, then the call ends; nothing after a stop promises a visit or a callback. The runtime's allowance for other lines after a stop is gone (`K1a` to `K1j`, `K6a` to `K6c`, `C.X1`, `RT.X1`).
+4. **Relay mode** is carried from Pickup through the disclosures, the middle stub and Closing (`K4a` to `K4i`).
+5. **A talk-over timeout in Disclosures**: the runtime's 30 s turn cut sends `TALK_TIMEOUT`, and the machine resumes the part (`K2d`, `K2e`, `K2i`).
 
 ## The script
 

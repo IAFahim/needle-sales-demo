@@ -35,7 +35,7 @@ namespace Machines
             return Show(m);
         }
 
-        public static void Run(Action<string, string, string> check)
+        public static void Run(Action<string, string, string> check, int depth = 8)
         {
             check("C.G1a agreed specialist callback, then a second hold declined: the specialist still calls",
                 Cl("humanAsked,transferAvailable", CE.TRANSFER_FAILED, CE.SPEECH_DONE, CE.CALLEE_YES, CE.SPEECH_DONE, CE.HUMAN_ASKED, CE.CALLEE_NO, CE.SPEECH_DONE, CE.BYE, CE.CALL_ENDED),
@@ -132,7 +132,7 @@ namespace Machines
                 Cl("transferAvailable", CE.HUMAN_ASKED, CE.CALLEE_NO, CE.SPEECH_DONE, CE.OTHER_TIME),
                 "CONFIRMINGCALLBACK cb=True appt=False cbk=False stop=False xfer=False human=True cancelXfer=True");
 
-            Search(check, 8);
+            Search(check, depth);
         }
 
         struct Trail
@@ -213,8 +213,8 @@ namespace Machines
 
         static void Search(Action<string, string, string> check, int depth)
         {
-            string[] reasons = { "", "stopAsked", "justHangUp", "appointmentBooked", "appointmentBooked,reschedules=1", "callbackAsked", "humanAsked", "callbackAsked,humanAsked", "notInterested" };
-            string[] extras = { "", ",transferAvailable", ",callBack", ",transferAvailable,callBack" };
+            string[] reasons = { "", "stopAsked", "justHangUp", "appointmentBooked", "appointmentBooked,reschedules=1", "callbackAsked", "humanAsked", "callbackAsked,humanAsked", "appointmentBooked,humanAsked", "notInterested" };
+            string[] extras = { "", ",transferAvailable", ",callBack", ",transferAvailable,callBack", ",relayMode" };
             var events = (CE[])Enum.GetValues(typeof(CE));
             long sequences = 0;
             string fail = null;

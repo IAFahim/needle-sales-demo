@@ -13,6 +13,7 @@ Each round, a breaker looked for real calls where the machine ends the call wron
 | 6 | 10 | 3 | 362 |
 | 7 | 3 | 1 | 365 |
 | 8 | 3 | 0 | 365 |
+| 9 (with Pickup and Disclosures) | 8 | 1 | 839 `ok` lines in all of `checks` |
 
 "Checks after" counts the Pickup, Disclosures and Closing checks together, as in the earlier rounds. With the call-flow, offline-path and voice checks, `checks` printed 653 `ok` lines before this work and 690 after.
 
@@ -133,3 +134,33 @@ New search `C.X2`: every event order 8 deep from the same 36 hand-offs, with a s
 Zero real holes, so the rounds stop here.
 
 Known and left: the hand-off with both `appointmentBooked` and `humanAsked` (round 6 attack 8).
+
+## Round 9: after the round 2 fixes (checks `K…` in `checks/MachineRound2Checks.cs`)
+
+Before this round, five changes were made from the open items, each with checks that failed on `main` (`5c99cc4`) and pass now:
+
+| Change | Why | Checks |
+|---|---|---|
+| `AcknowledgingStop` takes a question, a "bye" or another stop without being cut off. A question after it goes to the new `AnsweringAfterStop`, which names who called, repeats the opt-out and hangs up. `AnsweringLastQuestion` and `FinalGoodbye` cannot play after a stop | `stopAsked`, `QUESTION`, `QUESTION` cut the opt-out line and then played "the specialist will cover that on Tuesday" after a stop | `K1a` to `K1j`, and `C.U7` changed on purpose |
+| On a relay call (`relayMode`), each answer wait and the bye wait get two extra quiet ticks | relay calls got the normal 4.5 s and 2 s waits | `K4a` to `K4d`, `K4f` to `K4i` |
+| A hand-off with `appointmentBooked` and `humanAsked` offers the person first and keeps the visit unconfirmed | the read-back ran and the person was never offered (round 6 attack 8, left as an open item) | `K5a` to `K5d` |
+| `C.X1` searches 50 hand-offs (adding `appointmentBooked,humanAsked` and a relay call for every reason) and fails on any line but the two stop lines after a stop, and on a stop line cut off. `C.X2` searches the same 50 | the search allowed any prompt after a stop | the searches |
+
+`C.U7` used to expect `stopAsked`, `BYE`, `CALL_ENDED` to end `AGENTHUNGUP`, which meant the "bye" hung up in the middle of the opt-out line. It now plays the line to its end first: `stopAsked`, `BYE`, `SPEECH_DONE`, `SILENCE_TICK`, `CALL_ENDED` ends `AGENTHUNGUP`.
+
+Then one session played breaker and judge again, one after the other, as in rounds 6 to 8 (no subagent tool). The breaker ran `C.X1` and `C.X2` at depth 9 and 10, the runtime search `RT.X1` at 400,000 seeds of 80 steps and 100,000 of 200, and replayed the attacks below with `--rt-replay`. Nothing in the searches broke. Attacks A3 and A4 are about Pickup and the disclosures; they are listed here so the round is in one place.
+
+| # | Attack (exact events) | Ruling | Fix |
+|---|---|---|---|
+| A1 | `--rt-replay - "s:PersonSpeaks r s:HumanAsked"`: a person asked for during the second disclosure part, nobody free: `ConfirmingCallback` offers a specialist callback before the AI designation has played | not real for the machines: the plan makes a request for a person a global exit from any state. What the offer line says is the Mouth's, which is not built. Open item: a line spoken before the opening finished must name the company and say it is an automated assistant | |
+| A2 | `--rt-replay "middle=Declined" "s:PersonSpeaks r r r r r r n r s:Question r s:Question r drain"`: after "not interested", a second question plays `FinalGoodbye`, whose README line named the specialist "on Tuesday" | not real in the machine: the state is right (a short goodbye). The README wording was wrong when no visit stands | README line made neutral; it may name the specialist only when a visit stands |
+| A3 | `--rt-replay - "s:PersonSpeaks s:RelayOperator r r r r r r n s:Yes"`: a relay operator first heard during the disclosures is dropped, so relay mode never starts | not real now: Pickup is the stage that decides what answered, and relay operators announce at the start. Open item | |
+| A4 | `--rt-replay - "s:RelayOperator s:PersonSpeaks s:StartsTalking s:StopsTalking s:StartsTalking s:StopsTalking s:StartsTalking s:StopsTalking drain"`: a relay caller's three interjections run out the interruption budget and the call closes | not real now: the same budget applies to every caller and the plan lists relay turn-taking as needing live tests. Open item | |
+| A5 | `--rt-replay - "s:RelayOperator s:NotInterested r a:2000 a:4000 a:2000"` | works: a polite close, the 6 s relay bye wait, then the hang-up | |
+| A6 | `appointmentBooked,humanAsked,transferAvailable`, `TRANSFER_CONNECTED`: ends `Transferred` with `appointmentTentative` on and `callBack` off | not real: the same as asking for a person during the read-back since round 2; the rep owns the call. Now written in the README | |
+| A7 | `stopAsked`, `QUESTION` (over the acknowledgement), `SPEECH_DONE`: the question ("who is this?") was dropped and the agent waited for the bye | real: the plan makes identity questions a global exit with a fixed answer | new variable `stopQuestion`: a question over the acknowledgement is answered by `AnsweringAfterStop` once it ends. Checks `K6a` to `K6c`; `K1h` changed to match |
+| A8 | `--rt-replay - "s:Stop s:Bye a:500 r a:1999 a:1 a:1000"`: a "bye" over the acknowledgement is ignored, so the agent waits 2 s more before hanging up | not real: the line must play to its end, and 2 s of quiet is the normal bye wait | |
+
+Mutations, each made in the `.puml` or the glue and reverted: letting "bye" cut the acknowledgement, and sending a question after a stop to `AnsweringLastQuestion`, are each caught by `C.X1` and `RT.X1`; dropping `relayMode` in either hand-off is caught by `RT.X1`.
+
+The picture `ClosingSm.png` is stale. The simulator is current.

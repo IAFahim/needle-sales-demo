@@ -1,21 +1,21 @@
-// How one stage hands the call to the next. One machine per stage; this is all the glue.
 namespace Machines
 {
     public static class Stages
     {
-        // After Pickup ends: start Closing, or return false when no Closing is needed
-        // (a person is on the line and the opening comes next, or the caller already hung up).
-        public static bool ClosingAfterPickup(PickupSm p, out ClosingSm c)
+        public static bool ClosingAfterPickup(PickupSm p, out ClosingSm c, bool transferAvailable = false)
         {
             c = new ClosingSm();
             c.vars.callBack = p.vars.callBack;
+            c.vars.relayMode = p.vars.relayMode;
             switch (p.stateId)
             {
                 case PickupSm.StateId.STOPCALLING: c.vars.stopAsked = true; break;
+                case PickupSm.StateId.NOTINTERESTED: c.vars.notInterested = true; break;
+                case PickupSm.StateId.HUMANASKED: c.vars.humanAsked = true; c.vars.transferAvailable = transferAvailable; break;
                 case PickupSm.StateId.LEFTMESSAGE:
                 case PickupSm.StateId.CALLBACKLATER:
                 case PickupSm.StateId.DONOTCALLBACK: c.vars.justHangUp = true; break;
-                default: return false; // READYFOROPENING, CALLERHUNGUP, or still running
+                default: return false;
             }
             c.Start();
             return true;
