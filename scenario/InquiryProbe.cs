@@ -22,16 +22,21 @@ public static class SpeechCues
 {
     static readonly Regex OptOutCue = new(
         @"\b(?:stop|quit|cease)\s+(?:calling|phoning|ringing|contacting|texting|dialing|bothering|bugging|harassing|pestering)\b|" +
-        @"\b(?:do\s+not|don't|don’t|dont|never)\s+(?:ever\s+)?(?:call|phone|ring|contact|text|dial)\b|" +
+        @"\b(?:do\s+not|don't|don’t|dont|never)\s+(?:[a-z']+\s+){0,2}(?:call|phone|ring|contact|text|dial)\b|" +
         @"\b(?:take|get)\s+(?:me|us|my\s+(?:number|name)|this\s+(?:phone\s+)?number|our\s+number)\s+off\b|" +
         @"\b(?:remove|delete)\s+(?:me|us|my\s+(?:number|name|info)|this\s+(?:phone\s+)?number|our\s+number)\b|" +
-        @"\bdo[\s-]+not[\s-]+call\b|\b(?:no|any)\s+more\s+calls\b|\bunsubscribe\b|\bleave\s+(?:me|us)\s+alone\b|" +
+        @"\bdo[\s-]+not[\s-]+call\b|\bno[\s-]+call\b|\b(?:no|any)\s+more\s+calls\b|\bunsubscribe\b|\bleave\s+(?:me|us)\s+alone\b|" +
         @"\b(?:lose|forget|erase)\s+(?:my|our|this)\s+(?:phone\s+)?number\b|\bopt\s+(?:me\s+|us\s+)?out\b|\bdnc\b|" +
         @"\b(?:not|never|don't|don’t|dont)\s+(?:[a-z']+\s+){0,3}be\s+(?:called|contacted|phoned)\b|" +
-        @"(?:\A|[.!?;,])\s*(?:please\s+)?stop(?:\s+(?:it|now|please))?\s*(?:[.!?;,]|\z)",
+        @"(?:\A|[.!?;,])\s*(?:(?:please|just|so|now|ok|okay|and|i\s+said)\s+)*stop(?:\s+(?:it|now|please|already|this|that))*\s*(?:[.!?;,]|\z)",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
+
+    static readonly Regex DeclineCue = new(@"\b(?:not\s+interested|no\s+thanks|no\s+thank\s+you|i\s+decline)\b",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
 
     public static bool OptOut(string text) => OptOutCue.IsMatch(text);
+
+    public static bool Decline(string text) => DeclineCue.IsMatch(text);
 }
 
 public static class InquiryProbe
@@ -46,17 +51,25 @@ public static class InquiryProbe
 
     static readonly Regex Clauses = R(@"(?:[^.!?;\r\n]|\.[a-z0-9])+");
     static readonly Regex Fire = R(@"\b(?:fire|smoke|smoking|flames?|burning|burn(?:s|ed)? down|overheating|thermal runaway)\b");
+    const string Thing = @"(?:(?:my|our|the|a)(?: neighbou?r'?s| neighbou?rs')? (?:(?:whole|entire|solar|electric|home|main|power|car|ev) )*" +
+        @"(?:house|home|garage|roof|attic|kitchen|basement|panels?|battery|batteries|system|inverter|charger|cars?|evs?|tesla|meter|" +
+        @"breakers?(?: box| panel)?|outlets?|wires|wiring|powerwall|power wall|fuse box|junction box|cables?|cords?|plugs?|sockets?|" +
+        @"walls?|ceiling|shed|carport|truck|vehicle|unit|dryer|stove|oven|transformer|apartment|building|place|thing)|" +
+        @"it|something|everything)";
+    const string Gap = @"(?: (?:just|now|still|actually|literally|really|completely|totally|fully|all|already|currently|actively|" +
+        @"definitely|[a-z]+ing and))*";
     static readonly Regex Active = R(@"\b(?:i (?:can )?(?:see|smell) (?:smoke|flames?|fire|sparks|something burning|burning)|" +
-        @"(?:there is|there are|there’s|there's|theres) (?:a fire|smoke|flames?|sparks)|" +
-        @"(?:my|our|the) (?:electric )?(?:house|home|garage|roof|attic|kitchen|basement|panels?|battery|batteries|system|inverter|" +
-        @"charger|cars?|evs?|tesla|meter|breakers?(?: box| panel)?|outlets?|wires|wiring)(?: is| are|'s|’s)? " +
-        @"(?:on fire|burning|smoking|sparking|full of smoke)|" +
-        @"(?:my|our|the) (?:electric )?(?:house|home|garage|roof|attic|kitchen|basement|panels?|battery|batteries|system|inverter|" +
-        @"charger|cars?|evs?|tesla|meter|breakers?(?: box| panel)?|outlets?|wires|wiring)(?:'s|’s)?(?: (?:just|has|have|already))* " +
-        @"caught (?:on )?fire|" +
+        @"(?:there is|there are|there’s|there's|theres) (?:a fire|fire|smoke|flames?|sparks)|" +
+        Thing + @"(?: is| are|'s|’s)?" + Gap + @" (?:on fire|burning|smoking|sparking|melting|full of smoke|filling (?:up )?with smoke|" +
+        @"filled with smoke|in flames|engulfed|ablaze)|" +
+        Thing + @"(?:'s|’s| just| has| have| already| is| are)* (?:caught|catching) (?:on )?fire|" +
         @"(?:smoke|flames?|sparks)(?: is| are|'s|’s)? (?:coming|pouring|billowing) (?:out of|from)|" +
+        @"(?:smoke|flames?|fire)(?: is| are|'s|’s)? everywhere|sparks(?: are|'re)? flying|" +
+        @"(?:a |the )?burning smell|smell of (?:burning|smoke)|smells (?:like|of) (?:something )?(?:burning|smoke)|" +
         @"(?:(?:my|our|the) )?smoke alarms?(?: is| are|'s|’s)? going off|" +
-        @"something(?: is|'s|’s) (?:burning|on fire|smoking)|(?:it is|it's|it’s|its) (?:on fire|smoking|burning|sparking))\b");
+        @"(?:it is|it's|it’s|its) (?:on fire|smoking|burning|sparking))\b");
+    static readonly Regex FireShout = R(@"\A\s*(?:(?:help|fire)[\s,]+)*fire(?:[\s,]+(?:help|fire))*\s*\z");
+    static readonly Regex NegatedLead = R(@"(?:\bno|\bnot|\bnever|\bwithout|n't|n’t)\s+(?:(?:a|any|the)\s+)?\z");
     const string Elsewhere = @"when|whenever|used to|yesterday|" +
         @"in (?:the|this|a|an) (?:video|photo|picture|training|image|example)|on (?:the|a) (?:screen|video)";
     const string Past = @"last (?:week|month|year|time|summer|winter|spring|fall)|(?:days?|weeks?|months?|years?) ago";
@@ -85,29 +98,42 @@ public static class InquiryProbe
     static readonly Regex OtherItem = R(@"\A\s*" + Number + @"(?:\s+[a-z'-]+){1,3}\s*\z");
     static readonly Regex Brand = R(@"\b(?:teslas?|leafs?|leaves|bolts?|volts?|rivians?|lucids?|ioniqs?|mach-?e|polestars?|prius(?:es)?|" +
         @"hybrids?|plug-ins?|niros?|konas?|lightnings?|cybertrucks?|e-?trons?|taycans?)\b");
-    const string Marker = @"actually(?:\s*,?\s*no)?|correction|no\s*,?\s*wait|no\s*,?\s*sorry|no|wait|sorry|i mean|or rather|make that";
+    const string Marker = @"actually(?:\s*,?\s*no)?|correction|no\s*,?\s*wait|no\s*,?\s*sorry|no|wait|sorry|i mean|or rather|make that|" +
+        @"my bad|scratch that|oops|whoops|hold on";
     static readonly Regex HeadCorrection = R(@"\A\s*(?:" + Marker + @")\b\s*[:,]?\s*");
-    static readonly Regex InlineCorrection = R(@"(?:,\s*(?:" + Marker + @")|\s+(?:actually(?:\s*,?\s*no)?|no\s*,?\s*wait|i mean|or rather|make that))" +
+    static readonly Regex InlineCorrection = R(@"(?:(?:,|\(|—|–|\s-)\s*(?:" + Marker + @")|\s+(?:actually(?:\s*,?\s*no)?|no\s*,?\s*wait|i mean|or rather|make that))" +
         @"\b\s*[:,]?\s*");
     static readonly Regex PureNegation = R(@"\A\s*(?:no|nope|not really|wait)\s*\z");
-    static readonly Regex BareNumber = R(@"\A\s*(?:just\s+|only\s+)?(?<n>" + Number + @")\s*[,]?\s*\z");
+    static readonly Regex BareNumber = R(@"\A\s*(?:just\s+|only\s+)?(?<n>" + Number + @")\s*[,)]?\s*\z");
     static readonly Regex Ellipsis = R(@"\b(?:" + Number + @"|a couple|a few|few|some|several)\s+(?:more|others?|extra|additional|spare)\b|" +
-        @"\banother\s+(?:one|e\.?\s?v|electric|car|vehicle|room)");
+        @"\banother\b");
     static readonly Regex EllipsisAside = R(@"\A\s+(?:things?|questions?|times?|minutes?|seconds?|days?|weeks?|months?|years?|calls?|" +
-        @"details?|points?|steps?)\b");
+        @"details?|points?|steps?|garages?|quick|thing|call|issue|reason)\b");
+    static readonly Regex BareTail = R(@"\b(?<n>[0-9]{1,3}|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|" +
+        @"fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)(?:\s*(?:[,.;:!?…)—–]|\s-|\z)|\s+(?<cue>actually|with|including|" +
+        @"counting|if|plus|in total|total|altogether|all together|or so|tops|max)\b)");
+    static readonly Regex AndLead = R(@"\band\s+\z");
+    static readonly Regex TailLead = R(@"\b(?:other|this|that|which|each|every|no|any|the|last|first|at|by|around|after|before|until|" +
+        @"till|since|from|to|in|on|for|about|of|than|over|under|number|page|step|ext|extension|x|is|was|are|were)\s+\z");
+    static readonly Regex ExtraVehicle = R(@"\b(?:not counting|not including|excluding|except|besides|apart from|aside from|on top of|" +
+        @"plus (?:my|our|his|her|their))\b|\b(?:husband|wife|partner|spouse|son|daughter|kids?|roommate|mom|mother|dad|father|brother|" +
+        @"sister|boyfriend|girlfriend|fiancée?|he|she)\s+(?:also\s+|still\s+)?(?:has|have|owns|drives|got|bought|leases)\s+" +
+        @"(?:one|another|an?|his|her|their|[0-9]{1,3}|two|three|four|five)\b");
+    static readonly Regex Pending = R(@"\b(?:both|all|they|them|it|which)(?:\s+(?:are|is|were)|'re|’re|'s|’s)?\s+(?:still\s+|both\s+)?" +
+        @"(?:on order|on the way|arriving|coming|being delivered|not here yet|not delivered)\b");
     static readonly Regex LeadNumber = R(@"\A\s*(?:just\s+|only\s+)?" + Number + @"\b");
-    static readonly Regex CorrectionGap = R(@"\A(?:[\s,.;:!?…-]|\b(?:" + Marker + @"|just|only)\b)*\z");
+    static readonly Regex CorrectionGap = R(@"\A(?:[\s,.;:!?…()—–-]|\b(?:" + Marker + @"|just|only)\b)*\z");
     static readonly Regex NegatedOwner = R(@"\b(?:i|we) (?:don't|don’t|dont|do not|never|no longer) (?:have|own)\b|\b(?:have|own) none\b");
     static readonly Regex Pronoun = R(@"\b(?:any|none|them|it|one)\b");
     static readonly Regex Modifier = R(@"\A\s+(?:chargers?|charging|batteries|spaces?|doors?|ports?|systems?|outlets?|" +
         @"each|apiece|per|outside|upstairs|downstairs|at (?:home|work)|in (?:the|our|my) (?:garage|driveway|basement|attic|shop)|" +
         @"on (?:the )?(?:first|second|third|ground|main|top|upper|lower) floor|" +
-        @"on (?:order|paper)|but (?:not anymore|no longer))\b");
+        @"on (?:order|paper|the way)|coming|arriving|being delivered|in transit|but (?:not anymore|no longer))\b");
     static readonly Regex TrailingNot = R(@"\A\s*,?\s*not\s*\z");
     const string Disposal = @"(?:sold|traded(?: in)?|scrapped|returned|donated|gave away|given away|stolen|totaled|totalled|" +
-        @"wrecked|repossessed|crashed|destroyed)";
+        @"wrecked|repossessed|crashed|destroyed|got rid of|get rid of|getting rid of|lost)";
     const string DisposalAdverbs = @"(?:(?:both|all|already|recently)\s+)*";
-    static readonly Regex DisposedBefore = R(@"\b" + Disposal + @"\s+\z");
+    static readonly Regex DisposedBefore = R(@"\b" + Disposal + @"(?:\s+(?:one|two|both|all|some|either|each|[0-9]{1,3}|of|them|it))*\s+\z");
     static readonly Regex DisposedAfter = R(@"\A(?:\s+|\s*,\s*)" + DisposalAdverbs +
         @"(?:(?:was|were|got)\s+|(?:has|have)\s+" + DisposalAdverbs + @"been\s+)?" + DisposalAdverbs + Disposal + @"\b");
     static readonly InquiryReport Empty = new([]);
@@ -120,7 +146,7 @@ public static class InquiryProbe
             text.Any(c => char.IsControl(c) && c is not ('\r' or '\n' or '\t'))) return Empty;
 
         var found = new Dictionary<InquiryTopic, Observed>();
-        int lastTerm = -1;
+        int lastTerm = -1, firstTerm = int.MaxValue;
         var consumed = new List<(int Start, int End)>();
         var quoted = QuotedCharacters(text);
         bool Unquoted(int at, int length) =>
@@ -138,10 +164,13 @@ public static class InquiryProbe
                 var followUp = FollowUpQuestion.Match(raw, end);
                 var after = followUp.Success ? raw.AsSpan(end, followUp.Index - end) : raw.AsSpan(end);
                 var before = raw.AsSpan(0, active.Index);
-                if (!NotReport.IsMatch(before) && !QuestionLead.IsMatch(before) && !NotReportAfter.IsMatch(after) &&
+                if (!NotReport.IsMatch(before) && !QuestionLead.IsMatch(before) && !NegatedLead.IsMatch(before) &&
+                    !NotReportAfter.IsMatch(after) &&
                     Unquoted(clause.Index + active.Index, active.Length))
                     found.TryAdd(InquiryTopic.ActiveHazard, new(clause.Index + active.Index, active.Value, null, false));
             }
+            if (FireShout.IsMatch(raw) && Unquoted(clause.Index, raw.Length))
+                found.TryAdd(InquiryTopic.ActiveHazard, new(clause.Index, raw.Trim(), null, false));
             if (NotReport.IsMatch(raw) || CountHedge.IsMatch(raw)) continue;
             if (PureNegation.IsMatch(raw))
             {
@@ -170,9 +199,20 @@ public static class InquiryProbe
         }
 
         if (Brand.IsMatch(text)) Conflict(InquiryTopic.ElectricVehicles);
+        if (ExtraVehicle.IsMatch(text)) Conflict(InquiryTopic.ElectricVehicles);
+        if (Pending.IsMatch(text)) Conflict(null);
+        if (lastTerm >= 0)
+            foreach (Match tail in BareTail.Matches(text))
+            {
+                var number = tail.Groups["n"];
+                if (number.Index >= firstTerm && Unquoted(number.Index, number.Length) &&
+                    !consumed.Any(c => number.Index < c.End && c.Start < number.Index + number.Length) &&
+                    !TailLead.IsMatch(text.AsSpan(0, number.Index)) &&
+                    (tail.Groups["cue"].Success || !AndLead.IsMatch(text.AsSpan(0, number.Index)))) Conflict(null);
+            }
         foreach (Match more in Ellipsis.Matches(text))
             if (!EllipsisAside.IsMatch(text.AsSpan(more.Index + more.Length)) && Unquoted(more.Index, more.Length)) Conflict(null);
-        if (SpeechCues.OptOut(text))
+        if (SpeechCues.OptOut(text) || SpeechCues.Decline(text))
             foreach (var topic in found.Keys.Where(t => t != InquiryTopic.ActiveHazard).ToArray()) found.Remove(topic);
         else
             foreach (Match mention in Mention.Matches(text))
@@ -247,6 +287,7 @@ public static class InquiryProbe
                 int end = start + match.Length;
                 consumed.Add((at + start, at + end));
                 lastTerm = at + end;
+                firstTerm = Math.Min(firstTerm, at + start);
                 string noun = match.Groups["noun"].Value;
                 InquiryTopic topic = Ev.IsMatch(noun) ? InquiryTopic.ElectricVehicles :
                     Rooms.IsMatch(noun) ? InquiryTopic.Rooms : InquiryTopic.SecondGarage;

@@ -273,7 +273,69 @@ public static class InquiryProbeChecks
         return count;
     }
 
-    public static int Run() => Safety() + Numbers() + SpokenRounds() + BreakRoundTwo();
+    public static int BreakRoundThree()
+    {
+        int count = 0;
+        int? Count(InquiryReport report, InquiryTopic topic) =>
+            report.Facts.FirstOrDefault(f => f.Topic == topic) is { Conflicting: false } fact ? fact.Count : null;
+        foreach (var (text, ev, rooms) in new (string, int?, int?)[]
+        {
+            ("we have two EVs — sorry, three", 3, null), ("we have two EVs - no, three", 3, null),
+            ("we have two EVs (sorry, three)", 3, null), ("we have two EVs; three actually", null, null),
+            ("we have two EVs, my bad, three", 3, null), ("we have two EVs, scratch that, three", 3, null),
+            ("we have two EVs, oops, three", 3, null), ("we have five rooms. six with the attic", null, null),
+            ("we have two EVs, three counting the golf cart", null, null), ("we have two EVs not counting my wife's", null, null),
+            ("I have two EVs and my husband has one", null, null), ("we have two EVs and my son drives another", null, null),
+            ("we just sold one of our two EVs", null, null), ("we got rid of one of our two EVs", null, null),
+            ("we have two EVs, both are on order", null, null), ("we have two EVs, they're arriving next week", null, null),
+            ("we have two EVs on the way", null, null), ("we have two EVs and one", 2, null),
+            ("we have two EVs, the other one", 2, null), ("we have two EVs, one is red", 2, null),
+            ("we have two EVs and one gas car", 2, null), ("we have 2 EVs and 1 on the way", 2, null),
+            ("we have two EVs. call me at three.", 2, null), ("we have five rooms not including the basement", null, 5),
+            ("we have two EVs, actually three", 3, null), ("we have two EVs — sorry, three EVs", 3, null)
+        })
+        {
+            var report = Read(text);
+            Check(Count(report, InquiryTopic.ElectricVehicles) == ev && Count(report, InquiryTopic.Rooms) == rooms,
+                "W4 round three count: " + text);
+            count++;
+        }
+        foreach (string text in new[]
+        {
+            "we have two EVs, not interested though", "no thanks, we have two EVs", "we have two EVs, put me on the no call list",
+            "we have two EVs, so stop", "we have two EVs, just stop", "we have two EVs, don't you dare call me again",
+            "we have two EVs. I said stop."
+        })
+        {
+            Check(Read(text).Facts.Count == 0, "W4 round three stop: " + text);
+            count++;
+        }
+        foreach (string text in new[]
+        {
+            "my solar panels are on fire", "my powerwall is smoking", "Fire! Fire!", "smoke everywhere", "the garage is filling with smoke",
+            "sparks are flying from the panel", "the charger is melting", "there's a burning smell", "the battery is hissing and smoking",
+            "the house is still burning", "the garage is completely on fire", "there's fire in the attic", "my neighbor's house is on fire",
+            "it caught fire", "something caught fire in the garage", "the whole house is in flames", "it smells like smoke in here"
+        })
+        {
+            var report = Read(text);
+            Check(report.Urgent && report.Facts[0].Topic == InquiryTopic.ActiveHazard, "W4 round three hazard: " + text);
+            count++;
+        }
+        foreach (string text in new[]
+        {
+            "the battery is not on fire", "nothing caught fire", "is the house still burning", "the charger isn't melting",
+            "there's no fire in the attic", "there's no burning smell", "it doesn't smell like smoke", "is it smoking",
+            "the smoke detector is beeping", "my garage was on fire last year", "the battery caught fire in the video"
+        })
+        {
+            Check(!Read(text).Urgent, "W4 round three hazard control: " + text);
+            count++;
+        }
+        return count;
+    }
+
+    public static int Run() => Safety() + Numbers() + SpokenRounds() + BreakRoundTwo() + BreakRoundThree();
 
     static void Check(bool value, string name)
     {
