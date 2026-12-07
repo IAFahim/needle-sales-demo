@@ -120,6 +120,55 @@ internal static class Checks
             count++;
             if (calm.Event == VoiceEvent.Stop || calm.RequiresSafetyReview) throw new Exception($"case {count}: calm turn sent to review: {text}");
         }
+        foreach (var text in new[] { "I'm ready to sign today. Make this the last call, please.", "Let's get it done today. Make this the last call, please.",
+                     "I want to sign up. Make this the last call please." })
+        {
+            count++;
+            if (Boundary.Classify(text, true, 1, Abstain).Event == VoiceEvent.Stop) throw new Exception($"case {count}: commitment read as a stop: {text}");
+        }
+        foreach (var text in new[] { "I'm not interested. Make this the last call, please.", "Make this the last call, please.",
+                     "I'm ready to sign today. Stop calling me." })
+            Eq(VoiceEvent.Stop, Boundary.Classify(text, true, 1, Fail));
+        bool Hazard(string text) => HazardReading.Readings(text).Any(r => HazardReading.Active(r).Length > 0);
+        foreach (var text in new[] {
+                     "When I came downstairs the kitchen was full of smoke, it still is.", "When I got home the garage was on fire and it's still burning.",
+                     "When I plugged it in, the charger started smoking and it's still smoking.", "When I walked into the garage there was smoke everywhere.",
+                     "Is it bad that I smell gas in the kitchen right now?", "Should I be worried the panel is smoking right now?",
+                     "Do I need to leave? The breaker box is on fire.", "I've never seen this before the inverter is throwing sparks.",
+                     "I was just sitting here and the panel started smoking.", "Never mind the quote, the garage is on fire.",
+                     "Charger caught fire just now.", "House is burning.", "Fire in the garage!", "Garage on fire.", "Panel smoking.",
+                     "The breaker box is buzzing really loud and the cover is hot.", "The cover on the breaker panel is really hot right now and buzzing.",
+                     "The outlet cover is hot and it's crackling.", "The outlet is popping and crackling.", "The wall is warm around the outlet and it's buzzing.",
+                     "The battery is swollen and hissing.", "The battery's swelling up and making a hissing noise.",
+                     "My CO detector says high and I feel dizzy.", "The carbon monoxide alarm keeps chirping and we're all nauseous.",
+                     "The CO alarm is going off. I've got a headache.",
+                     "¡Hay un incendio en la cocina!", "Huele a gas en la casa.", "El panel está echando chispas.", "La casa se está quemando.",
+                     "Hay humo saliendo del garaje.", "Il y a le feu dans la cuisine !", "Ça sent le gaz dans la maison.",
+                     "Le tableau électrique fait des étincelles.", "Il y a de la fumée dans le garage.", "Es brennt in der Küche!",
+                     "Es riecht nach Gas im Haus.", "Der Wechselrichter sprüht Funken.", "Im Keller ist überall Rauch.", "Feuer! Die Garage brennt." })
+        {
+            count++;
+            if (!Hazard(text)) throw new Exception($"case {count}: live hazard missed: {text}");
+        }
+        foreach (var text in new[] {
+                     "When we had the fire at our old house, we lost a lot.", "When the panels are installed, will the inverter buzz?",
+                     "Should I be worried about fire risk with the battery?", "Is there any chance the panel could start smoking?",
+                     "Should I be worried the panel could catch fire?", "I've never had a gas leak.", "Fridge is buzzing a bit but it always does.",
+                     "The fan in the inverter hums, is that normal?", "My battery is low, sorry if the call drops.",
+                     "The CO alarm is just chirping because the battery is low.", "Our CO detector went off once last year, false alarm.",
+                     "The CO alarm went off last winter and we all had headaches, so we replaced the furnace.",
+                     "I feel dizzy just looking at these prices.", "I'm burning through money on my electric bill.", "That deal is fire, honestly.",
+                     "Fire away, what's your next question?", "The kids are on fire today, so much energy.", "You're on fire today.",
+                     "The garage is where we'd put the charger.", "When it's cold the heater crackles a little, no big deal.",
+                     "If the battery ever swelled up and started hissing, what would I do?", "The battery isn't swollen or hissing or anything.",
+                     "We had a fire in the garage last year, it's all rebuilt.", "There was smoke in the kitchen yesterday from the toaster.",
+                     "Me gusta la idea de los paneles.", "No hay humo ni nada, todo bien.", "El año pasado tuvimos un incendio.",
+                     "On a déjà eu un incendie il y a dix ans.", "Il n'y a pas de fumée.", "Wir hatten letztes Jahr einen Brand, jetzt ist alles neu.",
+                     "Es brennt nicht, alles gut." })
+        {
+            count++;
+            if (Hazard(text)) throw new Exception($"case {count}: calm turn read as a live hazard: {text}");
+        }
         var possible = Boundary.Classify("Please stop calling me.", true, 0.2, Fail);
         Eq(VoiceEvent.Unclear, possible);
         if (possible.Reason != "ambiguous_global") throw new Exception("Low-quality withdrawal did not go to review.");
