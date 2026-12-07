@@ -157,6 +157,8 @@ public static class InquiryProbe
         var quoted = QuotedCharacters(text);
         bool Unquoted(int at, int length) =>
             quoted is null || !quoted.AsSpan(at, length).Contains(true);
+        bool strayLead = StrayLeadQuote(text);
+        bool HazardUnquoted(int at, int length) => strayLead || Unquoted(at, length);
         foreach (Match clause in Clauses.Matches(text))
         {
             var raw = clause.Value;
@@ -173,10 +175,10 @@ public static class InquiryProbe
                 if (active.Value.EndsWith("fire", StringComparison.OrdinalIgnoreCase) && FireCompound.IsMatch(raw.AsSpan(end))) continue;
                 if (!NotReport.IsMatch(before) && !QuestionLead.IsMatch(before) && !NegatedLead.IsMatch(before) &&
                     !NotReportAfter.IsMatch(after) &&
-                    Unquoted(clause.Index + active.Index, active.Length))
+                    HazardUnquoted(clause.Index + active.Index, active.Length))
                     found.TryAdd(InquiryTopic.ActiveHazard, new(clause.Index + active.Index, active.Value, null, false));
             }
-            if ((FireShout.IsMatch(raw) || BareHazard.IsMatch(raw)) && Unquoted(clause.Index, raw.Length))
+            if ((FireShout.IsMatch(raw) || BareHazard.IsMatch(raw)) && HazardUnquoted(clause.Index, raw.Length))
                 found.TryAdd(InquiryTopic.ActiveHazard, new(clause.Index, raw.Trim(), null, false));
             if (NotReport.IsMatch(raw) || CountHedge.IsMatch(raw)) continue;
             if (PureNegation.IsMatch(raw))
@@ -329,6 +331,12 @@ public static class InquiryProbe
                 else break;
             }
         }
+    }
+
+    static bool StrayLeadQuote(string text)
+    {
+        string trimmed = text.TrimStart();
+        return trimmed.StartsWith('"') && trimmed.IndexOf('"', 1) < 0 && trimmed.IndexOfAny(['“', '”', '‘']) < 0;
     }
 
     static bool[]? QuotedCharacters(string text)

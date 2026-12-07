@@ -104,7 +104,7 @@ public static class CalendarProbeChecks
                 }
             }
         }
-        return count + SpokenRounds() + BreakRoundTwo();
+        return count + SpokenRounds() + BreakRoundTwo() + WavRounds();
     }
 
     public static int BreakRoundTwo()
@@ -131,6 +131,37 @@ public static class CalendarProbeChecks
         {
             if (!CalendarProbe.Observe(text, true, monday, asked).Dates.SequenceEqual([date]))
                 throw new InvalidOperationException("calendar round two kept: " + text);
+            count++;
+        }
+        return count;
+    }
+
+    public static int WavRounds()
+    {
+        int count = 0;
+        var monday = new DateOnly(2026, 12, 7);
+        var asked = new CalendarProposal("Clarify", [], [], null);
+        foreach (var (text, date) in new[]
+        {
+            ("I need any appointment on Friday.", "2026-12-11"), ("I'm Friday works for me.", "2026-12-11"),
+            ("I'm Friday Works for Me.", "2026-12-11"), ("\"Um, Friday works for me.", "2026-12-11"),
+            ("December 24th, please.", "2026-12-24"), ("December 24, please.", "2026-12-24")
+        })
+        {
+            var r = CalendarProbe.Observe(text, true, monday, asked);
+            if (!r.Dates.SequenceEqual([date])) throw new InvalidOperationException("calendar wav kept: " + text + " -> " + r.Kind);
+            count++;
+        }
+        foreach (string text in new[]
+        {
+            "The eleven works for me.", "The 11 works for me.", "The eleven's works for me.", "FRIDE.", "December 24th Plays.",
+            "Friday, no weight, Saturday.", "Friday, no white Saturday.", "I'm busy Friday.", "I'm off Friday.", "I'm Friday.",
+            "I am Friday works for me.", "\"Friday,\" she said.", "\"Friday works for me,\" my wife says.", "Call me back Friday at 3 p.m.",
+            "I'm Friday, no wait.", "I need any appointment.", "I don't need any appointment on Friday.", "\"\"Friday works for me."
+        })
+        {
+            var r = CalendarProbe.Observe(text, true, monday, asked);
+            if (r.Dates.Length != 0) throw new InvalidOperationException("calendar wav abstain: " + text + " -> " + r.Kind);
             count++;
         }
         return count;

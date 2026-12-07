@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "revision": "wav1",
+  "callerTimeZone": "America/New_York",
+  "slots": [
+    {"id": "battery-wednesday-1", "purpose": "battery_inspection", "startsAt": "2026-12-09T10:00:00-05:00"},
+    {"id": "battery-thursday-1", "purpose": "battery_inspection", "startsAt": "2026-12-10T09:00:00-05:00"},
+    {"id": "battery-friday-1", "purpose": "battery_inspection", "startsAt": "2026-12-11T09:00:00-05:00"},
+    {"id": "battery-friday-2", "purpose": "battery_inspection", "startsAt": "2026-12-11T15:30:00-05:00"},
+    {"id": "battery-saturday-1", "purpose": "battery_inspection", "startsAt": "2026-12-12T10:00:00-05:00"},
+    {"id": "battery-december-18", "purpose": "battery_inspection", "startsAt": "2026-12-18T09:00:00-05:00"},
+    {"id": "battery-december-23", "purpose": "battery_inspection", "startsAt": "2026-12-23T09:00:00-05:00"},
+    {"id": "battery-december-24", "purpose": "battery_inspection", "startsAt": "2026-12-24T09:00:00-05:00"},
+    {"id": "assessment-friday-1", "purpose": "full_assessment", "startsAt": "2026-12-11T09:00:00-05:00"}
+  ]
+}

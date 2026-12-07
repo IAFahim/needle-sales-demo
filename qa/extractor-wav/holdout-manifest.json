@@ -1,0 +1,2899 @@
+{
+ "set": "holdout",
+ "phrases": {
+  "date-thursday": "Thursday would be best.",
+  "date-saturday": "Saturday is good.",
+  "date-of-month": "The twenty third of December.",
+  "date-revise": "Wednesday. Actually, Thursday.",
+  "date-eighteenth": "December eighteenth.",
+  "ev-three": "We have three EVs.",
+  "ev-car-rooms": "We've got one electric car and six rooms.",
+  "ev-fix": "We have one EV, no, two.",
+  "ev-drive": "We drive two EVs.",
+  "rooms-house": "Our house has seven rooms.",
+  "callback-noon": "Call me back Wednesday around noon.",
+  "callback-evening": "Ring me tomorrow evening instead."
+ },
+ "rows": [
+  {
+   "file": "date-thursday-awb-clean.wav",
+   "key": "date-thursday",
+   "voice": "awb",
+   "profile": "clean",
+   "seed": 262608,
+   "sha256": "b481d7217f2b6b51114f21e14cb588c3a32196a0c38cce0d3d6551240980bec3"
+  },
+  {
+   "file": "date-thursday-awb-phone.wav",
+   "key": "date-thursday",
+   "voice": "awb",
+   "profile": "phone",
+   "seed": 262609,
+   "sha256": "9add78115f62a722d42865d3552a9be870d7ca0e34408b353fdb52a18c7115c6"
+  },
+  {
+   "file": "date-thursday-awb-noisy.wav",
+   "key": "date-thursday",
+   "voice": "awb",
+   "profile": "noisy",
+   "seed": 262610,
+   "sha256": "b67bb3176d317ea6c09b699a0de379cb0a4641b2e05ffd14166adac66a332ddf"
+  },
+  {
+   "file": "date-thursday-awb-loud.wav",
+   "key": "date-thursday",
+   "voice": "awb",
+   "profile": "loud",
+   "seed": 262611,
+   "sha256": "dc0eab783d4d19f5eeeb225f961cef8e31e9ad65624bd0c83c38124a7209ca82"
+  },
+  {
+   "file": "date-thursday-awb-slow.wav",
+   "key": "date-thursday",
+   "voice": "awb",
+   "profile": "slow",
+   "seed": 262612,
+   "sha256": "b2839b589c295b307b406b8f58b98f56885830395b03fbfb9482a5617fd2a4ba"
+  },
+  {
+   "file": "date-thursday-awb-fast.wav",
+   "key": "date-thursday",
+   "voice": "awb",
+   "profile": "fast",
+   "seed": 262613,
+   "sha256": "0609ea3cfd27b129b0a2d0495f49a1c66928cbebc7a7e777c676332c4270932a"
+  },
+  {
+   "file": "date-thursday-kal-clean.wav",
+   "key": "date-thursday",
+   "voice": "kal",
+   "profile": "clean",
+   "seed": 262709,
+   "sha256": "9f03eef322373da0550addcea2e1ddefb41ca9d975ef92b5f254ae22612db13d"
+  },
+  {
+   "file": "date-thursday-kal-phone.wav",
+   "key": "date-thursday",
+   "voice": "kal",
+   "profile": "phone",
+   "seed": 262710,
+   "sha256": "9bd1ad2c8e8f4b42af4f9ecbbcd8bc2232b7c65fe4ae7fc4b1f899514a876f10"
+  },
+  {
+   "file": "date-thursday-kal-noisy.wav",
+   "key": "date-thursday",
+   "voice": "kal",
+   "profile": "noisy",
+   "seed": 262711,
+   "sha256": "3a6e2b26f7711b093088b1f2350ccedfa30a2f1e5329d3fc9de8632b7e276661"
+  },
+  {
+   "file": "date-thursday-kal-loud.wav",
+   "key": "date-thursday",
+   "voice": "kal",
+   "profile": "loud",
+   "seed": 262712,
+   "sha256": "55237705115bc2d368398a12d81b30d7c50f636590d9faaf79403e1bc8a16bc1"
+  },
+  {
+   "file": "date-thursday-kal-slow.wav",
+   "key": "date-thursday",
+   "voice": "kal",
+   "profile": "slow",
+   "seed": 262713,
+   "sha256": "2595f2f1f63f9e758bb2cd668ea0a8373421fa8720a827a2bd8a26996f401ddc"
+  },
+  {
+   "file": "date-thursday-kal-fast.wav",
+   "key": "date-thursday",
+   "voice": "kal",
+   "profile": "fast",
+   "seed": 262714,
+   "sha256": "9fa7427455cd7c644b3966d9f23f4524edd73bd8fc7ae14362b590e1b4c3c4a5"
+  },
+  {
+   "file": "date-thursday-kal16-clean.wav",
+   "key": "date-thursday",
+   "voice": "kal16",
+   "profile": "clean",
+   "seed": 262810,
+   "sha256": "3040172cf224492be0e7aeedbc954406e6b1966c872ec6f9170888c0726c8c4a"
+  },
+  {
+   "file": "date-thursday-kal16-phone.wav",
+   "key": "date-thursday",
+   "voice": "kal16",
+   "profile": "phone",
+   "seed": 262811,
+   "sha256": "372fb84e00a10e1a90e7eade6b734b92cf6127c3bd8877650a5c4eaffa6804e9"
+  },
+  {
+   "file": "date-thursday-kal16-noisy.wav",
+   "key": "date-thursday",
+   "voice": "kal16",
+   "profile": "noisy",
+   "seed": 262812,
+   "sha256": "75a17deae6462506cc8ac986cc988b6985ac3b453ce0ed2d9b5601b6c67af22c"
+  },
+  {
+   "file": "date-thursday-kal16-loud.wav",
+   "key": "date-thursday",
+   "voice": "kal16",
+   "profile": "loud",
+   "seed": 262813,
+   "sha256": "ae34e1fc78fa546ad9f072a17439ba3bee2a0ff17334390d25f6a0ebae9563bb"
+  },
+  {
+   "file": "date-thursday-kal16-slow.wav",
+   "key": "date-thursday",
+   "voice": "kal16",
+   "profile": "slow",
+   "seed": 262814,
+   "sha256": "95bd1b5500d3b0cf379a4c9e63b92027c8248a9aee24db36ba296c37b8a3dbb7"
+  },
+  {
+   "file": "date-thursday-kal16-fast.wav",
+   "key": "date-thursday",
+   "voice": "kal16",
+   "profile": "fast",
+   "seed": 262815,
+   "sha256": "276c0672073b8e298255af115db2807d388af6b8a1d72c50c5668b618c659c1e"
+  },
+  {
+   "file": "date-thursday-rms-clean.wav",
+   "key": "date-thursday",
+   "voice": "rms",
+   "profile": "clean",
+   "seed": 262911,
+   "sha256": "265620d2fe20bcaf813b9a2e42f2763c36c01fc8c4aceeac64ab90ef043964ea"
+  },
+  {
+   "file": "date-thursday-rms-phone.wav",
+   "key": "date-thursday",
+   "voice": "rms",
+   "profile": "phone",
+   "seed": 262912,
+   "sha256": "8c55c98f7e0e00af429d61758a0340ec1686c63586a667e8bdaf96c96803d110"
+  },
+  {
+   "file": "date-thursday-rms-noisy.wav",
+   "key": "date-thursday",
+   "voice": "rms",
+   "profile": "noisy",
+   "seed": 262913,
+   "sha256": "f828287d3ae4661fb81eb9f08527d75de1c406be88f5664b6fd8d728757c948c"
+  },
+  {
+   "file": "date-thursday-rms-loud.wav",
+   "key": "date-thursday",
+   "voice": "rms",
+   "profile": "loud",
+   "seed": 262914,
+   "sha256": "1820fb412a3440393423e4c9e7978149ff1ddd5cca5098de43dea2cf9f717886"
+  },
+  {
+   "file": "date-thursday-rms-slow.wav",
+   "key": "date-thursday",
+   "voice": "rms",
+   "profile": "slow",
+   "seed": 262915,
+   "sha256": "956cd2374bada01297f5156039f6069e57d1584881ca58e221c6ca8eeb3232d2"
+  },
+  {
+   "file": "date-thursday-rms-fast.wav",
+   "key": "date-thursday",
+   "voice": "rms",
+   "profile": "fast",
+   "seed": 262916,
+   "sha256": "5846c8c0d3e7d062f5912daa05deb9a8360b45cf0fab3c12bc0cfea2f772d18d"
+  },
+  {
+   "file": "date-thursday-slt-clean.wav",
+   "key": "date-thursday",
+   "voice": "slt",
+   "profile": "clean",
+   "seed": 263012,
+   "sha256": "53cd3b374e069666cae4e988171e0e5cf37ad12101961c467d726e32d39afeee"
+  },
+  {
+   "file": "date-thursday-slt-phone.wav",
+   "key": "date-thursday",
+   "voice": "slt",
+   "profile": "phone",
+   "seed": 263013,
+   "sha256": "5c932ca3d6f83a540fa2b59cda8cc43a4c9a8b6c6a06d3ffba67825dd7785b9a"
+  },
+  {
+   "file": "date-thursday-slt-noisy.wav",
+   "key": "date-thursday",
+   "voice": "slt",
+   "profile": "noisy",
+   "seed": 263014,
+   "sha256": "44c5376c4176eff5c3620d05def5b174596cadd6f1150e060d4cfdae4ac6f6ac"
+  },
+  {
+   "file": "date-thursday-slt-loud.wav",
+   "key": "date-thursday",
+   "voice": "slt",
+   "profile": "loud",
+   "seed": 263015,
+   "sha256": "1f75586e34c2a83e15d98594f11692deebded0a0eb451c8b00dd17b24a5e3807"
+  },
+  {
+   "file": "date-thursday-slt-slow.wav",
+   "key": "date-thursday",
+   "voice": "slt",
+   "profile": "slow",
+   "seed": 263016,
+   "sha256": "07e9ae5db6dc3c9861f6995e47dad5fe7c0a90bf7358454a0e1480e6398c061f"
+  },
+  {
+   "file": "date-thursday-slt-fast.wav",
+   "key": "date-thursday",
+   "voice": "slt",
+   "profile": "fast",
+   "seed": 263017,
+   "sha256": "33bd363667dec62dccc2907aaf77e024f15000e293b85cbdb315a67aabd9ff3b"
+  },
+  {
+   "file": "date-saturday-awb-clean.wav",
+   "key": "date-saturday",
+   "voice": "awb",
+   "profile": "clean",
+   "seed": 263617,
+   "sha256": "007caf8ed899bd60b1cb35dc55fde8eb25cb23b3cfb090307e9a855a8a6ab6e6"
+  },
+  {
+   "file": "date-saturday-awb-phone.wav",
+   "key": "date-saturday",
+   "voice": "awb",
+   "profile": "phone",
+   "seed": 263618,
+   "sha256": "0716d6721b86ff8829264c5cf1b29c31040b3b1bc6496cddced6b7670cfc5537"
+  },
+  {
+   "file": "date-saturday-awb-noisy.wav",
+   "key": "date-saturday",
+   "voice": "awb",
+   "profile": "noisy",
+   "seed": 263619,
+   "sha256": "0156bfe6801d2046e9325f6a6c8e97c1a6b8638cd20029e120ea4cd17e11b3a8"
+  },
+  {
+   "file": "date-saturday-awb-loud.wav",
+   "key": "date-saturday",
+   "voice": "awb",
+   "profile": "loud",
+   "seed": 263620,
+   "sha256": "1e72ca5ab2ee3c4e2aa73ec572032e9e08d49b0127aba3cf7a81c8e290bf292a"
+  },
+  {
+   "file": "date-saturday-awb-slow.wav",
+   "key": "date-saturday",
+   "voice": "awb",
+   "profile": "slow",
+   "seed": 263621,
+   "sha256": "2ea82353dafc243187a004b172d3b33cf6c08164b4a13e08ee77257f450cda23"
+  },
+  {
+   "file": "date-saturday-awb-fast.wav",
+   "key": "date-saturday",
+   "voice": "awb",
+   "profile": "fast",
+   "seed": 263622,
+   "sha256": "36b8a9d1a346a51e8f9ee5150cf20c59b503f86a1d0d6f9940734b1ac44897fe"
+  },
+  {
+   "file": "date-saturday-kal-clean.wav",
+   "key": "date-saturday",
+   "voice": "kal",
+   "profile": "clean",
+   "seed": 263718,
+   "sha256": "aa624db092412b6cbdc3905308a286fb4d35873f13f0515c820c1e715e49a0e0"
+  },
+  {
+   "file": "date-saturday-kal-phone.wav",
+   "key": "date-saturday",
+   "voice": "kal",
+   "profile": "phone",
+   "seed": 263719,
+   "sha256": "f9e314096ed2bf5e166c8c707adff6b326cd507cb7fe6fc7e8435533d9e42f38"
+  },
+  {
+   "file": "date-saturday-kal-noisy.wav",
+   "key": "date-saturday",
+   "voice": "kal",
+   "profile": "noisy",
+   "seed": 263720,
+   "sha256": "b3274f30b02d48b99bd24bc5d1906df0be85414684d49a47aaa4f933102b7ebf"
+  },
+  {
+   "file": "date-saturday-kal-loud.wav",
+   "key": "date-saturday",
+   "voice": "kal",
+   "profile": "loud",
+   "seed": 263721,
+   "sha256": "8e355de0d9a6d0a5f3528c5a6a0ca362dd50e413b0d9d96345c2aab8a13d3311"
+  },
+  {
+   "file": "date-saturday-kal-slow.wav",
+   "key": "date-saturday",
+   "voice": "kal",
+   "profile": "slow",
+   "seed": 263722,
+   "sha256": "4ed4318704576328abb6355d6c16703b63af00e4cab15eadcf4e2ec4b1441945"
+  },
+  {
+   "file": "date-saturday-kal-fast.wav",
+   "key": "date-saturday",
+   "voice": "kal",
+   "profile": "fast",
+   "seed": 263723,
+   "sha256": "75fbaa11fc25a46416ac782ce496a472f9da0f20d172d5baa2812ec99bcb055d"
+  },
+  {
+   "file": "date-saturday-kal16-clean.wav",
+   "key": "date-saturday",
+   "voice": "kal16",
+   "profile": "clean",
+   "seed": 263819,
+   "sha256": "f1f3ea22a1d1f13a9a9145ce4c822cdad83adddb76bd3ecc17f89b352f159891"
+  },
+  {
+   "file": "date-saturday-kal16-phone.wav",
+   "key": "date-saturday",
+   "voice": "kal16",
+   "profile": "phone",
+   "seed": 263820,
+   "sha256": "8904b9d43e08b4e7e2b6a6ee235e6aa423cf98d0846280877ef7f913f7ff327e"
+  },
+  {
+   "file": "date-saturday-kal16-noisy.wav",
+   "key": "date-saturday",
+   "voice": "kal16",
+   "profile": "noisy",
+   "seed": 263821,
+   "sha256": "745d8caad7c2d850d357962951c3c59d4999a07c8e6c5699c892cee4401ca0ed"
+  },
+  {
+   "file": "date-saturday-kal16-loud.wav",
+   "key": "date-saturday",
+   "voice": "kal16",
+   "profile": "loud",
+   "seed": 263822,
+   "sha256": "83c08d13c3b47c36bb79189a953e90b09cd605f83b7389a7db1a8291421ee968"
+  },
+  {
+   "file": "date-saturday-kal16-slow.wav",
+   "key": "date-saturday",
+   "voice": "kal16",
+   "profile": "slow",
+   "seed": 263823,
+   "sha256": "bbed382be6427295c82a5acbb618a5190ecfa63b83d3fabbfbb49bf45b0e101e"
+  },
+  {
+   "file": "date-saturday-kal16-fast.wav",
+   "key": "date-saturday",
+   "voice": "kal16",
+   "profile": "fast",
+   "seed": 263824,
+   "sha256": "8a7981e2e0bcbcee0dd2120e179962d8220633b43c36b18373c261889d1fe637"
+  },
+  {
+   "file": "date-saturday-rms-clean.wav",
+   "key": "date-saturday",
+   "voice": "rms",
+   "profile": "clean",
+   "seed": 263920,
+   "sha256": "98a41a96304f4caf403302c24616f219cacb65127fbc67aa8c9d0979f174936f"
+  },
+  {
+   "file": "date-saturday-rms-phone.wav",
+   "key": "date-saturday",
+   "voice": "rms",
+   "profile": "phone",
+   "seed": 263921,
+   "sha256": "7848cff37f54f3fbd993124d8738d5c88b60b77beab8649bf679c03b26f19f08"
+  },
+  {
+   "file": "date-saturday-rms-noisy.wav",
+   "key": "date-saturday",
+   "voice": "rms",
+   "profile": "noisy",
+   "seed": 263922,
+   "sha256": "683cefa0b7465a58bdf513511105c0f3b844eb99b0b8f3eb837546874b971ba5"
+  },
+  {
+   "file": "date-saturday-rms-loud.wav",
+   "key": "date-saturday",
+   "voice": "rms",
+   "profile": "loud",
+   "seed": 263923,
+   "sha256": "dbaa9eb64a5850b5bd947335c80f3ea2e825194ef61b17abf7b9a5591c1074fb"
+  },
+  {
+   "file": "date-saturday-rms-slow.wav",
+   "key": "date-saturday",
+   "voice": "rms",
+   "profile": "slow",
+   "seed": 263924,
+   "sha256": "00a9b008239c0bec28c7dcb8c7129d2eea878ec904bcd3f7b5f23ff4b62722c6"
+  },
+  {
+   "file": "date-saturday-rms-fast.wav",
+   "key": "date-saturday",
+   "voice": "rms",
+   "profile": "fast",
+   "seed": 263925,
+   "sha256": "e25de31b0c9fbd09b3fc003caf7ff13ea967745645de098ca6af551ee36784d7"
+  },
+  {
+   "file": "date-saturday-slt-clean.wav",
+   "key": "date-saturday",
+   "voice": "slt",
+   "profile": "clean",
+   "seed": 264021,
+   "sha256": "10b4a2af741e8065d665a7e8465f6ce26e1dcb4d9555e8aaaf8ce9c88064716d"
+  },
+  {
+   "file": "date-saturday-slt-phone.wav",
+   "key": "date-saturday",
+   "voice": "slt",
+   "profile": "phone",
+   "seed": 264022,
+   "sha256": "f7d9d8f5445fdbfc5515f5feb351070a8782ff992e8279adfb4ac05bf2be06dd"
+  },
+  {
+   "file": "date-saturday-slt-noisy.wav",
+   "key": "date-saturday",
+   "voice": "slt",
+   "profile": "noisy",
+   "seed": 264023,
+   "sha256": "a68fa0136f324158682f7226ab0b99ce4f50526dbde3f3d035dba23c03e64402"
+  },
+  {
+   "file": "date-saturday-slt-loud.wav",
+   "key": "date-saturday",
+   "voice": "slt",
+   "profile": "loud",
+   "seed": 264024,
+   "sha256": "278cc4661e737944a0d4eae70566fe1962b2be7214422b8885d77ef04680363d"
+  },
+  {
+   "file": "date-saturday-slt-slow.wav",
+   "key": "date-saturday",
+   "voice": "slt",
+   "profile": "slow",
+   "seed": 264025,
+   "sha256": "78a59262c737855714f7f185ae8fda8fcf2e3266075fbadacce68676fd3a22d0"
+  },
+  {
+   "file": "date-saturday-slt-fast.wav",
+   "key": "date-saturday",
+   "voice": "slt",
+   "profile": "fast",
+   "seed": 264026,
+   "sha256": "02850d6d2955cfc0a6345e4078ee7ff55b6991adc849f804eba2e86c4f59da83"
+  },
+  {
+   "file": "date-of-month-awb-clean.wav",
+   "key": "date-of-month",
+   "voice": "awb",
+   "profile": "clean",
+   "seed": 264626,
+   "sha256": "c69a6c846c31956d653523f37a7c019972aa63c095f94d8d5fdaf24b3495c9bc"
+  },
+  {
+   "file": "date-of-month-awb-phone.wav",
+   "key": "date-of-month",
+   "voice": "awb",
+   "profile": "phone",
+   "seed": 264627,
+   "sha256": "c223623f6033fca630568229506f29739cd3ba85ad346731a3595fffc7ba6531"
+  },
+  {
+   "file": "date-of-month-awb-noisy.wav",
+   "key": "date-of-month",
+   "voice": "awb",
+   "profile": "noisy",
+   "seed": 264628,
+   "sha256": "c250b2cc8468b68376abf976d4e58e4b0a35340d4fb0267407a300be39638e0e"
+  },
+  {
+   "file": "date-of-month-awb-loud.wav",
+   "key": "date-of-month",
+   "voice": "awb",
+   "profile": "loud",
+   "seed": 264629,
+   "sha256": "e65641f28d7e90eb3271fd8c66569cb523e0213086988a11dbde4d3facb44eef"
+  },
+  {
+   "file": "date-of-month-awb-slow.wav",
+   "key": "date-of-month",
+   "voice": "awb",
+   "profile": "slow",
+   "seed": 264630,
+   "sha256": "7264bad9f656809b5909bc0664b499f33df2bcdc60dcdb5f00ca5c9a04653553"
+  },
+  {
+   "file": "date-of-month-awb-fast.wav",
+   "key": "date-of-month",
+   "voice": "awb",
+   "profile": "fast",
+   "seed": 264631,
+   "sha256": "d4390450c3a4cf78e522b70da4cc3246e1c9ab06ca4c08441cd393e328127e84"
+  },
+  {
+   "file": "date-of-month-kal-clean.wav",
+   "key": "date-of-month",
+   "voice": "kal",
+   "profile": "clean",
+   "seed": 264727,
+   "sha256": "e8d05ffc974fcb8ed41c2f0f212360801f5d1c6aba8af3811ebe89ac4b08c7df"
+  },
+  {
+   "file": "date-of-month-kal-phone.wav",
+   "key": "date-of-month",
+   "voice": "kal",
+   "profile": "phone",
+   "seed": 264728,
+   "sha256": "459a9fb7323aba84f59f9382aa237735061bf3a91f17fe271f678b1f077d6c82"
+  },
+  {
+   "file": "date-of-month-kal-noisy.wav",
+   "key": "date-of-month",
+   "voice": "kal",
+   "profile": "noisy",
+   "seed": 264729,
+   "sha256": "c8fbecd787a0a0648ea9562e79ddb1cc72dac9ce024db117a17b1ad365b62de7"
+  },
+  {
+   "file": "date-of-month-kal-loud.wav",
+   "key": "date-of-month",
+   "voice": "kal",
+   "profile": "loud",
+   "seed": 264730,
+   "sha256": "d7d9bdf1e3d52dc28f6ff3e098e01be04d3c1fbf12719b21faa7bf6f9455dd18"
+  },
+  {
+   "file": "date-of-month-kal-slow.wav",
+   "key": "date-of-month",
+   "voice": "kal",
+   "profile": "slow",
+   "seed": 264731,
+   "sha256": "52cd2d1c66352b53ebd289517a96cd61e9ae840c1749b46c8223d0f643a98902"
+  },
+  {
+   "file": "date-of-month-kal-fast.wav",
+   "key": "date-of-month",
+   "voice": "kal",
+   "profile": "fast",
+   "seed": 264732,
+   "sha256": "9426e928ad7db57089f608d96b27c32f9aa5ea606a57f4e77e8f0a8349bc5d17"
+  },
+  {
+   "file": "date-of-month-kal16-clean.wav",
+   "key": "date-of-month",
+   "voice": "kal16",
+   "profile": "clean",
+   "seed": 264828,
+   "sha256": "35051aad0e341b38d3a2f9c2ed5667da0e48aa01658badab56d59a103fb62473"
+  },
+  {
+   "file": "date-of-month-kal16-phone.wav",
+   "key": "date-of-month",
+   "voice": "kal16",
+   "profile": "phone",
+   "seed": 264829,
+   "sha256": "fc9decde6974c7f7f1e992106836c01009da15576bed04983e70e7714aae1f23"
+  },
+  {
+   "file": "date-of-month-kal16-noisy.wav",
+   "key": "date-of-month",
+   "voice": "kal16",
+   "profile": "noisy",
+   "seed": 264830,
+   "sha256": "a1a3c2b96dc0a72e966a95477aaaf4eb5e6cef264b424fdda7460e27611440c1"
+  },
+  {
+   "file": "date-of-month-kal16-loud.wav",
+   "key": "date-of-month",
+   "voice": "kal16",
+   "profile": "loud",
+   "seed": 264831,
+   "sha256": "64548ff860cc3a429f611c809e5e3e8246008402bcad813753cc3ec21c4ef9f1"
+  },
+  {
+   "file": "date-of-month-kal16-slow.wav",
+   "key": "date-of-month",
+   "voice": "kal16",
+   "profile": "slow",
+   "seed": 264832,
+   "sha256": "ef9f3c4c57585a5cbb5d9b646ecc9137052582e42df2a454a8d0dfa7ff5b9784"
+  },
+  {
+   "file": "date-of-month-kal16-fast.wav",
+   "key": "date-of-month",
+   "voice": "kal16",
+   "profile": "fast",
+   "seed": 264833,
+   "sha256": "b288b6e447f6a1ed16eb96efdb98dde1b8bd563e8a148f95dc8dbacc1ff6ec89"
+  },
+  {
+   "file": "date-of-month-rms-clean.wav",
+   "key": "date-of-month",
+   "voice": "rms",
+   "profile": "clean",
+   "seed": 264929,
+   "sha256": "09d7c3ecf3922e3e3ae8e97f019c9211563885c74d1b7c5c425e14a9c0b7f5f6"
+  },
+  {
+   "file": "date-of-month-rms-phone.wav",
+   "key": "date-of-month",
+   "voice": "rms",
+   "profile": "phone",
+   "seed": 264930,
+   "sha256": "28ae2b66c8cdd29a0433225d45978f3a572c904e80724eea2aa9e66e430528b4"
+  },
+  {
+   "file": "date-of-month-rms-noisy.wav",
+   "key": "date-of-month",
+   "voice": "rms",
+   "profile": "noisy",
+   "seed": 264931,
+   "sha256": "c28605a025d2afb4367e7b9511ba143ba4f0eeee25b7a6c4f29be51835f1e4b5"
+  },
+  {
+   "file": "date-of-month-rms-loud.wav",
+   "key": "date-of-month",
+   "voice": "rms",
+   "profile": "loud",
+   "seed": 264932,
+   "sha256": "b099c66d948aad8a18852308a389fadaab0c8f8e40ae9e6cc45f9ba2a8e7cbea"
+  },
+  {
+   "file": "date-of-month-rms-slow.wav",
+   "key": "date-of-month",
+   "voice": "rms",
+   "profile": "slow",
+   "seed": 264933,
+   "sha256": "94d61cccdeb6a42867a9ac042e6542fb00fc5f530d14079138adb4103874e3ac"
+  },
+  {
+   "file": "date-of-month-rms-fast.wav",
+   "key": "date-of-month",
+   "voice": "rms",
+   "profile": "fast",
+   "seed": 264934,
+   "sha256": "a2947ce95d65ca5a48f7dde6676d755909f40a3c0fef521fba2aa1ceac2a0859"
+  },
+  {
+   "file": "date-of-month-slt-clean.wav",
+   "key": "date-of-month",
+   "voice": "slt",
+   "profile": "clean",
+   "seed": 265030,
+   "sha256": "52a0a99a190ca87a2e95252d60383a57485cb3735865f80a1e513fb8ebaf3182"
+  },
+  {
+   "file": "date-of-month-slt-phone.wav",
+   "key": "date-of-month",
+   "voice": "slt",
+   "profile": "phone",
+   "seed": 265031,
+   "sha256": "85ace728102c1ff038383fd4e8b516aea66c038cdadbd6856cefc867a994f9d9"
+  },
+  {
+   "file": "date-of-month-slt-noisy.wav",
+   "key": "date-of-month",
+   "voice": "slt",
+   "profile": "noisy",
+   "seed": 265032,
+   "sha256": "c790a530453c0db320ee41fb740e03d5e91a5a04b54c8782ab26d762e4e8ef9a"
+  },
+  {
+   "file": "date-of-month-slt-loud.wav",
+   "key": "date-of-month",
+   "voice": "slt",
+   "profile": "loud",
+   "seed": 265033,
+   "sha256": "d03151c4dd13545dfc0918d46040d53a31d7b0cde86299a05b20e5863555d222"
+  },
+  {
+   "file": "date-of-month-slt-slow.wav",
+   "key": "date-of-month",
+   "voice": "slt",
+   "profile": "slow",
+   "seed": 265034,
+   "sha256": "aa72497ed8d1aad0a0effa1c0a01009fa6a57fd4a76f3b0730431a2fcfd3aa61"
+  },
+  {
+   "file": "date-of-month-slt-fast.wav",
+   "key": "date-of-month",
+   "voice": "slt",
+   "profile": "fast",
+   "seed": 265035,
+   "sha256": "cfed88b4b6b27004ae321ff01b90f82d2e4c97eb0a9e1fa363113995693e7de8"
+  },
+  {
+   "file": "date-revise-awb-clean.wav",
+   "key": "date-revise",
+   "voice": "awb",
+   "profile": "clean",
+   "seed": 265635,
+   "sha256": "646368a9e485203ab7a2c8de7c5dcab15e4729520f5e3242b35337c26bf06d2d"
+  },
+  {
+   "file": "date-revise-awb-phone.wav",
+   "key": "date-revise",
+   "voice": "awb",
+   "profile": "phone",
+   "seed": 265636,
+   "sha256": "c9a82ccc0f4365962cd9f924e899e03554bbd10964de811fbdd2833bd5d2c7f8"
+  },
+  {
+   "file": "date-revise-awb-noisy.wav",
+   "key": "date-revise",
+   "voice": "awb",
+   "profile": "noisy",
+   "seed": 265637,
+   "sha256": "0b131e2d7e0bc801d59bcd99e86b9aab9d20f24cbab11b38fdc07060ffa0df24"
+  },
+  {
+   "file": "date-revise-awb-loud.wav",
+   "key": "date-revise",
+   "voice": "awb",
+   "profile": "loud",
+   "seed": 265638,
+   "sha256": "c294778c5599fd8ba3224e9d22febb171fe8780c743687002164564e1146b942"
+  },
+  {
+   "file": "date-revise-awb-slow.wav",
+   "key": "date-revise",
+   "voice": "awb",
+   "profile": "slow",
+   "seed": 265639,
+   "sha256": "9afab9bec2a6bfc7cfb60a110bdbb676b097f776a0e2dc11b9b7b89093c12e35"
+  },
+  {
+   "file": "date-revise-awb-fast.wav",
+   "key": "date-revise",
+   "voice": "awb",
+   "profile": "fast",
+   "seed": 265640,
+   "sha256": "3b3c7ed7e8d3c0dae6cacc483f9c5aba0412868b6035d852b3e519e2c5060080"
+  },
+  {
+   "file": "date-revise-kal-clean.wav",
+   "key": "date-revise",
+   "voice": "kal",
+   "profile": "clean",
+   "seed": 265736,
+   "sha256": "c5c0581b75b93eb13f4620c612c82c2f62c758174c12e5d7ba838dfc9ef1fc86"
+  },
+  {
+   "file": "date-revise-kal-phone.wav",
+   "key": "date-revise",
+   "voice": "kal",
+   "profile": "phone",
+   "seed": 265737,
+   "sha256": "c4a5773af91ada6bde9ff17291a004b2e333bc1cda8039dbdb40dd8bbd71d679"
+  },
+  {
+   "file": "date-revise-kal-noisy.wav",
+   "key": "date-revise",
+   "voice": "kal",
+   "profile": "noisy",
+   "seed": 265738,
+   "sha256": "f3f49dbd9689f97a3567f0c7b0bbc8be9610a6e794c77bfa328c9f6fe7e457f1"
+  },
+  {
+   "file": "date-revise-kal-loud.wav",
+   "key": "date-revise",
+   "voice": "kal",
+   "profile": "loud",
+   "seed": 265739,
+   "sha256": "e758e4d514eef8ef3bccada947314226392959056fd14932ab12b1881761b641"
+  },
+  {
+   "file": "date-revise-kal-slow.wav",
+   "key": "date-revise",
+   "voice": "kal",
+   "profile": "slow",
+   "seed": 265740,
+   "sha256": "30592360b80afe8f4855be1b4e0d9d3807be1d538181722fc480c2c00889a59e"
+  },
+  {
+   "file": "date-revise-kal-fast.wav",
+   "key": "date-revise",
+   "voice": "kal",
+   "profile": "fast",
+   "seed": 265741,
+   "sha256": "5fd31ede18f883db1b92cc9523b884a2908a654244e57bb429c1f6d1641b785c"
+  },
+  {
+   "file": "date-revise-kal16-clean.wav",
+   "key": "date-revise",
+   "voice": "kal16",
+   "profile": "clean",
+   "seed": 265837,
+   "sha256": "9e878a6f93ddbe516ebc616b2d3a50222f1692801a495896148bf2c894944b4e"
+  },
+  {
+   "file": "date-revise-kal16-phone.wav",
+   "key": "date-revise",
+   "voice": "kal16",
+   "profile": "phone",
+   "seed": 265838,
+   "sha256": "f12540b869a97dfb20cdb3b86455ab4fe37c021e1eda056f25bbe73d7414d8cf"
+  },
+  {
+   "file": "date-revise-kal16-noisy.wav",
+   "key": "date-revise",
+   "voice": "kal16",
+   "profile": "noisy",
+   "seed": 265839,
+   "sha256": "11822e52207148092dca8c0c3590e66264217d0eaa14b208bc3edebf59e5e8b1"
+  },
+  {
+   "file": "date-revise-kal16-loud.wav",
+   "key": "date-revise",
+   "voice": "kal16",
+   "profile": "loud",
+   "seed": 265840,
+   "sha256": "823e2fa9cc1775d2c9f378027b260aa3e9b707438e48017a569faaf3efbc16b2"
+  },
+  {
+   "file": "date-revise-kal16-slow.wav",
+   "key": "date-revise",
+   "voice": "kal16",
+   "profile": "slow",
+   "seed": 265841,
+   "sha256": "f7f2263ca5bb11b2f1e450870cc89058e2a349ab2f2668c486d8f9b62edd2741"
+  },
+  {
+   "file": "date-revise-kal16-fast.wav",
+   "key": "date-revise",
+   "voice": "kal16",
+   "profile": "fast",
+   "seed": 265842,
+   "sha256": "83aa4d95d02a00627221a1146b00a467cf3b45f9618c97c86a46d4456ceffa39"
+  },
+  {
+   "file": "date-revise-rms-clean.wav",
+   "key": "date-revise",
+   "voice": "rms",
+   "profile": "clean",
+   "seed": 265938,
+   "sha256": "b01fd1038fdfc3121832b2bcf850b8f49edcd3c3ac0c53d03e035e6c0c4b6d1a"
+  },
+  {
+   "file": "date-revise-rms-phone.wav",
+   "key": "date-revise",
+   "voice": "rms",
+   "profile": "phone",
+   "seed": 265939,
+   "sha256": "9068432945d60668caf129da28fa8563ae704908ccc49c755e6b7446dd176dac"
+  },
+  {
+   "file": "date-revise-rms-noisy.wav",
+   "key": "date-revise",
+   "voice": "rms",
+   "profile": "noisy",
+   "seed": 265940,
+   "sha256": "4b1a183633e9e2e7de1a50488a2843dd5b54bf189f4617e86095521942518967"
+  },
+  {
+   "file": "date-revise-rms-loud.wav",
+   "key": "date-revise",
+   "voice": "rms",
+   "profile": "loud",
+   "seed": 265941,
+   "sha256": "0d30b12e482e2a276b98de58235b3109e9bc417f4528aad8a16d77bcc65e31ef"
+  },
+  {
+   "file": "date-revise-rms-slow.wav",
+   "key": "date-revise",
+   "voice": "rms",
+   "profile": "slow",
+   "seed": 265942,
+   "sha256": "67053f49d8be364e2b8256b6b3c598ab86ba851d4c7cd41ccc686111d0903727"
+  },
+  {
+   "file": "date-revise-rms-fast.wav",
+   "key": "date-revise",
+   "voice": "rms",
+   "profile": "fast",
+   "seed": 265943,
+   "sha256": "ea292bff3510dbeac69671a323fa41530e071286a9ae248d731e0fa52bbddd69"
+  },
+  {
+   "file": "date-revise-slt-clean.wav",
+   "key": "date-revise",
+   "voice": "slt",
+   "profile": "clean",
+   "seed": 266039,
+   "sha256": "50ea6e7325bd4e62bc1d5734921b2669eb5dc23d7d763acb28b5dfb81b73e008"
+  },
+  {
+   "file": "date-revise-slt-phone.wav",
+   "key": "date-revise",
+   "voice": "slt",
+   "profile": "phone",
+   "seed": 266040,
+   "sha256": "d47d4cd741a1a449c6698ee4712af3f9d2989467e93d7789c2b2eb29e1ee7b8a"
+  },
+  {
+   "file": "date-revise-slt-noisy.wav",
+   "key": "date-revise",
+   "voice": "slt",
+   "profile": "noisy",
+   "seed": 266041,
+   "sha256": "eff4c6964ba8e8be61872593b51d0e94e92a137ec0bb1e7dbd045c893eec01f6"
+  },
+  {
+   "file": "date-revise-slt-loud.wav",
+   "key": "date-revise",
+   "voice": "slt",
+   "profile": "loud",
+   "seed": 266042,
+   "sha256": "82b61609a0518f9f561e93d8b7d0c16ab1af89ab720b39e2e80c5c6c57329e39"
+  },
+  {
+   "file": "date-revise-slt-slow.wav",
+   "key": "date-revise",
+   "voice": "slt",
+   "profile": "slow",
+   "seed": 266043,
+   "sha256": "50e9d31e02b9df4886ac4c55065e4ed71a9c45750c9cc2825745ab760c180548"
+  },
+  {
+   "file": "date-revise-slt-fast.wav",
+   "key": "date-revise",
+   "voice": "slt",
+   "profile": "fast",
+   "seed": 266044,
+   "sha256": "4bad7c4fd4415beea5b678d9fc99eb4287f43952f4498b3a0ae1d74a0754298d"
+  },
+  {
+   "file": "date-eighteenth-awb-clean.wav",
+   "key": "date-eighteenth",
+   "voice": "awb",
+   "profile": "clean",
+   "seed": 266644,
+   "sha256": "51ac41268a49dd07a4b68c09779044a4e455c0c08a64c421b41e7ef339bf1b01"
+  },
+  {
+   "file": "date-eighteenth-awb-phone.wav",
+   "key": "date-eighteenth",
+   "voice": "awb",
+   "profile": "phone",
+   "seed": 266645,
+   "sha256": "09adbcd62f782a574d26d55d95ff138f43c47c2e40ef92ee214fffb8459f0d70"
+  },
+  {
+   "file": "date-eighteenth-awb-noisy.wav",
+   "key": "date-eighteenth",
+   "voice": "awb",
+   "profile": "noisy",
+   "seed": 266646,
+   "sha256": "5af545ba8e89be2ec82620c96bb4c99d9979ac2d8ea4df3c4ae4d13803e99634"
+  },
+  {
+   "file": "date-eighteenth-awb-loud.wav",
+   "key": "date-eighteenth",
+   "voice": "awb",
+   "profile": "loud",
+   "seed": 266647,
+   "sha256": "731d4a273d185135cc08c07d6452cf0a47979583614f0468d37dcb4dd02bbfe6"
+  },
+  {
+   "file": "date-eighteenth-awb-slow.wav",
+   "key": "date-eighteenth",
+   "voice": "awb",
+   "profile": "slow",
+   "seed": 266648,
+   "sha256": "2f2ba5ca24ef23569310bb3c1db0fcb46e7ecf5f893c06773c7b4e55b5addb07"
+  },
+  {
+   "file": "date-eighteenth-awb-fast.wav",
+   "key": "date-eighteenth",
+   "voice": "awb",
+   "profile": "fast",
+   "seed": 266649,
+   "sha256": "5ccd50755fb3ec556e967ab34ac74f81a794cd1337100c54985b8fac4aff781d"
+  },
+  {
+   "file": "date-eighteenth-kal-clean.wav",
+   "key": "date-eighteenth",
+   "voice": "kal",
+   "profile": "clean",
+   "seed": 266745,
+   "sha256": "6f5918742c5da4178e92d5fc52e6eed4edfe79571940d357095658c3b02284fb"
+  },
+  {
+   "file": "date-eighteenth-kal-phone.wav",
+   "key": "date-eighteenth",
+   "voice": "kal",
+   "profile": "phone",
+   "seed": 266746,
+   "sha256": "3ed65f2e453e5488dca62d8375a6f9a0a8b7ff1e44bbf6caa846830321a4a5de"
+  },
+  {
+   "file": "date-eighteenth-kal-noisy.wav",
+   "key": "date-eighteenth",
+   "voice": "kal",
+   "profile": "noisy",
+   "seed": 266747,
+   "sha256": "77490c13f34ae80a89c63af58a1873d908ed7202d79db3794fb2bff77d3d15cf"
+  },
+  {
+   "file": "date-eighteenth-kal-loud.wav",
+   "key": "date-eighteenth",
+   "voice": "kal",
+   "profile": "loud",
+   "seed": 266748,
+   "sha256": "7c97c17b3afda8816f2d76064bd886f35f7325492aa9fe20bd8bfd81387223de"
+  },
+  {
+   "file": "date-eighteenth-kal-slow.wav",
+   "key": "date-eighteenth",
+   "voice": "kal",
+   "profile": "slow",
+   "seed": 266749,
+   "sha256": "f140ab01c0e3969b6625bfb6623e490545d5208e49d98a990fe45c93b98c41d6"
+  },
+  {
+   "file": "date-eighteenth-kal-fast.wav",
+   "key": "date-eighteenth",
+   "voice": "kal",
+   "profile": "fast",
+   "seed": 266750,
+   "sha256": "718bf38bfda42a7f5eeed39fbceae7829cd77728e284d039cadcacce4ba1e15b"
+  },
+  {
+   "file": "date-eighteenth-kal16-clean.wav",
+   "key": "date-eighteenth",
+   "voice": "kal16",
+   "profile": "clean",
+   "seed": 266846,
+   "sha256": "13c4c9d7d41fe7bfe349b777e5b60ba055be2c7b44be53fb344fb5c808120011"
+  },
+  {
+   "file": "date-eighteenth-kal16-phone.wav",
+   "key": "date-eighteenth",
+   "voice": "kal16",
+   "profile": "phone",
+   "seed": 266847,
+   "sha256": "b6d7f0e9c9aee793d525a9080c4ca50ccf8ef9b916734128c8847356f3abd300"
+  },
+  {
+   "file": "date-eighteenth-kal16-noisy.wav",
+   "key": "date-eighteenth",
+   "voice": "kal16",
+   "profile": "noisy",
+   "seed": 266848,
+   "sha256": "12536e495f390ed771f653df12ccd6f95a19207a7112e24faaf8121d1a608ebd"
+  },
+  {
+   "file": "date-eighteenth-kal16-loud.wav",
+   "key": "date-eighteenth",
+   "voice": "kal16",
+   "profile": "loud",
+   "seed": 266849,
+   "sha256": "a1fc17b7d488e80d63d824552dc8c6d696d1df04c3dac5c8cf80fd52c29dccea"
+  },
+  {
+   "file": "date-eighteenth-kal16-slow.wav",
+   "key": "date-eighteenth",
+   "voice": "kal16",
+   "profile": "slow",
+   "seed": 266850,
+   "sha256": "f26ffdf7f744a4c889b01b349c28dc8e63a53ab1cfb06eeeff7ea4153ea5a043"
+  },
+  {
+   "file": "date-eighteenth-kal16-fast.wav",
+   "key": "date-eighteenth",
+   "voice": "kal16",
+   "profile": "fast",
+   "seed": 266851,
+   "sha256": "2cf68d078361c975f49bb75365dbbd1c088d92d337c100ea655d3a918f6912a2"
+  },
+  {
+   "file": "date-eighteenth-rms-clean.wav",
+   "key": "date-eighteenth",
+   "voice": "rms",
+   "profile": "clean",
+   "seed": 266947,
+   "sha256": "e26ca0556481e1c01f387b9d420a362077928d62d527c19caeae839465bc694b"
+  },
+  {
+   "file": "date-eighteenth-rms-phone.wav",
+   "key": "date-eighteenth",
+   "voice": "rms",
+   "profile": "phone",
+   "seed": 266948,
+   "sha256": "e4b8e25dd6aebd6b51044d5bdd9b6292f0adc49b4e1c01c8e1b533980c3231a6"
+  },
+  {
+   "file": "date-eighteenth-rms-noisy.wav",
+   "key": "date-eighteenth",
+   "voice": "rms",
+   "profile": "noisy",
+   "seed": 266949,
+   "sha256": "de278d7206053d3778193595119adeafc327240e50b7c2c94175ebed3966b560"
+  },
+  {
+   "file": "date-eighteenth-rms-loud.wav",
+   "key": "date-eighteenth",
+   "voice": "rms",
+   "profile": "loud",
+   "seed": 266950,
+   "sha256": "d182509de8f3985fb8364772521c4b2070ad42919392c38ca4575af89df270e1"
+  },
+  {
+   "file": "date-eighteenth-rms-slow.wav",
+   "key": "date-eighteenth",
+   "voice": "rms",
+   "profile": "slow",
+   "seed": 266951,
+   "sha256": "9d3949206aebdd793186e63f19958561c2756363a0c89a1c862e2845502c7e4c"
+  },
+  {
+   "file": "date-eighteenth-rms-fast.wav",
+   "key": "date-eighteenth",
+   "voice": "rms",
+   "profile": "fast",
+   "seed": 266952,
+   "sha256": "39fe03eef5861acdd12c1344dd0683c65bbb774cf966cf720c9665ee6baf6798"
+  },
+  {
+   "file": "date-eighteenth-slt-clean.wav",
+   "key": "date-eighteenth",
+   "voice": "slt",
+   "profile": "clean",
+   "seed": 267048,
+   "sha256": "53b69bb9d14b956eedb181a4de60c24ccbf3c7db7d933a3c58b1a2e608cdbc8f"
+  },
+  {
+   "file": "date-eighteenth-slt-phone.wav",
+   "key": "date-eighteenth",
+   "voice": "slt",
+   "profile": "phone",
+   "seed": 267049,
+   "sha256": "087cd0ab57d2897fbbf6d97ec0c4d753ed78178279f56a1caabb0f8100dbe8c7"
+  },
+  {
+   "file": "date-eighteenth-slt-noisy.wav",
+   "key": "date-eighteenth",
+   "voice": "slt",
+   "profile": "noisy",
+   "seed": 267050,
+   "sha256": "93fbfea0d7ec48ef49727ac15cba7408cb14240862f9adaaa3cd2d1c15bd1c74"
+  },
+  {
+   "file": "date-eighteenth-slt-loud.wav",
+   "key": "date-eighteenth",
+   "voice": "slt",
+   "profile": "loud",
+   "seed": 267051,
+   "sha256": "e27889caad47ef50dd7d9acbbbbd2d719203d68b8aa02718df4a8b6d90e7ea9a"
+  },
+  {
+   "file": "date-eighteenth-slt-slow.wav",
+   "key": "date-eighteenth",
+   "voice": "slt",
+   "profile": "slow",
+   "seed": 267052,
+   "sha256": "d8b893471bacf5d6122312dc0c2d57b56b994d615c88efcc1305722e1952851d"
+  },
+  {
+   "file": "date-eighteenth-slt-fast.wav",
+   "key": "date-eighteenth",
+   "voice": "slt",
+   "profile": "fast",
+   "seed": 267053,
+   "sha256": "e95eeb2683b3930bd2509f8a41c47a8a44a0edbf575d1fb2c347b4ed0da97102"
+  },
+  {
+   "file": "ev-three-awb-clean.wav",
+   "key": "ev-three",
+   "voice": "awb",
+   "profile": "clean",
+   "seed": 267653,
+   "sha256": "2e5e86fc9a20a3f591c8bf68ec829ca667b4145ba554dbc3ca3dedec3f2ba3fb"
+  },
+  {
+   "file": "ev-three-awb-phone.wav",
+   "key": "ev-three",
+   "voice": "awb",
+   "profile": "phone",
+   "seed": 267654,
+   "sha256": "db82c7e8112424093dbca124d7a478155dd70768ce4bf47c63bc97d79423e596"
+  },
+  {
+   "file": "ev-three-awb-noisy.wav",
+   "key": "ev-three",
+   "voice": "awb",
+   "profile": "noisy",
+   "seed": 267655,
+   "sha256": "b4968ba08fa8d88dedd75c0e04882abd270ae77be631c51c095d767a4bed7ee0"
+  },
+  {
+   "file": "ev-three-awb-loud.wav",
+   "key": "ev-three",
+   "voice": "awb",
+   "profile": "loud",
+   "seed": 267656,
+   "sha256": "bf463b838ee1134e1ad0a1496df0d63053b9ece6ef4d2a3d1ac328d4d1bfaa87"
+  },
+  {
+   "file": "ev-three-awb-slow.wav",
+   "key": "ev-three",
+   "voice": "awb",
+   "profile": "slow",
+   "seed": 267657,
+   "sha256": "8fa8bc6f089fb43c7231894d8f163efea2301e839be4b7604de373e93d24113f"
+  },
+  {
+   "file": "ev-three-awb-fast.wav",
+   "key": "ev-three",
+   "voice": "awb",
+   "profile": "fast",
+   "seed": 267658,
+   "sha256": "e6fafc411a0475c4e944919785501e46a92b27fae6257321220a9c60aeee3a8c"
+  },
+  {
+   "file": "ev-three-kal-clean.wav",
+   "key": "ev-three",
+   "voice": "kal",
+   "profile": "clean",
+   "seed": 267754,
+   "sha256": "904905bbaf1ce4e15725be4961080b8cf7124744dce5015f3001b08de21bb053"
+  },
+  {
+   "file": "ev-three-kal-phone.wav",
+   "key": "ev-three",
+   "voice": "kal",
+   "profile": "phone",
+   "seed": 267755,
+   "sha256": "ca594d91211fbcda442b0c851a1d65ffc6a73c26b38becaa0a0479b1fe303a81"
+  },
+  {
+   "file": "ev-three-kal-noisy.wav",
+   "key": "ev-three",
+   "voice": "kal",
+   "profile": "noisy",
+   "seed": 267756,
+   "sha256": "f0b7ba1569002824e7db9fbcc30cb32b00c2e184b3cc36ba884671349b806815"
+  },
+  {
+   "file": "ev-three-kal-loud.wav",
+   "key": "ev-three",
+   "voice": "kal",
+   "profile": "loud",
+   "seed": 267757,
+   "sha256": "d00823da1ed1a7513682e96c0104f02d147d729def782ac8d6eb660b510cb123"
+  },
+  {
+   "file": "ev-three-kal-slow.wav",
+   "key": "ev-three",
+   "voice": "kal",
+   "profile": "slow",
+   "seed": 267758,
+   "sha256": "dfff021d8ec9f071d1481feacd1a71482cbd12b205bdd531bb8aae6d378179bc"
+  },
+  {
+   "file": "ev-three-kal-fast.wav",
+   "key": "ev-three",
+   "voice": "kal",
+   "profile": "fast",
+   "seed": 267759,
+   "sha256": "463e0dc94be8b22e76336220eba6008b6d47e6cd8c0eaecee907d08ca3b90756"
+  },
+  {
+   "file": "ev-three-kal16-clean.wav",
+   "key": "ev-three",
+   "voice": "kal16",
+   "profile": "clean",
+   "seed": 267855,
+   "sha256": "c47f603d45144a897548200914badf23e662bf8ae627a28fd90cb5564ecfa6c8"
+  },
+  {
+   "file": "ev-three-kal16-phone.wav",
+   "key": "ev-three",
+   "voice": "kal16",
+   "profile": "phone",
+   "seed": 267856,
+   "sha256": "861f64cfdf78d72d9ea3e002847e91422472ca25660534f6b4ce7fc9371b3e78"
+  },
+  {
+   "file": "ev-three-kal16-noisy.wav",
+   "key": "ev-three",
+   "voice": "kal16",
+   "profile": "noisy",
+   "seed": 267857,
+   "sha256": "11a7d5d0d9eff06020c88b87949943c9243418e70ab7f894dc7fa82e102cc8cd"
+  },
+  {
+   "file": "ev-three-kal16-loud.wav",
+   "key": "ev-three",
+   "voice": "kal16",
+   "profile": "loud",
+   "seed": 267858,
+   "sha256": "04f3ab1c38529c229c5da798a259072be4194a92f311f724de7530a83cae2017"
+  },
+  {
+   "file": "ev-three-kal16-slow.wav",
+   "key": "ev-three",
+   "voice": "kal16",
+   "profile": "slow",
+   "seed": 267859,
+   "sha256": "c1d284b19bf843830f736e9f72730fdb15aea9dd48ad593de0f4c5b30cd6a8be"
+  },
+  {
+   "file": "ev-three-kal16-fast.wav",
+   "key": "ev-three",
+   "voice": "kal16",
+   "profile": "fast",
+   "seed": 267860,
+   "sha256": "7281594b3c56636fe1d10b45bc70b590ece439ba7998eec2701b7fa89aa99aac"
+  },
+  {
+   "file": "ev-three-rms-clean.wav",
+   "key": "ev-three",
+   "voice": "rms",
+   "profile": "clean",
+   "seed": 267956,
+   "sha256": "27c5c0e595c6e4bfd80580d841341417a3fecd68eccc58643d230e1d9179651e"
+  },
+  {
+   "file": "ev-three-rms-phone.wav",
+   "key": "ev-three",
+   "voice": "rms",
+   "profile": "phone",
+   "seed": 267957,
+   "sha256": "61611d6f3d10606ca1c554551a72f1cf866fc8e73bfd217b7a5d3b3a79f9ae14"
+  },
+  {
+   "file": "ev-three-rms-noisy.wav",
+   "key": "ev-three",
+   "voice": "rms",
+   "profile": "noisy",
+   "seed": 267958,
+   "sha256": "91c6246debf058ea90c77e2f6981c23b14dc61d5534d024c8ad98b7c004f095b"
+  },
+  {
+   "file": "ev-three-rms-loud.wav",
+   "key": "ev-three",
+   "voice": "rms",
+   "profile": "loud",
+   "seed": 267959,
+   "sha256": "bf035001e9fcbddd51e064e27ebb1bda31693e8baa6a147c76a6f1f0650f374a"
+  },
+  {
+   "file": "ev-three-rms-slow.wav",
+   "key": "ev-three",
+   "voice": "rms",
+   "profile": "slow",
+   "seed": 267960,
+   "sha256": "83b438c20222b535fdbd73ee2e9f34e6e874c69ce8d0cefdd83f33686a675d5b"
+  },
+  {
+   "file": "ev-three-rms-fast.wav",
+   "key": "ev-three",
+   "voice": "rms",
+   "profile": "fast",
+   "seed": 267961,
+   "sha256": "dce7ccd5085f209f0f665feb2e01ea3295c829a814246e0edaab4b1387fe8149"
+  },
+  {
+   "file": "ev-three-slt-clean.wav",
+   "key": "ev-three",
+   "voice": "slt",
+   "profile": "clean",
+   "seed": 268057,
+   "sha256": "5235b5cf27f143a79dab33ccfd609f7d97aef9027c0cb24055f87b62b9c0871e"
+  },
+  {
+   "file": "ev-three-slt-phone.wav",
+   "key": "ev-three",
+   "voice": "slt",
+   "profile": "phone",
+   "seed": 268058,
+   "sha256": "49c5e1eb02eff01e3b7b29e6285396989dbc32b64f47f4d13707e572de072d4e"
+  },
+  {
+   "file": "ev-three-slt-noisy.wav",
+   "key": "ev-three",
+   "voice": "slt",
+   "profile": "noisy",
+   "seed": 268059,
+   "sha256": "00748ed47bb658dcd89a139d0e7fe3001e3aced2b0235e4004a07b1035a467c6"
+  },
+  {
+   "file": "ev-three-slt-loud.wav",
+   "key": "ev-three",
+   "voice": "slt",
+   "profile": "loud",
+   "seed": 268060,
+   "sha256": "872585b03e2bcf8fc3e5a75762b46edbd9f547d0ab29056a2e1184c012450ab3"
+  },
+  {
+   "file": "ev-three-slt-slow.wav",
+   "key": "ev-three",
+   "voice": "slt",
+   "profile": "slow",
+   "seed": 268061,
+   "sha256": "eb5276b20a1bfa6f6a31e195446eab33605745e0ab81e996bd3134500578e54d"
+  },
+  {
+   "file": "ev-three-slt-fast.wav",
+   "key": "ev-three",
+   "voice": "slt",
+   "profile": "fast",
+   "seed": 268062,
+   "sha256": "60b39bddc6de56bc7f9c628c562361a96ef95dac15449b0ff74c55d7703c722a"
+  },
+  {
+   "file": "ev-car-rooms-awb-clean.wav",
+   "key": "ev-car-rooms",
+   "voice": "awb",
+   "profile": "clean",
+   "seed": 268662,
+   "sha256": "0f92ebbb2cf52e7bec79e87c81473fb0da3f605393dc9962e71290d1be196962"
+  },
+  {
+   "file": "ev-car-rooms-awb-phone.wav",
+   "key": "ev-car-rooms",
+   "voice": "awb",
+   "profile": "phone",
+   "seed": 268663,
+   "sha256": "6cb3af0905403371922d876414602ab75e46a0ee3df7c0e1814617ae01ff870d"
+  },
+  {
+   "file": "ev-car-rooms-awb-noisy.wav",
+   "key": "ev-car-rooms",
+   "voice": "awb",
+   "profile": "noisy",
+   "seed": 268664,
+   "sha256": "0562178788e2ccdd10766f1f945d978757942808b13b1b6c02925c7d10ee3a33"
+  },
+  {
+   "file": "ev-car-rooms-awb-loud.wav",
+   "key": "ev-car-rooms",
+   "voice": "awb",
+   "profile": "loud",
+   "seed": 268665,
+   "sha256": "4cf5b55dbdc2b9c798d9387579442c009aa4b51355ba722c010fcbebee555619"
+  },
+  {
+   "file": "ev-car-rooms-awb-slow.wav",
+   "key": "ev-car-rooms",
+   "voice": "awb",
+   "profile": "slow",
+   "seed": 268666,
+   "sha256": "558b9fafc7309d977fca23391c08d0a6549330fbc4e67507b1079b7f4691a702"
+  },
+  {
+   "file": "ev-car-rooms-awb-fast.wav",
+   "key": "ev-car-rooms",
+   "voice": "awb",
+   "profile": "fast",
+   "seed": 268667,
+   "sha256": "a1cd5822d871fab1148064b72dd61ad4a047d350c4224a4cfea0f7d9acf7e8c6"
+  },
+  {
+   "file": "ev-car-rooms-kal-clean.wav",
+   "key": "ev-car-rooms",
+   "voice": "kal",
+   "profile": "clean",
+   "seed": 268763,
+   "sha256": "4bc2408ebe5f4be17e990d6242fabe31bf775cb90c39f7e7fc0c17aeb5567a67"
+  },
+  {
+   "file": "ev-car-rooms-kal-phone.wav",
+   "key": "ev-car-rooms",
+   "voice": "kal",
+   "profile": "phone",
+   "seed": 268764,
+   "sha256": "e45512c1b893e33d9f5708f7b8fb43153316f5b228e5104c2b8f24b49e37519f"
+  },
+  {
+   "file": "ev-car-rooms-kal-noisy.wav",
+   "key": "ev-car-rooms",
+   "voice": "kal",
+   "profile": "noisy",
+   "seed": 268765,
+   "sha256": "99c73ad30c50a41a3bb220bc4b09ce5a12cb0e629960d7ef8c127a54bdfe82de"
+  },
+  {
+   "file": "ev-car-rooms-kal-loud.wav",
+   "key": "ev-car-rooms",
+   "voice": "kal",
+   "profile": "loud",
+   "seed": 268766,
+   "sha256": "5846704c0c7d55054b38a7fe6f2d61e7c2137b810a94cf4b0ec172ac84c91e25"
+  },
+  {
+   "file": "ev-car-rooms-kal-slow.wav",
+   "key": "ev-car-rooms",
+   "voice": "kal",
+   "profile": "slow",
+   "seed": 268767,
+   "sha256": "cb9369861cd8f5e7384ce6b0448d3f0bafd500f085a6b2902215198bac938646"
+  },
+  {
+   "file": "ev-car-rooms-kal-fast.wav",
+   "key": "ev-car-rooms",
+   "voice": "kal",
+   "profile": "fast",
+   "seed": 268768,
+   "sha256": "0493806d6d7d640c71bd9eec9cf8729b529a087b68f94e71f1e8581fda86cd9c"
+  },
+  {
+   "file": "ev-car-rooms-kal16-clean.wav",
+   "key": "ev-car-rooms",
+   "voice": "kal16",
+   "profile": "clean",
+   "seed": 268864,
+   "sha256": "bec52e7959ab71b138fb9dbb88101d79e6037a134e0e698558cf33f2c4fb67a7"
+  },
+  {
+   "file": "ev-car-rooms-kal16-phone.wav",
+   "key": "ev-car-rooms",
+   "voice": "kal16",
+   "profile": "phone",
+   "seed": 268865,
+   "sha256": "587151c8a281cc470227f1e2d5c6aa363a7852dcc27ed0c774e97d2ce5d4e2b0"
+  },
+  {
+   "file": "ev-car-rooms-kal16-noisy.wav",
+   "key": "ev-car-rooms",
+   "voice": "kal16",
+   "profile": "noisy",
+   "seed": 268866,
+   "sha256": "da4f8ee0cee7266de530aac774cae52087488d9dba0143e94b10b9b6283c4437"
+  },
+  {
+   "file": "ev-car-rooms-kal16-loud.wav",
+   "key": "ev-car-rooms",
+   "voice": "kal16",
+   "profile": "loud",
+   "seed": 268867,
+   "sha256": "417503e4c418a1bbb7bbb3968fecedee17b79d518936987fb68b55f897967e62"
+  },
+  {
+   "file": "ev-car-rooms-kal16-slow.wav",
+   "key": "ev-car-rooms",
+   "voice": "kal16",
+   "profile": "slow",
+   "seed": 268868,
+   "sha256": "b34e42a275f478508e8b70af8dd0d4bb91aa544c3962d10ba8166bae361c1e9f"
+  },
+  {
+   "file": "ev-car-rooms-kal16-fast.wav",
+   "key": "ev-car-rooms",
+   "voice": "kal16",
+   "profile": "fast",
+   "seed": 268869,
+   "sha256": "5e3ed7099f4b9e90c5855d78cdcfac85ee2d226ecebe34fa1fcb2f2ee099a755"
+  },
+  {
+   "file": "ev-car-rooms-rms-clean.wav",
+   "key": "ev-car-rooms",
+   "voice": "rms",
+   "profile": "clean",
+   "seed": 268965,
+   "sha256": "903a7dba5f3fef717a0a0cc1b5c6b11713ee8c4593af0afe819de24c332a10f7"
+  },
+  {
+   "file": "ev-car-rooms-rms-phone.wav",
+   "key": "ev-car-rooms",
+   "voice": "rms",
+   "profile": "phone",
+   "seed": 268966,
+   "sha256": "8929f35ff67d90a5ed2af80e98e37859eafcc7f61b8d65c92b56296e7be22dcc"
+  },
+  {
+   "file": "ev-car-rooms-rms-noisy.wav",
+   "key": "ev-car-rooms",
+   "voice": "rms",
+   "profile": "noisy",
+   "seed": 268967,
+   "sha256": "10684c7639cd5257b0e7540fe1746e021f89b1dbf63f1a382613d3636beed4eb"
+  },
+  {
+   "file": "ev-car-rooms-rms-loud.wav",
+   "key": "ev-car-rooms",
+   "voice": "rms",
+   "profile": "loud",
+   "seed": 268968,
+   "sha256": "c34534598de38685f130a28a467b21cf78073ce8847e6f7885ce01eb6cfdbb9f"
+  },
+  {
+   "file": "ev-car-rooms-rms-slow.wav",
+   "key": "ev-car-rooms",
+   "voice": "rms",
+   "profile": "slow",
+   "seed": 268969,
+   "sha256": "5bfe0f989eb8f33902c94544990ee415c504dddd6eeb15cb886894a4fc15efd1"
+  },
+  {
+   "file": "ev-car-rooms-rms-fast.wav",
+   "key": "ev-car-rooms",
+   "voice": "rms",
+   "profile": "fast",
+   "seed": 268970,
+   "sha256": "fb39f254bd9d96c5c2bbdd9865ebc3df83af158199c6c665a707f07ce64882ed"
+  },
+  {
+   "file": "ev-car-rooms-slt-clean.wav",
+   "key": "ev-car-rooms",
+   "voice": "slt",
+   "profile": "clean",
+   "seed": 269066,
+   "sha256": "7c2a98cf23905c6a67e2a4552794a0192279d6afd4bb90a49ea2f2b670f8d489"
+  },
+  {
+   "file": "ev-car-rooms-slt-phone.wav",
+   "key": "ev-car-rooms",
+   "voice": "slt",
+   "profile": "phone",
+   "seed": 269067,
+   "sha256": "4f0f65aaf668899ff3435ac7cdd0e7f45ee57e17e8d4910ebcdddd9f211a13e8"
+  },
+  {
+   "file": "ev-car-rooms-slt-noisy.wav",
+   "key": "ev-car-rooms",
+   "voice": "slt",
+   "profile": "noisy",
+   "seed": 269068,
+   "sha256": "9a7f6eabd416fec22742140f031c16a088490e4390f060959e7b1c7357b10ba3"
+  },
+  {
+   "file": "ev-car-rooms-slt-loud.wav",
+   "key": "ev-car-rooms",
+   "voice": "slt",
+   "profile": "loud",
+   "seed": 269069,
+   "sha256": "129d8e3064f7d02afe848800f122544b34fd29a96f45c21e47dbfd02c9a9a9db"
+  },
+  {
+   "file": "ev-car-rooms-slt-slow.wav",
+   "key": "ev-car-rooms",
+   "voice": "slt",
+   "profile": "slow",
+   "seed": 269070,
+   "sha256": "b89b6126efdb1ea1ad39e7b2c6458dcc25c92c2bf19904c095e32070968222f6"
+  },
+  {
+   "file": "ev-car-rooms-slt-fast.wav",
+   "key": "ev-car-rooms",
+   "voice": "slt",
+   "profile": "fast",
+   "seed": 269071,
+   "sha256": "10c7a0b2fdb926b5fa9841bc4f5084984108eff328308b2ab6498dc7da98f109"
+  },
+  {
+   "file": "ev-fix-awb-clean.wav",
+   "key": "ev-fix",
+   "voice": "awb",
+   "profile": "clean",
+   "seed": 269671,
+   "sha256": "2cf49b2c8c8896fed9fb4f3e23ca1f47bc3251d47c4911ed130d087225e28311"
+  },
+  {
+   "file": "ev-fix-awb-phone.wav",
+   "key": "ev-fix",
+   "voice": "awb",
+   "profile": "phone",
+   "seed": 269672,
+   "sha256": "9d39a64942646f669587ea0ab1f683d92780d7d9041d9e2053326e368b8490b2"
+  },
+  {
+   "file": "ev-fix-awb-noisy.wav",
+   "key": "ev-fix",
+   "voice": "awb",
+   "profile": "noisy",
+   "seed": 269673,
+   "sha256": "1290b83659c5c1d2b3bd1a96953613479ee9b0f3beb8c15dfc93916dcc646ffd"
+  },
+  {
+   "file": "ev-fix-awb-loud.wav",
+   "key": "ev-fix",
+   "voice": "awb",
+   "profile": "loud",
+   "seed": 269674,
+   "sha256": "d81ec15c21886eb867e4b4f2276ebe471869831e592e5d42e9aba605b0016397"
+  },
+  {
+   "file": "ev-fix-awb-slow.wav",
+   "key": "ev-fix",
+   "voice": "awb",
+   "profile": "slow",
+   "seed": 269675,
+   "sha256": "36abc9ce9c2d8eb407619e3a30a9cec48581972fd99695d2cd5d13d263f5ec0f"
+  },
+  {
+   "file": "ev-fix-awb-fast.wav",
+   "key": "ev-fix",
+   "voice": "awb",
+   "profile": "fast",
+   "seed": 269676,
+   "sha256": "0fd03bb22c2b214bff4a73a1a14f92ac2ccf9038680669287323437c6ae480ee"
+  },
+  {
+   "file": "ev-fix-kal-clean.wav",
+   "key": "ev-fix",
+   "voice": "kal",
+   "profile": "clean",
+   "seed": 269772,
+   "sha256": "39695d23ddf588f60164c32e63595b1e79f2cda3f52bdb2d7cd960225937a37b"
+  },
+  {
+   "file": "ev-fix-kal-phone.wav",
+   "key": "ev-fix",
+   "voice": "kal",
+   "profile": "phone",
+   "seed": 269773,
+   "sha256": "127ee660f3187faf22b8e77dc46eae8f49e3a7f6988d8a4a5fc7595f95946802"
+  },
+  {
+   "file": "ev-fix-kal-noisy.wav",
+   "key": "ev-fix",
+   "voice": "kal",
+   "profile": "noisy",
+   "seed": 269774,
+   "sha256": "eace8eb788daeba6d2dfb714efacc31f967b97c88151a0bb7501c9d7d5d65b04"
+  },
+  {
+   "file": "ev-fix-kal-loud.wav",
+   "key": "ev-fix",
+   "voice": "kal",
+   "profile": "loud",
+   "seed": 269775,
+   "sha256": "b9fac67dc3c6c5826313982fad839796d05be09511ffed0481c8b5ec3f6015b7"
+  },
+  {
+   "file": "ev-fix-kal-slow.wav",
+   "key": "ev-fix",
+   "voice": "kal",
+   "profile": "slow",
+   "seed": 269776,
+   "sha256": "ceccdf451321490ff31c0d1307231c650d61681e9fe7eb693c997a29b4291086"
+  },
+  {
+   "file": "ev-fix-kal-fast.wav",
+   "key": "ev-fix",
+   "voice": "kal",
+   "profile": "fast",
+   "seed": 269777,
+   "sha256": "7db180b30cedc6559bca666d6389e8d4de949a8ad557c5790e57981a67aed68c"
+  },
+  {
+   "file": "ev-fix-kal16-clean.wav",
+   "key": "ev-fix",
+   "voice": "kal16",
+   "profile": "clean",
+   "seed": 269873,
+   "sha256": "b4935b0ae14e9ccd52832bb061e054705d49d0dde4930ef4f2d927205137e1c0"
+  },
+  {
+   "file": "ev-fix-kal16-phone.wav",
+   "key": "ev-fix",
+   "voice": "kal16",
+   "profile": "phone",
+   "seed": 269874,
+   "sha256": "d13bb0083f69a71bc1ddc66683e16279640bb2fd8221b1ea82e7734a3b934901"
+  },
+  {
+   "file": "ev-fix-kal16-noisy.wav",
+   "key": "ev-fix",
+   "voice": "kal16",
+   "profile": "noisy",
+   "seed": 269875,
+   "sha256": "6dbddd2f3b24383d981c3b31f78862ac22b64be03ac51da046f53a612a226fa3"
+  },
+  {
+   "file": "ev-fix-kal16-loud.wav",
+   "key": "ev-fix",
+   "voice": "kal16",
+   "profile": "loud",
+   "seed": 269876,
+   "sha256": "14e2abd1d40e6eadbd9cf5ffaa63456a93ce29b22217396de64bc7128007f835"
+  },
+  {
+   "file": "ev-fix-kal16-slow.wav",
+   "key": "ev-fix",
+   "voice": "kal16",
+   "profile": "slow",
+   "seed": 269877,
+   "sha256": "ff61b2ba8f583e182aac57c54743405c328812866a7700e5e76c0e9a64f7ae1e"
+  },
+  {
+   "file": "ev-fix-kal16-fast.wav",
+   "key": "ev-fix",
+   "voice": "kal16",
+   "profile": "fast",
+   "seed": 269878,
+   "sha256": "b746bd701653e09755c23ce54452fadccd97adcb54110f56904aa1ab8c06e428"
+  },
+  {
+   "file": "ev-fix-rms-clean.wav",
+   "key": "ev-fix",
+   "voice": "rms",
+   "profile": "clean",
+   "seed": 269974,
+   "sha256": "b3e11c07b3dcafc5a5f628484695f981837c52e9ea3f8ae0a86f4083957d430e"
+  },
+  {
+   "file": "ev-fix-rms-phone.wav",
+   "key": "ev-fix",
+   "voice": "rms",
+   "profile": "phone",
+   "seed": 269975,
+   "sha256": "6e2bb6f261edab405c2267a70861684492566a841e847858a9123eeb70011ee5"
+  },
+  {
+   "file": "ev-fix-rms-noisy.wav",
+   "key": "ev-fix",
+   "voice": "rms",
+   "profile": "noisy",
+   "seed": 269976,
+   "sha256": "960ea1657101883d53ae07b2579f921889e93d664aeb80e5f0be417698e99f9a"
+  },
+  {
+   "file": "ev-fix-rms-loud.wav",
+   "key": "ev-fix",
+   "voice": "rms",
+   "profile": "loud",
+   "seed": 269977,
+   "sha256": "e08332b617b2919d9fd4596b4d66336d63cdd73daf3904205d3b07a8388f2d45"
+  },
+  {
+   "file": "ev-fix-rms-slow.wav",
+   "key": "ev-fix",
+   "voice": "rms",
+   "profile": "slow",
+   "seed": 269978,
+   "sha256": "92cf03adb535de79fba7e2b0ed9341ceb3d8e99c78259198b79ac6028bfb3c28"
+  },
+  {
+   "file": "ev-fix-rms-fast.wav",
+   "key": "ev-fix",
+   "voice": "rms",
+   "profile": "fast",
+   "seed": 269979,
+   "sha256": "aa09d7af5cce08c110ed16a5ace9a023d1cd4b3cf98dc9774dcfe91d474c74d9"
+  },
+  {
+   "file": "ev-fix-slt-clean.wav",
+   "key": "ev-fix",
+   "voice": "slt",
+   "profile": "clean",
+   "seed": 270075,
+   "sha256": "3d988d10893c14fa5fa16995e9f7c8c3af94fe35c7d8bfddca53d18575b078c2"
+  },
+  {
+   "file": "ev-fix-slt-phone.wav",
+   "key": "ev-fix",
+   "voice": "slt",
+   "profile": "phone",
+   "seed": 270076,
+   "sha256": "2bf6aa926783b569a1d776dae458ce8f5a67203ca36274c21cae75a687eb5527"
+  },
+  {
+   "file": "ev-fix-slt-noisy.wav",
+   "key": "ev-fix",
+   "voice": "slt",
+   "profile": "noisy",
+   "seed": 270077,
+   "sha256": "1c57a5efa2ee0e2156be5bd34cf64f7e5000fddc994a50e81709a6089c28e8da"
+  },
+  {
+   "file": "ev-fix-slt-loud.wav",
+   "key": "ev-fix",
+   "voice": "slt",
+   "profile": "loud",
+   "seed": 270078,
+   "sha256": "43658bcf5a20a08812d4cc96fbeee28de955f190a4e034d216793e8471b7340f"
+  },
+  {
+   "file": "ev-fix-slt-slow.wav",
+   "key": "ev-fix",
+   "voice": "slt",
+   "profile": "slow",
+   "seed": 270079,
+   "sha256": "9b983f8378cd3873aa2b62aedd59f407f21b4117237776831021ece98647110e"
+  },
+  {
+   "file": "ev-fix-slt-fast.wav",
+   "key": "ev-fix",
+   "voice": "slt",
+   "profile": "fast",
+   "seed": 270080,
+   "sha256": "c42baaceea089051d788c9223af134798219feb763fdbf6552e33002266bb924"
+  },
+  {
+   "file": "ev-drive-awb-clean.wav",
+   "key": "ev-drive",
+   "voice": "awb",
+   "profile": "clean",
+   "seed": 270680,
+   "sha256": "b844b08657288fe5c1d2a19b5a66dd67f54b2a09f7e71ee8daf1a56c1b5c60dd"
+  },
+  {
+   "file": "ev-drive-awb-phone.wav",
+   "key": "ev-drive",
+   "voice": "awb",
+   "profile": "phone",
+   "seed": 270681,
+   "sha256": "3c3b9d41a0bc5adb003b31e3dd00447cbedfa6b6e45e453740a5b56f4b93ebaa"
+  },
+  {
+   "file": "ev-drive-awb-noisy.wav",
+   "key": "ev-drive",
+   "voice": "awb",
+   "profile": "noisy",
+   "seed": 270682,
+   "sha256": "b70f2d97f93f961ccbdb1e998f3c2a9798ad486fb497f3b8c7652b4ddb6f9c7f"
+  },
+  {
+   "file": "ev-drive-awb-loud.wav",
+   "key": "ev-drive",
+   "voice": "awb",
+   "profile": "loud",
+   "seed": 270683,
+   "sha256": "818be94801c6d069f2e54c0bf2f6facbb875c311eea3c5a8fd1b43c0809ef0df"
+  },
+  {
+   "file": "ev-drive-awb-slow.wav",
+   "key": "ev-drive",
+   "voice": "awb",
+   "profile": "slow",
+   "seed": 270684,
+   "sha256": "215a550a0d279b251a7045f9392b0187ba9231489d07351f75eed60c41132b93"
+  },
+  {
+   "file": "ev-drive-awb-fast.wav",
+   "key": "ev-drive",
+   "voice": "awb",
+   "profile": "fast",
+   "seed": 270685,
+   "sha256": "2a445126c9874aa607a5232f422774661aefc7dbc0282442b1a19aefe8e7a28b"
+  },
+  {
+   "file": "ev-drive-kal-clean.wav",
+   "key": "ev-drive",
+   "voice": "kal",
+   "profile": "clean",
+   "seed": 270781,
+   "sha256": "90d37f2d9585659e374fcce5cb13f2409c1a1be3dc531ac0f6084c4e57cd2d47"
+  },
+  {
+   "file": "ev-drive-kal-phone.wav",
+   "key": "ev-drive",
+   "voice": "kal",
+   "profile": "phone",
+   "seed": 270782,
+   "sha256": "ecfdf5667ad62248ed949e2881ad9e3db864f06d515a771400d871df1115da59"
+  },
+  {
+   "file": "ev-drive-kal-noisy.wav",
+   "key": "ev-drive",
+   "voice": "kal",
+   "profile": "noisy",
+   "seed": 270783,
+   "sha256": "bb8ee6bd619a4de9186dc026380b9b85cbc927f9ba8674461bf5eee97cab2b89"
+  },
+  {
+   "file": "ev-drive-kal-loud.wav",
+   "key": "ev-drive",
+   "voice": "kal",
+   "profile": "loud",
+   "seed": 270784,
+   "sha256": "ef52a37205d76e0e24d5bd398b57e916754dad3b25ef9f4551d154de7dc8f4d0"
+  },
+  {
+   "file": "ev-drive-kal-slow.wav",
+   "key": "ev-drive",
+   "voice": "kal",
+   "profile": "slow",
+   "seed": 270785,
+   "sha256": "f8daba6fa7ec2d46c549c3bff05f2a6becb7f65e4a75ea12ddec09540eecf936"
+  },
+  {
+   "file": "ev-drive-kal-fast.wav",
+   "key": "ev-drive",
+   "voice": "kal",
+   "profile": "fast",
+   "seed": 270786,
+   "sha256": "09fd10d0ef092c7ad56625da2b638ed5006d254b13a80529053f98c4c8021ac7"
+  },
+  {
+   "file": "ev-drive-kal16-clean.wav",
+   "key": "ev-drive",
+   "voice": "kal16",
+   "profile": "clean",
+   "seed": 270882,
+   "sha256": "3dba027ec8848a444650b5b20b32ebbbeee34c2b1fe519f0648aee364d9793b3"
+  },
+  {
+   "file": "ev-drive-kal16-phone.wav",
+   "key": "ev-drive",
+   "voice": "kal16",
+   "profile": "phone",
+   "seed": 270883,
+   "sha256": "d2325329b109b1928aaced735aaa181891ff5732fd9382acc96f7c16f2cd4557"
+  },
+  {
+   "file": "ev-drive-kal16-noisy.wav",
+   "key": "ev-drive",
+   "voice": "kal16",
+   "profile": "noisy",
+   "seed": 270884,
+   "sha256": "143d880fdcaf8eaa0189831503f58cd720462bd7d64575c7da51ff0340d83cbb"
+  },
+  {
+   "file": "ev-drive-kal16-loud.wav",
+   "key": "ev-drive",
+   "voice": "kal16",
+   "profile": "loud",
+   "seed": 270885,
+   "sha256": "9151c2da66a9f1980e67bda0142c171e4c45c9c72f6c8ff0b65244b1fdc98515"
+  },
+  {
+   "file": "ev-drive-kal16-slow.wav",
+   "key": "ev-drive",
+   "voice": "kal16",
+   "profile": "slow",
+   "seed": 270886,
+   "sha256": "eaf1bf0791117661c5b6c899d99e91b5c039187c80cfd1a7058fa0d5ea9b3d9e"
+  },
+  {
+   "file": "ev-drive-kal16-fast.wav",
+   "key": "ev-drive",
+   "voice": "kal16",
+   "profile": "fast",
+   "seed": 270887,
+   "sha256": "b4dcb56b005173ebc555fb232d1c37b34796fb45a910a42bc6cd0857f8986a58"
+  },
+  {
+   "file": "ev-drive-rms-clean.wav",
+   "key": "ev-drive",
+   "voice": "rms",
+   "profile": "clean",
+   "seed": 270983,
+   "sha256": "09b123fa2f79694a91004a6d856fc76ddc75b1333414b4c05a2f455f4cd81f94"
+  },
+  {
+   "file": "ev-drive-rms-phone.wav",
+   "key": "ev-drive",
+   "voice": "rms",
+   "profile": "phone",
+   "seed": 270984,
+   "sha256": "b265e8c1b06229c85a0a9852b32ec298ef7f82394ac1e468bef20c2cceb48168"
+  },
+  {
+   "file": "ev-drive-rms-noisy.wav",
+   "key": "ev-drive",
+   "voice": "rms",
+   "profile": "noisy",
+   "seed": 270985,
+   "sha256": "9ad9ee4eb5f0be41e82ba0574b93718d07950f956cbe59f1038bf41e94659260"
+  },
+  {
+   "file": "ev-drive-rms-loud.wav",
+   "key": "ev-drive",
+   "voice": "rms",
+   "profile": "loud",
+   "seed": 270986,
+   "sha256": "019cba2bc8589b79814bcf91c51b18becbcf23379405ca87aecaed0373204d79"
+  },
+  {
+   "file": "ev-drive-rms-slow.wav",
+   "key": "ev-drive",
+   "voice": "rms",
+   "profile": "slow",
+   "seed": 270987,
+   "sha256": "9662a84bb39be804fda699fd6bb3f0593f56552faa8d75da31cfc059e58eae22"
+  },
+  {
+   "file": "ev-drive-rms-fast.wav",
+   "key": "ev-drive",
+   "voice": "rms",
+   "profile": "fast",
+   "seed": 270988,
+   "sha256": "3a88a121eadb2f421d87be48daa02fa31c1d897e47b0a061b63d3b8a9a8b9d0c"
+  },
+  {
+   "file": "ev-drive-slt-clean.wav",
+   "key": "ev-drive",
+   "voice": "slt",
+   "profile": "clean",
+   "seed": 271084,
+   "sha256": "1138a1d2ce17914841e2ecf3f79b8faa2491b0185936bf9433a85f32aef3b467"
+  },
+  {
+   "file": "ev-drive-slt-phone.wav",
+   "key": "ev-drive",
+   "voice": "slt",
+   "profile": "phone",
+   "seed": 271085,
+   "sha256": "2e901e54f4da51e4022e8443f4f3c358c08510fbd145f5e8072d5ecb0f1932f6"
+  },
+  {
+   "file": "ev-drive-slt-noisy.wav",
+   "key": "ev-drive",
+   "voice": "slt",
+   "profile": "noisy",
+   "seed": 271086,
+   "sha256": "35902a406c108f96a822db4bea2f0e7f9245f1d923bbc98cd7317f68323920a4"
+  },
+  {
+   "file": "ev-drive-slt-loud.wav",
+   "key": "ev-drive",
+   "voice": "slt",
+   "profile": "loud",
+   "seed": 271087,
+   "sha256": "11da4a571f172d580d8aa79ec0e3d3aae7476feb196f0436b02722b760081549"
+  },
+  {
+   "file": "ev-drive-slt-slow.wav",
+   "key": "ev-drive",
+   "voice": "slt",
+   "profile": "slow",
+   "seed": 271088,
+   "sha256": "3a5469ade252754ab018a24f60dfa162289dec77c5899cac262e6844de7648f6"
+  },
+  {
+   "file": "ev-drive-slt-fast.wav",
+   "key": "ev-drive",
+   "voice": "slt",
+   "profile": "fast",
+   "seed": 271089,
+   "sha256": "4eda1468f3c651bfb6fe6ea2e40bba608dcddb6be6b48618bbef7a43332fcd3a"
+  },
+  {
+   "file": "rooms-house-awb-clean.wav",
+   "key": "rooms-house",
+   "voice": "awb",
+   "profile": "clean",
+   "seed": 271689,
+   "sha256": "9367275b3828c1f056cc39f39abb07c3fa95a2ee5b745dd92ef13153a0a337b4"
+  },
+  {
+   "file": "rooms-house-awb-phone.wav",
+   "key": "rooms-house",
+   "voice": "awb",
+   "profile": "phone",
+   "seed": 271690,
+   "sha256": "324d964545c6ab25f98a46b35bcc43143a162d6dd3ccb649960be2396bcae8f4"
+  },
+  {
+   "file": "rooms-house-awb-noisy.wav",
+   "key": "rooms-house",
+   "voice": "awb",
+   "profile": "noisy",
+   "seed": 271691,
+   "sha256": "919c637d252ca1f384e71cf5569ffb21dd6c945cc4633c9e3242ea8561e6ef9f"
+  },
+  {
+   "file": "rooms-house-awb-loud.wav",
+   "key": "rooms-house",
+   "voice": "awb",
+   "profile": "loud",
+   "seed": 271692,
+   "sha256": "23266cd48329b0980781d3ef0ddcaf78e831ef8d0ebd66c46b898c0b0e0ff9a7"
+  },
+  {
+   "file": "rooms-house-awb-slow.wav",
+   "key": "rooms-house",
+   "voice": "awb",
+   "profile": "slow",
+   "seed": 271693,
+   "sha256": "dcc5844ce65518bb11e9d4c4d33280a76c6d385aed1b3609af81b2ac7e7d9405"
+  },
+  {
+   "file": "rooms-house-awb-fast.wav",
+   "key": "rooms-house",
+   "voice": "awb",
+   "profile": "fast",
+   "seed": 271694,
+   "sha256": "3628d6a7de2c9a8b27dd248cf982db5f22bba2d0999d4f4e860b827204b61562"
+  },
+  {
+   "file": "rooms-house-kal-clean.wav",
+   "key": "rooms-house",
+   "voice": "kal",
+   "profile": "clean",
+   "seed": 271790,
+   "sha256": "e8bce5fa2becec16ddcd4466b0add3d1391528acd07cafcb9842e9258a596b4c"
+  },
+  {
+   "file": "rooms-house-kal-phone.wav",
+   "key": "rooms-house",
+   "voice": "kal",
+   "profile": "phone",
+   "seed": 271791,
+   "sha256": "55b4ec78789d55da15483212fc9b6f932bd12fa8f31c1a84d3e170de17181f7c"
+  },
+  {
+   "file": "rooms-house-kal-noisy.wav",
+   "key": "rooms-house",
+   "voice": "kal",
+   "profile": "noisy",
+   "seed": 271792,
+   "sha256": "b51f74afc22abf0da82a43f1e4374972d49bb6fb6ad89bf9c2da423e05c61732"
+  },
+  {
+   "file": "rooms-house-kal-loud.wav",
+   "key": "rooms-house",
+   "voice": "kal",
+   "profile": "loud",
+   "seed": 271793,
+   "sha256": "9ec01db5b06f0ab9bf70fc0568191d2c2366fbae2b64d30e708472207826d312"
+  },
+  {
+   "file": "rooms-house-kal-slow.wav",
+   "key": "rooms-house",
+   "voice": "kal",
+   "profile": "slow",
+   "seed": 271794,
+   "sha256": "429f6ba7ba94f3465eda65e5edb952c8c3d01a78eeae19d65922af5fa4f57e22"
+  },
+  {
+   "file": "rooms-house-kal-fast.wav",
+   "key": "rooms-house",
+   "voice": "kal",
+   "profile": "fast",
+   "seed": 271795,
+   "sha256": "f5d8f954e394f6b33499d98bae12e880bd09319fd6ef09a12a5077afe23d6eb4"
+  },
+  {
+   "file": "rooms-house-kal16-clean.wav",
+   "key": "rooms-house",
+   "voice": "kal16",
+   "profile": "clean",
+   "seed": 271891,
+   "sha256": "96a6660c28d4c40b311d99d8b2791f41e7119a2905e9361094b9f8cf072fcfc8"
+  },
+  {
+   "file": "rooms-house-kal16-phone.wav",
+   "key": "rooms-house",
+   "voice": "kal16",
+   "profile": "phone",
+   "seed": 271892,
+   "sha256": "05950034861e3342daab377c91ee68915d8b01a9df121973d4596f8496e19121"
+  },
+  {
+   "file": "rooms-house-kal16-noisy.wav",
+   "key": "rooms-house",
+   "voice": "kal16",
+   "profile": "noisy",
+   "seed": 271893,
+   "sha256": "37b05c81635d8fa43bd9eaac584568523abd088b02c428e15881a4f16244898c"
+  },
+  {
+   "file": "rooms-house-kal16-loud.wav",
+   "key": "rooms-house",
+   "voice": "kal16",
+   "profile": "loud",
+   "seed": 271894,
+   "sha256": "e13fd62a43eb7b5abde0f729bece84d7bb914b2009ad2c40026564aa7a8bf5a4"
+  },
+  {
+   "file": "rooms-house-kal16-slow.wav",
+   "key": "rooms-house",
+   "voice": "kal16",
+   "profile": "slow",
+   "seed": 271895,
+   "sha256": "93038c31f2bb4c759e8184c5975d05f6bbbdce0f5c044e8cf0796aca9e270c2b"
+  },
+  {
+   "file": "rooms-house-kal16-fast.wav",
+   "key": "rooms-house",
+   "voice": "kal16",
+   "profile": "fast",
+   "seed": 271896,
+   "sha256": "a6b708927919056439c422f3ccac489ca219948ab1442d14e3e364a13fc283a7"
+  },
+  {
+   "file": "rooms-house-rms-clean.wav",
+   "key": "rooms-house",
+   "voice": "rms",
+   "profile": "clean",
+   "seed": 271992,
+   "sha256": "09917e201eab68892d3bfec4f590d6414909b669395735459fe43e2707311f9b"
+  },
+  {
+   "file": "rooms-house-rms-phone.wav",
+   "key": "rooms-house",
+   "voice": "rms",
+   "profile": "phone",
+   "seed": 271993,
+   "sha256": "e39ad7e05d5339ba2d61c6c5181ced92117bc0bcb776cf81b2db4ffcb6ebb690"
+  },
+  {
+   "file": "rooms-house-rms-noisy.wav",
+   "key": "rooms-house",
+   "voice": "rms",
+   "profile": "noisy",
+   "seed": 271994,
+   "sha256": "39d61f60d7e6e20128cc8bb25667a616a94276536ebdab3e8ef0f6cf04a86dec"
+  },
+  {
+   "file": "rooms-house-rms-loud.wav",
+   "key": "rooms-house",
+   "voice": "rms",
+   "profile": "loud",
+   "seed": 271995,
+   "sha256": "b6c9958846df6da5f712addfb7264ccbbca9faa678c2772cd6b0aea99f760a42"
+  },
+  {
+   "file": "rooms-house-rms-slow.wav",
+   "key": "rooms-house",
+   "voice": "rms",
+   "profile": "slow",
+   "seed": 271996,
+   "sha256": "e520f1382236aaebe640f97a2ace32f80b616d6641a1d66778a64d7074b04856"
+  },
+  {
+   "file": "rooms-house-rms-fast.wav",
+   "key": "rooms-house",
+   "voice": "rms",
+   "profile": "fast",
+   "seed": 271997,
+   "sha256": "e687f2bc28cb0eac267c5a8185d77cd8af84fd291ad8f7ffd6e7b6923beb5ec8"
+  },
+  {
+   "file": "rooms-house-slt-clean.wav",
+   "key": "rooms-house",
+   "voice": "slt",
+   "profile": "clean",
+   "seed": 272093,
+   "sha256": "5adbbbb27b75eae83139b6c99aa4391cfd4afdcfa2fae93a931439b8755787ba"
+  },
+  {
+   "file": "rooms-house-slt-phone.wav",
+   "key": "rooms-house",
+   "voice": "slt",
+   "profile": "phone",
+   "seed": 272094,
+   "sha256": "3bdca7623f20eaa159296b8e99ce55b3bb5433c18f3804ac5b3f511598868b9f"
+  },
+  {
+   "file": "rooms-house-slt-noisy.wav",
+   "key": "rooms-house",
+   "voice": "slt",
+   "profile": "noisy",
+   "seed": 272095,
+   "sha256": "c1230b5bbbf70633b91e7fb85c493a03076ee035d9d84210a8c3c925afe09b03"
+  },
+  {
+   "file": "rooms-house-slt-loud.wav",
+   "key": "rooms-house",
+   "voice": "slt",
+   "profile": "loud",
+   "seed": 272096,
+   "sha256": "fbd9a8c48906771282b7e93083bf2e4e4b4fa326195fe383fbfb79dd52fdea2b"
+  },
+  {
+   "file": "rooms-house-slt-slow.wav",
+   "key": "rooms-house",
+   "voice": "slt",
+   "profile": "slow",
+   "seed": 272097,
+   "sha256": "bec98f988bd22ecfe31f2a09606516dcce852f9db672431eb5d6e8daea5ed7ba"
+  },
+  {
+   "file": "rooms-house-slt-fast.wav",
+   "key": "rooms-house",
+   "voice": "slt",
+   "profile": "fast",
+   "seed": 272098,
+   "sha256": "d9eb16d0ce0979167b50b1d0de6f13c8ded6923c9ceffe8ae6576e83f91e4350"
+  },
+  {
+   "file": "callback-noon-awb-clean.wav",
+   "key": "callback-noon",
+   "voice": "awb",
+   "profile": "clean",
+   "seed": 272698,
+   "sha256": "08c0bda884adcf1bf5aa9f5df9692c9ea72f9cbf0804bc239935bc4782ab0c6b"
+  },
+  {
+   "file": "callback-noon-awb-phone.wav",
+   "key": "callback-noon",
+   "voice": "awb",
+   "profile": "phone",
+   "seed": 272699,
+   "sha256": "4cf1021ce95897eddd29d09e4b380a6391d9261015cf911622c551303681631d"
+  },
+  {
+   "file": "callback-noon-awb-noisy.wav",
+   "key": "callback-noon",
+   "voice": "awb",
+   "profile": "noisy",
+   "seed": 272700,
+   "sha256": "b3dad184cf01fd52bb4b855f439385c646937830666b2e1d271bab0cfc073ef8"
+  },
+  {
+   "file": "callback-noon-awb-loud.wav",
+   "key": "callback-noon",
+   "voice": "awb",
+   "profile": "loud",
+   "seed": 272701,
+   "sha256": "b73cf498905ef40bb34f9e7c9742cb8494bee194c66dff8d1de70c4afb1943a2"
+  },
+  {
+   "file": "callback-noon-awb-slow.wav",
+   "key": "callback-noon",
+   "voice": "awb",
+   "profile": "slow",
+   "seed": 272702,
+   "sha256": "9ef307008a9e6cba14548b07dd8f00bd8463ccd2240af1d5d0f77c327537dfc7"
+  },
+  {
+   "file": "callback-noon-awb-fast.wav",
+   "key": "callback-noon",
+   "voice": "awb",
+   "profile": "fast",
+   "seed": 272703,
+   "sha256": "fa336f43027d198e80da4d8111fb3fea5dfb0d0b5164820e60f3e9baa59043b3"
+  },
+  {
+   "file": "callback-noon-kal-clean.wav",
+   "key": "callback-noon",
+   "voice": "kal",
+   "profile": "clean",
+   "seed": 272799,
+   "sha256": "3a70199df29daf11c38fdb6acc1b021f3d686de2bf72cde5ea6ba0f9feac4fa6"
+  },
+  {
+   "file": "callback-noon-kal-phone.wav",
+   "key": "callback-noon",
+   "voice": "kal",
+   "profile": "phone",
+   "seed": 272800,
+   "sha256": "a7bea7f6dc304b19018a7b9f3abbbaa80b16a49afb9cc966ec2cf81176785617"
+  },
+  {
+   "file": "callback-noon-kal-noisy.wav",
+   "key": "callback-noon",
+   "voice": "kal",
+   "profile": "noisy",
+   "seed": 272801,
+   "sha256": "185787a6c4a5be1202fa659d0fc45f92a5258f6ecf744df7e68fdb5d052dae62"
+  },
+  {
+   "file": "callback-noon-kal-loud.wav",
+   "key": "callback-noon",
+   "voice": "kal",
+   "profile": "loud",
+   "seed": 272802,
+   "sha256": "cee3dc7103e9cdf443798fef39546b5beb369f0d88a098a66262124ac5b3addb"
+  },
+  {
+   "file": "callback-noon-kal-slow.wav",
+   "key": "callback-noon",
+   "voice": "kal",
+   "profile": "slow",
+   "seed": 272803,
+   "sha256": "8ec6f336239cfc51c24edd963db84e24cfe380f00bcfee391d15d1c8c8bfd8f6"
+  },
+  {
+   "file": "callback-noon-kal-fast.wav",
+   "key": "callback-noon",
+   "voice": "kal",
+   "profile": "fast",
+   "seed": 272804,
+   "sha256": "cca10632795b2d32b7bf8b5b74fff1904ba410c5e810e3d637062695f8a6a812"
+  },
+  {
+   "file": "callback-noon-kal16-clean.wav",
+   "key": "callback-noon",
+   "voice": "kal16",
+   "profile": "clean",
+   "seed": 272900,
+   "sha256": "bc1eea0446f54b8edd692daac449f44f5dcf86c96b98d4d94093b0005ae045c6"
+  },
+  {
+   "file": "callback-noon-kal16-phone.wav",
+   "key": "callback-noon",
+   "voice": "kal16",
+   "profile": "phone",
+   "seed": 272901,
+   "sha256": "e065c36da37a9562faa70299656f62434ecf1cc16c06946e3aa82be68633bdb0"
+  },
+  {
+   "file": "callback-noon-kal16-noisy.wav",
+   "key": "callback-noon",
+   "voice": "kal16",
+   "profile": "noisy",
+   "seed": 272902,
+   "sha256": "9660674a0310374ce09488bd5af2c4d090f72aa0915f33c9c919a2a03add7237"
+  },
+  {
+   "file": "callback-noon-kal16-loud.wav",
+   "key": "callback-noon",
+   "voice": "kal16",
+   "profile": "loud",
+   "seed": 272903,
+   "sha256": "182b5ca07cc20c788aba1df2aadb5d6140531d32543ad00ef44d905315c56173"
+  },
+  {
+   "file": "callback-noon-kal16-slow.wav",
+   "key": "callback-noon",
+   "voice": "kal16",
+   "profile": "slow",
+   "seed": 272904,
+   "sha256": "483897590b99a24a2d397b35b332362677d4988a9df2d4c7e7536f7a8745430e"
+  },
+  {
+   "file": "callback-noon-kal16-fast.wav",
+   "key": "callback-noon",
+   "voice": "kal16",
+   "profile": "fast",
+   "seed": 272905,
+   "sha256": "179c287dafffa20b63254a2811050dc17522f793a0ad348af0d1c53461bcd3a6"
+  },
+  {
+   "file": "callback-noon-rms-clean.wav",
+   "key": "callback-noon",
+   "voice": "rms",
+   "profile": "clean",
+   "seed": 273001,
+   "sha256": "fa816805a89239e17c308ba4140a7af87c89a20e5ab00e2e8c14a0fb624cd074"
+  },
+  {
+   "file": "callback-noon-rms-phone.wav",
+   "key": "callback-noon",
+   "voice": "rms",
+   "profile": "phone",
+   "seed": 273002,
+   "sha256": "669d7e2ce7c783deac3f2bc968aa841e796540a89ef9769ca5ec72d29174f049"
+  },
+  {
+   "file": "callback-noon-rms-noisy.wav",
+   "key": "callback-noon",
+   "voice": "rms",
+   "profile": "noisy",
+   "seed": 273003,
+   "sha256": "b852f9013c3b7190a713780a66b6d60b048dcb4d94f8aea950ec6d2f1dc7ef8c"
+  },
+  {
+   "file": "callback-noon-rms-loud.wav",
+   "key": "callback-noon",
+   "voice": "rms",
+   "profile": "loud",
+   "seed": 273004,
+   "sha256": "11ac6fa275e5fbb4cbb9eaa86a3a6dec0b20e43596a93ab5a7afadc475411c7c"
+  },
+  {
+   "file": "callback-noon-rms-slow.wav",
+   "key": "callback-noon",
+   "voice": "rms",
+   "profile": "slow",
+   "seed": 273005,
+   "sha256": "32f050d5783d51e431b9a47a17f3c7acea8d90e9765e5ceccc47ef284cec1f6d"
+  },
+  {
+   "file": "callback-noon-rms-fast.wav",
+   "key": "callback-noon",
+   "voice": "rms",
+   "profile": "fast",
+   "seed": 273006,
+   "sha256": "6de2fbfaf6aea8cf0ddee22b7db0a91c00fc80525159ef0bb4ed30517cd753e3"
+  },
+  {
+   "file": "callback-noon-slt-clean.wav",
+   "key": "callback-noon",
+   "voice": "slt",
+   "profile": "clean",
+   "seed": 273102,
+   "sha256": "602241b884ace293e61bef85f90e01bd8f95266c7195f250a58b9c685f588cb4"
+  },
+  {
+   "file": "callback-noon-slt-phone.wav",
+   "key": "callback-noon",
+   "voice": "slt",
+   "profile": "phone",
+   "seed": 273103,
+   "sha256": "02c456a1289a942d3c2cbe38285f14510c5b49d77946efa0b7fb933406346542"
+  },
+  {
+   "file": "callback-noon-slt-noisy.wav",
+   "key": "callback-noon",
+   "voice": "slt",
+   "profile": "noisy",
+   "seed": 273104,
+   "sha256": "dd7e38382c57854b96f84fb3d731b75b6643124d5948bc75b02b9c42b7762c98"
+  },
+  {
+   "file": "callback-noon-slt-loud.wav",
+   "key": "callback-noon",
+   "voice": "slt",
+   "profile": "loud",
+   "seed": 273105,
+   "sha256": "05534cc065c4af91cbd4966a449d1d100feb0d7fd65a09c3a70df88c02a3ccd7"
+  },
+  {
+   "file": "callback-noon-slt-slow.wav",
+   "key": "callback-noon",
+   "voice": "slt",
+   "profile": "slow",
+   "seed": 273106,
+   "sha256": "dff7ca4496b3e0cffaf8bd739a02ef6053e75d7bea97504f32c22306eed42573"
+  },
+  {
+   "file": "callback-noon-slt-fast.wav",
+   "key": "callback-noon",
+   "voice": "slt",
+   "profile": "fast",
+   "seed": 273107,
+   "sha256": "a2bab5482e34fa474b3be9a3c580d0a9307e752672a444ca8d837b512a0bc4d8"
+  },
+  {
+   "file": "callback-evening-awb-clean.wav",
+   "key": "callback-evening",
+   "voice": "awb",
+   "profile": "clean",
+   "seed": 273707,
+   "sha256": "cc3e00d8d099eb005b49244d80e34e2a6b558ba6f3b563a4ee1bf92446921c53"
+  },
+  {
+   "file": "callback-evening-awb-phone.wav",
+   "key": "callback-evening",
+   "voice": "awb",
+   "profile": "phone",
+   "seed": 273708,
+   "sha256": "0b3b2199dc5f43a225283a82fde5b8a1e9daf22e18ac331fbde5d66c3ea743c6"
+  },
+  {
+   "file": "callback-evening-awb-noisy.wav",
+   "key": "callback-evening",
+   "voice": "awb",
+   "profile": "noisy",
+   "seed": 273709,
+   "sha256": "cd5f09bfe1ac3ec6c0a810a84e77fc81766cf7e9570897de7c6f50828a65e0d0"
+  },
+  {
+   "file": "callback-evening-awb-loud.wav",
+   "key": "callback-evening",
+   "voice": "awb",
+   "profile": "loud",
+   "seed": 273710,
+   "sha256": "23c50d11a6c13947d5f14e80425eec41cb7907c96838703f9857333b30223f76"
+  },
+  {
+   "file": "callback-evening-awb-slow.wav",
+   "key": "callback-evening",
+   "voice": "awb",
+   "profile": "slow",
+   "seed": 273711,
+   "sha256": "b1e1bf48b3a92fd689576763833b63863514eb9db292edd8374a2baa3a997373"
+  },
+  {
+   "file": "callback-evening-awb-fast.wav",
+   "key": "callback-evening",
+   "voice": "awb",
+   "profile": "fast",
+   "seed": 273712,
+   "sha256": "4a576b969422890d47fcd6de24e72263c7295438968204e9bc8dbcf4658cc599"
+  },
+  {
+   "file": "callback-evening-kal-clean.wav",
+   "key": "callback-evening",
+   "voice": "kal",
+   "profile": "clean",
+   "seed": 273808,
+   "sha256": "255b006a9be954273eb99190e2d930a35e1ff92d3171936d4a7e3fed67dc84b3"
+  },
+  {
+   "file": "callback-evening-kal-phone.wav",
+   "key": "callback-evening",
+   "voice": "kal",
+   "profile": "phone",
+   "seed": 273809,
+   "sha256": "1ad3a1d53b3d7d41b1d7e2cf913cc8e83b3e2091a17dbfe443f40408771b7130"
+  },
+  {
+   "file": "callback-evening-kal-noisy.wav",
+   "key": "callback-evening",
+   "voice": "kal",
+   "profile": "noisy",
+   "seed": 273810,
+   "sha256": "8a27bafd737ab27fde4fe04ce0b5ac1499376bb235581bc3856d165d2f45d6d8"
+  },
+  {
+   "file": "callback-evening-kal-loud.wav",
+   "key": "callback-evening",
+   "voice": "kal",
+   "profile": "loud",
+   "seed": 273811,
+   "sha256": "45c5ec19a2f96f8de930005598f4f6be0c8864b32cdd53a7be32e3aa0b604454"
+  },
+  {
+   "file": "callback-evening-kal-slow.wav",
+   "key": "callback-evening",
+   "voice": "kal",
+   "profile": "slow",
+   "seed": 273812,
+   "sha256": "524fb818771689ae2a5a45041ea217b398ec3f44891f61898b3c1ac4eaf1e903"
+  },
+  {
+   "file": "callback-evening-kal-fast.wav",
+   "key": "callback-evening",
+   "voice": "kal",
+   "profile": "fast",
+   "seed": 273813,
+   "sha256": "e9d79ec5b550e40954dc67e05451b2ebb86d78780d5d9a8bacb626607815c5cb"
+  },
+  {
+   "file": "callback-evening-kal16-clean.wav",
+   "key": "callback-evening",
+   "voice": "kal16",
+   "profile": "clean",
+   "seed": 273909,
+   "sha256": "2c40cd5769c16b6abaaff67ca38ea875001e6a5f10f782e62fda020f5b423f38"
+  },
+  {
+   "file": "callback-evening-kal16-phone.wav",
+   "key": "callback-evening",
+   "voice": "kal16",
+   "profile": "phone",
+   "seed": 273910,
+   "sha256": "d26a883840ed83c136161c6601a620068e9fdb855208c120ec6d61098e581349"
+  },
+  {
+   "file": "callback-evening-kal16-noisy.wav",
+   "key": "callback-evening",
+   "voice": "kal16",
+   "profile": "noisy",
+   "seed": 273911,
+   "sha256": "e8630937033d85742aff73569ef7b9f0aaa29df1d5def4a2ef177835de8ac388"
+  },
+  {
+   "file": "callback-evening-kal16-loud.wav",
+   "key": "callback-evening",
+   "voice": "kal16",
+   "profile": "loud",
+   "seed": 273912,
+   "sha256": "263ca1964ae3bc5ac03f0a60c3c79f441a0d64276be07b52406453cd67d2a69d"
+  },
+  {
+   "file": "callback-evening-kal16-slow.wav",
+   "key": "callback-evening",
+   "voice": "kal16",
+   "profile": "slow",
+   "seed": 273913,
+   "sha256": "25f8f3d932acd73a8732f8de60149bc563d7321c5d5a6f347d7e9664dc1bbfa2"
+  },
+  {
+   "file": "callback-evening-kal16-fast.wav",
+   "key": "callback-evening",
+   "voice": "kal16",
+   "profile": "fast",
+   "seed": 273914,
+   "sha256": "c1b39664b4433865b3160f2e38522d2b9a85fb8ba300a80ece2e8b9c54bdbd3f"
+  },
+  {
+   "file": "callback-evening-rms-clean.wav",
+   "key": "callback-evening",
+   "voice": "rms",
+   "profile": "clean",
+   "seed": 274010,
+   "sha256": "0bf663424e8d81087efebe16d434e4bebc1e06daafcd703ef5486b0927d68316"
+  },
+  {
+   "file": "callback-evening-rms-phone.wav",
+   "key": "callback-evening",
+   "voice": "rms",
+   "profile": "phone",
+   "seed": 274011,
+   "sha256": "f24c467efd97cae3d291365f91ba3789ccf36874742df182ebeb8ab0d05d4637"
+  },
+  {
+   "file": "callback-evening-rms-noisy.wav",
+   "key": "callback-evening",
+   "voice": "rms",
+   "profile": "noisy",
+   "seed": 274012,
+   "sha256": "f9600015ef721a3ee76fd956af2d00d7c334d939398d999701a5cf8880a08e99"
+  },
+  {
+   "file": "callback-evening-rms-loud.wav",
+   "key": "callback-evening",
+   "voice": "rms",
+   "profile": "loud",
+   "seed": 274013,
+   "sha256": "f2c04edd04d30b72402a7053ede8808c67b64c60aef523049a024c694cb1f51c"
+  },
+  {
+   "file": "callback-evening-rms-slow.wav",
+   "key": "callback-evening",
+   "voice": "rms",
+   "profile": "slow",
+   "seed": 274014,
+   "sha256": "c6a8c8febc3058b2107420ff96a435fc1f75c5cabfe47de29f8802a6f59bb64b"
+  },
+  {
+   "file": "callback-evening-rms-fast.wav",
+   "key": "callback-evening",
+   "voice": "rms",
+   "profile": "fast",
+   "seed": 274015,
+   "sha256": "002fd45756ae1efb2addd6f187e288e6cb33c2ad5ac6dfbb3493ddb19c98f4cb"
+  },
+  {
+   "file": "callback-evening-slt-clean.wav",
+   "key": "callback-evening",
+   "voice": "slt",
+   "profile": "clean",
+   "seed": 274111,
+   "sha256": "bf7f082e5ca5231f0c42ba38fc31f49951840ad713c4ece367f85b2a3abd6ec0"
+  },
+  {
+   "file": "callback-evening-slt-phone.wav",
+   "key": "callback-evening",
+   "voice": "slt",
+   "profile": "phone",
+   "seed": 274112,
+   "sha256": "f2fd35ed97e7444b75c84ce761910844af5b18bcca249092f249706483218de8"
+  },
+  {
+   "file": "callback-evening-slt-noisy.wav",
+   "key": "callback-evening",
+   "voice": "slt",
+   "profile": "noisy",
+   "seed": 274113,
+   "sha256": "f33a32b2af25d25194ffc1b45954b818aa9b50c4b16c9fd6f68eea1a965cc388"
+  },
+  {
+   "file": "callback-evening-slt-loud.wav",
+   "key": "callback-evening",
+   "voice": "slt",
+   "profile": "loud",
+   "seed": 274114,
+   "sha256": "3574f783784d7220696b47859848dbc078370711f0b4c5d56c55c3ccb510a28e"
+  },
+  {
+   "file": "callback-evening-slt-slow.wav",
+   "key": "callback-evening",
+   "voice": "slt",
+   "profile": "slow",
+   "seed": 274115,
+   "sha256": "2ae2b8631deb3c35b77e88ca30dc780c89537aa6e06301e2e387a76c3d4231bd"
+  },
+  {
+   "file": "callback-evening-slt-fast.wav",
+   "key": "callback-evening",
+   "voice": "slt",
+   "profile": "fast",
+   "seed": 274116,
+   "sha256": "4e3aed6f5ca8290407f45ea4180ed9d42d30f45ce42ca2a7afb956556d93c9cd"
+  }
+ ]
+}
