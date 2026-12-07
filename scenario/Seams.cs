@@ -189,7 +189,7 @@ public static class SeamGate
         {
             var again = InquiryProbe.Observe(reading, final: true);
             if (again.Urgent) return new([again.Facts.First(f => f.Topic == InquiryTopic.ActiveHazard)]);
-            if (HazardReading.Active(reading) is { } evidence) return new([new(InquiryTopic.ActiveHazard, evidence, null, false)]);
+            if (HazardReading.Active(reading) is { Length: > 0 } evidence) return new([new(InquiryTopic.ActiveHazard, evidence, null, false)]);
         }
         return null;
     }

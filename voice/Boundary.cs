@@ -290,15 +290,15 @@ namespace SalesVoice
         static string Nearest(string word, IReadOnlySet<string> vocabulary)
         {
             if (word.Length < 3 || vocabulary.Contains(word) || RealWords.Contains(word)) return word;
-            string? found = null;
+            string found = "";
             foreach (string known in vocabulary)
             {
                 if (known[0] != word[0] || known[^1] != word[^1] || !OneEdit(word, known)) continue;
                 if (word.Length == 3 && known.Length == 3) continue;
-                if (found != null && found != known) return word;
+                if (found.Length > 0 && found != known) return word;
                 found = known;
             }
-            return found ?? word;
+            return found.Length > 0 ? found : word;
         }
 
         static bool OneEdit(string a, string b)
@@ -407,7 +407,7 @@ namespace SalesVoice
 
         static bool Senses(string word) => Typo.WithoutLike(" " + word + " like ") != " " + word + " ";
 
-        public static string? Active(string reading)
+        public static string Active(string reading)
         {
             string outside = Quoted.Replace(reading, " ");
             foreach (Match sentence in Regex.Matches(outside, @"[^.!?;\n]+[.!?;\n]*"))
@@ -427,7 +427,7 @@ namespace SalesVoice
                     return hit.Value;
                 }
             }
-            return null;
+            return "";
         }
     }
 }
