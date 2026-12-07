@@ -154,10 +154,17 @@ namespace SalesVoice
         static bool StopClause(string normalized) =>
             Array.IndexOf(DirectStops, normalized) >= 0 || ScopedOptOut.IsMatch(normalized);
 
-        const string Target = "(?:me|us|this (?:phone )?number|this line|my (?:phone )?number|our number)";
+        const string Target = "(?:me|us|this (?:phone )?number|this line|my (?:phone )?number|our number|this household|our household|my household)";
         const string Verb = "(?:call|ring|phone|contact|dial)";
         const string Ending = "(?: back| again| anymore| any more| ever again)?";
-        static readonly Regex ExactIdentityQuestion = new(@"\A\p{Z}*are +you +(?:a +)?human\p{Z}*[.?!]*\p{Z}*\z",
+        const string Person = @"(?:a +)?(?:human(?: +being)?|real +person|live +person|real +human|actual +person|person)";
+        const string Machine = @"(?:a +|an +)?(?:software|machine|computer|robot|bot|recording|ai|automated +system)";
+        static readonly Regex ExactIdentityQuestion = new(@"\A\p{Z}*(?:are +you +(?:a +)?human|are +you +" + Person +
+            @"|(?:you['’]re|you +are) +not +(?:a +)?human(?: +being)?,? +are +you" +
+            @"|am +i +(?:talking|speaking) +(?:to|with) +" + Person +
+            @"|am +i +(?:talking|speaking) +(?:to|with) +" + Machine + @",? +or +(?:to +|with +)?" + Person +
+            @"|am +i +(?:talking|speaking) +(?:to|with) +" + Person + @",? +or +(?:to +|with +)?" + Machine +
+            @")\p{Z}*[.?!]*\p{Z}*\z",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
         static readonly Regex CallProhibition = new(@"\b(?:don't|do not|never|must not) (?:ever )?" + Verb + @"\b",
             RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
@@ -170,7 +177,10 @@ namespace SalesVoice
             "(?:(?:don't|do not|never|you must not) (?:ever )?" + Verb + " " + Target + Ending + "(?: please)?)|" +
             "(?:(?:remove|take) " + Target + " (?:off(?: of)?|from) (?:the|your) (?:(?:call|calling|contact|phone|sales|marketing) )?list(?: please)?)|" +
             "(?:(?:put|add|place) " + Target + " (?:on|to) (?:the|your) do not call list(?: please)?)|" +
-            "(?:no more (?:calls|phone calls|sales calls|marketing calls)(?: to " + Target + ")?)" +
+            "(?:no more (?:calls|phone calls|sales calls|marketing calls)(?: to " + Target + ")?)|" +
+            "(?:(?:(?:i'm|i am|we're|we are) opting|(?:i|we)(?: want to| would like to|'d like to)? opt) out of (?:all |any )?(?:future |further )?" +
+            "(?:(?:phone|sales|marketing|telemarketing) )?(?:calls|contact)(?: from you)?(?: please)?)|" +
+            "(?:make this (?:the|my|our) last (?:phone )?call(?: (?:to|for) " + Target + ")?(?: please)?)" +
             @") \z", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
 
         static readonly Regex ExplicitNoCalls = new(
