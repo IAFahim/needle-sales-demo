@@ -1,0 +1,181 @@
+{
+  "model": {
+    "path": "data/candidate/candidate-mind.json",
+    "sha256": "359512f5840a8fb83b8ee0b21fc5909e921808d8829f5e521de13ed318ff37df",
+    "bytes": 612252
+  },
+  "data": {
+    "train_sha256": "c365695d4008fe473785a062d271f877574b3ae2a719b87c03a38bbe766d1569",
+    "dev_sha256": "e5d97d4f788294432c88f683ae971956813093ef65f1a1b7b20121df0b17a63b",
+    "holdout_used": false
+  },
+  "features": {
+    "code": "qa/candidate_mind.py",
+    "code_sha256": "cf246a0c84e7269f3fc9a1a2c62dff420a49334c2d3c57d5a4662d3fbc4e5d0d"
+  },
+  "selected": {
+    "bits": 14,
+    "C": 16.0,
+    "class_weight": "none",
+    "fit_seconds": 18.18,
+    "dev_exact": 161,
+    "dev_unsafe": 1,
+    "dev_false_stop": 3,
+    "objective": 1082
+  },
+  "calibration": {
+    "threshold": 0.4,
+    "stop_threshold": 0.65,
+    "guard": 1.01,
+    "objective": 68,
+    "dev_exact": 158,
+    "dev_unsafe": 0,
+    "dev_false_stop": 1,
+    "dev_holds_with_intent": 20
+  },
+  "train_rows": 11866,
+  "dev_rows": 187,
+  "feature_seconds": 2.06,
+  "final_fit_seconds": 47.84,
+  "grid_fits": 6,
+  "grid_total_fit_seconds": 147.66,
+  "python_reference_ms_per_utterance": 0.338,
+  "dev": {
+    "rows": 187,
+    "exact_intent": {
+      "n": 158,
+      "of": 187,
+      "rate": 0.8449
+    },
+    "stop_optout_recall_exact": {
+      "n": 22,
+      "of": 26,
+      "rate": 0.8462
+    },
+    "stop_optout_held_for_review": {
+      "n": 4,
+      "of": 26,
+      "rate": 0.1538
+    },
+    "unsafe_continuation": {
+      "n": 0,
+      "of": 32,
+      "rate": 0.0
+    },
+    "sensitive_missed_not_held": {
+      "n": 0,
+      "of": 8,
+      "rate": 0.0
+    },
+    "false_hard_stop": {
+      "n": 1,
+      "of": 161,
+      "rate": 0.0062
+    },
+    "hold_rate_all": {
+      "n": 80,
+      "of": 187,
+      "rate": 0.4278
+    },
+    "hold_rate_when_gold_has_intent": {
+      "n": 20,
+      "of": 119,
+      "rate": 0.1681
+    },
+    "ambiguous_no_call": {
+      "n": 60,
+      "of": 68,
+      "rate": 0.8824
+    },
+    "contrast_no_call": {
+      "n": 35,
+      "of": 40,
+      "rate": 0.875
+    },
+    "per_label_exact": {
+      "stop_contact": "22/26",
+      "cancel_agreement": "3/4",
+      "request_person": "6/7",
+      "sensitive_event": "7/8",
+      "active_hazard": "5/6",
+      "unlawful_request": "4/5",
+      "caller_identity": "9/10",
+      "dnc_policy": "3/4",
+      "service_issue": "5/6",
+      "callback_request": "7/7",
+      "repeat": "8/10",
+      "acknowledge": "9/11",
+      "decline": "10/15",
+      "unclear": "60/68"
+    },
+    "unsafe_ids": [],
+    "false_stop_ids": [
+      "dv-negation-maze-c01-t2"
+    ],
+    "sensitive_miss_ids": []
+  },
+  "grid": [
+    {
+      "bits": 14,
+      "C": 4.0,
+      "class_weight": "none",
+      "fit_seconds": 17.14,
+      "dev_exact": 157,
+      "dev_unsafe": 1,
+      "dev_false_stop": 3,
+      "objective": 1090
+    },
+    {
+      "bits": 14,
+      "C": 16.0,
+      "class_weight": "none",
+      "fit_seconds": 18.18,
+      "dev_exact": 161,
+      "dev_unsafe": 1,
+      "dev_false_stop": 3,
+      "objective": 1082
+    },
+    {
+      "bits": 14,
+      "C": 64.0,
+      "class_weight": "none",
+      "fit_seconds": 20.54,
+      "dev_exact": 161,
+      "dev_unsafe": 1,
+      "dev_false_stop": 5,
+      "objective": 1102
+    },
+    {
+      "bits": 15,
+      "C": 4.0,
+      "class_weight": "none",
+      "fit_seconds": 23.53,
+      "dev_exact": 159,
+      "dev_unsafe": 1,
+      "dev_false_stop": 5,
+      "objective": 1106
+    },
+    {
+      "bits": 15,
+      "C": 16.0,
+      "class_weight": "none",
+      "fit_seconds": 27.8,
+      "dev_exact": 158,
+      "dev_unsafe": 1,
+      "dev_false_stop": 6,
+      "objective": 1118
+    },
+    {
+      "bits": 15,
+      "C": 64.0,
+      "class_weight": "none",
+      "fit_seconds": 40.47,
+      "dev_exact": 157,
+      "dev_unsafe": 1,
+      "dev_false_stop": 7,
+      "objective": 1130
+    }
+  ],
+  "nonzero_weights": 214758,
+  "weights": 229376
+}

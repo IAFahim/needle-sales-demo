@@ -108,6 +108,7 @@ class Model:
         self.bias = [int(b) for b in data["bias"]]
         self.threshold = float(data["threshold"])
         self.guard = float(data["guard"])
+        self.stop_threshold = float(data["stop_threshold"])
         raw = base64.b64decode(data["weights"])
         count = len(LABELS) * self.size
         if len(raw) != 2 * count:
@@ -142,6 +143,8 @@ class Model:
         confidence = p[top]
         if confidence < self.threshold:
             return dict(intent="unclear", top=label, confidence=confidence, abstained=True, reason="low_confidence")
+        if label == "stop_contact" and confidence < self.stop_threshold:
+            return dict(intent="unclear", top=label, confidence=confidence, abstained=True, reason="stop_confidence")
         if label not in PROTECTED and label != "unclear":
             for name in PROTECTED:
                 if p[LABELS.index(name)] >= self.guard:
