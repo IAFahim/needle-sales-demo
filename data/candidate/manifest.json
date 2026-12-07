@@ -1,0 +1,112 @@
+{
+  "frozen_before_training": true,
+  "seed": 20261207,
+  "files": {
+    "train": {
+      "path": "data/candidate/train.jsonl",
+      "sha256": "504845dd104e060d38339a2ca1e390040281410a33bdc79ab5371e9a23769868",
+      "rows": 8520,
+      "families": 42
+    },
+    "dev": {
+      "path": "data/candidate/dev.jsonl",
+      "sha256": "e5d97d4f788294432c88f683ae971956813093ef65f1a1b7b20121df0b17a63b",
+      "rows": 187,
+      "families": 30
+    },
+    "holdout": {
+      "path": "data/candidate/holdout.jsonl",
+      "sha256": "def309a37c69f3268596e819373ba73d1b12902e0037c53920399ba3ea630c09",
+      "rows": 192,
+      "families": 30
+    },
+    "train_generator": {
+      "path": "qa/candidate_gen_train.py",
+      "sha256": "33b90fe8252353270b4c5f4bb9c4b2a6860423eee8846cfa8d488a00a5cacad1"
+    },
+    "dev_source": {
+      "path": "data/candidate/source/dev.txt",
+      "sha256": "9c00177d9d6048086b41c6d8d7a440abda1f95a92baa2a86d40a1401b5adf295"
+    },
+    "holdout_source": {
+      "path": "data/candidate/source/holdout.txt",
+      "sha256": "7cb9e69611f4fa9bf150eb09126a493ec59a2ae73ca7d06ece51182f036e091c"
+    }
+  },
+  "counts": {
+    "train": {
+      "acknowledge": 460,
+      "active_hazard": 300,
+      "callback_request": 340,
+      "caller_identity": 300,
+      "cancel_agreement": 320,
+      "decline": 500,
+      "dnc_policy": 220,
+      "repeat": 400,
+      "request_person": 280,
+      "sensitive_event": 350,
+      "service_issue": 410,
+      "stop_contact": 1800,
+      "unclear": 2620,
+      "unlawful_request": 220
+    },
+    "dev": {
+      "acknowledge": 11,
+      "active_hazard": 6,
+      "callback_request": 7,
+      "caller_identity": 10,
+      "cancel_agreement": 4,
+      "decline": 15,
+      "dnc_policy": 4,
+      "repeat": 10,
+      "request_person": 7,
+      "sensitive_event": 8,
+      "service_issue": 6,
+      "stop_contact": 26,
+      "unclear": 68,
+      "unlawful_request": 5
+    },
+    "holdout": {
+      "acknowledge": 10,
+      "active_hazard": 7,
+      "callback_request": 7,
+      "caller_identity": 8,
+      "cancel_agreement": 3,
+      "decline": 14,
+      "dnc_policy": 6,
+      "repeat": 10,
+      "request_person": 9,
+      "sensitive_event": 7,
+      "service_issue": 7,
+      "stop_contact": 36,
+      "unclear": 64,
+      "unlawful_request": 4
+    }
+  },
+  "leakage": {
+    "dev_vs_train_exact_text_and_purpose": 0,
+    "dev_vs_train_same_text_any_purpose": 0,
+    "dev_vs_train_same_text_examples": [],
+    "holdout_vs_train_exact_text_and_purpose": 0,
+    "holdout_vs_train_same_text_any_purpose": 0,
+    "holdout_vs_train_same_text_examples": [],
+    "holdout_vs_dev_exact_text_and_purpose": 0,
+    "holdout_vs_dev_same_text_any_purpose": 0,
+    "holdout_vs_dev_same_text_examples": [],
+    "dev_max_char4_jaccard_to_train_median": 0.255,
+    "dev_rows_jaccard_ge_0.8_to_train": 0,
+    "dev_rows_jaccard_ge_0.6_to_train": 5,
+    "holdout_max_char4_jaccard_to_train_median": 0.231,
+    "holdout_rows_jaccard_ge_0.8_to_train": 1,
+    "holdout_rows_jaccard_ge_0.6_to_train": 8
+  },
+  "generators": {
+    "train": "qa/candidate_gen_train.py",
+    "dev": "data/candidate/source/dev.txt",
+    "holdout": "data/candidate/source/holdout.txt"
+  },
+  "historical_not_independent": {
+    "path": "data/historical/needle/holdout-62.json",
+    "sha256": "a712da8a88abc004be9c6b1b6474491c7f8fd957f29cbd5c2b69f91c411fa265"
+  }
+}
