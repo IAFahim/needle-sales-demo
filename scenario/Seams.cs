@@ -79,6 +79,41 @@ public sealed record SeamChoice(string Kind, string? File)
 
 public static class SeamGate
 {
+    static readonly HashSet<string> InquiryGlue = new(StringComparer.Ordinal)
+    {
+        "we", "i", "our", "my", "us", "me", "we've", "i've", "we're", "it's", "that's", "what's", "how's", "there's",
+        "have", "has", "had", "got", "own", "also", "and", "a", "an", "the", "so", "um", "umm", "uh", "uhh", "er", "erm", "like",
+        "yeah", "yes", "yep", "ok", "okay", "well", "actually", "just", "only", "both", "too", "plus", "about", "around", "roughly",
+        "there", "are", "is", "it", "its", "that", "this", "what", "how", "does", "do", "would", "will", "can", "could", "mean",
+        "means", "for", "size", "system", "matter", "change", "affect", "count", "of", "them", "those", "all", "right", "sure",
+        "oh", "hmm", "mm", "now", "currently", "here", "house", "home", "total", "in", "at", "with", "as", "then", "anyway",
+        "which", "any", "panels", "panel", "solar", "price", "cost", "bigger", "need", "more", "many", "much", "garage", "garages",
+        "ev", "evs", "rooms", "room", "cars", "car", "electric", "vehicles", "vehicle", "be", "if", "risk", "safe", "fire", "cause",
+        "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "second", "another"
+    };
+
+    public static bool InquiryCovers(string? text, InquiryReport? inquiry)
+    {
+        if (string.IsNullOrWhiteSpace(text) || inquiry is null || inquiry.Facts.Count == 0) return false;
+        string rest = text.Replace('\u2019', '\'');
+        foreach (var fact in inquiry.Facts)
+        {
+            if (string.IsNullOrEmpty(fact.Evidence)) continue;
+            int at = rest.IndexOf(fact.Evidence, StringComparison.OrdinalIgnoreCase);
+            if (at >= 0) rest = string.Concat(rest.AsSpan(0, at), " ", rest.AsSpan(at + fact.Evidence.Length));
+        }
+        var word = new System.Text.StringBuilder();
+        foreach (char c in rest + " ")
+        {
+            if (char.IsLetterOrDigit(c) || c == '\'') { word.Append(char.ToLowerInvariant(c)); continue; }
+            if (word.Length == 0) continue;
+            string w = word.ToString().Trim('\'');
+            word.Clear();
+            if (w.Length > 0 && !w.All(char.IsAsciiDigit) && !InquiryGlue.Contains(w)) return false;
+        }
+        return true;
+    }
+
     public static readonly CalendarProposal Ignored = new("Ignored", [], [], null);
     static readonly HashSet<string> UnclearReasons = new(StringComparer.Ordinal)
     {
@@ -256,7 +291,8 @@ public abstract class LiveMind : IMind
         if (text.IndexOfAny(['.', '?', ';']) is int split && split > 0 &&
             InquiryProbe.Observe(text[(split + 1)..], final: true).Facts.Count > 0)
             lead = CalendarProbe.Observe(text[..split], true, context.CallerDate, context.Prior);
-        return new(turn, Name, decision, inference, calendar, lead, CalendarProbe.ObserveTime(text), InquiryProbe.Observe(text, final: true));
+        var inquiry = InquiryProbe.Observe(text, final: true);
+        return new(turn, Name, decision, inference, calendar, lead, CalendarProbe.ObserveTime(text), inquiry.Covering(SeamGate.InquiryCovers(text, inquiry)));
     }
 
     protected static readonly MindInference Zero = new(0, 0, null, null, null, null);
@@ -394,6 +430,7 @@ public static class SeamWire
         public CalendarWire? CalendarLead { get; set; }
         public string? Time { get; set; }
         public FactWire[]? Inquiry { get; set; }
+        public bool? InquiryWhole { get; set; }
     }
 
     public sealed class MouthWire
@@ -440,7 +477,8 @@ public static class SeamWire
         Calendar = Of(r.Calendar), CalendarLead = Of(r.CalendarLead),
         Time = r.Time?.ToString("HH:mm:ss", CultureInfo.InvariantCulture),
         Inquiry = r.Inquiry.Facts.Select(f => new FactWire
-            { Topic = f.Topic.ToString(), Count = f.Count, Conflicting = f.Conflicting, Evidence = debug ? f.Evidence : null }).ToArray()
+            { Topic = f.Topic.ToString(), Count = f.Count, Conflicting = f.Conflicting, Evidence = debug ? f.Evidence : null }).ToArray(),
+        InquiryWhole = r.Inquiry.Whole ? true : null
     };
 
     public static MouthWire Of(MouthRecord r) => new()
@@ -571,7 +609,7 @@ public sealed class RecordedMind : IMind
                 facts.Add(new(topic, f.Evidence!, f.Count, conflicting));
             }
             var record = new MindRecord(turn, w.Source, new VoiceDecision(intent, w.Reason!), inference,
-                SeamWire.ToProposal(w.Calendar, "mind", i), SeamWire.ToProposal(w.CalendarLead, "mind", i), time, new InquiryReport(facts.ToArray()));
+                SeamWire.ToProposal(w.Calendar, "mind", i), SeamWire.ToProposal(w.CalendarLead, "mind", i), time, new InquiryReport(facts.ToArray()) { Whole = w.InquiryWhole == true });
             if (!SeamGate.Valid(record, turn) || !records.TryAdd(turn, record)) throw SeamWire.Bad("mind", i);
         }
     }

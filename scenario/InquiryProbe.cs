@@ -15,7 +15,11 @@ public sealed class InquiryReport
     public bool NeedsSpecialist => Facts.Count != 0;
     public bool NeedsVerification => Facts.Count != 0 && !Urgent;
 
+    public bool Whole { get; init; }
+
     internal InquiryReport(InquiryFact[] facts) => Facts = Array.AsReadOnly(facts);
+
+    public InquiryReport Covering(bool whole) => new(Facts.ToArray()) { Whole = whole };
 }
 
 public static class SpeechCues

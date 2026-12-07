@@ -149,7 +149,7 @@ public static class Replay
                 else proposal = null;
             }
             if (route == "voice" && voice.Event == VoiceEvent.Unclear && !voice.RequiresSafetyReview &&
-                inquiry?.Facts.Count > 0) route = "inquiry";
+                inquiry?.Whole == true && (observed is null || SeamGate.InquiryCovers(observed, inquiry))) route = "inquiry";
             if (invoked && route == "voice" && scoped &&
                 voice.Event is (VoiceEvent.Unclear or VoiceEvent.Acknowledge or VoiceEvent.Repeat) &&
                 !voice.RequiresSafetyReview && (plan == null || !plan.Matches(step.QuestionId, step.PlanRevision)))
