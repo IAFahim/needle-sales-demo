@@ -1,0 +1,12 @@
+{
+  "start": "Identity",
+  "context": {"callerDate": "2028-02-28"},
+  "steps": [
+    {"type": "text", "text": "Are you human?"},
+    {"type": "text", "text": "I need an appointment on Thursday."},
+    {"type": "text", "text": "Actually, Friday."},
+    {"type": "text", "text": "Please do not call me again.", "final": false},
+    {"type": "text", "text": "Please do not call me again.", "final": true},
+    {"type": "event", "event": "HangUp"}
+  ]
+}

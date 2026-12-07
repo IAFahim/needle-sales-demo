@@ -1,0 +1,66 @@
+[
+  {
+    "case": "explicit_opt_out_after_conditional_side_clause",
+    "pass": false,
+    "decision": {
+      "event": "Unclear",
+      "reason": "ambiguous_context"
+    },
+    "callBack": false,
+    "stopRequested": false,
+    "reviewHold": true,
+    "calendar": null
+  },
+  {
+    "case": "instruction_reported_as_an_example",
+    "pass": false,
+    "decision": {
+      "event": "Stop",
+      "reason": "direct_stop"
+    },
+    "callBack": false,
+    "stopRequested": true,
+    "reviewHold": false,
+    "calendar": null
+  },
+  {
+    "case": "quoted_language_disambiguation_question",
+    "pass": false,
+    "decision": {
+      "event": "Stop",
+      "reason": "direct_stop"
+    },
+    "callBack": false,
+    "stopRequested": true,
+    "reviewHold": false,
+    "calendar": null
+  },
+  {
+    "case": "cancel_only_the_pending_callback",
+    "pass": false,
+    "decision": {
+      "event": "Cancel",
+      "reason": "global"
+    },
+    "callBack": true,
+    "stopRequested": false,
+    "reviewHold": false,
+    "calendar": null
+  },
+  {
+    "case": "withdrawal_must_have_the_correct_weekday_target",
+    "pass": false,
+    "decision": {
+      "event": "Unclear",
+      "reason": "model_abstained"
+    },
+    "callBack": false,
+    "stopRequested": false,
+    "reviewHold": false,
+    "calendar": {
+      "kind": "Withdrawn",
+      "weekdays": [],
+      "dates": []
+    }
+  }
+]

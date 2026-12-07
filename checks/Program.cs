@@ -4,8 +4,18 @@ using System.Collections.Generic;
 using P = Machines.PickupSm.EventId;
 using D = Machines.DisclosuresPlayingSm.EventId;
 using CE = Machines.ClosingSm.EventId;
+if (args.Length == 2 && args[0] == "--voice-replay") return VoiceReplay.Run(args[1]);
 static string Run(bool inbound, bool vm, params P[] es){ var m=new PickupSm(); m.vars.inbound=inbound; m.vars.voicemailAllowed=vm; m.Start(); foreach(var e in es) m.DispatchEvent(e); return m.stateId.ToString(); }
-void Check(string name, string got, string want){ Console.WriteLine((got==want?"ok   ":"FAIL ")+name+" -> "+got); }
+int failed = 0;
+void Check(string name, string got, string want)
+{
+    if (got == want) Console.WriteLine("ok   " + name + " -> " + got);
+    else
+    {
+        failed++;
+        Console.Error.WriteLine("FAIL " + name + " -> " + got + " (expected " + want + ")");
+    }
+}
 Check("1 ordinary", Run(false,false,P.PERSON_SPEAKS), "READYFOROPENING");
 Check("2 silent line", Run(false,false,P.SILENCE_TICK,P.SILENCE_TICK,P.SILENCE_TICK), "CALLBACKLATER");
 Check("2b two ticks still hello", Run(false,false,P.SILENCE_TICK,P.SILENCE_TICK), "AGENTSAYSHELLO");
@@ -443,3 +453,8 @@ Check("C.P4 nobody there", PC(false,P.SILENCE_TICK,P.SILENCE_TICK,P.SILENCE_TICK
 Check("C.P5 bot, goodbye said", PC(false,P.BOT_DETECTED,P.GOODBYE_DONE), "DONOTCALLBACK -> HANGINGUP cb=False stop=False");
 Check("C.P6 stop at pickup gets acknowledged", PC(false,P.STOP), "STOPCALLING -> ACKNOWLEDGINGSTOP cb=False stop=True");
 Check("C.P7 dead number", PC(false,P.NOT_IN_SERVICE), "DONOTCALLBACK -> HANGINGUP cb=False stop=False");
+
+CallFlowChecks.Run(Check);
+OfflineSalesPathChecks.Run(Check);
+VoiceFlowChecks.Run(Check);
+return failed == 0 ? 0 : 1;

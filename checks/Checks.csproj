@@ -8,5 +8,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../scenarios/*/*.cs" />
+    <Compile Include="../voice/Boundary.cs" />
   </ItemGroup>
 </Project>

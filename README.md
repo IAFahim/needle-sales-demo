@@ -47,3 +47,11 @@ docs/handoff/               everything about the project for someone picking it 
 ```
 
 The research behind these is in `needle-sales-learning`.
+
+## Offline voice fuzz and gated replay
+
+See [the offline runbook](qa/OFFLINE.md) to build the Whistle → Needle adapter, run audio and multi-turn cases, export training candidates, and replay labels through the StateSmith host. This is an offline evaluation build. It cannot call, transfer, book, charge, send messages, or make a production sales commitment.
+
+The [scenario CLI](scenario/README.md) adds named starting contexts and an end-to-end JSON trace for fixture events, text, and WAVs. Its offline package and speech-quality gates are reported separately.
+
+For versioned availability, question-bound replies and multi-topic solar inquiry replays, see [Plan architecture and commands](qa/PLAN-ARCHITECTURE.md). The plan layer is diagnostic only and never authorizes calendar or telephony effects.

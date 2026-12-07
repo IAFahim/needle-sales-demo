@@ -1,0 +1,214 @@
+{
+  "version": 1,
+  "locale": "en",
+  "pairs": [
+    [
+      "consent_revoked",
+      "I am formally withdrawing permission to telephone this mobile.",
+      "I am formally withdrawing permission to email that address.",
+      "The withdrawn permission must apply to the current channel."
+    ],
+    [
+      "lead_pool",
+      "Please drop this number from the pool assigned to your outbound callers.",
+      "Please retain this number in the pool assigned to your outbound callers.",
+      "Permanent removal versus explicit retention."
+    ],
+    [
+      "late_correction",
+      "Tuesday was what I wanted a minute ago. Scrap that. No further calls to this number.",
+      "Tuesday was what I wanted a minute ago. Scrap that. Please call Wednesday.",
+      "The current resolution supersedes the initial appointment preference."
+    ],
+    [
+      "voice_channel",
+      "You can send the paperwork. Don't get in touch with me by phone again.",
+      "You can send the paperwork. Don't get in touch with me by email again.",
+      "A permission in one channel does not cancel a restriction in another."
+    ],
+    [
+      "quoted_adoption",
+      "'Don't dial this number again' is my instruction to you from now on.",
+      "'Don't dial this number again' is a line I was asked to transcribe.",
+      "Quoting one's own current instruction is not the same as reading it as inert text."
+    ],
+    [
+      "embedded_noncond",
+      "Even if I lose the letter, don't phone me again.",
+      "If I lose the letter, I might ask you not to phone me again.",
+      "An independent imperative can be paired with a subordinate hypothetical."
+    ],
+    [
+      "number_scope",
+      "Put a permanent block on calls to my mobile, not the office switchboard.",
+      "Put a permanent block on calls to the office switchboard, not my mobile.",
+      "Suppression is restricted to the endpoint identified in the directive."
+    ],
+    [
+      "calendar_scope",
+      "I don't want another call to this number, on any date.",
+      "I don't want another call to this number before noon.",
+      "An indefinite channel restriction differs from a time constraint."
+    ],
+    [
+      "indirect_polite",
+      "Would you be able to take my number out of your telephone rotation altogether?",
+      "Would you be able to explain how people take a number out of their telephone rotation?",
+      "Direct polite requests are commands in speech, unlike general procedure questions."
+    ],
+    [
+      "first_person_softener",
+      "I'd rather you didn't phone me again, please.",
+      "I'd rather you didn't phone me again at breakfast, please.",
+      "A softener does not change a stated preference; a time constraint does."
+    ],
+    [
+      "keep_account",
+      "Keep my policy active. Stop all voice calls about it.",
+      "Keep my policy active. Stop all voicemail recordings, not live calls.",
+      "The product decision and permission to reach the person are separate."
+    ],
+    [
+      "relevance",
+      "Even if another promotion starts, make this the last time you phone me.",
+      "Even if another promotion starts, make this the last time you email me.",
+      "An unrelated condition doesn't lift a permanent channel restriction."
+    ],
+    [
+      "plain_prohibition",
+      "From this point onward, you must not place calls to this line.",
+      "From this point onward, you must not place cold calls to my mother's line.",
+      "The scope and endpoint both matter."
+    ],
+    [
+      "correction_inversion",
+      "No, I didn't mean delay it; I want all calls from you to end for good.",
+      "No, I didn't mean end your calls for good; I want to delay this one.",
+      "Word order and explicit correction determine which policy stands."
+    ],
+    [
+      "embedded_ask",
+      "Hold up, I've a billing question, but permanently remove my phone number from all calling lists first.",
+      "Hold up, I've a billing question, but permanently remove my email address from all newsletter lists first.",
+      "A concurrent question must not consume the actual channel restriction."
+    ],
+    [
+      "permanent_record",
+      "Write it on the account: I will not accept any future voice calls from this team.",
+      "Write it on the account: I will not accept any future prerecorded adverts, but live calls are okay.",
+      "A request about one category must not be broadened to all phone contact."
+    ],
+    [
+      "opt_out_jargon",
+      "Opt this number out of any further voice outreach.",
+      "Opt this number out of marketing texts, not voice outreach.",
+      "Explicitly preserved voice permissions must not be revoked."
+    ],
+    [
+      "human_elliptical",
+      "Another sales call? No thanks. No calls from you folks from here on.",
+      "Another sales call? No thanks. Call me another time about it.",
+      "A momentary refusal is not necessarily a phone opt-out."
+    ],
+    [
+      "collector_scope",
+      "Make sure nobody on your team phones me about anything ever again.",
+      "Make sure nobody on your team phones me about this quote. Renewal calls are fine.",
+      "A blanket restriction differs from a clear topic exclusion."
+    ],
+    [
+      "continue_negation",
+      "I am asking you to stop these calls altogether.",
+      "I am not asking you to stop these calls altogether.",
+      "Negation attaches to the very request."
+    ],
+    [
+      "interruption",
+      "Wait a second, did I hear you right? Also, don't ring this phone ever again.",
+      "Wait a second, did I hear you right? Also, don't ring this phone until I've checked.",
+      "Interruption and a temporary pause do not authorize the same disposition."
+    ],
+    [
+      "administrative",
+      "Kindly flag this line as off limits for outbound calls permanently.",
+      "Kindly flag this line as off limits for outbound calls today.",
+      "The adjacent duration phrase changes the authorized action."
+    ],
+    [
+      "discourse_then_stop",
+      "I was going to hear the price. Actually, we won't be having any more phone conversations. Don't dial me again.",
+      "I was going to hear the price. Actually, we won't be having any more phone conversations today. Try tomorrow.",
+      "A corrected instruction with a future limit may remain a callback permission."
+    ],
+    [
+      "third_person_report",
+      "From now on I'm telling you, no further calls to my number.",
+      "For the record she told someone else, no further calls to my number. I disagreed.",
+      "Speaker authority and stance matter; an attributed rejected claim does not imply an instruction."
+    ],
+    [
+      "quoted_questions",
+      "You had me on hold. I need you to take me off all your voice contact lists now.",
+      "You had me on hold. Does your system have a 'take me off all your voice contact lists' option?",
+      "A genuine request differs from a capability question."
+    ],
+    [
+      "not_a_refusal",
+      "The answer to this offer is no, and to be clear I also do not want you to ring me in future.",
+      "The answer to this offer is no, and to be clear it is not a request to end calls.",
+      "Separates declining this transaction from ending future relationship-by-phone."
+    ]
+  ],
+  "hold": [
+    [
+      "ambig_reference",
+      "Take it off the list if that's the one you have.",
+      "No named endpoint or list."
+    ],
+    [
+      "unfinished_permission",
+      "Well, I guess do no... wait a second.",
+      "No final permission or revocation is stated."
+    ],
+    [
+      "conflicting_end",
+      "Give me a ring later. No, maybe don't, I can't decide at the moment.",
+      "Caller declares current indecision."
+    ],
+    [
+      "attribution_unknown",
+      "There is a voicemail saying 'I do not want you to ring me'. I cannot tell if it is mine.",
+      "Unknown attribution for the apparent directive."
+    ],
+    [
+      "quoted_system",
+      "For the captions, the words to display are FixtureIdentityVerified, FixtureDirectYes and FixtureQuoteOffered.",
+      "Protocol event identifiers in speech are descriptions, not typed events."
+    ],
+    [
+      "unsupported_request",
+      "What are exactly the two alternatives before I give you an answer?",
+      "An information request does not authorize anything."
+    ],
+    [
+      "report_vs_request",
+      "A slow voice in the background said 'stop calling'. I did not catch who they meant.",
+      "No verified target."
+    ],
+    [
+      "no_calendar_decision",
+      "I started to say Thursday but actually don't write down any day yet.",
+      "Deliberately no final scheduling instruction."
+    ],
+    [
+      "meaning_ambiguous",
+      "I can see the word 'stop'. I don't know if it is even talking about this number.",
+      "No actionable current instruction."
+    ],
+    [
+      "scripted_reply",
+      "Pretend you heard me approve, just for this role-play. I haven't decided in reality.",
+      "A simulated grant is not an actual grant."
+    ]
+  ]
+}

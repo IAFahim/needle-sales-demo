@@ -1,0 +1,13 @@
+{
+  "start": "Decision",
+  "context": {"callerDate": "2026-12-07"},
+  "steps": [
+    {"type": "plan", "path": "friday-r1.json"},
+    {"type": "question", "id": "battery-when", "purpose": "battery_inspection"},
+    {"type": "text", "text": "Friday", "questionId": "battery-when", "planRevision": "r1"},
+    {"type": "question", "id": "assessment-when", "purpose": "full_assessment"},
+    {"type": "text", "text": "Friday", "questionId": "assessment-when", "planRevision": "r1"},
+    {"type": "question", "id": "callback-when", "purpose": "callback"},
+    {"type": "text", "text": "Friday", "questionId": "callback-when", "planRevision": "r1"}
+  ]
+}

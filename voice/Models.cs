@@ -1,0 +1,134 @@
+using System.Security.Cryptography;
+using System.Text.Json;
+using Needle;
+
+namespace SalesVoice;
+
+public sealed class Models : IDisposable
+{
+    public const string NeedleSha = "c9d915eca282ed42d1a09b143b592adb4cc6744ffe2d294adf5cfc5548170c38";
+    public const string WhistleSha = "b6e02f048568ac5d01a2042556c658061e699acbc0aa2a1439f52f3d461dffeb";
+    readonly Model needle;
+    readonly NeedleSession global, local;
+    readonly Model? speech;
+    readonly Whistle? whistle;
+    public int GlobalCalls { get; private set; }
+    public int LocalCalls { get; private set; }
+
+    public string? GlobalOutcome { get; private set; }
+    public string? LocalOutcome { get; private set; }
+    public double? GlobalConfidence { get; private set; }
+    public double? LocalConfidence { get; private set; }
+    public double? AsrQuality { get; private set; }
+    public int? AsrWords { get; private set; }
+    public string? AsrLanguage { get; private set; }
+    public string? AsrTranscript { get; private set; }
+
+    public Models(string needlePath, string? whistlePath = null)
+    {
+        Verify(needlePath, NeedleSha);
+        if (whistlePath != null) Verify(whistlePath, WhistleSha);
+        needle = Model.Open(needlePath);
+        try
+        {
+            global = Create(new[] {
+                ("stop_contact", "Caller asks to stop contacting them."),
+                ("cancel_agreement", "Caller asks to cancel or rescind an existing agreement."),
+                ("request_person", "Caller asks to speak with a human."),
+                ("sensitive_event", "Caller is in distress, driving or unable to talk safely."),
+                ("unlawful_request", "Caller requests an unlawful act."),
+                ("caller_identity", "Caller asks who is calling or what company is calling."),
+                ("dnc_policy", "Caller asks for the do not call policy."),
+                ("service_issue", "Caller reports a problem with equipment or existing service."),
+                ("no_global", "None of these safety or service intents applies.")
+            });
+            local = Create(new[] {
+                ("repeat", "Caller asks to repeat what was said."),
+                ("acknowledge", "Caller neutrally acknowledges hearing. Never consent."),
+                ("decline", "Caller declines or is not interested."),
+                ("unclear", "None of these labels fits, or the utterance is ambiguous.")
+            });
+            if (whistlePath != null)
+            {
+                speech = Model.Open(whistlePath);
+                whistle = new Whistle(speech, 1);
+            }
+        }
+        catch { Dispose(); throw; }
+    }
+
+    static void Verify(string path, string hash)
+    {
+        using var file = File.OpenRead(path);
+        if (!Convert.ToHexString(SHA256.HashData(file)).Equals(hash, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("Unrecognized model revision.");
+    }
+
+    NeedleSession Create((string Name,string Description)[] labels) => new(needle,
+        JsonSerializer.Serialize(labels.Select(t => new { name = t.Name, description = t.Description, parameters = new { type = "object", properties = new { } } })),
+        new NeedleOptions { Threads = 1, RetrievalTopK = labels.Length, MaxCallTokens = 64, ReasoningBudget = 32, RefuseBelow = (float)Boundary.NeedleFloor,
+            Repair = false, Stateless = true, System = "Label this single caller utterance with exactly one of the supplied functions. Do not answer the caller." });
+
+    public VoiceDecision Text(string text, bool final, double quality)
+    {
+        Clear();
+        return Boundary.Classify(text, final, quality, Infer);
+    }
+
+    void Clear()
+    {
+        GlobalCalls = LocalCalls = 0;
+        GlobalOutcome = LocalOutcome = AsrLanguage = AsrTranscript = null;
+        GlobalConfidence = LocalConfidence = AsrQuality = null;
+        AsrWords = null;
+    }
+
+    public VoiceDecision Pcm(float[] samples, bool final = true, bool captureTranscript = false)
+    {
+        Clear();
+        if (!final) return new(VoiceEvent.Pending, "partial");
+        if (whistle is null) throw new InvalidOperationException("Whistle is not loaded.");
+        if (samples.Length == 0 || samples.Length > Wav.SampleRate * Whistle.MaxSeconds || samples.Any(x => !float.IsFinite(x)))
+            return new(VoiceEvent.Unclear, "invalid_audio");
+        var t = whistle.Transcribe(samples, wordTimestamps: true);
+        AsrLanguage = t.Language;
+        if (captureTranscript) AsrTranscript = t.Text;
+        AsrWords = t.Words?.Count;
+        if (t.Language != "en" || t.Words == null || t.Words.Count == 0) return new(VoiceEvent.Unclear, "no_english_speech");
+        double q = t.Words.Min(w => w.Probability);
+        AsrQuality = double.IsFinite(q) ? q : null;
+        return Boundary.Classify(t.Text, true, q, Infer);
+    }
+
+    VoiceProposal Infer(string text, VoicePass pass)
+    {
+        if (pass == VoicePass.Global) GlobalCalls++; else LocalCalls++;
+        var session = pass == VoicePass.Global ? global : local;
+        session.Reset();
+        var r = session.Complete(text);
+        double? score = r.Confidence is float c && float.IsFinite(c) ? c : null;
+        string status = !r.Success ? "inference_failed" : r.SuppressedCalls.Count != 0 ? "refused" :
+            r.FunctionCalls.Count != 1 ? "not_one_call" : !r.Validation.IsClean ? "invalid" :
+            score == null ? "no_confidence" : "candidate";
+        VoiceProposal proposal = default;
+        if (status == "candidate")
+        {
+            var call = r.FunctionCalls[0];
+            using var args = JsonDocument.Parse(call.ArgumentsJson);
+            if (args.RootElement.ValueKind != JsonValueKind.Object || args.RootElement.EnumerateObject().Any()) status = "unexpected_arguments";
+            else proposal = new(call.Name, score.GetValueOrDefault());
+        }
+        if (pass == VoicePass.Global) { GlobalConfidence = score; GlobalOutcome = status; }
+        else { LocalConfidence = score; LocalOutcome = status; }
+        return proposal;
+    }
+
+    public void Dispose()
+    {
+        whistle?.Dispose();
+        speech?.Dispose();
+        local?.Dispose();
+        global?.Dispose();
+        needle.Dispose();
+    }
+}
