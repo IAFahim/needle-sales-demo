@@ -28,6 +28,15 @@ The prompts are kept word for word in `rounds/pickup/` and `rounds/closing/` (`b
 
 Rounds 6 to 8 were not run by separate agents: no subagent tool was available, so one session played the breaker and then the judge. The breaker leaned on code: the searches `C.X1` and `C.X2` 10 deep, a Pickup search 8 deep, and a differential search that compares answering an offer at once with saying "bye" first. A useful lesson from them: **compare two routes to the same intent.** Gap 2 and three of round 6's holes were the same words giving a different result after a "bye".
 
+The Dec 7 workstreams used the same method:
+
+| Workstream | Rounds written up in | Separate breaker and judge agents? |
+|---|---|---|
+| runtime | [11-runtime.md](11-runtime.md) | no, one session |
+| seams | [qa/SEAMS.md](../../qa/SEAMS.md) | not stated |
+| extractors | [qa/EXTRACTOR-ROUNDS.md](../../qa/EXTRACTOR-ROUNDS.md) | no, one session |
+| candidate Mind | [qa/CANDIDATE-MIND.md](../../qa/CANDIDATE-MIND.md) | no, one session |
+
 ## Lessons
 
 - **Fixes open new holes.** Most of Closing round 3's attacks came from round 2's fixes, and round 5's from round 4's. Keep going until the real count is low and the attacks are about edge combinations, not common calls.

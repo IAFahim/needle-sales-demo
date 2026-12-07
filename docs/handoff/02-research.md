@@ -8,6 +8,8 @@ Needle, a small tool-calling model, is perception only. It maps one utterance to
 
 Needle facts used throughout: encoder-decoder, about 26M parameters (Hugging Face metadata says 30.4M), single-shot only with no multi-turn memory, always emits some tool call, output is a JSON list of `{name, arguments}`, fine-tuned from JSONL with `needle finetune`, MIT licence, about 120 examples per tool suggested.
 
+Those facts are from the debate, Nov 24 to 25. The model pinned now is Needle 3 ([03-tooling.md](03-tooling.md)). Its `config.json` says 121,021,910 parameters. The needle-cs `NOTICE` says its model card declares Apache-2.0.
+
 Because Needle has no memory, it can't resolve references across turns, like "the cheaper monthly one" after three options were quoted. The machine has to hold that context.
 
 ## The debate: 400 rounds

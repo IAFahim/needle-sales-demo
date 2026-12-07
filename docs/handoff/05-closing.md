@@ -94,6 +94,8 @@ Rounds 6 to 8 then found 4 more real holes (round 6: 3, round 7: 1, round 8: 0).
 - Cap the transfer leg at 20 s and report `TRANSFER_FAILED`.
 - When `cancelTransfer` turns on, pull the transfer leg back.
 
+The offline runtime does all four on a virtual clock: [11-runtime.md](11-runtime.md).
+
 ## Hand-off from Pickup
 
 `checks/Stages.cs` is all the glue. Pickup's `callBack` carries over.

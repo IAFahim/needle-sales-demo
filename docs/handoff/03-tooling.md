@@ -86,12 +86,40 @@ The renderers expect `node_modules/mermaid/dist` beside them.
 
 - Built from the `gh-pages` branch of `needle-sales-demo`: `index.html` (one link per scenario), `.nojekyll`, and each `scenarios/<Name>/<Name>Sm.sim.html` at the same path as on `main`.
 - To publish a change: copy the new `.sim.html` to the same path on `gh-pages`, add a link in `index.html` if it's new, commit and push. GitHub's "pages build and deployment" run then publishes it.
-- Find the address in the repo's Settings, Pages, "Visit site". Anyone with the link can open it, though the repo is private.
+- Find the address in the repo's Settings, Pages, "Visit site". Anyone with the link can open it. The repo is public too.
+
+## The models (needle-cs)
+
+The offline pipeline runs two models through `needle-cs`, the engine repo:
+
+| Model | Job | File in needle-cs |
+|---|---|---|
+| Needle 3 | text to one typed event | `ref/hf/needle3.cact`, `ref/hf/config.json`, `ref/hf/tokenizer/tokenizer.model` |
+| Whistle | speech to text | `ref/hf/whistle/whistle.cact` |
+
+`needle-cs/tools/ref.lock` pins each file by SHA-256 and size. Never use other weights.
+
+Two ways to get them:
+
+1. `tools/fetch.sh` in needle-cs downloads from Hugging Face and checks each file. Hugging Face can be blocked.
+2. The needle-cs pre-release `models-2026-12-07` mirrors the same four files, unchanged. Its release notes give the install commands. Both models are Apache-2.0 per their model cards; the release carries the licence files and model cards.
+
+Either way, check the four files before you use them. In the needle-cs folder:
+
+```
+awk '$1=="file" && $4!="cactus" && $5!~/whl$/ {print $2"  ref/"$6}' tools/ref.lock | sha256sum -c
+```
+
+All four lines must end `OK`. On 2026-12-07 all four printed OK here.
+
+## The gate script
+
+`qa/gates.sh <needle-cs> <out dir>` builds and runs every gate. See [07-checks.md](07-checks.md).
 
 ## Limits of the cloud sandbox this was built in
 
 Useful if you work in the same kind of environment:
 
-- Outbound HTTPS goes through a proxy. `github.io`, Hugging Face and similar model hosts were unreachable. Links GitHub generates for files pasted into a release body (`user-attachments`) were refused; attaching the files as release assets worked.
+- Outbound HTTPS goes through a proxy. `github.io`, Hugging Face and similar model hosts were unreachable. That is why the models are mirrored on a needle-cs release. Links GitHub generates for files pasted into a release body (`user-attachments`) were refused; attaching the files as release assets worked.
 - GitHub access was scoped to Fahim's repos. `gh` worked only through `gh api` REST calls; GraphQL calls (`gh pr`, `gh repo view`) failed. The Pages build status API was refused, but the Actions runs list showed the Pages build result.
 - New GitHub repos couldn't be created from the sandbox; Fahim created them.
