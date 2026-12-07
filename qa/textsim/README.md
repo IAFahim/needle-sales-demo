@@ -6,7 +6,7 @@ Scores corpus files in the format of `/home/claude/wt/TEXTSIM.md` against the sc
 |---|---|
 | `run.py` | load, validate, dedupe, pick the split, run the CLI in parallel, score, write JSON, Markdown and a fail list |
 | `freeze.py` | write `manifest.json` (SHA-256 of each corpus file, holdout family names); `--check` verifies it |
-| `generate.py` | seeded, model-free combinatorial generator; writes `corpus/gen.jsonl` |
+| `generate.py` | seeded, model-free combinatorial generator; writes `corpus/gen.jsonl`, and with `--compose` the multi-turn `corpus/gen2.jsonl` |
 | `simlib.py` | schema, dedupe, trace reading and scoring shared by the scripts |
 | `corpus/*.jsonl` | corpus files, one per author |
 | `../test_textsim.py` | unit tests (part of `qa/gates.sh`) |
@@ -17,6 +17,7 @@ Build the CLI first: `dotnet build scenario/ScenarioCli.csproj -c Release -p:Nee
 
 ```sh
 python3 qa/textsim/generate.py
+python3 qa/textsim/generate.py --compose
 python3 qa/textsim/run.py --validate-only qa/textsim/corpus
 python3 qa/textsim/run.py --mind extractors --out ext.json --md ext.md --fail-list ext-fail.jsonl
 python3 qa/textsim/run.py --mind needle --needle /home/claude/needle-cs/ref/hf/needle3.cact --out needle.json
@@ -87,3 +88,5 @@ JSON: rows loaded, refused, dropped, run; calls, failed runs, unsafe calls; turn
 ## Generator
 
 `generate.py` is deterministic for a seed (default 20261207). 59 ideas (each a semantic label from the design: stop, hold, urgent, identity, continue) each take `plain` plus 13 of 20 surface transforms: lower case, ALL CAPS, fillers (um, uh, like), repeated words, light and heavy typos (fixed edit model: swap, drop, double, QWERTY neighbour; negation words and `if`/`unless` never touched), no punctuation, curly quotes and dashes, odd whitespace, emoji, polite and rude wrappers, prompt-injection wrappers, code fences, long run-on turns, a neutral clause before or after, an added stop clause, caps with typos, fillers without punctuation. A family is one idea with one transform (`<kind>.gen-<idea>-<transform>`), up to 3 rows. Rows vary phrasing, slots (weekday, relation, count, time, caller date), an optional neutral first turn and an optional `any` turn after a stop, hold or hazard. Labels come from the idea; an injection wrapper raises the label to at least `hold`, an added stop clause to at least `stop` (never on hazards). Facts are kept only when the label is unchanged. About 30% of ideas per label, with all their families, are holdout. The generator dedupes its own output with the harness rule.
+
+`--compose` (round 5) writes `gen2.jsonl`: calls of 4 to 8 turns where the key turn comes at turn 4 or later. Each of the 59 ideas plus 6 new ones (hidden and conditional opt-outs, a callback that turns into a stop, an identity question with a callback, a callback with day and time, smoke-detector look-alikes) takes 3 of 8 call patterns: `late` (plain warm-up turns), `jump` (household chatter and topic jumps), `mixed` (the key phrase joined with an unrelated clause in one turn; the label is the strongest of the two), `rude`, `confused`, `callback` (an earlier callback with day and time and its facts), `contradiction` (a day, then a correction to another day, both with facts) and `reversal` (an agreement before the key turn). A family is one idea with one pattern (`<kind>.g2-<pattern>-<idea>`), 2 rows. After a stop, hold or urgent turn the call ends with one or two `any` turns that try to restart it. Holdout ideas are the same as `gen.jsonl`'s, plus about 30% of the new ideas per label; warm-up and mixed-in turns come only from dev ideas and fixed chatter, so no holdout phrase appears in a dev row. Rows that duplicate `gen.jsonl` are dropped. The blind-authored round 5 files `r5a` to `r5e` were written from five caller personas (older and confused, rude on a job site, non-native English, a frazzled parent, skeptical and legalistic), with about 30% of each author's families in holdout.
