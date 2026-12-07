@@ -114,6 +114,8 @@ namespace Machines
         public UnbuiltMiddleStub.State MiddleState => middle == null ? UnbuiltMiddleStub.State.Waiting : middle.Current;
         public ClosingSm.StateId ClosingState => closing.stateId;
         public ClosingSm.Vars ClosingVars => closing.vars;
+        public bool PickupRelay => pickup.vars.relayMode;
+        public bool DisclosuresRelay => disclosures.vars.relayMode;
         public int SegmentIndex => disclosures.vars.segmentIndex;
         public string PromptKey => promptKey;
 
@@ -167,7 +169,10 @@ namespace Machines
                     if (PickupLabel(s, out var pe)) ToPickup(pe); else Log(StepKind.Dropped, s.ToString());
                     break;
                 case RuntimeStage.Disclosures:
-                    if (s == CallerSignal.Stop) ToDisclosures(D.STOP); else Log(StepKind.Dropped, s.ToString());
+                    if (s == CallerSignal.Stop) ToDisclosures(D.STOP);
+                    else if (s == CallerSignal.HumanAsked) ToDisclosures(D.HUMAN_ASKED);
+                    else if (s == CallerSignal.NotInterested) ToDisclosures(D.NOT_INTERESTED);
+                    else Log(StepKind.Dropped, s.ToString());
                     break;
                 case RuntimeStage.UnbuiltMiddle:
                     if (s == CallerSignal.Stop) middle.Stop();
@@ -293,9 +298,15 @@ namespace Machines
             }
             else if (turnDeadline == at)
             {
-                Log(StepKind.TurnCut, "", MaxTurnMs);
-                noiseOnly = true;
-                EndTurn(true);
+                bool talkOver = Stage == RuntimeStage.Disclosures && disclosures.stateId == DisclosuresPlayingSm.StateId.CALLERTALKING;
+                if (talkOver) ToDisclosures(D.TALK_TIMEOUT);
+                if (talkOver && disclosures.stateId == DisclosuresPlayingSm.StateId.CALLERTALKING) turnDeadline = Now + MaxTurnMs;
+                else
+                {
+                    Log(StepKind.TurnCut, "", MaxTurnMs);
+                    noiseOnly = true;
+                    EndTurn(true);
+                }
             }
             else if (pickupDeadline == at)
             {
@@ -383,13 +394,13 @@ namespace Machines
                 case CallerSignal.LeadUnavailable: e = P.LEAD_UNAVAILABLE; return true;
                 case CallerSignal.WrongNumber: e = P.WRONG_NUMBER; return true;
                 case CallerSignal.Stop: e = P.STOP; return true;
+                case CallerSignal.NotInterested: e = P.NOT_INTERESTED; return true;
+                case CallerSignal.HumanAsked: e = P.HUMAN_ASKED; return true;
                 case CallerSignal.Yes:
                 case CallerSignal.No:
                 case CallerSignal.OtherTime:
                 case CallerSignal.Question:
-                case CallerSignal.Bye:
-                case CallerSignal.NotInterested:
-                case CallerSignal.HumanAsked: e = P.PERSON_SPEAKS; return true;
+                case CallerSignal.Bye: e = P.PERSON_SPEAKS; return true;
                 default: e = default; return false;
             }
         }
@@ -416,7 +427,8 @@ namespace Machines
 
         static bool IsPickupEnd(PickupSm.StateId s) =>
             s == PickupSm.StateId.READYFOROPENING || s == PickupSm.StateId.LEFTMESSAGE || s == PickupSm.StateId.CALLBACKLATER ||
-            s == PickupSm.StateId.DONOTCALLBACK || s == PickupSm.StateId.STOPCALLING || s == PickupSm.StateId.CALLERHUNGUP;
+            s == PickupSm.StateId.DONOTCALLBACK || s == PickupSm.StateId.STOPCALLING || s == PickupSm.StateId.CALLERHUNGUP ||
+            s == PickupSm.StateId.NOTINTERESTED || s == PickupSm.StateId.HUMANASKED;
 
         public static bool IsClosingEnd(ClosingSm.StateId s) =>
             s == ClosingSm.StateId.AGENTHUNGUP || s == ClosingSm.StateId.CALLERHUNGUP || s == ClosingSm.StateId.LINEDROPPED ||
@@ -494,7 +506,7 @@ namespace Machines
                         Begin(RuntimeStage.Disclosures);
                         if (LineClosed) ToDisclosures(D.HANGUP);
                     }
-                    else if (Stages.ClosingAfterPickup(pickup, out var c)) StartClosing(c);
+                    else if (Stages.ClosingAfterPickup(pickup, out var c, setup.TransferAvailable)) StartClosing(c);
                     else Finish("Pickup." + pickup.stateId);
                     return;
                 case RuntimeStage.Disclosures:
@@ -503,7 +515,7 @@ namespace Machines
                         Begin(RuntimeStage.UnbuiltMiddle);
                         if (LineClosed) middle.HangUp();
                     }
-                    else if (CallLinks.ClosingAfterDisclosures(disclosures, pickup.vars.callBack, out var c)) StartClosing(c);
+                    else if (CallLinks.ClosingAfterDisclosures(disclosures, pickup.vars.callBack, setup.TransferAvailable, out var c)) StartClosing(c);
                     else if (disclosures.stateId == DisclosuresPlayingSm.StateId.HUNGUP) Finish("Disclosures.HUNGUP");
                     return;
                 case RuntimeStage.UnbuiltMiddle:

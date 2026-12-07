@@ -9,12 +9,14 @@ namespace Machines
         public State Current { get; private set; } = State.Waiting;
         public int Reschedules { get; }
         public bool CallBack { get; }
+        public bool RelayMode { get; }
         public bool Ended => Current != State.Waiting;
 
-        public UnbuiltMiddleStub(int reschedules, bool callBack)
+        public UnbuiltMiddleStub(int reschedules, bool callBack, bool relayMode = false)
         {
             Reschedules = reschedules;
             CallBack = callBack;
+            RelayMode = relayMode;
         }
 
         public void Stop() => Leave(State.StopAsked);
@@ -47,18 +49,22 @@ namespace Machines
             d = new DisclosuresPlayingSm();
             if (p.stateId != PickupSm.StateId.READYFOROPENING) return false;
             d.vars.admtRequired = admtRequired;
+            d.vars.relayMode = p.vars.relayMode;
             d.Start();
             return true;
         }
 
-        public static bool ClosingAfterDisclosures(DisclosuresPlayingSm d, bool callBack, out ClosingSm c)
+        public static bool ClosingAfterDisclosures(DisclosuresPlayingSm d, bool callBack, bool transferAvailable, out ClosingSm c)
         {
             c = new ClosingSm();
             c.vars.callBack = callBack;
+            c.vars.relayMode = d.vars.relayMode;
             switch (d.stateId)
             {
                 case DisclosuresPlayingSm.StateId.STOPREQUESTED: c.vars.stopAsked = true; break;
                 case DisclosuresPlayingSm.StateId.COULDNOTFINISH: c.vars.justHangUp = true; break;
+                case DisclosuresPlayingSm.StateId.NOTINTERESTED: c.vars.notInterested = true; break;
+                case DisclosuresPlayingSm.StateId.HUMANASKED: c.vars.humanAsked = true; c.vars.transferAvailable = transferAvailable; break;
                 default: return false;
             }
             c.Start();
@@ -69,7 +75,7 @@ namespace Machines
         {
             m = null;
             if (d.stateId != DisclosuresPlayingSm.StateId.COMPLETE) return false;
-            m = new UnbuiltMiddleStub(0, callBack);
+            m = new UnbuiltMiddleStub(0, callBack, d.vars.relayMode);
             return true;
         }
 
@@ -79,6 +85,7 @@ namespace Machines
             c.vars.callBack = m.CallBack;
             c.vars.reschedules = m.Reschedules;
             c.vars.transferAvailable = transferAvailable;
+            c.vars.relayMode = m.RelayMode;
             switch (m.Current)
             {
                 case UnbuiltMiddleStub.State.StopAsked: c.vars.stopAsked = true; break;
@@ -98,7 +105,7 @@ namespace Machines
         {
             m = null;
             if (c.stateId != ClosingSm.StateId.BACKTOBOOKING) return false;
-            m = new UnbuiltMiddleStub(c.vars.reschedules, c.vars.callBack);
+            m = new UnbuiltMiddleStub(c.vars.reschedules, c.vars.callBack, c.vars.relayMode);
             return true;
         }
     }

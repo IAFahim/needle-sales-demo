@@ -6,6 +6,8 @@ state Complete
 state CouldNotFinish
 state StopRequested
 state HungUp
+state HumanAsked
+state NotInterested
 
 state Preamble {
     [*] --> CountSegments
@@ -26,20 +28,28 @@ state Preamble {
 
     state CallerTalking
     CallerTalking --> AfterBargeIn : CALLER_DONE
+    CallerTalking : TALK_TIMEOUT [relayMode] / relayWaits += 1;
+    CallerTalking --> AfterBargeIn : TALK_TIMEOUT [!relayMode || relayWaits > maxRelayWaits]
 
     state AfterBargeIn <<choice>>
     AfterBargeIn --> PlayingSegment : [bargeInCount <= maxBargeIns]
     AfterBargeIn --> CouldNotFinish : else
 }
-Preamble : enter / segmentIndex = 0; bargeInCount = 0; maxBargeIns = 2;
+Preamble : enter / segmentIndex = 0; bargeInCount = 0; maxBargeIns = 2; relayWaits = 0; maxRelayWaits = 2;
 Preamble --> StopRequested : STOP
 Preamble --> HungUp : HANGUP
+Preamble --> HumanAsked : HUMAN_ASKED
+Preamble --> NotInterested : NOT_INTERESTED
 
 Complete : enter / preambleComplete = true;
 
 StopRequested : enter / stopRequested = true;
 
 CouldNotFinish : enter / preambleComplete = false;
+
+HumanAsked : enter / humanAsked = true;
+
+NotInterested : enter / notInterested = true;
 
 /'! $CONFIG : toml
 [RenderConfig]
@@ -52,6 +62,11 @@ AutoExpandedVars = """
     public bool playing;
     public bool preambleComplete;
     public bool stopRequested;
+    public bool relayMode;
+    public int relayWaits;
+    public int maxRelayWaits;
+    public bool humanAsked;
+    public bool notInterested;
     """
 [RenderConfig.CSharp]
 NameSpace = "Machines"

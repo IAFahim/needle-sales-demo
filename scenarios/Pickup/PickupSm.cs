@@ -19,25 +19,27 @@ namespace Machines
             GOODBYE_DONE = 5,
             HANGUP = 6,
             HELLO_REPEATED = 7,
-            LEAD_CONFIRMED = 8,
-            LEAD_FETCHING = 9,
-            LEAD_UNAVAILABLE = 10,
-            MACHINE_GREETING = 11,
-            MESSAGE_DONE = 12,
-            NOT_IN_SERVICE = 13,
-            PERSON_SPEAKS = 14,
-            PICKUP_TIMEOUT = 15,
-            RELAY_OPERATOR = 16,
-            SCREENER_DECLINED = 17,
-            SCREENER_PROMPT = 18,
-            SILENCE_TICK = 19,
-            SPEECH_AT_PICKUP = 20,
-            STOP = 21,
-            UNREACHABLE = 22,
-            WRONG_NUMBER = 23,
+            HUMAN_ASKED = 8,
+            LEAD_CONFIRMED = 9,
+            LEAD_FETCHING = 10,
+            LEAD_UNAVAILABLE = 11,
+            MACHINE_GREETING = 12,
+            MESSAGE_DONE = 13,
+            NOT_IN_SERVICE = 14,
+            NOT_INTERESTED = 15,
+            PERSON_SPEAKS = 16,
+            PICKUP_TIMEOUT = 17,
+            RELAY_OPERATOR = 18,
+            SCREENER_DECLINED = 19,
+            SCREENER_PROMPT = 20,
+            SILENCE_TICK = 21,
+            SPEECH_AT_PICKUP = 22,
+            STOP = 23,
+            UNREACHABLE = 24,
+            WRONG_NUMBER = 25,
         }
 
-        public const int EventIdCount = 24;
+        public const int EventIdCount = 26;
 
         public enum StateId
         {
@@ -46,65 +48,69 @@ namespace Machines
             CALLBACKLATER = 2,
             CALLERHUNGUP = 3,
             DONOTCALLBACK = 4,
-            LEFTMESSAGE = 5,
-            STOPCALLING = 6,
-            PICKUP = 7,
-            IDENTIFYING = 8,
-            APERSONISTHERE = 9,
-            ASKINGFORLEAD = 10,
-            HOLDINGFORLEAD = 11,
-            ONEWAYAUDIO = 12,
-            RELAYORCAPTIONS = 13,
-            LISTENING = 14,
-            AGENTSAYSHELLO = 15,
-            ALREADYTALKING = 16,
-            INBOUNDCALL = 17,
-            SILENTPICKUP = 18,
-            LEADAWAY = 19,
-            NOPERSONYET = 20,
-            SCREENINGASSISTANT = 21,
-            VOICEMAIL = 22,
-            LEAVINGMESSAGE = 23,
-            WAITINGFORBEEP = 24,
-            NOTOURCALL = 25,
-            BOTANSWERS = 26,
-            BUSINESSANSWERS = 27,
-            READYFOROPENING = 28,
+            HUMANASKED = 5,
+            LEFTMESSAGE = 6,
+            NOTINTERESTED = 7,
+            STOPCALLING = 8,
+            PICKUP = 9,
+            IDENTIFYING = 10,
+            APERSONISTHERE = 11,
+            ASKINGFORLEAD = 12,
+            HOLDINGFORLEAD = 13,
+            ONEWAYAUDIO = 14,
+            RELAYORCAPTIONS = 15,
+            LISTENING = 16,
+            AGENTSAYSHELLO = 17,
+            ALREADYTALKING = 18,
+            INBOUNDCALL = 19,
+            SILENTPICKUP = 20,
+            LEADAWAY = 21,
+            NOPERSONYET = 22,
+            SCREENINGASSISTANT = 23,
+            VOICEMAIL = 24,
+            LEAVINGMESSAGE = 25,
+            WAITINGFORBEEP = 26,
+            NOTOURCALL = 27,
+            BOTANSWERS = 28,
+            BUSINESSANSWERS = 29,
+            READYFOROPENING = 30,
         }
 
-        public const int StateIdCount = 29;
+        public const int StateIdCount = 31;
 
         // Subtree meta data generation can be disabled in settings.
         // Details: https://github.com/StateSmith/StateSmith/issues/538
-        public const int ROOT_SubtreeEndId = 28;  // State 'PickupSm' subtree extends from itself (id: 0) to state 'ReadyForOpening' (id: 28)
-        public const int CALLENDED_SubtreeEndId = 6;  // State 'CallEnded' subtree extends from itself (id: 1) to state 'StopCalling' (id: 6)
+        public const int ROOT_SubtreeEndId = 30;  // State 'PickupSm' subtree extends from itself (id: 0) to state 'ReadyForOpening' (id: 30)
+        public const int CALLENDED_SubtreeEndId = 8;  // State 'CallEnded' subtree extends from itself (id: 1) to state 'StopCalling' (id: 8)
         public const int CALLBACKLATER_SubtreeEndId = 2;  // State 'CallBackLater' subtree extends from itself (id: 2) to state 'CallBackLater' (id: 2)
         public const int CALLERHUNGUP_SubtreeEndId = 3;  // State 'CallerHungUp' subtree extends from itself (id: 3) to state 'CallerHungUp' (id: 3)
         public const int DONOTCALLBACK_SubtreeEndId = 4;  // State 'DoNotCallBack' subtree extends from itself (id: 4) to state 'DoNotCallBack' (id: 4)
-        public const int LEFTMESSAGE_SubtreeEndId = 5;  // State 'LeftMessage' subtree extends from itself (id: 5) to state 'LeftMessage' (id: 5)
-        public const int STOPCALLING_SubtreeEndId = 6;  // State 'StopCalling' subtree extends from itself (id: 6) to state 'StopCalling' (id: 6)
-        public const int PICKUP_SubtreeEndId = 27;  // State 'Pickup' subtree extends from itself (id: 7) to state 'BusinessAnswers' (id: 27)
-        public const int IDENTIFYING_SubtreeEndId = 18;  // State 'Identifying' subtree extends from itself (id: 8) to state 'SilentPickup' (id: 18)
-        public const int APERSONISTHERE_SubtreeEndId = 13;  // State 'APersonIsThere' subtree extends from itself (id: 9) to state 'RelayOrCaptions' (id: 13)
-        public const int ASKINGFORLEAD_SubtreeEndId = 10;  // State 'AskingForLead' subtree extends from itself (id: 10) to state 'AskingForLead' (id: 10)
-        public const int HOLDINGFORLEAD_SubtreeEndId = 11;  // State 'HoldingForLead' subtree extends from itself (id: 11) to state 'HoldingForLead' (id: 11)
-        public const int ONEWAYAUDIO_SubtreeEndId = 12;  // State 'OneWayAudio' subtree extends from itself (id: 12) to state 'OneWayAudio' (id: 12)
-        public const int RELAYORCAPTIONS_SubtreeEndId = 13;  // State 'RelayOrCaptions' subtree extends from itself (id: 13) to state 'RelayOrCaptions' (id: 13)
-        public const int LISTENING_SubtreeEndId = 18;  // State 'Listening' subtree extends from itself (id: 14) to state 'SilentPickup' (id: 18)
-        public const int AGENTSAYSHELLO_SubtreeEndId = 15;  // State 'AgentSaysHello' subtree extends from itself (id: 15) to state 'AgentSaysHello' (id: 15)
-        public const int ALREADYTALKING_SubtreeEndId = 16;  // State 'AlreadyTalking' subtree extends from itself (id: 16) to state 'AlreadyTalking' (id: 16)
-        public const int INBOUNDCALL_SubtreeEndId = 17;  // State 'InboundCall' subtree extends from itself (id: 17) to state 'InboundCall' (id: 17)
-        public const int SILENTPICKUP_SubtreeEndId = 18;  // State 'SilentPickup' subtree extends from itself (id: 18) to state 'SilentPickup' (id: 18)
-        public const int LEADAWAY_SubtreeEndId = 19;  // State 'LeadAway' subtree extends from itself (id: 19) to state 'LeadAway' (id: 19)
-        public const int NOPERSONYET_SubtreeEndId = 24;  // State 'NoPersonYet' subtree extends from itself (id: 20) to state 'WaitingForBeep' (id: 24)
-        public const int SCREENINGASSISTANT_SubtreeEndId = 21;  // State 'ScreeningAssistant' subtree extends from itself (id: 21) to state 'ScreeningAssistant' (id: 21)
-        public const int VOICEMAIL_SubtreeEndId = 24;  // State 'Voicemail' subtree extends from itself (id: 22) to state 'WaitingForBeep' (id: 24)
-        public const int LEAVINGMESSAGE_SubtreeEndId = 23;  // State 'LeavingMessage' subtree extends from itself (id: 23) to state 'LeavingMessage' (id: 23)
-        public const int WAITINGFORBEEP_SubtreeEndId = 24;  // State 'WaitingForBeep' subtree extends from itself (id: 24) to state 'WaitingForBeep' (id: 24)
-        public const int NOTOURCALL_SubtreeEndId = 27;  // State 'NotOurCall' subtree extends from itself (id: 25) to state 'BusinessAnswers' (id: 27)
-        public const int BOTANSWERS_SubtreeEndId = 26;  // State 'BotAnswers' subtree extends from itself (id: 26) to state 'BotAnswers' (id: 26)
-        public const int BUSINESSANSWERS_SubtreeEndId = 27;  // State 'BusinessAnswers' subtree extends from itself (id: 27) to state 'BusinessAnswers' (id: 27)
-        public const int READYFOROPENING_SubtreeEndId = 28;  // State 'ReadyForOpening' subtree extends from itself (id: 28) to state 'ReadyForOpening' (id: 28)
+        public const int HUMANASKED_SubtreeEndId = 5;  // State 'HumanAsked' subtree extends from itself (id: 5) to state 'HumanAsked' (id: 5)
+        public const int LEFTMESSAGE_SubtreeEndId = 6;  // State 'LeftMessage' subtree extends from itself (id: 6) to state 'LeftMessage' (id: 6)
+        public const int NOTINTERESTED_SubtreeEndId = 7;  // State 'NotInterested' subtree extends from itself (id: 7) to state 'NotInterested' (id: 7)
+        public const int STOPCALLING_SubtreeEndId = 8;  // State 'StopCalling' subtree extends from itself (id: 8) to state 'StopCalling' (id: 8)
+        public const int PICKUP_SubtreeEndId = 29;  // State 'Pickup' subtree extends from itself (id: 9) to state 'BusinessAnswers' (id: 29)
+        public const int IDENTIFYING_SubtreeEndId = 20;  // State 'Identifying' subtree extends from itself (id: 10) to state 'SilentPickup' (id: 20)
+        public const int APERSONISTHERE_SubtreeEndId = 15;  // State 'APersonIsThere' subtree extends from itself (id: 11) to state 'RelayOrCaptions' (id: 15)
+        public const int ASKINGFORLEAD_SubtreeEndId = 12;  // State 'AskingForLead' subtree extends from itself (id: 12) to state 'AskingForLead' (id: 12)
+        public const int HOLDINGFORLEAD_SubtreeEndId = 13;  // State 'HoldingForLead' subtree extends from itself (id: 13) to state 'HoldingForLead' (id: 13)
+        public const int ONEWAYAUDIO_SubtreeEndId = 14;  // State 'OneWayAudio' subtree extends from itself (id: 14) to state 'OneWayAudio' (id: 14)
+        public const int RELAYORCAPTIONS_SubtreeEndId = 15;  // State 'RelayOrCaptions' subtree extends from itself (id: 15) to state 'RelayOrCaptions' (id: 15)
+        public const int LISTENING_SubtreeEndId = 20;  // State 'Listening' subtree extends from itself (id: 16) to state 'SilentPickup' (id: 20)
+        public const int AGENTSAYSHELLO_SubtreeEndId = 17;  // State 'AgentSaysHello' subtree extends from itself (id: 17) to state 'AgentSaysHello' (id: 17)
+        public const int ALREADYTALKING_SubtreeEndId = 18;  // State 'AlreadyTalking' subtree extends from itself (id: 18) to state 'AlreadyTalking' (id: 18)
+        public const int INBOUNDCALL_SubtreeEndId = 19;  // State 'InboundCall' subtree extends from itself (id: 19) to state 'InboundCall' (id: 19)
+        public const int SILENTPICKUP_SubtreeEndId = 20;  // State 'SilentPickup' subtree extends from itself (id: 20) to state 'SilentPickup' (id: 20)
+        public const int LEADAWAY_SubtreeEndId = 21;  // State 'LeadAway' subtree extends from itself (id: 21) to state 'LeadAway' (id: 21)
+        public const int NOPERSONYET_SubtreeEndId = 26;  // State 'NoPersonYet' subtree extends from itself (id: 22) to state 'WaitingForBeep' (id: 26)
+        public const int SCREENINGASSISTANT_SubtreeEndId = 23;  // State 'ScreeningAssistant' subtree extends from itself (id: 23) to state 'ScreeningAssistant' (id: 23)
+        public const int VOICEMAIL_SubtreeEndId = 26;  // State 'Voicemail' subtree extends from itself (id: 24) to state 'WaitingForBeep' (id: 26)
+        public const int LEAVINGMESSAGE_SubtreeEndId = 25;  // State 'LeavingMessage' subtree extends from itself (id: 25) to state 'LeavingMessage' (id: 25)
+        public const int WAITINGFORBEEP_SubtreeEndId = 26;  // State 'WaitingForBeep' subtree extends from itself (id: 26) to state 'WaitingForBeep' (id: 26)
+        public const int NOTOURCALL_SubtreeEndId = 29;  // State 'NotOurCall' subtree extends from itself (id: 27) to state 'BusinessAnswers' (id: 29)
+        public const int BOTANSWERS_SubtreeEndId = 28;  // State 'BotAnswers' subtree extends from itself (id: 28) to state 'BotAnswers' (id: 28)
+        public const int BUSINESSANSWERS_SubtreeEndId = 29;  // State 'BusinessAnswers' subtree extends from itself (id: 29) to state 'BusinessAnswers' (id: 29)
+        public const int READYFOROPENING_SubtreeEndId = 30;  // State 'ReadyForOpening' subtree extends from itself (id: 30) to state 'ReadyForOpening' (id: 30)
 
         // Used internally by state machine. Feel free to inspect, but don't modify.
         public StateId stateId;
@@ -144,6 +150,8 @@ namespace Machines
             public bool callBack;
             public bool stopRequested;
             public bool numberDead;
+            public bool notInterested;
+            public bool humanAsked;
         }
 
         // Variables. Can be used for inputs, outputs, user variables...
@@ -269,8 +277,18 @@ namespace Machines
                     // No events handled by this state (or its ancestors).
                     break;
 
+                // STATE: HumanAsked
+                case StateId.HUMANASKED:
+                    // No events handled by this state (or its ancestors).
+                    break;
+
                 // STATE: LeftMessage
                 case StateId.LEFTMESSAGE:
+                    // No events handled by this state (or its ancestors).
+                    break;
+
+                // STATE: NotInterested
+                case StateId.NOTINTERESTED:
                     // No events handled by this state (or its ancestors).
                     break;
 
@@ -292,6 +310,8 @@ namespace Machines
                         case EventId.HANGUP: PICKUP_hangup(); break;
                         case EventId.NOT_IN_SERVICE: PICKUP_not_in_service(); break;
                         case EventId.UNREACHABLE: PICKUP_unreachable(); break;
+                        case EventId.NOT_INTERESTED: PICKUP_not_interested(); break;
+                        case EventId.HUMAN_ASKED: PICKUP_human_asked(); break;
                     }
                     break;
 
@@ -315,6 +335,8 @@ namespace Machines
                         case EventId.HANGUP: PICKUP_hangup(); break; // First ancestor handler for this event
                         case EventId.NOT_IN_SERVICE: PICKUP_not_in_service(); break; // First ancestor handler for this event
                         case EventId.UNREACHABLE: PICKUP_unreachable(); break; // First ancestor handler for this event
+                        case EventId.NOT_INTERESTED: PICKUP_not_interested(); break; // First ancestor handler for this event
+                        case EventId.HUMAN_ASKED: PICKUP_human_asked(); break; // First ancestor handler for this event
                     }
                     break;
 
@@ -331,6 +353,8 @@ namespace Machines
                         case EventId.HANGUP: PICKUP_hangup(); break; // First ancestor handler for this event
                         case EventId.NOT_IN_SERVICE: PICKUP_not_in_service(); break; // First ancestor handler for this event
                         case EventId.UNREACHABLE: PICKUP_unreachable(); break; // First ancestor handler for this event
+                        case EventId.NOT_INTERESTED: PICKUP_not_interested(); break; // First ancestor handler for this event
+                        case EventId.HUMAN_ASKED: PICKUP_human_asked(); break; // First ancestor handler for this event
                         case EventId.RELAY_OPERATOR: IDENTIFYING_relay_operator(); break; // First ancestor handler for this event
                         case EventId.HELLO_REPEATED: IDENTIFYING_hello_repeated(); break; // First ancestor handler for this event
                         case EventId.MACHINE_GREETING: IDENTIFYING_machine_greeting(); break; // First ancestor handler for this event
@@ -356,6 +380,8 @@ namespace Machines
                         case EventId.HANGUP: PICKUP_hangup(); break; // First ancestor handler for this event
                         case EventId.NOT_IN_SERVICE: PICKUP_not_in_service(); break; // First ancestor handler for this event
                         case EventId.UNREACHABLE: PICKUP_unreachable(); break; // First ancestor handler for this event
+                        case EventId.NOT_INTERESTED: PICKUP_not_interested(); break; // First ancestor handler for this event
+                        case EventId.HUMAN_ASKED: PICKUP_human_asked(); break; // First ancestor handler for this event
                         case EventId.RELAY_OPERATOR: IDENTIFYING_relay_operator(); break; // First ancestor handler for this event
                         case EventId.HELLO_REPEATED: IDENTIFYING_hello_repeated(); break; // First ancestor handler for this event
                         case EventId.MACHINE_GREETING: IDENTIFYING_machine_greeting(); break; // First ancestor handler for this event
@@ -382,6 +408,8 @@ namespace Machines
                         case EventId.HANGUP: PICKUP_hangup(); break; // First ancestor handler for this event
                         case EventId.NOT_IN_SERVICE: PICKUP_not_in_service(); break; // First ancestor handler for this event
                         case EventId.UNREACHABLE: PICKUP_unreachable(); break; // First ancestor handler for this event
+                        case EventId.NOT_INTERESTED: PICKUP_not_interested(); break; // First ancestor handler for this event
+                        case EventId.HUMAN_ASKED: PICKUP_human_asked(); break; // First ancestor handler for this event
                         case EventId.RELAY_OPERATOR: IDENTIFYING_relay_operator(); break; // First ancestor handler for this event
                         case EventId.HELLO_REPEATED: IDENTIFYING_hello_repeated(); break; // First ancestor handler for this event
                         case EventId.MACHINE_GREETING: IDENTIFYING_machine_greeting(); break; // First ancestor handler for this event
@@ -406,6 +434,8 @@ namespace Machines
                         case EventId.HANGUP: PICKUP_hangup(); break; // First ancestor handler for this event
                         case EventId.NOT_IN_SERVICE: PICKUP_not_in_service(); break; // First ancestor handler for this event
                         case EventId.UNREACHABLE: PICKUP_unreachable(); break; // First ancestor handler for this event
+                        case EventId.NOT_INTERESTED: PICKUP_not_interested(); break; // First ancestor handler for this event
+                        case EventId.HUMAN_ASKED: PICKUP_human_asked(); break; // First ancestor handler for this event
                         case EventId.RELAY_OPERATOR: IDENTIFYING_relay_operator(); break; // First ancestor handler for this event
                         case EventId.MACHINE_GREETING: IDENTIFYING_machine_greeting(); break; // First ancestor handler for this event
                         case EventId.SCREENER_PROMPT: IDENTIFYING_screener_prompt(); break; // First ancestor handler for this event
@@ -428,6 +458,8 @@ namespace Machines
                         case EventId.HANGUP: PICKUP_hangup(); break; // First ancestor handler for this event
                         case EventId.NOT_IN_SERVICE: PICKUP_not_in_service(); break; // First ancestor handler for this event
                         case EventId.UNREACHABLE: PICKUP_unreachable(); break; // First ancestor handler for this event
+                        case EventId.NOT_INTERESTED: PICKUP_not_interested(); break; // First ancestor handler for this event
+                        case EventId.HUMAN_ASKED: PICKUP_human_asked(); break; // First ancestor handler for this event
                         case EventId.RELAY_OPERATOR: IDENTIFYING_relay_operator(); break; // First ancestor handler for this event
                         case EventId.HELLO_REPEATED: IDENTIFYING_hello_repeated(); break; // First ancestor handler for this event
                         case EventId.MACHINE_GREETING: IDENTIFYING_machine_greeting(); break; // First ancestor handler for this event
@@ -454,6 +486,8 @@ namespace Machines
                         case EventId.HANGUP: PICKUP_hangup(); break; // First ancestor handler for this event
                         case EventId.NOT_IN_SERVICE: PICKUP_not_in_service(); break; // First ancestor handler for this event
                         case EventId.UNREACHABLE: PICKUP_unreachable(); break; // First ancestor handler for this event
+                        case EventId.NOT_INTERESTED: PICKUP_not_interested(); break; // First ancestor handler for this event
+                        case EventId.HUMAN_ASKED: PICKUP_human_asked(); break; // First ancestor handler for this event
                         case EventId.RELAY_OPERATOR: IDENTIFYING_relay_operator(); break; // First ancestor handler for this event
                         case EventId.HELLO_REPEATED: IDENTIFYING_hello_repeated(); break; // First ancestor handler for this event
                         case EventId.MACHINE_GREETING: IDENTIFYING_machine_greeting(); break; // First ancestor handler for this event
@@ -478,6 +512,8 @@ namespace Machines
                         case EventId.HANGUP: PICKUP_hangup(); break; // First ancestor handler for this event
                         case EventId.NOT_IN_SERVICE: PICKUP_not_in_service(); break; // First ancestor handler for this event
                         case EventId.UNREACHABLE: PICKUP_unreachable(); break; // First ancestor handler for this event
+                        case EventId.NOT_INTERESTED: PICKUP_not_interested(); break; // First ancestor handler for this event
+                        case EventId.HUMAN_ASKED: PICKUP_human_asked(); break; // First ancestor handler for this event
                         case EventId.RELAY_OPERATOR: IDENTIFYING_relay_operator(); break; // First ancestor handler for this event
                         case EventId.HELLO_REPEATED: IDENTIFYING_hello_repeated(); break; // First ancestor handler for this event
                         case EventId.MACHINE_GREETING: IDENTIFYING_machine_greeting(); break; // First ancestor handler for this event
@@ -505,6 +541,8 @@ namespace Machines
                         case EventId.HANGUP: PICKUP_hangup(); break; // First ancestor handler for this event
                         case EventId.NOT_IN_SERVICE: PICKUP_not_in_service(); break; // First ancestor handler for this event
                         case EventId.UNREACHABLE: PICKUP_unreachable(); break; // First ancestor handler for this event
+                        case EventId.NOT_INTERESTED: PICKUP_not_interested(); break; // First ancestor handler for this event
+                        case EventId.HUMAN_ASKED: PICKUP_human_asked(); break; // First ancestor handler for this event
                         case EventId.RELAY_OPERATOR: IDENTIFYING_relay_operator(); break; // First ancestor handler for this event
                         case EventId.HELLO_REPEATED: IDENTIFYING_hello_repeated(); break; // First ancestor handler for this event
                         case EventId.MACHINE_GREETING: IDENTIFYING_machine_greeting(); break; // First ancestor handler for this event
@@ -531,6 +569,8 @@ namespace Machines
                         case EventId.HANGUP: PICKUP_hangup(); break; // First ancestor handler for this event
                         case EventId.NOT_IN_SERVICE: PICKUP_not_in_service(); break; // First ancestor handler for this event
                         case EventId.UNREACHABLE: PICKUP_unreachable(); break; // First ancestor handler for this event
+                        case EventId.NOT_INTERESTED: PICKUP_not_interested(); break; // First ancestor handler for this event
+                        case EventId.HUMAN_ASKED: PICKUP_human_asked(); break; // First ancestor handler for this event
                         case EventId.RELAY_OPERATOR: IDENTIFYING_relay_operator(); break; // First ancestor handler for this event
                         case EventId.HELLO_REPEATED: IDENTIFYING_hello_repeated(); break; // First ancestor handler for this event
                         case EventId.MACHINE_GREETING: IDENTIFYING_machine_greeting(); break; // First ancestor handler for this event
@@ -557,6 +597,8 @@ namespace Machines
                         case EventId.HANGUP: PICKUP_hangup(); break; // First ancestor handler for this event
                         case EventId.NOT_IN_SERVICE: PICKUP_not_in_service(); break; // First ancestor handler for this event
                         case EventId.UNREACHABLE: PICKUP_unreachable(); break; // First ancestor handler for this event
+                        case EventId.NOT_INTERESTED: PICKUP_not_interested(); break; // First ancestor handler for this event
+                        case EventId.HUMAN_ASKED: PICKUP_human_asked(); break; // First ancestor handler for this event
                         case EventId.RELAY_OPERATOR: IDENTIFYING_relay_operator(); break; // First ancestor handler for this event
                         case EventId.HELLO_REPEATED: IDENTIFYING_hello_repeated(); break; // First ancestor handler for this event
                         case EventId.MACHINE_GREETING: IDENTIFYING_machine_greeting(); break; // First ancestor handler for this event
@@ -575,6 +617,7 @@ namespace Machines
                     {
                         case EventId.PICKUP_TIMEOUT: LEADAWAY_pickup_timeout(); break;
                         case EventId.LEAD_UNAVAILABLE: LEADAWAY_lead_unavailable(); break;
+                        case EventId.HUMAN_ASKED: LEADAWAY_human_asked(); break;
                         case EventId.GOODBYE_DONE: LEADAWAY_goodbye_done(); break;
                         case EventId.LEAD_CONFIRMED: PICKUP_lead_confirmed(); break; // First ancestor handler for this event
                         case EventId.LEAD_FETCHING: PICKUP_lead_fetching(); break; // First ancestor handler for this event
@@ -583,6 +626,7 @@ namespace Machines
                         case EventId.HANGUP: PICKUP_hangup(); break; // First ancestor handler for this event
                         case EventId.NOT_IN_SERVICE: PICKUP_not_in_service(); break; // First ancestor handler for this event
                         case EventId.UNREACHABLE: PICKUP_unreachable(); break; // First ancestor handler for this event
+                        case EventId.NOT_INTERESTED: PICKUP_not_interested(); break; // First ancestor handler for this event
                     }
                     break;
 
@@ -599,6 +643,8 @@ namespace Machines
                         case EventId.HANGUP: PICKUP_hangup(); break; // First ancestor handler for this event
                         case EventId.NOT_IN_SERVICE: PICKUP_not_in_service(); break; // First ancestor handler for this event
                         case EventId.UNREACHABLE: PICKUP_unreachable(); break; // First ancestor handler for this event
+                        case EventId.NOT_INTERESTED: PICKUP_not_interested(); break; // First ancestor handler for this event
+                        case EventId.HUMAN_ASKED: PICKUP_human_asked(); break; // First ancestor handler for this event
                     }
                     break;
 
@@ -621,6 +667,8 @@ namespace Machines
                         case EventId.HANGUP: PICKUP_hangup(); break; // First ancestor handler for this event
                         case EventId.NOT_IN_SERVICE: PICKUP_not_in_service(); break; // First ancestor handler for this event
                         case EventId.UNREACHABLE: PICKUP_unreachable(); break; // First ancestor handler for this event
+                        case EventId.NOT_INTERESTED: PICKUP_not_interested(); break; // First ancestor handler for this event
+                        case EventId.HUMAN_ASKED: PICKUP_human_asked(); break; // First ancestor handler for this event
                     }
                     break;
 
@@ -639,6 +687,8 @@ namespace Machines
                         case EventId.STOP: PICKUP_stop(); break; // First ancestor handler for this event
                         case EventId.NOT_IN_SERVICE: PICKUP_not_in_service(); break; // First ancestor handler for this event
                         case EventId.UNREACHABLE: PICKUP_unreachable(); break; // First ancestor handler for this event
+                        case EventId.NOT_INTERESTED: PICKUP_not_interested(); break; // First ancestor handler for this event
+                        case EventId.HUMAN_ASKED: PICKUP_human_asked(); break; // First ancestor handler for this event
                     }
                     break;
 
@@ -657,6 +707,8 @@ namespace Machines
                         case EventId.HANGUP: VOICEMAIL_hangup(); break; // First ancestor handler for this event
                         case EventId.NOT_IN_SERVICE: PICKUP_not_in_service(); break; // First ancestor handler for this event
                         case EventId.UNREACHABLE: PICKUP_unreachable(); break; // First ancestor handler for this event
+                        case EventId.NOT_INTERESTED: PICKUP_not_interested(); break; // First ancestor handler for this event
+                        case EventId.HUMAN_ASKED: PICKUP_human_asked(); break; // First ancestor handler for this event
                         case EventId.HELLO_REPEATED: VOICEMAIL_hello_repeated(); break; // First ancestor handler for this event
                         case EventId.PERSON_SPEAKS: VOICEMAIL_person_speaks(); break; // First ancestor handler for this event
                     }
@@ -678,6 +730,8 @@ namespace Machines
                         case EventId.HANGUP: VOICEMAIL_hangup(); break; // First ancestor handler for this event
                         case EventId.NOT_IN_SERVICE: PICKUP_not_in_service(); break; // First ancestor handler for this event
                         case EventId.UNREACHABLE: PICKUP_unreachable(); break; // First ancestor handler for this event
+                        case EventId.NOT_INTERESTED: PICKUP_not_interested(); break; // First ancestor handler for this event
+                        case EventId.HUMAN_ASKED: PICKUP_human_asked(); break; // First ancestor handler for this event
                         case EventId.HELLO_REPEATED: VOICEMAIL_hello_repeated(); break; // First ancestor handler for this event
                         case EventId.PERSON_SPEAKS: VOICEMAIL_person_speaks(); break; // First ancestor handler for this event
                     }
@@ -689,6 +743,8 @@ namespace Machines
                     {
                         case EventId.PICKUP_TIMEOUT: NOTOURCALL_pickup_timeout(); break;
                         case EventId.WRONG_NUMBER: NOTOURCALL_wrong_number(); break;
+                        case EventId.HUMAN_ASKED: NOTOURCALL_human_asked(); break;
+                        case EventId.NOT_INTERESTED: NOTOURCALL_not_interested(); break;
                         case EventId.GOODBYE_DONE: NOTOURCALL_goodbye_done(); break;
                         case EventId.HANGUP: NOTOURCALL_hangup(); break;
                         case EventId.LEAD_CONFIRMED: PICKUP_lead_confirmed(); break; // First ancestor handler for this event
@@ -713,6 +769,8 @@ namespace Machines
                         case EventId.HANGUP: NOTOURCALL_hangup(); break; // First ancestor handler for this event
                         case EventId.NOT_IN_SERVICE: PICKUP_not_in_service(); break; // First ancestor handler for this event
                         case EventId.UNREACHABLE: PICKUP_unreachable(); break; // First ancestor handler for this event
+                        case EventId.NOT_INTERESTED: NOTOURCALL_not_interested(); break; // First ancestor handler for this event
+                        case EventId.HUMAN_ASKED: NOTOURCALL_human_asked(); break; // First ancestor handler for this event
                         case EventId.GOODBYE_DONE: NOTOURCALL_goodbye_done(); break; // First ancestor handler for this event
                     }
                     break;
@@ -730,6 +788,8 @@ namespace Machines
                         case EventId.HANGUP: NOTOURCALL_hangup(); break; // First ancestor handler for this event
                         case EventId.NOT_IN_SERVICE: PICKUP_not_in_service(); break; // First ancestor handler for this event
                         case EventId.UNREACHABLE: PICKUP_unreachable(); break; // First ancestor handler for this event
+                        case EventId.NOT_INTERESTED: NOTOURCALL_not_interested(); break; // First ancestor handler for this event
+                        case EventId.HUMAN_ASKED: NOTOURCALL_human_asked(); break; // First ancestor handler for this event
                         case EventId.GOODBYE_DONE: NOTOURCALL_goodbye_done(); break; // First ancestor handler for this event
                     }
                     break;
@@ -758,7 +818,11 @@ namespace Machines
 
                     case StateId.DONOTCALLBACK: DONOTCALLBACK_exit(); break;
 
+                    case StateId.HUMANASKED: HUMANASKED_exit(); break;
+
                     case StateId.LEFTMESSAGE: LEFTMESSAGE_exit(); break;
+
+                    case StateId.NOTINTERESTED: NOTINTERESTED_exit(); break;
 
                     case StateId.STOPCALLING: STOPCALLING_exit(); break;
 
@@ -904,6 +968,28 @@ namespace Machines
 
 
         ////////////////////////////////////////////////////////////////////////////////
+        // event handlers for state HUMANASKED
+        ////////////////////////////////////////////////////////////////////////////////
+
+        private void HUMANASKED_enter()
+        {
+            this.stateId = StateId.HUMANASKED;
+
+            // HumanAsked behavior
+            // uml: enter / { humanAsked = true; }
+            {
+                // Step 1: execute action `humanAsked = true;`
+                this.vars.humanAsked = true;
+            } // end of behavior for HumanAsked
+        }
+
+        private void HUMANASKED_exit()
+        {
+            this.stateId = StateId.CALLENDED;
+        }
+
+
+        ////////////////////////////////////////////////////////////////////////////////
         // event handlers for state LEFTMESSAGE
         ////////////////////////////////////////////////////////////////////////////////
 
@@ -920,6 +1006,28 @@ namespace Machines
         }
 
         private void LEFTMESSAGE_exit()
+        {
+            this.stateId = StateId.CALLENDED;
+        }
+
+
+        ////////////////////////////////////////////////////////////////////////////////
+        // event handlers for state NOTINTERESTED
+        ////////////////////////////////////////////////////////////////////////////////
+
+        private void NOTINTERESTED_enter()
+        {
+            this.stateId = StateId.NOTINTERESTED;
+
+            // NotInterested behavior
+            // uml: enter / { notInterested = true; callBack = false; }
+            {
+                // Step 1: execute action `notInterested = true; callBack = false;`
+                this.vars.notInterested = true; this.vars.callBack = false;
+            } // end of behavior for NotInterested
+        }
+
+        private void NOTINTERESTED_exit()
         {
             this.stateId = StateId.CALLENDED;
         }
@@ -981,6 +1089,27 @@ namespace Machines
                 // Step 3: Enter/move towards transition target `CallerHungUp`.
                 CALLENDED_enter();
                 CALLERHUNGUP_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Pickup
+
+            // No ancestor handles this event.
+        }
+
+        private void PICKUP_human_asked()
+        {
+            // Pickup behavior
+            // uml: HUMAN_ASKED TransitionTo(HumanAsked)
+            {
+                // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.ROOT);
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `HumanAsked`.
+                CALLENDED_enter();
+                HUMANASKED_enter();
 
                 // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
                 return;
@@ -1065,6 +1194,27 @@ namespace Machines
                 // Step 3: Enter/move towards transition target `DoNotCallBack`.
                 CALLENDED_enter();
                 DONOTCALLBACK_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Pickup
+
+            // No ancestor handles this event.
+        }
+
+        private void PICKUP_not_interested()
+        {
+            // Pickup behavior
+            // uml: NOT_INTERESTED TransitionTo(NotInterested)
+            {
+                // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.ROOT);
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `NotInterested`.
+                CALLENDED_enter();
+                NOTINTERESTED_enter();
 
                 // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
                 return;
@@ -2079,6 +2229,25 @@ namespace Machines
             // No ancestor handles this event.
         }
 
+        private void LEADAWAY_human_asked()
+        {
+            bool consume_event = false;
+
+            // LeadAway behavior
+            // uml: HUMAN_ASKED
+            {
+                // Consume event `human_asked`.
+                consume_event = true;
+                // Step 1: execute action ``
+            } // end of behavior for LeadAway
+
+            // Check if event has been consumed before calling ancestor handler.
+            if (!consume_event)
+            {
+                PICKUP_human_asked();
+            }
+        }
+
         private void LEADAWAY_lead_unavailable()
         {
             bool consume_event = false;
@@ -2752,6 +2921,44 @@ namespace Machines
             }
         }
 
+        private void NOTOURCALL_human_asked()
+        {
+            bool consume_event = false;
+
+            // NotOurCall behavior
+            // uml: (HUMAN_ASKED, NOT_INTERESTED)
+            {
+                // Consume event `human_asked`.
+                consume_event = true;
+                // Step 1: execute action ``
+            } // end of behavior for NotOurCall
+
+            // Check if event has been consumed before calling ancestor handler.
+            if (!consume_event)
+            {
+                PICKUP_human_asked();
+            }
+        }
+
+        private void NOTOURCALL_not_interested()
+        {
+            bool consume_event = false;
+
+            // NotOurCall behavior
+            // uml: (HUMAN_ASKED, NOT_INTERESTED)
+            {
+                // Consume event `not_interested`.
+                consume_event = true;
+                // Step 1: execute action ``
+            } // end of behavior for NotOurCall
+
+            // Check if event has been consumed before calling ancestor handler.
+            if (!consume_event)
+            {
+                PICKUP_not_interested();
+            }
+        }
+
         private void NOTOURCALL_pickup_timeout()
         {
             bool consume_event = false;
@@ -2852,7 +3059,9 @@ namespace Machines
                 case StateId.CALLBACKLATER: return "CALLBACKLATER";
                 case StateId.CALLERHUNGUP: return "CALLERHUNGUP";
                 case StateId.DONOTCALLBACK: return "DONOTCALLBACK";
+                case StateId.HUMANASKED: return "HUMANASKED";
                 case StateId.LEFTMESSAGE: return "LEFTMESSAGE";
+                case StateId.NOTINTERESTED: return "NOTINTERESTED";
                 case StateId.STOPCALLING: return "STOPCALLING";
                 case StateId.PICKUP: return "PICKUP";
                 case StateId.IDENTIFYING: return "IDENTIFYING";
@@ -2893,12 +3102,14 @@ namespace Machines
                 case EventId.GOODBYE_DONE: return "GOODBYE_DONE";
                 case EventId.HANGUP: return "HANGUP";
                 case EventId.HELLO_REPEATED: return "HELLO_REPEATED";
+                case EventId.HUMAN_ASKED: return "HUMAN_ASKED";
                 case EventId.LEAD_CONFIRMED: return "LEAD_CONFIRMED";
                 case EventId.LEAD_FETCHING: return "LEAD_FETCHING";
                 case EventId.LEAD_UNAVAILABLE: return "LEAD_UNAVAILABLE";
                 case EventId.MACHINE_GREETING: return "MACHINE_GREETING";
                 case EventId.MESSAGE_DONE: return "MESSAGE_DONE";
                 case EventId.NOT_IN_SERVICE: return "NOT_IN_SERVICE";
+                case EventId.NOT_INTERESTED: return "NOT_INTERESTED";
                 case EventId.PERSON_SPEAKS: return "PERSON_SPEAKS";
                 case EventId.PICKUP_TIMEOUT: return "PICKUP_TIMEOUT";
                 case EventId.RELAY_OPERATOR: return "RELAY_OPERATOR";
@@ -2924,7 +3135,9 @@ namespace Machines
                 case StateId.CALLBACKLATER: return StateId.CALLENDED;
                 case StateId.CALLERHUNGUP: return StateId.CALLENDED;
                 case StateId.DONOTCALLBACK: return StateId.CALLENDED;
+                case StateId.HUMANASKED: return StateId.CALLENDED;
                 case StateId.LEFTMESSAGE: return StateId.CALLENDED;
+                case StateId.NOTINTERESTED: return StateId.CALLENDED;
                 case StateId.STOPCALLING: return StateId.CALLENDED;
                 case StateId.PICKUP: return StateId.ROOT;
                 case StateId.IDENTIFYING: return StateId.PICKUP;

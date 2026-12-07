@@ -27,7 +27,7 @@ namespace Machines
         {
             S.PersonSpeaks, S.SpeechAtPickup, S.HelloRepeated, S.AgentHeard, S.MachineGreeting, S.Beep, S.ScreenerPrompt,
             S.ScreenerDeclined, S.BotDetected, S.BusinessGreeting, S.RelayOperator, S.LeadConfirmed, S.LeadFetching,
-            S.LeadUnavailable, S.WrongNumber
+            S.LeadUnavailable, S.WrongNumber, S.NotInterested, S.HumanAsked
         };
 
         static readonly S[] ClosingSignals =
@@ -37,8 +37,8 @@ namespace Machines
 
         static readonly S[] AllSignals = (S[])Enum.GetValues(typeof(S));
 
-        public static bool AllowedAfterStop(string key) =>
-            key.Contains("Closing.ACKNOWLEDGINGSTOP") || key.Contains("Closing.ANSWERINGLASTQUESTION") || key.Contains("Closing.FINALGOODBYE");
+        public static bool IsStopLine(string key) =>
+            key != null && (key.Contains("Closing.ACKNOWLEDGINGSTOP") || key.Contains("Closing.ANSWERINGAFTERSTOP"));
 
         public static string Broken(CallRuntime rt, bool finished)
         {
@@ -75,7 +75,7 @@ namespace Machines
                         break;
                     case StepKind.Play:
                         if (closed) return $"a prompt after the line closed: {s}";
-                        if (stopAt >= 0 && !AllowedAfterStop(s.What)) return $"a prompt after a stop: {s}";
+                        if (stopAt >= 0 && !IsStopLine(s.What)) return $"a prompt after a stop: {s}";
                         playing = true; lastBreak = i;
                         break;
                     case StepKind.Receipt:
@@ -84,6 +84,7 @@ namespace Machines
                         playing = false; lastBreak = i;
                         break;
                     case StepKind.StopPlayback:
+                        if (IsStopLine(s.What) && !closed) return $"the stop line was cut off: {s}";
                         playing = false; lastBreak = i;
                         break;
                     case StepKind.Refused:
@@ -133,6 +134,8 @@ namespace Machines
             if (o.Transferred && (o.CallBack || o.CallbackConfirmed || o.HumanCallback)) return "transferred with a callback: " + o;
             if (o.AppointmentConfirmed && o.AppointmentTentative) return "a visit both confirmed and unconfirmed: " + o;
             if (o.Transferred != rt.TransferWasBridged) return "transferred without a bridged leg, or the reverse: " + o;
+            if (rt.PickupRelay && t.Any(x => x.Kind == StepKind.StageStart && x.Stage == RuntimeStage.Disclosures) && !rt.DisclosuresRelay) return "relay mode lost before the disclosures";
+            if (rt.PickupRelay && t.Any(x => x.Kind == StepKind.StageStart && x.Stage == RuntimeStage.Closing) && !rt.ClosingVars.relayMode) return "relay mode lost before Closing";
             return null;
         }
 
@@ -161,7 +164,7 @@ namespace Machines
             if (mode == 1 && rt.Stage == RuntimeStage.Closing && r.Next(10) != 0) return HoldSignals[r.Next(HoldSignals.Length)];
             if (r.Next(8) == 0) return AllSignals[r.Next(AllSignals.Length)];
             if (rt.Stage == RuntimeStage.Pickup) return PickupSignals[r.Next(PickupSignals.Length)];
-            if (rt.Stage == RuntimeStage.Disclosures) return r.Next(2) == 0 ? S.StartsTalking : S.StopsTalking;
+            if (rt.Stage == RuntimeStage.Disclosures) return r.Next(10) == 0 ? (r.Next(2) == 0 ? S.HumanAsked : S.NotInterested) : r.Next(2) == 0 ? S.StartsTalking : S.StopsTalking;
             return ClosingSignals[r.Next(ClosingSignals.Length)];
         }
 
@@ -314,7 +317,7 @@ namespace Machines
 
         static string Legs(CallRuntime rt) => string.Join(",", rt.Trace.Where(s => s.Kind == StepKind.PullTransfer || s.Kind == StepKind.BridgeTransfer).Select(s => $"{s.Kind}@{s.At}:{s.Wait}ms"));
 
-        public static void Run(Action<string, string, string> check)
+        public static void Run(Action<string, string, string> check, int seeds = 50000, int steps = 80, bool showTime = false)
         {
             var answers = new SortedDictionary<string, int>(StringComparer.Ordinal);
             void Call(string name, CallRuntime rt, string want)
@@ -555,8 +558,6 @@ namespace Machines
             check("RT.O scripted call outcomes", string.Join(" ", answers.Select(a => $"{a.Key}={a.Value}")),
                 "CallBack=6 DoNotCallBack=1 NoCallBack=4 ScriptedAppointmentConfirmed=1 ScriptedAppointmentTentative=1 StopCalling=2 Transferred=1");
 
-            int seeds = int.TryParse(Environment.GetEnvironmentVariable("RTSEEDS"), out var sv) ? sv : 50000;
-            int steps = int.TryParse(Environment.GetEnvironmentVariable("RTSTEPS"), out var tv) ? tv : 80;
             var sw = System.Diagnostics.Stopwatch.StartNew();
             string fail = null;
             long totalSteps = 0, totalTime = 0;
@@ -595,7 +596,7 @@ namespace Machines
             check("RT.X1 seeded search over the linked call", fail ?? okText, okText);
             Console.WriteLine($"RT.X1 answers {string.Join(" ", seen.Select(a => $"{a.Key}={a.Value}"))} trace steps={totalSteps} virtual hours={totalTime / 3600000.0:F1}");
             Console.WriteLine("RT.X1 coverage " + string.Join(" ", cover.Select(a => $"{a.Key}={a.Value}")));
-            if (Environment.GetEnvironmentVariable("RTTIME") == "1") Console.WriteLine($"RT.X1 took {sw.ElapsedMilliseconds} ms");
+            if (showTime) Console.WriteLine($"RT.X1 took {sw.ElapsedMilliseconds} ms");
         }
     }
 }
