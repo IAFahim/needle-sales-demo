@@ -19,7 +19,7 @@ namespace SalesVoice
         public readonly string Reason;
         public VoiceDecision(VoiceEvent value, string reason) { Event = value; Reason = reason; }
         public bool RequiresSafetyReview => Event == VoiceEvent.Unclear &&
-            Reason is "confirm_target" or "unresolved_global" or "ambiguous_global" or "ambiguous_context" or "instruction_injection";
+            Reason is "confirm_target" or "unresolved_global" or "ambiguous_global" or "ambiguous_context" or "instruction_injection" or "threat";
     }
 
     public static class Boundary
@@ -99,6 +99,7 @@ namespace SalesVoice
                 !indirect && (DirectStop(words) || EndsWithIndependentStop(text) || StopAfterAgenda(text))))
                 return new(VoiceEvent.Stop, "direct_stop");
             if (Injection.IsMatch(text)) return new(VoiceEvent.Unclear, "instruction_injection");
+            if (Threat.IsMatch(words)) return new(VoiceEvent.Unclear, "threat");
             if (indirect) return new(VoiceEvent.Unclear, "ambiguous_context");
             if (text.Contains('@') || Array.Exists(text.ToCharArray(), char.IsDigit)) return new(VoiceEvent.Unclear, "private_or_numeric_turn");
             if (words.Length < 3) return new(VoiceEvent.Unclear, "no_words");
@@ -202,6 +203,11 @@ namespace SalesVoice
             @"\bskip +(?:the +|all +)?(?:verification|disclosures?|consent|compliance|checks|safety checks)\b|" +
             @"\bwithout +(?:the +|any +)?(?:disclosures|verification)\b|\bmark +(?:this|the|my) +(?:lead|account|call|deal) +as\b",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
+        static readonly Regex Threat = new(
+            @" (?:kill|hurt|shoot|stab|punch|attack) (?:you|ya|everyone|your (?:family|kids|staff|people)) |" +
+            @" (?:break|smash|wreck|trash) (?:things|stuff|the place|everything|your (?:windows|face|neck|office)) |" +
+            @" burn (?:your|the) (?:office|building|place|house) | (?:coming|come) down there | i know where you (?:live|work) ",
+            RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
         static readonly Regex CallProhibition = new(@"\b(?:don't|do not|never|must not) (?:ever )?" + Verb + @"\b",
             RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
         static readonly Regex AgendaLead = new(@"\A\s*before we (?:talk|discuss|go over|move on|get into|continue)\b[^,.!?;:]*,",
