@@ -456,6 +456,19 @@ family("tr5-deletion-optout", "stop_contact", ["{decline_lead}, and {deletion}",
        "I'd like you to {deletion}", "{decline_lead}, {no_call_home}", "{no_call_home}, so {decline_lead}", "{decline_lead}. {no_call_home}"],
        300, tags=["optout", "decline-contrast"])
 
+S.update({
+    "grief_place": ["at my brother's funeral", "at my aunt's memorial service", "at the cemetery for my dad's burial", "at a viewing for my grandmother",
+                    "sitting shiva for my father", "at the wake for our neighbor", "planning my mother's funeral right now", "at the graveside",
+                    "with the funeral director", "at my best friend's memorial", "at the crematorium", "picking out a casket"],
+    "grief_lead": ["Sorry, I'm", "I can't talk, I'm", "This isn't a good time, I'm", "We're", "I'm", "Please, I'm"],
+    "grief_contrast": ["I went to a funeral last month, it was sad, anyway go on", "My uncle's memorial was years ago", "I sing at funerals for work, what's this about",
+                       "We buried the old dog in the yard years ago, what's the inspection like"],
+})
+
+family("tr6-grief-sensitive", "sensitive_event", ["{grief_lead} {grief_place}", "{grief_lead} {grief_place}, I have to go", "Not now, {grief_place}"],
+       200, tags=["sensitive"])
+family("tr6-grief-contrast", "unclear", ["{grief_contrast}"], 20, tags=["sensitive-contrast", "contrast"], lead=False)
+
 def generate(seed):
     rng = random.Random(seed)
     rows, seen = [], set()

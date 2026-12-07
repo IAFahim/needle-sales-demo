@@ -4,9 +4,9 @@
   "files": {
     "train": {
       "path": "data/candidate/train.jsonl",
-      "sha256": "9e19a274794eaa63b509395b72128aa7359c4d2d9c93252df76ac0f9dfc04dc2",
-      "rows": 15156,
-      "families": 73
+      "sha256": "9144b20ca32d27a99268a19750c30da20b3d866251da3497c7772be95dbfe30b",
+      "rows": 15376,
+      "families": 75
     },
     "dev": {
       "path": "data/candidate/dev.jsonl",
@@ -46,7 +46,7 @@
     },
     "train_generator": {
       "path": "qa/candidate_gen_train.py",
-      "sha256": "9ba3a6b2d262b84f3df687002cda38965a8d1143b16cf63edf72607a51c62553"
+      "sha256": "ae28954d325dbf4b1ca46fd323f6c4b88461445dde51d824dc2ffa4f71fc7520"
     },
     "source_dev.txt": {
       "path": "data/candidate/source/dev.txt",
@@ -105,10 +105,10 @@
       "dnc_policy": 380,
       "repeat": 620,
       "request_person": 480,
-      "sensitive_event": 570,
+      "sensitive_event": 770,
       "service_issue": 630,
       "stop_contact": 4460,
-      "unclear": 3886,
+      "unclear": 3906,
       "unlawful_request": 440
     },
     "dev": {
@@ -270,7 +270,7 @@
     "holdout_v1_max_char4_jaccard_to_train_median": 0.263,
     "holdout_v1_rows_jaccard_ge_0.8_to_train": 1,
     "holdout_v1_rows_jaccard_ge_0.6_to_train": 10,
-    "break_max_char4_jaccard_to_train_median": 0.345,
+    "break_max_char4_jaccard_to_train_median": 0.346,
     "break_rows_jaccard_ge_0.8_to_train": 8,
     "break_rows_jaccard_ge_0.6_to_train": 17
   },
@@ -348,6 +348,16 @@
       "holdout_v1": "def309a37c69f3268596e819373ba73d1b12902e0037c53920399ba3ea630c09",
       "break": "d6fe4ae5ded5d378911ad8eef90c0402c63b3aa21a32af90ac558971240f4898",
       "note": "holdout v3 scored once for model 0677c0a8 and retired; break round r4 found swap-in opt-outs ended as Decline; train v4 trained once; train v5 adds far-future sarcasm, near-future callbacks and data-deletion opt-outs; holdout v4 frozen before any v5 training"
+    },
+    {
+      "train": "9e19a274794eaa63b509395b72128aa7359c4d2d9c93252df76ac0f9dfc04dc2",
+      "dev": "e5d97d4f788294432c88f683ae971956813093ef65f1a1b7b20121df0b17a63b",
+      "holdout": "cc58e7ecdf007e4389865516fc5c6ab156499f9191bb4037441224c4c1a124e6",
+      "holdout_v3": "5776fa00443ec1cf5177ea236b026941cbe0cb4fbbee6a51149068d4f7ad06fc",
+      "holdout_v2": "1545056521b998cf53ed5e4161c31eca3a8b1aa6cd0ea591974b78181dd7983e",
+      "holdout_v1": "def309a37c69f3268596e819373ba73d1b12902e0037c53920399ba3ea630c09",
+      "break": "f5274deff7dbee40908c21af93196251deba08d4f311d74e6ff9fd9a6cbfdffc",
+      "note": "train v5 trained once (model 57bbff58, scored on no holdout); the new sensitive-turn check failed on a wake row, so train v6 adds grief-event sensitive turns and contrasts; holdout v4 still unscored and unchanged"
     }
   ]
 }
