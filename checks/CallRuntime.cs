@@ -153,9 +153,9 @@ namespace Machines
             {
                 if (hangUpCommand || LineClosed) { Log(StepKind.Dropped, s.ToString()); return; }
                 bool talking = s == CallerSignal.StartsTalking;
-                if (talking == callerTalking || (talking && noiseOnly)) { Log(StepKind.Dropped, s.ToString()); return; }
+                if (talking == callerTalking || (talking && noiseOnly && Stage != RuntimeStage.Disclosures)) { Log(StepKind.Dropped, s.ToString()); return; }
                 if (talking) { callerTalking = true; quietReset = true; turnDeadline = Now + MaxTurnMs; }
-                else EndTurn();
+                else EndTurn(false);
                 Settle();
                 return;
             }
@@ -183,12 +183,12 @@ namespace Machines
             Settle();
         }
 
-        void EndTurn()
+        void EndTurn(bool cut)
         {
             callerTalking = false;
             turnDeadline = Never;
             quietReset = true;
-            if (Stage == RuntimeStage.Pickup) ToPickup(P.CALLER_DONE);
+            if (Stage == RuntimeStage.Pickup) { if (!cut) ToPickup(P.CALLER_DONE); }
             else if (Stage == RuntimeStage.Disclosures && disclosures.stateId == DisclosuresPlayingSm.StateId.CALLERTALKING) ToDisclosures(D.CALLER_DONE);
         }
 
@@ -295,7 +295,7 @@ namespace Machines
             {
                 Log(StepKind.TurnCut, "", MaxTurnMs);
                 noiseOnly = true;
-                EndTurn();
+                EndTurn(true);
             }
             else if (pickupDeadline == at)
             {
@@ -475,8 +475,8 @@ namespace Machines
             }
             if (Stage == RuntimeStage.Disclosures && callerTalking && disclosures.stateId == DisclosuresPlayingSm.StateId.PLAYINGSEGMENT) ToDisclosures(D.BARGE_IN);
             SyncTransfer();
-            SyncHangUp();
             SyncPrompt();
+            SyncHangUp();
             SyncTimers();
             if (Stage == RuntimeStage.Ended) Quiesce();
         }

@@ -268,6 +268,11 @@ namespace Machines
             }
         }
 
+        public static void Ops(CallRuntime rt, string ops)
+        {
+            foreach (var op in ops.Split(' ', StringSplitOptions.RemoveEmptyEntries)) Apply(rt, op);
+        }
+
         public static int Replay(string setupText, string ops, bool showTrace)
         {
             var rt = new CallRuntime(ParseSetup(setupText));
@@ -485,6 +490,16 @@ namespace Machines
             rt.Hear(S.Yes);
             rt.DrainQuietly();
             check("RT.B3 a booking the stub scripted is never reported as a real one", rt.Outcome().Answer.ToString(), "ScriptedAppointmentConfirmed");
+
+            rt = Answered();
+            Ops(rt, "s:StartsTalking a:30000 r s:StartsTalking");
+            check("RT.C1 after a cut-off noisy turn, a real barge-in still stops the part", rt.Where + " seg=" + rt.SegmentIndex, "Disclosures.CALLERTALKING seg=1");
+            Apply(rt, "noisy");
+            check("RT.C1b endless noise in the disclosures ends through the interruption budget", Broken(rt, true) ?? rt.Outcome().End + " " + rt.Outcome().Answer, "Closing.AGENTHUNGUP NoCallBack");
+
+            rt = new CallRuntime(new CallSetup());
+            Ops(rt, "s:BotDetected s:StartsTalking s:ScreenerPrompt a:15000 s:SpeechAtPickup a:15000");
+            check("RT.C2 a cut-off turn never tells Pickup the caller finished", rt.Trace.Count(x => x.Kind == StepKind.Dispatch && x.What == "P.CALLER_DONE").ToString(), "0");
 
             var places = new List<(string name, Func<CallRuntime> reach)>
             {
