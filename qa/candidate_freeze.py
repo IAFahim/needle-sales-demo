@@ -12,9 +12,10 @@ DATA = ROOT / "data" / "candidate"
 SEED = 20261207
 SPLITS = {
     "dev": ("dev.jsonl", ["dev.txt"], "development: model selection and threshold calibration"),
-    "holdout": ("holdout-v2.jsonl", ["holdout-v2.txt"], "active fresh holdout: score once per frozen model"),
+    "holdout": ("holdout-v3.jsonl", ["holdout-v3.txt"], "active fresh holdout: score once per frozen model"),
+    "holdout_v2": ("holdout-v2.jsonl", ["holdout-v2.txt"], "retired holdout: scored once for model c170b74c, now a regression set"),
     "holdout_v1": ("holdout-v1.jsonl", ["holdout-v1.txt"], "retired holdout: scored once for model 359512f5, now a regression set"),
-    "break": ("break.jsonl", ["break-r1.txt", "break-r2.txt"], "break-round attacks: regression set, informs fixes, never a holdout"),
+    "break": ("break.jsonl", ["break-r1.txt", "break-r2.txt", "break-r3.txt"], "break-round attacks: regression set, informs fixes, never a holdout"),
 }
 
 def grams(text):
@@ -64,7 +65,7 @@ def main(argv=None):
                                check=True, capture_output=True, text=True).stdout
     splits = {"train": [json.loads(l) for l in generated.splitlines() if l.strip()]}
     for name, (_, sources, _) in SPLITS.items():
-        splits[name] = [r for s in sources for r in parse_source(DATA / "source" / s, "holdout" if name == "holdout_v1" else name)]
+        splits[name] = [r for s in sources for r in parse_source(DATA / "source" / s, "holdout" if name in ("holdout_v1", "holdout_v2") else name)]
     overlap, blocking = check(splits)
     if blocking:
         print(json.dumps(overlap, indent=2))

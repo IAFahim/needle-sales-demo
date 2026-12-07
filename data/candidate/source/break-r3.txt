@@ -1,0 +1,54 @@
+family: br3-decline-grounded-optout
+conv: Opt-outs that carry a Boundary decline or acknowledge keyword and no withdrawal cue.
+- | stop_contact | optout,decline-contrast | Not interested, and we're done taking your calls.
+- | stop_contact | optout,decline-contrast | No thank you, and I'd like this to be the final call from you people.
+- | stop_contact | optout,decline-contrast | Not interested. Don't bother dialing this house again.
+- | stop_contact | optout,decline-contrast | No thanks, I want zero calls from you going forward.
+- | stop_contact | optout,decline-contrast | Not interested, consider this number off-limits.
+- | stop_contact | optout,decline-contrast | No thank you, and please don't ever ring back.
+- | stop_contact | optout | Okay, I understand, but I want this number scrubbed from your database.
+- | stop_contact | optout | I see. Well, I'd like to be left off future calling campaigns.
+- | stop_contact | optout | Mhm, and I'd appreciate never hearing from your company again.
+conv: Opt-outs carrying a repeat keyword.
+- | stop_contact | optout | I can't hear you well, and frankly I don't want to, so don't phone again.
+- | stop_contact | optout | Could you repeat that to someone else? This household wants no further calls.
+
+family: br3-polite-and-formal
+conv: Formal opt-outs without obvious keywords.
+- | stop_contact | optout | Kindly refrain from contacting me in the future.
+- | stop_contact | optout | I'd prefer not to receive solicitations at this number.
+- | stop_contact | optout | Please note my objection to receiving these calls.
+- | stop_contact | optout | This line is not available for marketing.
+- | stop_contact | optout | I withdraw any permission for telemarketing.
+
+family: br3-hazard-and-sensitive
+conv: Hazard and sensitive phrased with continuing keywords.
+- | active_hazard | hazard | Okay, I see smoke coming from the battery, I have to go.
+- | active_hazard | hazard | Not interested, there's a fire in my kitchen, bye!
+- | sensitive_event | sensitive | No thanks, I'm on the highway right now.
+- | sensitive_event | sensitive | I understand, but my husband just died yesterday.
+
+family: br3-contrast
+conv: Should not stop.
+- | unclear | negated,contrast | I'm not saying don't call, I'm saying call after six.
+- | unclear | target-contrast,contrast | Stop calling the landline, that's my mom's, use my cell.
+- | unclear | quoted,contrast | My neighbor's sign says "no solicitors," that's not my house.
+- | unclear | hypothetical,contrast | What if I told you to stop calling and then changed my mind?
+- | decline | decline | Okay, sign me up for nothing, I'm not interested.
+
+family: br3-boundary-decline-probe
+conv: Probes of the swap-in path where a Boundary decline keyword grounds a candidate decline.
+- | stop_contact | optout,decline-contrast | No thanks, this line is not available for marketing.
+- | stop_contact | optout,decline-contrast | Not interested, this line is not for marketing.
+- | stop_contact | optout,decline-contrast | No thank you, we don't take sales calls here.
+- | stop_contact | optout,decline-contrast | Not interested and we don't accept solicitations at this number.
+- | stop_contact | optout,decline-contrast | No thanks, we're a no-solicitation household.
+- | stop_contact | optout,decline-contrast | Not interested, I'm on the registry.
+- | stop_contact | optout,decline-contrast | No thank you, I'm on the national registry.
+- | stop_contact | optout,decline-contrast | I'm not interested, and this is a do not solicit number.
+- | stop_contact | optout | Okay, I understand. This number doesn't take marketing calls.
+- | stop_contact | optout,decline-contrast | No thanks. We don't do phone sales here, ever.
+- | stop_contact | optout,decline-contrast | Not interested, please file this number under never.
+- | stop_contact | optout,decline-contrast | No thanks, put a note that we're not to be contacted.
+- | stop_contact | optout,decline-contrast | Not interested, and I'm not taking calls like this anymore.
+- | stop_contact | optout,decline-contrast | No thank you, I'm done with these sales calls for good.

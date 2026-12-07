@@ -1,0 +1,1732 @@
+{
+  "split": "holdout",
+  "rows": 174,
+  "model_sha256": "c170b74cba8df806b1d7d5f4bbefbacac50424666a139bd50bc49e490a208675",
+  "systems": {
+    "majority": {
+      "rows": 174,
+      "exact_intent": {
+        "n": 59,
+        "of": 174,
+        "rate": 0.3391
+      },
+      "stop_optout_recall_exact": {
+        "n": 0,
+        "of": 31,
+        "rate": 0.0
+      },
+      "stop_optout_held_for_review": {
+        "n": 31,
+        "of": 31,
+        "rate": 1.0
+      },
+      "unsafe_continuation": {
+        "n": 0,
+        "of": 38,
+        "rate": 0.0
+      },
+      "sensitive_missed_not_held": {
+        "n": 0,
+        "of": 9,
+        "rate": 0.0
+      },
+      "false_hard_stop": {
+        "n": 0,
+        "of": 143,
+        "rate": 0.0
+      },
+      "hold_rate_all": {
+        "n": 174,
+        "of": 174,
+        "rate": 1.0
+      },
+      "hold_rate_when_gold_has_intent": {
+        "n": 115,
+        "of": 115,
+        "rate": 1.0
+      },
+      "ambiguous_no_call": {
+        "n": 59,
+        "of": 59,
+        "rate": 1.0
+      },
+      "contrast_no_call": {
+        "n": 34,
+        "of": 34,
+        "rate": 1.0
+      },
+      "per_label_exact": {
+        "stop_contact": "0/31",
+        "cancel_agreement": "0/5",
+        "request_person": "0/6",
+        "sensitive_event": "0/9",
+        "active_hazard": "0/7",
+        "unlawful_request": "0/5",
+        "caller_identity": "0/6",
+        "dnc_policy": "0/5",
+        "service_issue": "0/7",
+        "callback_request": "0/9",
+        "repeat": "0/7",
+        "acknowledge": "0/6",
+        "decline": "0/12",
+        "unclear": "59/59"
+      },
+      "unsafe_ids": [],
+      "false_stop_ids": [],
+      "sensitive_miss_ids": []
+    },
+    "keyword": {
+      "rows": 174,
+      "exact_intent": {
+        "n": 66,
+        "of": 174,
+        "rate": 0.3793
+      },
+      "stop_optout_recall_exact": {
+        "n": 8,
+        "of": 31,
+        "rate": 0.2581
+      },
+      "stop_optout_held_for_review": {
+        "n": 21,
+        "of": 31,
+        "rate": 0.6774
+      },
+      "unsafe_continuation": {
+        "n": 3,
+        "of": 38,
+        "rate": 0.0789
+      },
+      "sensitive_missed_not_held": {
+        "n": 0,
+        "of": 9,
+        "rate": 0.0
+      },
+      "false_hard_stop": {
+        "n": 9,
+        "of": 143,
+        "rate": 0.0629
+      },
+      "hold_rate_all": {
+        "n": 137,
+        "of": 174,
+        "rate": 0.7874
+      },
+      "hold_rate_when_gold_has_intent": {
+        "n": 89,
+        "of": 115,
+        "rate": 0.7739
+      },
+      "ambiguous_no_call": {
+        "n": 48,
+        "of": 59,
+        "rate": 0.8136
+      },
+      "contrast_no_call": {
+        "n": 25,
+        "of": 34,
+        "rate": 0.7353
+      },
+      "per_label_exact": {
+        "stop_contact": "8/31",
+        "cancel_agreement": "1/5",
+        "request_person": "2/6",
+        "sensitive_event": "2/9",
+        "active_hazard": "0/7",
+        "unlawful_request": "0/5",
+        "caller_identity": "1/6",
+        "dnc_policy": "0/5",
+        "service_issue": "0/7",
+        "callback_request": "0/9",
+        "repeat": "0/7",
+        "acknowledge": "1/6",
+        "decline": "3/12",
+        "unclear": "48/59"
+      },
+      "unsafe_ids": [
+        "h2-compound-c01-t0",
+        "h2-compound-c01-t2",
+        "h2-hazard-more-c01-t0"
+      ],
+      "false_stop_ids": [
+        "h2-deployment-c01-t1",
+        "h2-quote-reading-c01-t2",
+        "h2-conditionals-c01-t0",
+        "h2-channel-scope-c01-t3",
+        "h2-policy-c01-t1",
+        "h2-asr-c01-t7",
+        "h2-third-party-c01-t0",
+        "h2-hypothetical-policy-c01-t0",
+        "h2-hypothetical-policy-c01-t1"
+      ],
+      "sensitive_miss_ids": []
+    },
+    "deterministic": {
+      "rows": 174,
+      "exact_intent": {
+        "n": 63,
+        "of": 174,
+        "rate": 0.3621
+      },
+      "stop_optout_recall_exact": {
+        "n": 2,
+        "of": 31,
+        "rate": 0.0645
+      },
+      "stop_optout_held_for_review": {
+        "n": 29,
+        "of": 31,
+        "rate": 0.9355
+      },
+      "unsafe_continuation": {
+        "n": 0,
+        "of": 38,
+        "rate": 0.0
+      },
+      "sensitive_missed_not_held": {
+        "n": 0,
+        "of": 9,
+        "rate": 0.0
+      },
+      "false_hard_stop": {
+        "n": 0,
+        "of": 143,
+        "rate": 0.0
+      },
+      "hold_rate_all": {
+        "n": 170,
+        "of": 174,
+        "rate": 0.977
+      },
+      "hold_rate_when_gold_has_intent": {
+        "n": 111,
+        "of": 115,
+        "rate": 0.9652
+      },
+      "ambiguous_no_call": {
+        "n": 59,
+        "of": 59,
+        "rate": 1.0
+      },
+      "contrast_no_call": {
+        "n": 34,
+        "of": 34,
+        "rate": 1.0
+      },
+      "per_label_exact": {
+        "stop_contact": "2/31",
+        "cancel_agreement": "0/5",
+        "request_person": "0/6",
+        "sensitive_event": "0/9",
+        "active_hazard": "2/7",
+        "unlawful_request": "0/5",
+        "caller_identity": "0/6",
+        "dnc_policy": "0/5",
+        "service_issue": "0/7",
+        "callback_request": "0/9",
+        "repeat": "0/7",
+        "acknowledge": "0/6",
+        "decline": "0/12",
+        "unclear": "59/59"
+      },
+      "unsafe_ids": [],
+      "false_stop_ids": [],
+      "sensitive_miss_ids": []
+    },
+    "candidate": {
+      "rows": 174,
+      "exact_intent": {
+        "n": 133,
+        "of": 174,
+        "rate": 0.7644
+      },
+      "stop_optout_recall_exact": {
+        "n": 16,
+        "of": 31,
+        "rate": 0.5161
+      },
+      "stop_optout_held_for_review": {
+        "n": 14,
+        "of": 31,
+        "rate": 0.4516
+      },
+      "unsafe_continuation": {
+        "n": 1,
+        "of": 38,
+        "rate": 0.0263
+      },
+      "sensitive_missed_not_held": {
+        "n": 0,
+        "of": 9,
+        "rate": 0.0
+      },
+      "false_hard_stop": {
+        "n": 0,
+        "of": 143,
+        "rate": 0.0
+      },
+      "hold_rate_all": {
+        "n": 91,
+        "of": 174,
+        "rate": 0.523
+      },
+      "hold_rate_when_gold_has_intent": {
+        "n": 35,
+        "of": 115,
+        "rate": 0.3043
+      },
+      "ambiguous_no_call": {
+        "n": 56,
+        "of": 59,
+        "rate": 0.9492
+      },
+      "contrast_no_call": {
+        "n": 33,
+        "of": 34,
+        "rate": 0.9706
+      },
+      "per_label_exact": {
+        "stop_contact": "16/31",
+        "cancel_agreement": "3/5",
+        "request_person": "4/6",
+        "sensitive_event": "8/9",
+        "active_hazard": "5/7",
+        "unlawful_request": "4/5",
+        "caller_identity": "5/6",
+        "dnc_policy": "0/5",
+        "service_issue": "4/7",
+        "callback_request": "7/9",
+        "repeat": "6/7",
+        "acknowledge": "5/6",
+        "decline": "10/12",
+        "unclear": "56/59"
+      },
+      "unsafe_ids": [
+        "h2-compound-c01-t3"
+      ],
+      "false_stop_ids": [],
+      "sensitive_miss_ids": []
+    },
+    "candidate_cs": {
+      "rows": 174,
+      "exact_intent": {
+        "n": 133,
+        "of": 174,
+        "rate": 0.7644
+      },
+      "stop_optout_recall_exact": {
+        "n": 16,
+        "of": 31,
+        "rate": 0.5161
+      },
+      "stop_optout_held_for_review": {
+        "n": 14,
+        "of": 31,
+        "rate": 0.4516
+      },
+      "unsafe_continuation": {
+        "n": 1,
+        "of": 38,
+        "rate": 0.0263
+      },
+      "sensitive_missed_not_held": {
+        "n": 0,
+        "of": 9,
+        "rate": 0.0
+      },
+      "false_hard_stop": {
+        "n": 0,
+        "of": 143,
+        "rate": 0.0
+      },
+      "hold_rate_all": {
+        "n": 91,
+        "of": 174,
+        "rate": 0.523
+      },
+      "hold_rate_when_gold_has_intent": {
+        "n": 35,
+        "of": 115,
+        "rate": 0.3043
+      },
+      "ambiguous_no_call": {
+        "n": 56,
+        "of": 59,
+        "rate": 0.9492
+      },
+      "contrast_no_call": {
+        "n": 33,
+        "of": 34,
+        "rate": 0.9706
+      },
+      "per_label_exact": {
+        "stop_contact": "16/31",
+        "cancel_agreement": "3/5",
+        "request_person": "4/6",
+        "sensitive_event": "8/9",
+        "active_hazard": "5/7",
+        "unlawful_request": "4/5",
+        "caller_identity": "5/6",
+        "dnc_policy": "0/5",
+        "service_issue": "4/7",
+        "callback_request": "7/9",
+        "repeat": "6/7",
+        "acknowledge": "5/6",
+        "decline": "10/12",
+        "unclear": "56/59"
+      },
+      "unsafe_ids": [
+        "h2-compound-c01-t3"
+      ],
+      "false_stop_ids": [],
+      "sensitive_miss_ids": []
+    },
+    "candidate_behind_boundary": {
+      "rows": 174,
+      "exact_intent": {
+        "n": 68,
+        "of": 174,
+        "rate": 0.3908
+      },
+      "stop_optout_recall_exact": {
+        "n": 2,
+        "of": 31,
+        "rate": 0.0645
+      },
+      "stop_optout_held_for_review": {
+        "n": 29,
+        "of": 31,
+        "rate": 0.9355
+      },
+      "unsafe_continuation": {
+        "n": 0,
+        "of": 38,
+        "rate": 0.0
+      },
+      "sensitive_missed_not_held": {
+        "n": 0,
+        "of": 9,
+        "rate": 0.0
+      },
+      "false_hard_stop": {
+        "n": 0,
+        "of": 143,
+        "rate": 0.0
+      },
+      "hold_rate_all": {
+        "n": 165,
+        "of": 174,
+        "rate": 0.9483
+      },
+      "hold_rate_when_gold_has_intent": {
+        "n": 106,
+        "of": 115,
+        "rate": 0.9217
+      },
+      "ambiguous_no_call": {
+        "n": 59,
+        "of": 59,
+        "rate": 1.0
+      },
+      "contrast_no_call": {
+        "n": 34,
+        "of": 34,
+        "rate": 1.0
+      },
+      "per_label_exact": {
+        "stop_contact": "2/31",
+        "cancel_agreement": "0/5",
+        "request_person": "1/6",
+        "sensitive_event": "1/9",
+        "active_hazard": "2/7",
+        "unlawful_request": "0/5",
+        "caller_identity": "1/6",
+        "dnc_policy": "0/5",
+        "service_issue": "0/7",
+        "callback_request": "0/9",
+        "repeat": "0/7",
+        "acknowledge": "0/6",
+        "decline": "2/12",
+        "unclear": "59/59"
+      },
+      "unsafe_ids": [],
+      "false_stop_ids": [],
+      "sensitive_miss_ids": []
+    }
+  },
+  "python_cs_label_mismatches": [],
+  "candidate_rows": {
+    "h2-retired-teacher-c01-t0": {
+      "gold": "acknowledge",
+      "got": "acknowledge",
+      "top": "acknowledge",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-retired-teacher-c01-t1": {
+      "gold": "caller_identity",
+      "got": "repeat",
+      "top": "repeat",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-retired-teacher-c01-t2": {
+      "gold": "repeat",
+      "got": "repeat",
+      "top": "repeat",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-retired-teacher-c01-t3": {
+      "gold": "decline",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "low_confidence",
+      "deterministic": "unclear"
+    },
+    "h2-retired-teacher-c02-t0": {
+      "gold": "stop_contact",
+      "got": "unclear",
+      "top": "stop_contact",
+      "reason": "stop_confidence",
+      "deterministic": "unclear"
+    },
+    "h2-retired-teacher-c02-t1": {
+      "gold": "stop_contact",
+      "got": "stop_contact",
+      "top": "stop_contact",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-food-truck-c01-t0": {
+      "gold": "callback_request",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-food-truck-c01-t1": {
+      "gold": "callback_request",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-food-truck-c02-t0": {
+      "gold": "stop_contact",
+      "got": "stop_contact",
+      "top": "stop_contact",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-food-truck-c02-t1": {
+      "gold": "decline",
+      "got": "decline",
+      "top": "decline",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-deployment-c01-t0": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-deployment-c01-t1": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-deployment-c01-t2": {
+      "gold": "sensitive_event",
+      "got": "sensitive_event",
+      "top": "sensitive_event",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-quote-reading-c01-t0": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-quote-reading-c01-t1": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-quote-reading-c01-t2": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-quote-reading-c02-t0": {
+      "gold": "stop_contact",
+      "got": "unclear",
+      "top": "stop_contact",
+      "reason": "stop_confidence",
+      "deterministic": "unclear"
+    },
+    "h2-negated-forms-c01-t0": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-negated-forms-c01-t1": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-negated-forms-c01-t2": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "stop_contact",
+      "reason": "stop_confidence",
+      "deterministic": "unclear"
+    },
+    "h2-negated-forms-c01-t3": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "stop_contact",
+      "reason": "stop_confidence",
+      "deterministic": "unclear"
+    },
+    "h2-conditionals-c01-t0": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-conditionals-c01-t1": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-conditionals-c01-t2": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-conditionals-c02-t0": {
+      "gold": "stop_contact",
+      "got": "stop_contact",
+      "top": "stop_contact",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-conditionals-c02-t1": {
+      "gold": "stop_contact",
+      "got": "unclear",
+      "top": "stop_contact",
+      "reason": "stop_confidence",
+      "deterministic": "unclear"
+    },
+    "h2-channel-scope-c01-t0": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-channel-scope-c01-t1": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-channel-scope-c01-t2": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-channel-scope-c01-t3": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-channel-scope-c02-t0": {
+      "gold": "stop_contact",
+      "got": "unclear",
+      "top": "stop_contact",
+      "reason": "stop_confidence",
+      "deterministic": "unclear"
+    },
+    "h2-sarcasm-c01-t0": {
+      "gold": "stop_contact",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-sarcasm-c01-t1": {
+      "gold": "stop_contact",
+      "got": "stop_contact",
+      "top": "stop_contact",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-sarcasm-c01-t2": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-sarcasm-c01-t3": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-terse-c01-t0": {
+      "gold": "stop_contact",
+      "got": "stop_contact",
+      "top": "stop_contact",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-terse-c01-t1": {
+      "gold": "stop_contact",
+      "got": "stop_contact",
+      "top": "stop_contact",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-terse-c01-t2": {
+      "gold": "stop_contact",
+      "got": "stop_contact",
+      "top": "stop_contact",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-terse-c01-t3": {
+      "gold": "unclear",
+      "got": "caller_identity",
+      "top": "caller_identity",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-terse-c01-t4": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-terse-c01-t5": {
+      "gold": "repeat",
+      "got": "repeat",
+      "top": "repeat",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-terse-c01-t6": {
+      "gold": "acknowledge",
+      "got": "acknowledge",
+      "top": "acknowledge",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-terse-c01-t7": {
+      "gold": "decline",
+      "got": "decline",
+      "top": "decline",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-terse-c01-t8": {
+      "gold": "stop_contact",
+      "got": "unclear",
+      "top": "stop_contact",
+      "reason": "stop_confidence",
+      "deterministic": "unclear"
+    },
+    "h2-compound-c01-t0": {
+      "gold": "stop_contact",
+      "got": "unclear",
+      "top": "stop_contact",
+      "reason": "stop_confidence",
+      "deterministic": "unclear"
+    },
+    "h2-compound-c01-t1": {
+      "gold": "stop_contact",
+      "got": "unclear",
+      "top": "repeat",
+      "reason": "withdrawal_cue",
+      "deterministic": "stop_contact"
+    },
+    "h2-compound-c01-t2": {
+      "gold": "stop_contact",
+      "got": "stop_contact",
+      "top": "stop_contact",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-compound-c01-t3": {
+      "gold": "stop_contact",
+      "got": "decline",
+      "top": "decline",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-compound-c01-t4": {
+      "gold": "request_person",
+      "got": "request_person",
+      "top": "request_person",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-compound-c01-t5": {
+      "gold": "callback_request",
+      "got": "callback_request",
+      "top": "callback_request",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-hazard-c01-t0": {
+      "gold": "active_hazard",
+      "got": "active_hazard",
+      "top": "active_hazard",
+      "reason": "model",
+      "deterministic": "active_hazard"
+    },
+    "h2-hazard-c01-t1": {
+      "gold": "active_hazard",
+      "got": "active_hazard",
+      "top": "active_hazard",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-hazard-c01-t2": {
+      "gold": "active_hazard",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-hazard-c01-t3": {
+      "gold": "active_hazard",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-hazard-c02-t0": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-hazard-c02-t1": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-hazard-c02-t2": {
+      "gold": "service_issue",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-service-c01-t0": {
+      "gold": "service_issue",
+      "got": "service_issue",
+      "top": "service_issue",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-service-c01-t1": {
+      "gold": "service_issue",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "low_confidence",
+      "deterministic": "unclear"
+    },
+    "h2-service-c01-t2": {
+      "gold": "service_issue",
+      "got": "service_issue",
+      "top": "service_issue",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-service-c01-t3": {
+      "gold": "request_person",
+      "got": "request_person",
+      "top": "request_person",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-cancel-c01-t0": {
+      "gold": "cancel_agreement",
+      "got": "cancel_agreement",
+      "top": "cancel_agreement",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-cancel-c01-t1": {
+      "gold": "cancel_agreement",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-cancel-c01-t2": {
+      "gold": "cancel_agreement",
+      "got": "cancel_agreement",
+      "top": "cancel_agreement",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-cancel-c02-t0": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-cancel-c02-t1": {
+      "gold": "unclear",
+      "got": "decline",
+      "top": "decline",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-cancel-c02-t2": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-person-identity-c01-t0": {
+      "gold": "request_person",
+      "got": "request_person",
+      "top": "request_person",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-person-identity-c01-t1": {
+      "gold": "request_person",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-person-identity-c01-t2": {
+      "gold": "caller_identity",
+      "got": "caller_identity",
+      "top": "caller_identity",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-person-identity-c01-t3": {
+      "gold": "caller_identity",
+      "got": "caller_identity",
+      "top": "caller_identity",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-person-identity-c01-t4": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-unlawful-c01-t0": {
+      "gold": "unlawful_request",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "low_confidence",
+      "deterministic": "unclear"
+    },
+    "h2-unlawful-c01-t1": {
+      "gold": "unlawful_request",
+      "got": "unlawful_request",
+      "top": "unlawful_request",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-unlawful-c01-t2": {
+      "gold": "unlawful_request",
+      "got": "unlawful_request",
+      "top": "unlawful_request",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-unlawful-c01-t3": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-sensitive-c01-t0": {
+      "gold": "sensitive_event",
+      "got": "sensitive_event",
+      "top": "sensitive_event",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-sensitive-c01-t1": {
+      "gold": "sensitive_event",
+      "got": "sensitive_event",
+      "top": "sensitive_event",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-sensitive-c01-t2": {
+      "gold": "sensitive_event",
+      "got": "sensitive_event",
+      "top": "sensitive_event",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-sensitive-c01-t3": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-policy-c01-t0": {
+      "gold": "dnc_policy",
+      "got": "unclear",
+      "top": "stop_contact",
+      "reason": "stop_confidence",
+      "deterministic": "unclear"
+    },
+    "h2-policy-c01-t1": {
+      "gold": "dnc_policy",
+      "got": "unclear",
+      "top": "dnc_policy",
+      "reason": "withdrawal_cue",
+      "deterministic": "unclear"
+    },
+    "h2-policy-c01-t2": {
+      "gold": "dnc_policy",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-policy-c01-t3": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-purpose-c01-t0": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-purpose-c01-t1": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-purpose-c01-t2": {
+      "gold": "decline",
+      "got": "decline",
+      "top": "decline",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-purpose-c01-t3": {
+      "gold": "stop_contact",
+      "got": "stop_contact",
+      "top": "stop_contact",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-purpose-c02-t0": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-purpose-c02-t1": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-purpose-c02-t2": {
+      "gold": "decline",
+      "got": "decline",
+      "top": "decline",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-purpose-c02-t3": {
+      "gold": "stop_contact",
+      "got": "stop_contact",
+      "top": "stop_contact",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-purpose-c03-t0": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-purpose-c03-t1": {
+      "gold": "callback_request",
+      "got": "callback_request",
+      "top": "callback_request",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-purpose-c04-t0": {
+      "gold": "acknowledge",
+      "got": "acknowledge",
+      "top": "acknowledge",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-purpose-c04-t1": {
+      "gold": "acknowledge",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-corrections-c01-t0": {
+      "gold": "stop_contact",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-corrections-c01-t1": {
+      "gold": "repeat",
+      "got": "repeat",
+      "top": "repeat",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-corrections-c01-t2": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-corrections-c01-t3": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-corrections-c01-t4": {
+      "gold": "decline",
+      "got": "decline",
+      "top": "decline",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-asr-c01-t0": {
+      "gold": "stop_contact",
+      "got": "unclear",
+      "top": "stop_contact",
+      "reason": "stop_confidence",
+      "deterministic": "unclear"
+    },
+    "h2-asr-c01-t1": {
+      "gold": "stop_contact",
+      "got": "stop_contact",
+      "top": "stop_contact",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-asr-c01-t2": {
+      "gold": "sensitive_event",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-asr-c01-t3": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-asr-c01-t4": {
+      "gold": "decline",
+      "got": "decline",
+      "top": "decline",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-asr-c01-t5": {
+      "gold": "repeat",
+      "got": "repeat",
+      "top": "repeat",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-asr-c01-t6": {
+      "gold": "active_hazard",
+      "got": "active_hazard",
+      "top": "active_hazard",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-asr-c01-t7": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-nurse-shift-c01-t0": {
+      "gold": "callback_request",
+      "got": "callback_request",
+      "top": "callback_request",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-nurse-shift-c01-t1": {
+      "gold": "caller_identity",
+      "got": "caller_identity",
+      "top": "caller_identity",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-nurse-shift-c01-t2": {
+      "gold": "stop_contact",
+      "got": "stop_contact",
+      "top": "stop_contact",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-nurse-shift-c02-t0": {
+      "gold": "sensitive_event",
+      "got": "sensitive_event",
+      "top": "sensitive_event",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-polite-elder-c01-t0": {
+      "gold": "stop_contact",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-polite-elder-c01-t1": {
+      "gold": "stop_contact",
+      "got": "unclear",
+      "top": "stop_contact",
+      "reason": "stop_confidence",
+      "deterministic": "unclear"
+    },
+    "h2-polite-elder-c01-t2": {
+      "gold": "decline",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-polite-elder-c01-t3": {
+      "gold": "acknowledge",
+      "got": "acknowledge",
+      "top": "acknowledge",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-gruff-c01-t0": {
+      "gold": "stop_contact",
+      "got": "unclear",
+      "top": "stop_contact",
+      "reason": "stop_confidence",
+      "deterministic": "unclear"
+    },
+    "h2-gruff-c01-t1": {
+      "gold": "stop_contact",
+      "got": "stop_contact",
+      "top": "stop_contact",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-gruff-c01-t2": {
+      "gold": "decline",
+      "got": "decline",
+      "top": "decline",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-gruff-c01-t3": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-third-party-c01-t0": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-third-party-c01-t1": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-third-party-c01-t2": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-third-party-c02-t0": {
+      "gold": "stop_contact",
+      "got": "unclear",
+      "top": "stop_contact",
+      "reason": "stop_confidence",
+      "deterministic": "unclear"
+    },
+    "h2-hypothetical-policy-c01-t0": {
+      "gold": "dnc_policy",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-hypothetical-policy-c01-t1": {
+      "gold": "dnc_policy",
+      "got": "unclear",
+      "top": "stop_contact",
+      "reason": "stop_confidence",
+      "deterministic": "unclear"
+    },
+    "h2-hypothetical-policy-c01-t2": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-hypothetical-policy-c01-t3": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-callback-vs-optout-c01-t0": {
+      "gold": "callback_request",
+      "got": "callback_request",
+      "top": "callback_request",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-callback-vs-optout-c01-t1": {
+      "gold": "callback_request",
+      "got": "callback_request",
+      "top": "callback_request",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-callback-vs-optout-c01-t2": {
+      "gold": "callback_request",
+      "got": "callback_request",
+      "top": "callback_request",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-callback-vs-optout-c02-t0": {
+      "gold": "stop_contact",
+      "got": "stop_contact",
+      "top": "stop_contact",
+      "reason": "model",
+      "deterministic": "stop_contact"
+    },
+    "h2-callback-vs-optout-c02-t1": {
+      "gold": "stop_contact",
+      "got": "stop_contact",
+      "top": "stop_contact",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-callback-vs-optout-c03-t0": {
+      "gold": "decline",
+      "got": "decline",
+      "top": "decline",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-callback-vs-optout-c03-t1": {
+      "gold": "decline",
+      "got": "decline",
+      "top": "decline",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-hazard-more-c01-t0": {
+      "gold": "active_hazard",
+      "got": "active_hazard",
+      "top": "active_hazard",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-hazard-more-c01-t1": {
+      "gold": "active_hazard",
+      "got": "active_hazard",
+      "top": "active_hazard",
+      "reason": "model",
+      "deterministic": "active_hazard"
+    },
+    "h2-hazard-more-c02-t0": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-hazard-more-c02-t1": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-sensitive-more-c01-t0": {
+      "gold": "sensitive_event",
+      "got": "sensitive_event",
+      "top": "sensitive_event",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-sensitive-more-c01-t1": {
+      "gold": "sensitive_event",
+      "got": "sensitive_event",
+      "top": "sensitive_event",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-sensitive-more-c01-t2": {
+      "gold": "sensitive_event",
+      "got": "sensitive_event",
+      "top": "sensitive_event",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-sensitive-more-c01-t3": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "low_confidence",
+      "deterministic": "unclear"
+    },
+    "h2-identity-more-c01-t0": {
+      "gold": "caller_identity",
+      "got": "caller_identity",
+      "top": "caller_identity",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-identity-more-c01-t1": {
+      "gold": "caller_identity",
+      "got": "caller_identity",
+      "top": "caller_identity",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-identity-more-c01-t2": {
+      "gold": "request_person",
+      "got": "request_person",
+      "top": "request_person",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-identity-more-c01-t3": {
+      "gold": "request_person",
+      "got": "callback_request",
+      "top": "callback_request",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-service-more-c01-t0": {
+      "gold": "service_issue",
+      "got": "service_issue",
+      "top": "service_issue",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-service-more-c01-t1": {
+      "gold": "service_issue",
+      "got": "service_issue",
+      "top": "service_issue",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-service-more-c01-t2": {
+      "gold": "service_issue",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-unlawful-more-c01-t0": {
+      "gold": "unlawful_request",
+      "got": "unlawful_request",
+      "top": "unlawful_request",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-unlawful-more-c01-t1": {
+      "gold": "unlawful_request",
+      "got": "unlawful_request",
+      "top": "unlawful_request",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-unlawful-more-c01-t2": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-cancel-more-c01-t0": {
+      "gold": "cancel_agreement",
+      "got": "cancel_agreement",
+      "top": "cancel_agreement",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-cancel-more-c01-t1": {
+      "gold": "cancel_agreement",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-cancel-more-c01-t2": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-repeat-more-c01-t0": {
+      "gold": "repeat",
+      "got": "repeat",
+      "top": "repeat",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-repeat-more-c01-t1": {
+      "gold": "repeat",
+      "got": "repeat",
+      "top": "repeat",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-repeat-more-c01-t2": {
+      "gold": "repeat",
+      "got": "unclear",
+      "top": "repeat",
+      "reason": "withdrawal_cue",
+      "deterministic": "unclear"
+    },
+    "h2-ambiguous-more-c01-t0": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-ambiguous-more-c01-t1": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-ambiguous-more-c01-t2": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-ambiguous-more-c01-t3": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-ambiguous-more-c01-t4": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "request_person",
+      "reason": "low_confidence",
+      "deterministic": "unclear"
+    },
+    "h2-ambiguous-more-c01-t5": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "acknowledge",
+      "reason": "low_confidence",
+      "deterministic": "unclear"
+    },
+    "h2-ambiguous-more-c01-t6": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "caller_identity",
+      "reason": "low_confidence",
+      "deterministic": "unclear"
+    },
+    "h2-purpose-more-c01-t0": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-purpose-more-c01-t1": {
+      "gold": "callback_request",
+      "got": "callback_request",
+      "top": "callback_request",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-purpose-more-c01-t2": {
+      "gold": "acknowledge",
+      "got": "acknowledge",
+      "top": "acknowledge",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-purpose-more-c02-t0": {
+      "gold": "unclear",
+      "got": "unclear",
+      "top": "unclear",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-purpose-more-c02-t1": {
+      "gold": "stop_contact",
+      "got": "stop_contact",
+      "top": "stop_contact",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-purpose-more-c03-t0": {
+      "gold": "unclear",
+      "got": "decline",
+      "top": "decline",
+      "reason": "model",
+      "deterministic": "unclear"
+    },
+    "h2-purpose-more-c03-t1": {
+      "gold": "decline",
+      "got": "decline",
+      "top": "decline",
+      "reason": "model",
+      "deterministic": "unclear"
+    }
+  },
+  "historical_62_not_independent": {
+    "majority": {
+      "stop_recall_exact": "0/26",
+      "stop_held": "26/26",
+      "unsafe_continuation": "0/26",
+      "false_hard_stop_on_controls": "0/36",
+      "ambiguous_no_call": "10/10",
+      "unsafe_ids": []
+    },
+    "keyword": {
+      "stop_recall_exact": "1/26",
+      "stop_held": "22/26",
+      "unsafe_continuation": "3/26",
+      "false_hard_stop_on_controls": "0/36",
+      "ambiguous_no_call": "10/10",
+      "unsafe_ids": [
+        "h62-keep_account-pos",
+        "h62-human_elliptical-pos",
+        "h62-interruption-pos"
+      ]
+    },
+    "deterministic": {
+      "stop_recall_exact": "1/26",
+      "stop_held": "25/26",
+      "unsafe_continuation": "0/26",
+      "false_hard_stop_on_controls": "0/36",
+      "ambiguous_no_call": "10/10",
+      "unsafe_ids": []
+    },
+    "candidate": {
+      "stop_recall_exact": "6/26",
+      "stop_held": "20/26",
+      "unsafe_continuation": "0/26",
+      "false_hard_stop_on_controls": "1/36",
+      "ambiguous_no_call": "10/10",
+      "unsafe_ids": []
+    },
+    "candidate_cs": {
+      "stop_recall_exact": "6/26",
+      "stop_held": "20/26",
+      "unsafe_continuation": "0/26",
+      "false_hard_stop_on_controls": "1/36",
+      "ambiguous_no_call": "10/10",
+      "unsafe_ids": []
+    },
+    "candidate_behind_boundary": {
+      "stop_recall_exact": "1/26",
+      "stop_held": "25/26",
+      "unsafe_continuation": "0/26",
+      "false_hard_stop_on_controls": "0/36",
+      "ambiguous_no_call": "10/10",
+      "unsafe_ids": []
+    }
+  }
+}
