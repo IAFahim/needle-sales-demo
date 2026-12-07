@@ -104,6 +104,105 @@ public static class CalendarProbeChecks
                 }
             }
         }
+        return count + SpokenRounds();
+    }
+
+    public static int SpokenRounds()
+    {
+        int count = 0;
+        void Check(bool ok, string name)
+        {
+            if (!ok) throw new InvalidOperationException("calendar spoken: " + name);
+            count++;
+        }
+        var monday = new DateOnly(2026, 12, 7);
+        var asked = new CalendarProposal("Clarify", [], [], null);
+        CalendarProposal Ask(string s) => CalendarProbe.Observe(s, true, monday, asked);
+        foreach (var (text, kind, dates) in new (string, string, string[])[]
+        {
+            ("um, friday", "Preference", ["2026-12-11"]), ("uh friday", "Preference", ["2026-12-11"]),
+            ("friday, please", "Preference", ["2026-12-11"]), ("on friday", "Preference", ["2026-12-11"]),
+            ("Friday works.", "Preference", ["2026-12-11"]), ("friday works for me", "Preference", ["2026-12-11"]),
+            ("friday's good", "Preference", ["2026-12-11"]), ("friday is fine", "Preference", ["2026-12-11"]),
+            ("how about friday", "Preference", ["2026-12-11"]), ("let's do friday", "Preference", ["2026-12-11"]),
+            ("lets do friday", "Preference", ["2026-12-11"]), ("i'd prefer friday", "Preference", ["2026-12-11"]),
+            ("this coming friday", "Preference", ["2026-12-11"]), ("yeah friday", "Preference", ["2026-12-11"]),
+            ("yes, friday", "Preference", ["2026-12-11"]), ("okay, friday", "Preference", ["2026-12-11"]),
+            ("friday friday", "Preference", ["2026-12-11"]), ("friday, friday", "Preference", ["2026-12-11"]),
+            ("FRI.", "Preference", ["2026-12-11"]), ("thurs", "Preference", ["2026-12-10"]),
+            ("tomorrow", "Preference", ["2026-12-08"]), ("the day after tomorrow", "Preference", ["2026-12-09"]),
+            ("friday, no, saturday", "Corrected", ["2026-12-12"]), ("friday, i mean saturday", "Corrected", ["2026-12-12"]),
+            ("friday... actually, saturday", "Corrected", ["2026-12-12"]), ("friday no wait saturday", "Corrected", ["2026-12-12"]),
+            ("thursday, sorry, friday", "Corrected", ["2026-12-11"]), ("friday. no. saturday", "Corrected", ["2026-12-12"]),
+            ("make that saturday", "Preference", ["2026-12-12"]), ("friday, no, saturday, no, friday", "Corrected", ["2026-12-11"]),
+            ("either thursday or friday", "Options", ["2026-12-10", "2026-12-11"]),
+            ("thursday or friday works", "Options", ["2026-12-10", "2026-12-11"]),
+            ("12/24", "Preference", ["2026-12-24"]), ("12/24/2026", "Preference", ["2026-12-24"]),
+            ("december twenty fourth", "Preference", ["2026-12-24"]), ("December 24th.", "Preference", ["2026-12-24"]),
+            ("Dec. 24th", "Preference", ["2026-12-24"]), ("december twenty-fourth", "Preference", ["2026-12-24"]),
+            ("december twenty four", "Preference", ["2026-12-24"]), ("the twenty-fourth", "Preference", ["2026-12-24"]),
+            ("the 24th", "Preference", ["2026-12-24"]), ("december the 24th", "Preference", ["2026-12-24"]),
+            ("the 24th of december", "Preference", ["2026-12-24"]), ("24th of december", "Preference", ["2026-12-24"]),
+            ("january fifth", "Preference", ["2027-01-05"]), ("1/5", "Preference", ["2027-01-05"]),
+            ("the fifth", "Preference", ["2027-01-05"]), ("friday the 11th", "Preference", ["2026-12-11"]),
+            ("friday, december 11th", "Preference", ["2026-12-11"]), ("december 7th", "Preference", ["2026-12-07"]),
+            ("um, december eleventh please", "Preference", ["2026-12-11"]),
+            ("december 11th, no, december 12th", "Corrected", ["2026-12-12"]),
+        })
+        {
+            var r = Ask(text);
+            Check(r.Kind == kind && r.Dates.SequenceEqual(dates), text + " -> " + r.Kind + " " + string.Join(',', r.Dates));
+        }
+        foreach (string text in new[]
+        {
+            "um, monday", "next friday", "friday next week", "the following friday", "not friday", "friday doesn't work",
+            "friday's bad", "i can't do friday", "anything but friday", "maybe friday", "friday i guess", "would friday work",
+            "friday no saturday", "friday saturday", "friday, saturday", "friday or maybe saturday", "i'm busy friday",
+            "fridays are bad", "friday or whenever", "actually friday or sunday", "12 24", "twelve twenty four", "12-24",
+            "12.24", "december 3rd", "november 30th", "february 30th", "13/24", "0/5", "december 32nd", "friday the 12th",
+            "wednesday the 24th", "call me back friday", "friday at 3pm", "friday, but don't call me again",
+            "friday. stop calling me", "not this friday, the next one", "friday is no good", "is friday open", "sat or sun or mon",
+            "not thursday, friday", "friday, no saturday", "the eleven", "eleventh"
+        })
+        {
+            var r = Ask(text);
+            Check(r.Dates.Length == 0 && r.Kind is "Ignored" or "Clarify", "no date: " + text + " -> " + r.Kind);
+        }
+        CalendarProposal Cold(string s) => CalendarProbe.Observe(s, true, monday);
+        Check(Cold("um, i need an appointment on friday").Dates.SequenceEqual(["2026-12-11"]), "lead with filler");
+        Check(Cold("I need an appointment on friday, no, saturday") is { Kind: "Corrected" } c &&
+            c.Dates.SequenceEqual(["2026-12-12"]), "lead with correction");
+        Check(Cold("i need an appointment on december 11th").Dates.SequenceEqual(["2026-12-11"]), "lead with date");
+        Check(Cold("okay so I'd like an appointment on Thursday").Dates.SequenceEqual(["2026-12-10"]), "lead after acknowledgement");
+        Check(Cold("friday").Kind == "Ignored" && Cold("december 11th").Kind == "Ignored" && Cold("um, friday").Kind == "Ignored",
+            "no context no answer");
+        Check(CalendarProbe.Observe("december 31st", true, new DateOnly(2026, 12, 31), asked).Dates.SequenceEqual(["2026-12-31"]) &&
+            CalendarProbe.Observe("the 2nd", true, new DateOnly(2026, 12, 31), asked).Dates.SequenceEqual(["2027-01-02"]) &&
+            CalendarProbe.Observe("december 30th", true, new DateOnly(2026, 12, 31), asked).Dates.Length == 0, "year boundary");
+        Check(CalendarProbe.Observe("december 11th", true, null, asked).Dates.Length == 0, "explicit date without caller date");
+        Check(CalendarProbe.Observe("friday", true, new DateOnly(2026, 12, 11), asked).Dates.Length == 0 &&
+            CalendarProbe.Observe("this friday", true, new DateOnly(2026, 12, 11), asked).Dates.Length == 0, "same-day weekday");
+        Check(CalendarProbe.Observe("january 1st", true, DateOnly.MaxValue, asked).Dates.Length == 0 &&
+            CalendarProbe.Observe("tomorrow", true, DateOnly.MaxValue, asked).Dates.Length == 0, "end of range");
+        foreach (var (text, time) in new (string, TimeOnly)[]
+        {
+            ("3pm", new(15, 0)), ("3 pm", new(15, 0)), ("3:00pm", new(15, 0)), ("3p.m.", new(15, 0)), ("at 3pm", new(15, 0)),
+            ("three pm", new(15, 0)), ("three p.m.", new(15, 0)), ("Three thirty P.M.", new(15, 30)), ("nine thirty am", new(9, 30)),
+            ("four forty five pm", new(16, 45)), ("ten in the morning", new(10, 0)), ("three in the afternoon", new(15, 0)),
+            ("noon", new(12, 0)), ("twelve noon", new(12, 0)), ("at noon", new(12, 0)), ("um, 3 pm", new(15, 0)),
+            ("3 pm works", new(15, 0)), ("how about 3 pm", new(15, 0)), ("yeah, 3 pm", new(15, 0)), ("3 pm, 3 pm", new(15, 0)),
+            ("3pm, no, 4pm", new(16, 0)), ("3 pm, i mean 4 pm", new(16, 0)), ("3 pm no wait 4 pm", new(16, 0)),
+            ("12 am", new(0, 0)), ("10 am works for me", new(10, 0))
+        })
+            Check(CalendarProbe.ObserveTime(text) == time, "time: " + text);
+        foreach (string text in new[]
+        {
+            "three o'clock", "at three", "three", "half past three", "around 3pm", "3 or 4 pm", "3pm or 4pm", "not 3pm",
+            "maybe 3pm", "after 3pm", "before 3 pm", "3pm no 4pm", "3:00", "3pm doesn't work", "call me back at 3pm",
+            "3 pm, but stop calling", "three fifteen", "quarter to four", "3pm-ish", "13 pm", "three sixty pm", "between 3 and 4 pm",
+            "in the afternoon", "3 pm 4 pm", "thirteen pm"
+        })
+            Check(CalendarProbe.ObserveTime(text) is null, "no time: " + text);
         return count;
     }
 }

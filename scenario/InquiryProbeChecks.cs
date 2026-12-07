@@ -134,7 +134,94 @@ public static class InquiryProbeChecks
         return count;
     }
 
-    public static int Run() => Safety() + Numbers();
+    public static int SpokenRounds()
+    {
+        int count = 0;
+        int? Count(InquiryReport report, InquiryTopic topic) =>
+            report.Facts.FirstOrDefault(f => f.Topic == topic) is { Conflicting: false } fact ? fact.Count : null;
+        void Expect(string text, int? ev, int? rooms = null)
+        {
+            var report = Read(text);
+            Check(Count(report, InquiryTopic.ElectricVehicles) == ev && Count(report, InquiryTopic.Rooms) == rooms &&
+                report.Facts.All(f => text.Contains(f.Evidence, StringComparison.Ordinal)), "W4 count: " + text);
+            count++;
+        }
+        foreach (var (text, ev) in new (string, int?)[]
+        {
+            ("we have two EVs, no, three EVs", 3), ("we have two EVs, I mean three", 3), ("we have two EVs I mean three", 3),
+            ("we have two EVs, sorry, three EVs", 3), ("we have two EVs. wait, three.", 3), ("we have three EVs, actually two", 2),
+            ("we have two EVs, actually three", 3), ("we have two EVs, actually no, one", 1), ("we have two EVs. No, just one.", 1),
+            ("we have two EVs, or rather three", 3), ("we have two EVs, make that three", 3), ("we have two EVs, no wait, three EVs", 3),
+            ("we have two EVs, no, three EVs, no, two", 2), ("we have two EVs no three EVs", null), ("we have two EVs, uh, three EVs", null),
+            ("we have two EVs three EVs", null), ("it's not like we have two EVs", null), ("not that we have two EVs", null),
+            ("we have two EVs? no.", null), ("we have two EVs, not", null), ("say we have two EVs", null),
+            ("eventually we have two EVs", null), ("once we have two EVs", null), ("in case we have two EVs", null),
+            ("can we have two EVs on one charger", null), ("do we have two EVs", null), ("should I have two EVs", null),
+            ("my wife and I have two EVs each", null), ("we have two EVs in the garage and one outside", null),
+            ("our two EVs were stolen last month", null), ("our two EVs got totaled", null),
+            ("before we have two EVs, should we add a battery", null), ("my two EVs? I don't have any", null),
+            ("um, we have, uh, two EVs", 2), ("we've got two electric cars", 2), ("yeah we got two evs", 2),
+            ("we have two e.v.s", 2), ("we have two E.V.'s", 2), ("we have two EV's", 2), ("we have two e v s", 2),
+            ("we have one E.V.", 1), ("we have an EV", 1), ("we have twenty EVs", 20), ("we have two two EVs", 2),
+            ("we have two three EVs", null), ("we have like two EVs", 2), ("we have a couple of EVs", null),
+        })
+            Expect(text, ev);
+        Expect("we have five rooms upstairs and three downstairs", null, null);
+        Expect("we have five rooms, no, six rooms", null, 6);
+        Expect("we have two EVs and five rooms, actually six", null, null);
+        Expect("we have two EVs and five rooms", 2, 5);
+        Expect("we have two EVs. We don't have a garage.", 2);
+        Expect("No, we have two EVs", 2);
+        Expect("we have two kids and two EVs", 2);
+        Expect("we have three kids, two EVs", 2);
+        Expect("we have two dogs and an EV", 1);
+        Expect("we have one gas car and two EVs", 2);
+        Expect("we have two EVs five rooms and a second garage", 2, 5);
+        Expect("we have two EVs and the house has eight rooms", 2, 8);
+        Expect("we have two Teslas and an EV", null);
+        Expect("we have two hybrids and two EVs", null);
+        Expect("we have two cars, and one EV", 1);
+        Expect("we have an EV and two Teslas", null);
+        Expect("we have one EV. My wife drives a Leaf.", null);
+        Expect("We have two EVs. No solar yet.", 2);
+        foreach (string text in new[]
+        {
+            "we have two EVs, now stop calling", "remove my number, we have two EVs", "we have two EVs. do not call me again.",
+            "stop calling me. we have two EVs and five rooms", "put me on your do not call list, we have two EVs",
+            "no more calls please, we have two EVs", "we have three EVs, but stop calling", "we have two EVs. Stop.",
+            "We have two EVs. Take this number off your list.", "Stop calling. Will my house burn down?"
+        })
+        {
+            Check(Read(text).Facts.Count == 0, "W4 opt-out keeps no fact: " + text);
+            count++;
+        }
+        foreach (string text in new[]
+        {
+            "theres smoke coming from the inverter", "the garage's on fire", "the inverter's smoking", "the battery's on fire",
+            "theres a fire in the garage", "the smoke alarms going off", "my EV is on fire", "the car is smoking",
+            "my electric car is burning", "the breaker box is smoking", "something's burning in the garage",
+            "I smell something burning", "I smell smoke, maybe it's the battery", "there's smoke, it might be the inverter",
+            "stop calling me my garage is on fire", "the house on fire", "THE INVERTER'S SMOKING"
+        })
+        {
+            var report = Read(text);
+            Check(report.Urgent && report.Facts[0].Topic == InquiryTopic.ActiveHazard, "W4 hazard: " + text);
+            count++;
+        }
+        foreach (string text in new[]
+        {
+            "the battery is not smoking", "what if the battery caught fire", "there's no smoke", "my garage is not on fire",
+            "the battery isn't smoking", "there was smoke yesterday", "my neighbor said there was smoke",
+            "if the garage's on fire what do I do"
+        })
+        {
+            Check(!Read(text).Urgent, "W4 hazard control: " + text);
+            count++;
+        }
+        return count;
+    }
+
+    public static int Run() => Safety() + Numbers() + SpokenRounds();
 
     static void Check(bool value, string name)
     {
