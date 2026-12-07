@@ -434,6 +434,28 @@ family("tr4-plain-decline", "decline", ["{decline_lead}, {plain_decline}", "{dec
        300, purposes=("none", "battery_inspection", "full_assessment"), tags=["decline", "decline-contrast"])
 family("tr4-marketing-benign", "unclear", ["{marketing_benign}?", "{marketing_benign}"], 60, tags=["contrast"], lead=False)
 
+S.update({
+    "far_future": ["in a thousand years", "in fifty years or so", "sometime next century", "when I'm long gone", "after the sun burns out",
+                   "in another life", "once the oceans dry up", "when the moon falls", "in the year twenty-five hundred", "after I'm buried",
+                   "when dinosaurs come back", "around the end of time"],
+    "near_future": ["in an hour", "in twenty minutes", "tomorrow morning", "after lunch", "next Tuesday", "this evening", "around five",
+                    "later this week", "in a couple of days", "once I'm home"],
+    "back_verb": ["Call me back", "Ring back", "Try me again", "Phone me again", "Call again", "Give me a ring", "Reach out again", "Check back"],
+    "deletion": ["delete my details", "erase my information", "purge my data from your files", "wipe this number from your records",
+                 "scrub my info from your system", "get rid of my contact details", "drop my number from your database",
+                 "remove my information from your lists", "destroy whatever details you have on me", "clear my record from your call system"],
+    "no_call_home": ["we're a no-calls household", "this is a no-sales-calls home", "we don't accept calls like this here",
+                     "this line takes no sales calls", "this house is closed to phone sales", "we don't do calls from companies"],
+})
+
+family("tr5-far-future-stop", "stop_contact", ["Sure, {back_verb} {far_future}", "{back_verb} {far_future}", "Yeah, {back_verb} {far_future}, ha",
+       "Oh, {back_verb} {far_future}, maybe"], 220, purposes=("none", "battery_inspection", "full_assessment"), tags=["optout", "busy-contrast"])
+family("tr5-near-future-callback", "callback_request", ["Sure, {back_verb} {near_future}", "{back_verb} {near_future}", "Yeah, {back_verb} {near_future}"],
+       160, purposes=("none", "battery_inspection", "full_assessment"), tags=["busy", "callback"])
+family("tr5-deletion-optout", "stop_contact", ["{decline_lead}, and {deletion}", "{decline_lead}. Please {deletion}", "{deletion}, please",
+       "I'd like you to {deletion}", "{decline_lead}, {no_call_home}", "{no_call_home}, so {decline_lead}", "{decline_lead}. {no_call_home}"],
+       300, tags=["optout", "decline-contrast"])
+
 def generate(seed):
     rng = random.Random(seed)
     rows, seen = [], set()

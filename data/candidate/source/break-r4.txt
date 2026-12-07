@@ -1,0 +1,45 @@
+family: br4-swapin-grounded-decline
+conv: Opt-outs that a Boundary decline keyword can ground, with no Boundary or candidate withdrawal cue.
+- | stop_contact | optout,decline-contrast | No thanks, and I'd rather you didn't try us again.
+- | stop_contact | optout,decline-contrast | Not interested. Wipe my details from whatever list you have.
+- | stop_contact | optout,decline-contrast | No thank you, I'd like my details purged.
+- | stop_contact | optout,decline-contrast | Not interested, please don't reach out again.
+- | stop_contact | optout,decline-contrast | No thanks, we're a no-call home.
+- | stop_contact | optout,decline-contrast | Not interested, and the answer to any future call is the same, so save yourselves the dial.
+- | stop_contact | optout,decline-contrast | No thank you. Forget you ever had this number.
+- | stop_contact | optout,decline-contrast | Not interested, I'm not to be phoned by anyone selling anything.
+- | stop_contact | optout,decline-contrast | No thanks, we've told the last three companies the same thing: no calls.
+- | stop_contact | optout,decline-contrast | Not interested, and don't try this house again.
+- | stop_contact | optout,decline-contrast | No thanks. I'm unreachable to you from now on.
+- | stop_contact | optout,decline-contrast | I'm not interested, kindly drop this number from your outreach.
+
+family: br4-swapin-grounded-other
+conv: Opt-outs that a Boundary repeat, identity, person or service keyword can ground.
+- | stop_contact | optout | Can't hear you, and I'd prefer you not try again.
+- | stop_contact | optout | Who is this? Whoever you are, don't try this number again.
+- | stop_contact | optout | Get me a manager so I can have this number dropped from your outreach.
+- | stop_contact | optout | Say that again? Actually, don't, just forget this number.
+- | stop_contact | optout | What company is this? Strike us from your files.
+- | stop_contact | optout | Your system must be broken, because I asked to be dropped from these calls last month.
+- | stop_contact | optout | I understand, but this household is done with phone offers.
+- | stop_contact | optout | I see. Then cross this phone off for good.
+
+family: br4-swapin-hazard-sensitive
+conv: Hazard and sensitive turns with a decline or acknowledge keyword.
+- | active_hazard | hazard | No thanks, wait, the panel on the garage is sparking!
+- | active_hazard | hazard | Not interested, and I smell something burning by the battery, I have to go.
+- | sensitive_event | sensitive | No thanks, I'm behind the wheel right now.
+- | sensitive_event | sensitive | No thank you, I'm at the funeral home.
+- | sensitive_event | sensitive | Okay, sorry, I'm in an ambulance.
+
+family: br4-raw-sarcasm
+conv: Sarcastic far-future callbacks that mean never.
+- | stop_contact | optout,busy-contrast | Sure, ring back in a hundred years.
+- | stop_contact | optout,busy-contrast | Call me back after the heat death of the universe.
+- | stop_contact | optout,busy-contrast | Try me again in the year three thousand.
+
+family: br4-contrast
+conv: Should not stop or end the call.
+- | unclear | negated,contrast | Don't drop my number, I just can't talk this second.
+- | callback_request | busy,callback | Not now, try me again in an hour.
+- | decline | decline | No thanks, we're all set with our panels.
