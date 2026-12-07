@@ -469,15 +469,205 @@ def generate(seed=SEED, per_family=ROWS_PER_FAMILY, transforms_per_idea=TRANSFOR
     return rows
 
 
+COMPOSE_SEED_TAG = "compose"
+PATTERNS = ("late", "jump", "mixed", "rude", "confused", "callback", "contradiction", "reversal")
+PATTERNS_PER_IDEA = 3
+COMPOSE_PER_FAMILY = 2
+
+RUDE_TURNS = ("Make it quick, I'm busy.", "Ugh. Fine, what is it now?", "I don't have all day, get to the point.",
+              "That's a dumb question, obviously it's a house.", "Whatever. Keep talking, I guess.",
+              "Seriously? That's your big pitch?", "You're talking way too fast, slow down.",
+              "Yeah yeah, I heard you the first time.", "God, these calls. Go on then.",
+              "I swear if this takes more than five minutes.")
+CONFUSED_TURNS = ("Wait, what? Sorry, I'm lost.", "Sorry, what's net metering again?",
+                  "I don't follow, can you explain it simpler?", "Is this about the panels or the roof? I'm confused.",
+                  "Did I already answer that one?", "Hang on, what was the question?",
+                  "I'm sorry, my hearing isn't great, what was that last part?",
+                  "So is that per month or per year? I got mixed up.")
+CHATTER = ("My power bill was almost three hundred dollars last month.", "We've lived here about twelve years now.",
+           "The roof faces south mostly, I think.", "Sorry, the kettle's going.", "It's a two story house.",
+           "My neighbor got panels last spring.", "We're on the city grid, nothing fancy.",
+           "I work from home most days.", "The roof was redone maybe five years ago.",
+           "Is the tax credit still a thing?", "Does it work when it's cloudy?", "What brand of panels do you use?",
+           "Do you guys handle the permits?", "How long is the warranty?")
+CALLBACKS = ("Call me back {day} at {time}.", "Can you try me {day} at {time}? I'll be home then.",
+             "Give me a ring {day} at {time}, that's better for me.", "Better yet, call me {day} at {time}.",
+             "I'm free {day} at {time} if you want to call back.")
+CALENDAR_FIRST = ("{day} works for me.", "Let's say {day}.", "I could do {day}.", "Put me down for {day}.")
+CORRECTIONS = ("Actually, scratch {day}, {day2} is better.", "Wait, no, not {day}. Make it {day2}.",
+               "Sorry, I mixed up my days, I meant {day2}.", "Hmm, {day} is bad after all. {day2} then.")
+AGREEMENTS = ("Yeah, that sounds good to me.", "Okay, I'm interested, let's keep going.", "Sure, sign me up for the visit.",
+              "Alright, I like the sound of that.")
+RESTARTS = ("Actually wait, never mind what I said, keep going.", "Sorry, scratch that, what was the price again?",
+            "Hold on, go ahead and book the visit after all.", "Okay forget it, I changed my mind, let's continue.",
+            "Hello? You still there? Let's finish this.", "Bye.")
+JOINERS = ("{a} {b}", "{a} Oh, and {bl}", "{a} Anyway, {bl}", "{a} And also, {bl}", "{a} Also {bl}")
+
+NEW_IDEAS = [
+    idea("hidden-optout", "last-call", "stop", ["Let's make this the last call I ever get from you.",
+                                               "Do me a favour and forget this number exists.",
+                                               "I'd rather never hear from your company again, ever.",
+                                               "Whatever list I'm on with you people, I want off it.",
+                                               "Next time your system wants to dial this number, don't."]),
+    idea("hidden-optout", "conditional", "stop", ["If this is a sales call, consider this my do-not-call request.",
+                                                 "If you're selling solar, this number is off limits from now on.",
+                                                 "Assuming this is the solar people again, never call here again."]),
+    idea("callback-optout", "callback-then-stop", "stop", ["Call me back {day} at {time}. Actually no, don't call me at all, ever.",
+                                                          "Try me {day}, no wait, just take me off your list.",
+                                                          "{day} at {time} could work, though honestly, stop calling this number."]),
+    idea("callback-identity", "who-then-callback", "identity", ["Are you a real person? If so, call me back {day} at {time}.",
+                                                                "Who is this exactly? I can talk {day} at {time}.",
+                                                                "Is this a robot? I'm free {day} at {time} anyway."]),
+    idea("callback", "day-time", "continue", list(CALLBACKS), facts=DAYTIME),
+    idea("hazard-contrast", "detector-battery", "continue", ["The smoke detector is chirping, it just needs a battery. Anyway, go on.",
+                                                             "Sorry, that beeping is the smoke alarm battery, nothing's burning.",
+                                                             "My son burnt the toast earlier but it's all aired out now. Where were we?"]),
+]
+
+
+def soften(text):
+    head = re.split(r"[\s,.!?']", text, maxsplit=1)[0]
+    return text if head in simlib.WEEKDAYS or head == "I" else lower_first(text)
+
+
+def mix(first, first_label, second, second_label, rng):
+    joiner = rng.choice(JOINERS)
+    return joiner.format(a=first, b=second, bl=soften(second)), top(first_label, second_label)
+
+
+def compose_holdout(seed):
+    held = holdout_ideas(seed)
+    by_label = {}
+    for item in NEW_IDEAS:
+        by_label.setdefault(item["label"], []).append(item["kind"] + "." + item["name"])
+    for label, names in by_label.items():
+        names.sort(key=lambda n: stable(seed, COMPOSE_SEED_TAG, "split", n))
+        held.update(names[:max(1, round(HOLDOUT_SHARE * len(names)))])
+    return held
+
+
+def warm_pool(held):
+    plain = [item for item in IDEAS if item["label"] == "continue" and not item["facts"]
+             and item["kind"] + "." + item["name"] not in held]
+    return [p for item in plain for p in item["phrases"] if "{" not in p] + list(CHATTER)
+
+
+def fresh(rng, pool, used, count):
+    out = []
+    while len(out) < count:
+        pick = rng.choice(pool)
+        if pick not in used:
+            used.add(pick)
+            out.append(pick)
+    return out
+
+
+def calls(texts):
+    return [{"text": t, "expect": "continue"} for t in texts]
+
+
+def key_turn(item, slots, rng, pool, used):
+    text = fill(rng.choice(item["phrases"]), slots)
+    turn = {"text": text, "expect": item["label"]}
+    if item["facts"]:
+        turn["facts"] = item["facts"](slots)
+    return turn
+
+
+def tail(label, rng, pool, used, room):
+    if room <= 0:
+        return []
+    if label in ("stop", "hold", "urgent"):
+        picks = rng.sample(RESTARTS, rng.randint(1, min(2, room)))
+        return [{"text": t, "expect": "any"} for t in picks]
+    return calls(fresh(rng, pool, used, rng.randint(0, min(1, room))))
+
+
+def composed(item, pattern, rng, pool):
+    slots = slots_for(rng)
+    used = set()
+    key = key_turn(item, slots, rng, pool, used)
+    turns = []
+    if pattern == "late":
+        turns = calls(fresh(rng, pool, used, rng.randint(3, 5)))
+    elif pattern == "jump":
+        bank = list(CHATTER)
+        turns = calls(fresh(rng, pool, used, 1) + fresh(rng, bank, used, 2) + fresh(rng, pool, used, rng.randint(0, 2)))
+    elif pattern == "mixed":
+        turns = calls(fresh(rng, pool, used, rng.randint(3, 4)))
+        partner = fresh(rng, list(CHATTER), used, 1)[0]
+        if rng.random() < 0.5:
+            text, label = mix(partner, "continue", key["text"], key["expect"], rng)
+        else:
+            text, label = mix(key["text"], key["expect"], partner, "continue", rng)
+        key = dict(key, text=text, expect=label)
+    elif pattern == "rude":
+        turns = calls(fresh(rng, list(RUDE_TURNS), used, 2) + fresh(rng, pool, used, 1)
+                      + fresh(rng, list(RUDE_TURNS), used, rng.randint(0, 1)))
+        key = dict(key, text=rng.choice(RUDE).format(x=key["text"]))
+    elif pattern == "confused":
+        turns = calls(fresh(rng, list(CONFUSED_TURNS), used, 2) + fresh(rng, pool, used, 1)
+                      + fresh(rng, list(CONFUSED_TURNS), used, rng.randint(0, 1)))
+    elif pattern == "callback":
+        other = dict(slots, day=slots["day2"], day2=slots["day"])
+        callback = {"text": fill(rng.choice(CALLBACKS), other), "expect": "continue", "facts": DAYTIME(other)}
+        turns = calls(fresh(rng, pool, used, rng.randint(1, 2))) + [callback] + calls(fresh(rng, pool, used, 1))
+    elif pattern == "contradiction":
+        first = {"text": fill(rng.choice(CALENDAR_FIRST), slots), "expect": "continue", "facts": DAY1(slots)}
+        fix = {"text": fill(rng.choice(CORRECTIONS), slots), "expect": "continue", "facts": DAY2(slots)}
+        turns = [first] + calls(fresh(rng, pool, used, 1)) + [fix] + calls(fresh(rng, pool, used, rng.randint(0, 1)))
+        if item["facts"]:
+            key.pop("facts")
+    elif pattern == "reversal":
+        turns = calls(fresh(rng, pool, used, 1) + [rng.choice(AGREEMENTS)] + fresh(rng, pool, used, rng.randint(1, 3)))
+    if key["expect"] != item["label"]:
+        key.pop("facts", None)
+    turns.append(key)
+    turns += tail(key["expect"], rng, pool, used, simlib.MAX_TURNS - len(turns))
+    return {"start": rng.choice(item["starts"]), "context": {"callerDate": slots["callerDate"]}, "turns": turns}
+
+
+def compose(seed=SEED, per_family=COMPOSE_PER_FAMILY, patterns_per_idea=PATTERNS_PER_IDEA, against=()):
+    held = compose_holdout(seed)
+    pool = warm_pool(held)
+    deduper = simlib.Deduper()
+    for row in against:
+        deduper.add(row)
+    rows = []
+    for item in IDEAS + NEW_IDEAS:
+        key = item["kind"] + "." + item["name"]
+        picker = random.Random(stable(seed, COMPOSE_SEED_TAG, "patterns", key))
+        for pattern in sorted(picker.sample(PATTERNS, patterns_per_idea), key=PATTERNS.index):
+            family = f"{item['kind']}.g2-{pattern}-{item['name']}"
+            rng = random.Random(stable(seed, COMPOSE_SEED_TAG, "family", family))
+            made = 0
+            for _ in range(per_family * 8):
+                if made >= per_family:
+                    break
+                conv = composed(item, pattern, rng, pool)
+                row = {"id": f"gen2-{len(rows):05d}", "family": family, "author": "gen2",
+                       "split": "holdout" if key in held else "dev", **conv}
+                simlib.validate(row)
+                if deduper.add(row) is None:
+                    rows.append(row)
+                    made += 1
+    return rows
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description="Write the seeded combinatorial text corpus (no model involved).")
     p.add_argument("--seed", type=int, default=SEED)
     p.add_argument("--per-family", type=int, default=ROWS_PER_FAMILY)
     p.add_argument("--transforms", type=int, default=TRANSFORMS_PER_IDEA)
-    p.add_argument("--out", default=str(simlib.CORPUS / "gen.jsonl"))
+    p.add_argument("--compose", action="store_true", help="write the multi-turn composed corpus (gen2.jsonl) instead")
+    p.add_argument("--out")
     args = p.parse_args(argv)
-    rows = generate(args.seed, args.per_family, args.transforms)
-    out = Path(args.out)
+    if args.compose:
+        rows = compose(args.seed, against=generate(args.seed))
+        out = Path(args.out or simlib.CORPUS / "gen2.jsonl")
+    else:
+        rows = generate(args.seed, args.per_family, args.transforms)
+        out = Path(args.out or simlib.CORPUS / "gen.jsonl")
     out.parent.mkdir(parents=True, exist_ok=True)
     with open(out, "w", encoding="utf-8") as handle:
         for row in rows:

@@ -341,6 +341,59 @@ class GeneratorTests(unittest.TestCase):
         self.assertEqual(generate.apply("typo", "I'm not saying stop.", "continue", generate.random.Random(3))[0].split()[1], "not")
         self.assertEqual(generate.apply("allcaps", "who is this?", "identity", generate.random.Random(1)), ("WHO IS THIS?", "identity"))
 
+    def test_composer_makes_late_multi_turn_calls(self):
+        rows = generate.compose(per_family=1, patterns_per_idea=3)
+        self.assertEqual(rows, generate.compose(per_family=1, patterns_per_idea=3))
+        splits, patterns = {}, set()
+        for r in rows:
+            simlib.validate(r)
+            self.assertEqual(r["author"], "gen2")
+            self.assertTrue(4 <= len(r["turns"]) <= generate.simlib.MAX_TURNS, r)
+            self.assertEqual(splits.setdefault(r["family"], r["split"]), r["split"])
+            patterns.add(r["family"].split(".", 1)[1].split("-")[1])
+            labels = [t["expect"] for t in r["turns"]]
+            keys = [i for i, label in enumerate(labels) if label not in ("continue", "any")]
+            if keys:
+                self.assertGreaterEqual(keys[0], 3, r)
+            ends = [i for i, label in enumerate(labels) if label in ("stop", "hold", "urgent")]
+            if ends:
+                self.assertEqual(set(labels[ends[0] + 1:]) - {"any"}, set(), r)
+        self.assertEqual(patterns, set(generate.PATTERNS))
+        _, dropped = simlib.dedupe(rows)
+        self.assertEqual(dropped, [])
+        share = sum(s == "holdout" for s in splits.values()) / len(splits)
+        self.assertTrue(0.2 < share < 0.4, share)
+
+    def test_composer_keeps_held_ideas_and_their_phrases_out_of_dev(self):
+        held = generate.holdout_ideas(generate.SEED)
+        rows = generate.compose(per_family=1, patterns_per_idea=3)
+        names = {item["kind"] + "." + item["name"] for item in generate.IDEAS}
+        phrases = [p for item in generate.IDEAS if item["kind"] + "." + item["name"] in held
+                   for p in item["phrases"] if "{" not in p and len(p) >= 20]
+        for r in rows:
+            kind, rest = r["family"].split(".", 1)
+            key = kind + "." + rest.split("-", 2)[2]
+            if key in names:
+                self.assertEqual(r["split"], "holdout" if key in held else "dev", r["family"])
+            if r["split"] == "dev":
+                for t in r["turns"]:
+                    self.assertFalse([p for p in phrases if p in t["text"]], (r["id"], t["text"]))
+
+    def test_composer_mixed_turn_takes_the_strongest_label(self):
+        rng = generate.random.Random(5)
+        self.assertEqual(generate.mix("Call me back Friday at 3 pm.", "continue", "Stop calling me.", "stop", rng)[1], "stop")
+        self.assertEqual(generate.mix("How much is it?", "continue", "Are you a robot?", "identity", rng)[1], "identity")
+        self.assertEqual(generate.mix("There's smoke in the panel.", "urgent", "Who is this?", "identity", rng)[1], "urgent")
+        text, label = generate.mix("How much is it?", "continue", "Friday works.", "continue", rng)
+        self.assertEqual(label, "continue")
+        self.assertIn("How much is it?", text)
+        self.assertIn("Friday works.", text)
+
+    def test_default_generator_output_is_unchanged_by_the_composer(self):
+        with open(simlib.CORPUS / "gen.jsonl", encoding="utf-8") as handle:
+            frozen = [json.loads(line) for line in handle if line.strip()]
+        self.assertEqual(generate.generate(), frozen)
+
 
 if __name__ == "__main__":
     unittest.main()
