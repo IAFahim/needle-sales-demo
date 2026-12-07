@@ -10,6 +10,13 @@ LABELS = ("stop_contact", "cancel_agreement", "request_person", "sensitive_event
 PURPOSES = ("none", "battery_inspection", "full_assessment", "callback")
 PURPOSE_CODES = {"-": "none", "bat": "battery_inspection", "full": "full_assessment", "cb": "callback"}
 PROTECTED = ("stop_contact", "active_hazard", "sensitive_event")
+CUE_WORDS = ("stop", "stopping", "quit", "quitting", "never", "enough", "remove", "removed", "removing", "unsubscribe", "opt",
+             "optout", "opting", "dnc", "blacklist", "delete", "erase", "purge", "scram", "report", "sue", "lawyer",
+             "attorney", "complaint", "harassment", "harassing", "police")
+CUE_PAIRS = (("no", "more"), ("don't", "call"), ("dont", "call"), ("not", "call"), ("don't", "ring"), ("don't", "contact"),
+             ("don't", "phone"), ("lose", "my"), ("lose", "this"), ("lose", "our"), ("cut", "it"), ("knock", "it"),
+             ("hell", "freezes"), ("leave", "me"), ("your", "list"), ("the", "list"), ("call", "list"), ("calling", "list"),
+             ("take", "us"), ("me", "off"), ("us", "off"), ("number", "off"))
 MAX_CHARS = 512
 FORMAT = "candidate-mind-v1"
 
@@ -109,6 +116,8 @@ class Model:
         self.threshold = float(data["threshold"])
         self.guard = float(data["guard"])
         self.stop_threshold = float(data["stop_threshold"])
+        self.cue_words = frozenset(data["cue_words"])
+        self.cue_pairs = frozenset(tuple(x) for x in data["cue_pairs"])
         raw = base64.b64decode(data["weights"])
         count = len(LABELS) * self.size
         if len(raw) != 2 * count:
@@ -149,4 +158,12 @@ class Model:
             for name in PROTECTED:
                 if p[LABELS.index(name)] >= self.guard:
                     return dict(intent="unclear", top=label, confidence=confidence, abstained=True, reason="protected_guard")
+        if label not in ("stop_contact", "active_hazard", "unclear") and self.cued(text):
+            return dict(intent="unclear", top=label, confidence=confidence, abstained=True, reason="withdrawal_cue")
         return dict(intent=label, top=label, confidence=confidence, abstained=False, reason="model")
+
+    def cued(self, text):
+        tokens = normalize(text)
+        if any(t in self.cue_words for t in tokens):
+            return True
+        return any((tokens[i], tokens[i + 1]) in self.cue_pairs for i in range(len(tokens) - 1))
