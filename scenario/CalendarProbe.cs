@@ -54,7 +54,7 @@ public static class CalendarProbe
     public static CalendarProposal Observe(string? text, bool final, DateOnly? localDate, CalendarProposal? prior = null)
     {
         if (!final || text is null || text.Length > 512 || text.Any(char.IsControl) || SpeechCues.OptOut(text)) return None;
-        string normalized = string.Join(' ', text.Trim().TrimEnd('.', '?', '!').TrimEnd()
+        string normalized = string.Join(' ', StrayQuote(text.Trim()).TrimEnd('.', '?', '!').TrimEnd()
             .Replace('’', '\'').ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries));
         if (normalized is "are you human" or "are you a human") return Identity;
         if (normalized is "can you call me later" or "please call me later" or "call me later"
@@ -94,6 +94,9 @@ public static class CalendarProbe
         return m.Groups["b"].Success && a != m.Groups["b"].Value ?
             Resolve(localDate, "Options", a, m.Groups["b"].Value) : Resolve(localDate, "Preference", a);
     }
+
+    static string StrayQuote(string text) =>
+        text.StartsWith('"') && text.IndexOf('"', 1) < 0 && text.IndexOfAny(['“', '”', '‘']) < 0 ? text[1..].TrimStart() : text;
 
     static CalendarProposal? Spoken(string normalized, DateOnly? local, bool inCalendar)
     {

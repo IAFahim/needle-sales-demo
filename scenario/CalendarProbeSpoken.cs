@@ -71,7 +71,7 @@ internal static class SpokenText
     static readonly string MonthPattern = "(?:" + Alternation(Months.Keys) + ")";
     static readonly string DayPattern = "(?:" + Alternation(DayWords.Keys) + @"|[0-9]{1,2}(?:st|nd|rd|th)?)";
     static readonly string OrdinalPattern = "(?:" + Alternation(OrdinalWords.Keys) + @"|[0-9]{1,2}(?:st|nd|rd|th))";
-    static readonly Regex Lead = R(@"\A(?:i (?:need|want|would like)|i'd like|can i (?:get|have)) an appointment (?:on |for |in )?");
+    static readonly Regex Lead = R(@"\A(?:i (?:need|want|would like)|i'd like|can i (?:get|have)) an(?:y)? appointment (?:on |for |in )?");
     static readonly Regex Ack = R(@"\A(?:(?:yeah|yes|yep|yup|okay|ok|sure|so|well|alright|oh)(?:,\s*|\s+))+");
     static readonly Regex Politeness = R(@"(?:,?\s+(?:please|thanks|thank you))+\z");
     static readonly Regex Markers = R(@",\s*no\s*,|,?\s*\b(?:no,?\s+wait|no,?\s+sorry|wait|sorry|actually|i mean|or rather)\b\s*,?");
@@ -81,6 +81,7 @@ internal static class SpokenText
         @"i'd prefer|i prefer|let's go with|lets go with|go with)\s+");
     static readonly Regex Suffix = R(@"(?:\s+(?:works(?: for (?:me|us))?|would work|sounds good|is (?:good|fine|great|best|perfect)" +
         @"(?: for (?:me|us))?|would be (?:great|good|best|perfect|fine))|'s (?:good|fine|great|perfect|best))\z");
+    static readonly Regex HeardFiller = R(@"\Ai'm " + Wd + @" (?:works|would work|sounds good|is (?:good|fine|great|best|perfect))\b");
     static readonly Regex ThisWeekday = R(@"\Athis (?:coming )?(?<wd>" + Wd + @")\z");
     static readonly Regex BareWeekday = R(@"\A(?<wd>" + Wd + @")\z");
     static readonly Regex WeekdayDate = R(@"\A(?<wd>" + Wd + @"),? (?<rest>.+)\z");
@@ -213,6 +214,7 @@ internal static class SpokenText
         if (lead.Success) s = s[lead.Length..].Trim(',', ' ');
         else if (!inCalendar) return null;
         s = Strip(Politeness, Strip(Ack, s));
+        if (HeardFiller.IsMatch(s)) s = s["i'm ".Length..];
         var segments = Segments(s, out bool marked);
         if (segments is null) return null;
         if (marked)
