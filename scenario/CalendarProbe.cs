@@ -42,17 +42,18 @@ public static class CalendarProbe
 
     public static TimeOnly? ObserveTime(string? text)
     {
-        if (text is null || text.Length > 40 || text.Any(char.IsControl)) return null;
+        if (text is null || text.Length > 64 || text.Any(char.IsControl) || SpeechCues.OptOut(text)) return null;
         var local = text.Trim().ToUpperInvariant().Replace("P.M.", "PM", StringComparison.Ordinal)
             .Replace("A.M.", "AM", StringComparison.Ordinal).TrimEnd('.', '?', '!').Trim();
         if (local.StartsWith("AT ", StringComparison.Ordinal)) local = local[3..].TrimStart();
-        return TimeOnly.TryParseExact(local, TimeFormats, CultureInfo.InvariantCulture,
-            DateTimeStyles.None, out var resolved) ? resolved : null;
+        if (text.Length <= 40 && TimeOnly.TryParseExact(local, TimeFormats, CultureInfo.InvariantCulture,
+            DateTimeStyles.None, out var resolved)) return resolved;
+        return SpokenText.Time(SpokenText.Normalize(text));
     }
 
     public static CalendarProposal Observe(string? text, bool final, DateOnly? localDate, CalendarProposal? prior = null)
     {
-        if (!final || text is null || text.Length > 512 || text.Any(char.IsControl)) return None;
+        if (!final || text is null || text.Length > 512 || text.Any(char.IsControl) || SpeechCues.OptOut(text)) return None;
         string normalized = string.Join(' ', text.Trim().TrimEnd('.', '?', '!').TrimEnd()
             .Replace('’', '\'').ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries));
         if (normalized is "are you human" or "are you a human") return Identity;
@@ -87,17 +88,42 @@ public static class CalendarProbe
         if (inCalendar && ContextChoice.Match(normalized) is { Success: true } choice)
             return Resolve(localDate, "Preference", choice.Groups["day"].Value);
         var m = MatchTurn.Match(normalized);
-        if (!m.Success || !(inCalendar || m.Groups["lead"].Success)) return None;
+        if (!m.Success || !(inCalendar || m.Groups["lead"].Success)) return Spoken(normalized, localDate, inCalendar) ?? None;
         if (m.Groups["c"].Success) return Resolve(localDate, "Corrected", m.Groups["c"].Value);
         string a = m.Groups["a"].Value;
         return m.Groups["b"].Success && a != m.Groups["b"].Value ?
             Resolve(localDate, "Options", a, m.Groups["b"].Value) : Resolve(localDate, "Preference", a);
     }
 
+    static CalendarProposal? Spoken(string normalized, DateOnly? local, bool inCalendar)
+    {
+        var answer = SpokenText.Dates(SpokenText.Clean(normalized), inCalendar);
+        if (answer is null) return null;
+        var (kind, days) = answer.Value;
+        if (days.All(d => d.Weekday is not null)) return Resolve(local, kind, days.Select(d => d.Weekday!).ToArray());
+        if (!local.HasValue) return new("Clarify", [], [], "What is the caller’s local date?");
+        var dates = new List<DateOnly>();
+        foreach (var day in days)
+        {
+            var single = day.Weekday is not null ? Resolve(local, kind, day.Weekday) : null;
+            if (single?.Kind == "Clarify") return single;
+            DateOnly? resolved = single is not null
+                ? DateOnly.ParseExact(single.Dates[0], "yyyy-MM-dd", CultureInfo.InvariantCulture)
+                : day.Resolve(local.Value);
+            if (resolved is not DateOnly value) return new("Clarify", [], [], "Which date do you mean?");
+            dates.Add(value);
+        }
+        if (dates.Count == 2 && dates[0] == dates[1]) dates.RemoveAt(1);
+        string finalKind = kind == "Options" && dates.Count == 1 ? "Preference" : kind;
+        return new(finalKind, dates.Select(d => d.DayOfWeek.ToString()).ToArray(),
+            dates.Select(d => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)).ToArray(), null);
+    }
+
     static CalendarProposal Resolve(DateOnly? date, string kind, params string[] names)
     {
-        DayOfWeek[] days = names.Select(s => Enum.Parse<DayOfWeek>(s, true)).ToArray();
+        DayOfWeek[] days = names.Select(s => Enum.Parse<DayOfWeek>(s, true)).Distinct().ToArray();
         string[] labels = days.Select(d => d.ToString()).ToArray();
+        if (kind == "Options" && days.Length == 1) kind = "Preference";
         if (!date.HasValue) return new("Clarify", labels, [], "What is the caller’s local date?");
         var resolved = new string[labels.Length];
         for (int i = 0; i < days.Length; ++i)
