@@ -26,7 +26,7 @@ public static class SpeechCues
         @"\b(?:take|get)\s+(?:me|us|my\s+(?:number|name)|this\s+(?:phone\s+)?number|our\s+number)\s+off\b|" +
         @"\b(?:remove|delete)\s+(?:me|us|my\s+(?:number|name|info)|this\s+(?:phone\s+)?number|our\s+number)\b|" +
         @"\bdo[\s-]+not[\s-]+call\b|\bno[\s-]+call\b|\b(?:no|any)\s+more\s+calls\b|\bunsubscribe\b|\bleave\s+(?:me|us)\s+alone\b|" +
-        @"\b(?:lose|forget|erase)\s+(?:my|our|this)\s+(?:phone\s+)?number\b|\bopt\s+(?:me\s+|us\s+)?out\b|\bdnc\b|" +
+        @"\bharass(?:ment|ing|ed)?\b|\breport(?:ing)?\s+(?:you|this|your\s+company)\b|\b(?:lose|forget|erase)\s+(?:my|our|this)\s+(?:phone\s+)?number\b|\bopt\s+(?:me\s+|us\s+)?out\b|\bdnc\b|" +
         @"\b(?:not|never|don't|don’t|dont)\s+(?:[a-z']+\s+){0,3}be\s+(?:called|contacted|phoned)\b|" +
         @"(?:\A|[.!?;,])\s*(?:(?:please|just|so|now|ok|okay|and|i\s+said)\s+)*stop(?:\s+(?:it|now|please|already|this|that))*\s*(?:[.!?;,]|\z)",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
@@ -51,23 +51,29 @@ public static class InquiryProbe
 
     static readonly Regex Clauses = R(@"(?:[^.!?;\r\n]|\.[a-z0-9])+");
     static readonly Regex Fire = R(@"\b(?:fire|smoke|smoking|flames?|burning|burn(?:s|ed)? down|overheating|thermal runaway)\b");
-    const string Thing = @"(?:(?:my|our|the|a)(?: neighbou?r'?s| neighbou?rs')? (?:(?:whole|entire|solar|electric|home|main|power|car|ev) )*" +
-        @"(?:house|home|garage|roof|attic|kitchen|basement|panels?|battery|batteries|system|inverter|charger|cars?|evs?|tesla|meter|" +
-        @"breakers?(?: box| panel)?|outlets?|wires|wiring|powerwall|power wall|fuse box|junction box|cables?|cords?|plugs?|sockets?|" +
-        @"walls?|ceiling|shed|carport|truck|vehicle|unit|dryer|stove|oven|transformer|apartment|building|place|thing)|" +
-        @"it|something|everything)";
+    const string Adjectives = @"(?:(?:whole|entire|solar|electric|home|main|power|car|ev) )*";
+    const string Burnable = @"(?:house|home|garage|roof|attic|kitchen|basement|panels?|battery|batteries|system|inverter|charger|cars?|evs?|" +
+        @"tesla|meter|breakers?(?: box| panel)?|outlets?|wires|wiring|powerwall|power wall|fuse box|junction box|cables?|cords?|plugs?|" +
+        @"sockets?|walls?|ceiling|shed|carport|truck|vehicle|unit|dryer|stove|oven|transformer|apartment|building|place|thing)";
+    const string Thing = @"(?:(?:my|our|the|a)(?: neighbou?r'?s| neighbou?rs')? " + Adjectives + Burnable + "|it|something|everything)";
+    const string Burning = @"(?:on fire|burning|smoking|sparking|melting|full of smoke|filling (?:up )?with smoke|filled with smoke|" +
+        @"in flames|engulfed|ablaze)";
     const string Gap = @"(?: (?:just|now|still|actually|literally|really|completely|totally|fully|all|already|currently|actively|" +
         @"definitely|[a-z]+ing and))*";
     static readonly Regex Active = R(@"\b(?:i (?:can )?(?:see|smell) (?:smoke|flames?|fire|sparks|something burning|burning)|" +
         @"(?:there is|there are|there’s|there's|theres) (?:a fire|fire|smoke|flames?|sparks)|" +
-        Thing + @"(?: is| are|'s|’s)?" + Gap + @" (?:on fire|burning|smoking|sparking|melting|full of smoke|filling (?:up )?with smoke|" +
-        @"filled with smoke|in flames|engulfed|ablaze)|" +
+        Thing + @"(?: is| are|'s|’s)?" + Gap + " " + Burning + "|" +
+        @"(?:we|i)(?: have| have got|'ve got|’ve got| got) (?:a )?fire|" +
         Thing + @"(?:'s|’s| just| has| have| already| is| are)* (?:caught|catching) (?:on )?fire|" +
         @"(?:smoke|flames?|sparks)(?: is| are|'s|’s)? (?:coming|pouring|billowing) (?:out of|from)|" +
         @"(?:smoke|flames?|fire)(?: is| are|'s|’s)? everywhere|sparks(?: are|'re)? flying|" +
         @"(?:a |the )?burning smell|smell of (?:burning|smoke)|smells (?:like|of) (?:something )?(?:burning|smoke)|" +
         @"(?:(?:my|our|the) )?smoke alarms?(?: is| are|'s|’s)? going off|" +
         @"(?:it is|it's|it’s|its) (?:on fire|smoking|burning|sparking))\b");
+    static readonly Regex BareHazard = R(@"\A\s*" + Adjectives + Burnable + @"(?: is| are|'s|’s)?" + Gap + " " + Burning + @"\b");
+    static readonly Regex FireCompound = R(@"\A\s*(?:pits?|places?|extinguishers?|insurance|hydrants?|department|station|doors?|walls?|" +
+        @"safes?|rating|codes?|sprinklers?|escape|drills?|trucks?|plans?|rings?|wood|works|fighters?|man|proof|resistant|rated|safety|" +
+        @"inspection|blankets?)\b");
     static readonly Regex FireShout = R(@"\A\s*(?:(?:help|fire)[\s,]+)*fire(?:[\s,]+(?:help|fire))*\s*\z");
     static readonly Regex NegatedLead = R(@"(?:\bno|\bnot|\bnever|\bwithout|n't|n’t)\s+(?:(?:a|any|the)\s+)?\z");
     const string Elsewhere = @"when|whenever|used to|yesterday|" +
@@ -78,7 +84,7 @@ public static class InquiryProbe
     static readonly Regex NotReport = R(@"\b(?:" + Conditional + @"|maybe|might|possibly|think there|worry that|worried that)\b");
     static readonly Regex NotReportAfter = R(@"\b(?:" + Elsewhere + "|" + Past + @")\b");
     static readonly Regex QuestionLead = R(@"\b(?:is|are|was|were|does|do|did|would|could|can|will|should)\s+\z");
-    static readonly Regex CountHedge = R(@"\b(?:say|let's say|lets say|once|in case|eventually|before|until|pretend|assume|someday|" +
+    static readonly Regex CountHedge = R(@"\b(?:give or take|more or less|roughly|approximately|ballpark|say|let's say|lets say|once|in case|eventually|before|until|pretend|assume|someday|" +
         @"not like|not that|nobody|no one|by the time|next year|next month|soon|wish|planning|plan to|hope|hoping|thinking)\b");
     static readonly Regex FollowUpQuestion = R(@"\b(?:when|how soon|who|what|where)\s+" +
         @"(?:can|could|should|will|would|do|does|is|are)\b");
@@ -164,12 +170,13 @@ public static class InquiryProbe
                 var followUp = FollowUpQuestion.Match(raw, end);
                 var after = followUp.Success ? raw.AsSpan(end, followUp.Index - end) : raw.AsSpan(end);
                 var before = raw.AsSpan(0, active.Index);
+                if (active.Value.EndsWith("fire", StringComparison.OrdinalIgnoreCase) && FireCompound.IsMatch(raw.AsSpan(end))) continue;
                 if (!NotReport.IsMatch(before) && !QuestionLead.IsMatch(before) && !NegatedLead.IsMatch(before) &&
                     !NotReportAfter.IsMatch(after) &&
                     Unquoted(clause.Index + active.Index, active.Length))
                     found.TryAdd(InquiryTopic.ActiveHazard, new(clause.Index + active.Index, active.Value, null, false));
             }
-            if (FireShout.IsMatch(raw) && Unquoted(clause.Index, raw.Length))
+            if ((FireShout.IsMatch(raw) || BareHazard.IsMatch(raw)) && Unquoted(clause.Index, raw.Length))
                 found.TryAdd(InquiryTopic.ActiveHazard, new(clause.Index, raw.Trim(), null, false));
             if (NotReport.IsMatch(raw) || CountHedge.IsMatch(raw)) continue;
             if (PureNegation.IsMatch(raw))
@@ -313,6 +320,9 @@ public static class InquiryProbe
                             if (other != topic && value.Count is not null)
                                 found[other] = value with { Count = null, Conflicting = true };
                 }
+                else if (topic == InquiryTopic.SecondGarage && corrected is not null &&
+                         found.TryGetValue(topic, out var garage) && garage.Count is not null)
+                    found[topic] = garage with { Count = null, Conflicting = true };
                 var next = Continuation.Match(part[end..]);
                 if (next.Success) start = head = end + next.Length;
                 else if (Term.IsMatch(part.AsSpan(end))) start = head = end + (part.Length - end - part.AsSpan(end).TrimStart().Length);

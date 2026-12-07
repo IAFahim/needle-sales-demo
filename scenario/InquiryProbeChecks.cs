@@ -335,7 +335,38 @@ public static class InquiryProbeChecks
         return count;
     }
 
-    public static int Run() => Safety() + Numbers() + SpokenRounds() + BreakRoundTwo() + BreakRoundThree();
+    public static int BreakRoundFour()
+    {
+        int count = 0;
+        Check(Read("we have five rooms give or take").Facts.All(f => f.Count is null), "W4 round four: give or take");
+        Check(Read("we have roughly five rooms").Facts.All(f => f.Count is null), "W4 round four: roughly");
+        Check(Read("we have two garages, no, one garage").Facts.All(f => f.Count is null), "W4 round four: garage correction");
+        Check(Read("we have two garages").Facts.Any(f => f.Topic == InquiryTopic.SecondGarage && f.Count == 2), "W4 round four: two garages");
+        count += 4;
+        foreach (string text in new[] { "we have two EVs, this is harassment", "we have two EVs, I'm reporting you", "stop harassing me, we have two EVs" })
+        {
+            Check(Read(text).Facts.Count == 0, "W4 round four stop: " + text);
+            count++;
+        }
+        foreach (string text in new[] { "garage on fire", "Battery smoking!", "we have a fire", "we've got a fire in the garage", "I have a fire in my attic" })
+        {
+            var report = Read(text);
+            Check(report.Urgent && report.Facts[0].Topic == InquiryTopic.ActiveHazard, "W4 round four hazard: " + text);
+            count++;
+        }
+        foreach (string text in new[]
+        {
+            "we have a fire pit", "we have a fireplace", "we have a fire extinguisher in the garage", "what if we have a fire",
+            "garage not on fire", "we have fire insurance", "maybe the battery is on fire"
+        })
+        {
+            Check(!Read(text).Urgent, "W4 round four hazard control: " + text);
+            count++;
+        }
+        return count;
+    }
+
+    public static int Run() => Safety() + Numbers() + SpokenRounds() + BreakRoundTwo() + BreakRoundThree() + BreakRoundFour();
 
     static void Check(bool value, string name)
     {
