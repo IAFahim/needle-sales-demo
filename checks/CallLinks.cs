@@ -1,0 +1,105 @@
+namespace Machines
+{
+    public enum MiddleOutcome { RanCourse, ReachedBooking, Declined, CallbackAsked, HumanAsked }
+
+    public sealed class UnbuiltMiddleStub
+    {
+        public enum State { Waiting, RanCourse, ReachedBooking, Declined, CallbackAsked, HumanAsked, StopAsked, NotInterested, CallerHungUp }
+
+        public State Current { get; private set; } = State.Waiting;
+        public int Reschedules { get; }
+        public bool CallBack { get; }
+        public bool Ended => Current != State.Waiting;
+
+        public UnbuiltMiddleStub(int reschedules, bool callBack)
+        {
+            Reschedules = reschedules;
+            CallBack = callBack;
+        }
+
+        public void Stop() => Leave(State.StopAsked);
+        public void PersonAsked() => Leave(State.HumanAsked);
+        public void NotInterested() => Leave(State.NotInterested);
+        public void HangUp() => Leave(State.CallerHungUp);
+
+        public void Scripted(MiddleOutcome outcome)
+        {
+            switch (outcome)
+            {
+                case MiddleOutcome.ReachedBooking: Leave(State.ReachedBooking); break;
+                case MiddleOutcome.Declined: Leave(State.Declined); break;
+                case MiddleOutcome.CallbackAsked: Leave(State.CallbackAsked); break;
+                case MiddleOutcome.HumanAsked: Leave(State.HumanAsked); break;
+                default: Leave(State.RanCourse); break;
+            }
+        }
+
+        void Leave(State to)
+        {
+            if (Current == State.Waiting) Current = to;
+        }
+    }
+
+    public static class CallLinks
+    {
+        public static bool DisclosuresAfterPickup(PickupSm p, bool admtRequired, out DisclosuresPlayingSm d)
+        {
+            d = new DisclosuresPlayingSm();
+            if (p.stateId != PickupSm.StateId.READYFOROPENING) return false;
+            d.vars.admtRequired = admtRequired;
+            d.Start();
+            return true;
+        }
+
+        public static bool ClosingAfterDisclosures(DisclosuresPlayingSm d, bool callBack, out ClosingSm c)
+        {
+            c = new ClosingSm();
+            c.vars.callBack = callBack;
+            switch (d.stateId)
+            {
+                case DisclosuresPlayingSm.StateId.STOPREQUESTED: c.vars.stopAsked = true; break;
+                case DisclosuresPlayingSm.StateId.COULDNOTFINISH: c.vars.justHangUp = true; break;
+                default: return false;
+            }
+            c.Start();
+            return true;
+        }
+
+        public static bool MiddleAfterDisclosures(DisclosuresPlayingSm d, bool callBack, out UnbuiltMiddleStub m)
+        {
+            m = null;
+            if (d.stateId != DisclosuresPlayingSm.StateId.COMPLETE) return false;
+            m = new UnbuiltMiddleStub(0, callBack);
+            return true;
+        }
+
+        public static bool ClosingAfterMiddle(UnbuiltMiddleStub m, bool transferAvailable, out ClosingSm c)
+        {
+            c = new ClosingSm();
+            c.vars.callBack = m.CallBack;
+            c.vars.reschedules = m.Reschedules;
+            c.vars.transferAvailable = transferAvailable;
+            switch (m.Current)
+            {
+                case UnbuiltMiddleStub.State.StopAsked: c.vars.stopAsked = true; break;
+                case UnbuiltMiddleStub.State.ReachedBooking: c.vars.appointmentBooked = true; break;
+                case UnbuiltMiddleStub.State.CallbackAsked: c.vars.callbackAsked = true; break;
+                case UnbuiltMiddleStub.State.HumanAsked: c.vars.humanAsked = true; break;
+                case UnbuiltMiddleStub.State.Declined:
+                case UnbuiltMiddleStub.State.NotInterested: c.vars.notInterested = true; break;
+                case UnbuiltMiddleStub.State.RanCourse: break;
+                default: return false;
+            }
+            c.Start();
+            return true;
+        }
+
+        public static bool MiddleAfterClosing(ClosingSm c, out UnbuiltMiddleStub m)
+        {
+            m = null;
+            if (c.stateId != ClosingSm.StateId.BACKTOBOOKING) return false;
+            m = new UnbuiltMiddleStub(c.vars.reschedules, c.vars.callBack);
+            return true;
+        }
+    }
+}

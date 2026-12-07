@@ -29,6 +29,7 @@ The reasoning behind that split is a 400-round adversarial debate, in the `needl
 | 8 | [08-break-rounds-method.md](08-break-rounds-method.md) | the breaker and judge method used for every round, with the prompts |
 | 9 | [09-open-items.md](09-open-items.md) | what is left, open questions, and the next stages to build |
 | 10 | [10-working-with-fahim.md](10-working-with-fahim.md) | how Fahim likes the work done |
+| 11 | [11-runtime.md](11-runtime.md) | the offline call runtime: virtual clock, the linked call, the middle stub, outcomes, the seeded search |
 
 ## Raw material in this folder
 
