@@ -97,7 +97,7 @@ Fahim asked for all the research and rounds to be written down, in case the conv
 | `claude/w5-candidate` | the candidate Mind, a small classifier trained on synthetic data | [qa/CANDIDATE-MIND.md](../../qa/CANDIDATE-MIND.md) |
 
 3. The integration commit `5c99cc4` added the gate script `qa/gates.sh`. `checks/` now prints 795 `ok` lines. Gate numbers are in [07-checks.md](07-checks.md).
-4. The round 1 receipt was posted on issue #1 of `needle-sales-demo`.
+4. The round 1 receipt is on issue #1 of `needle-sales-demo` (reported by the lead; not checked from this machine, which has no GitHub access).
 5. Fahim mirrored the Needle 3 and Whistle files on the needle-cs pre-release `models-2026-12-07`, because Hugging Face can be blocked. They must print OK against needle-cs `tools/ref.lock` ([03-tooling.md](03-tooling.md)).
 
 ## Where else things were kept

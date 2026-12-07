@@ -19,7 +19,7 @@ qa/gates.sh ../needle-cs /tmp/gates
 ```
 
 - `tools/fetch.sh` gets the models from Hugging Face. If Hugging Face is blocked, use the mirror instead: [needle-cs pre-release `models-2026-12-07`](https://github.com/IAFahim/needle-cs/releases/tag/models-2026-12-07). Its release notes give the install commands.
-- The `sha256sum -c` line must print four `OK` lines. Never use other weights.
+- The `sha256sum -c` line must print four `OK` lines. Never use other weights. On macOS, use `shasum -a 256 -c` in its place.
 - `qa/gates.sh` ends with `overall: PASS` or `overall: FAIL`. Without the models it skips the four model gates and says so.
 - What each gate runs and the last results: [docs/handoff/07-checks.md](docs/handoff/07-checks.md).
 
