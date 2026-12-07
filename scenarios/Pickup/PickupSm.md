@@ -193,6 +193,8 @@ Vertex: LeavingMessage
 - Diagram Id: LeavingMessage
 
 ### Behaviors
+    enter / { messageStarted = true; }
+
     PICKUP_TIMEOUT
 
     BEEP [messageRestarts < 1] / { messageRestarts += 1; }
@@ -214,7 +216,7 @@ Vertex: Pickup.\<InitialState>
 -----------------------------------------
 - Parent: Pickup
 - Type: InitialState
-- Diagram Id: line_130_column_4
+- Diagram Id: line_132_column_4
 
 ### Behaviors
     TransitionTo(Identifying)
@@ -234,7 +236,7 @@ Vertex: Listening.\<InitialState>
 -----------------------------------------
 - Parent: Listening
 - Type: InitialState
-- Diagram Id: line_42_column_12
+- Diagram Id: line_43_column_12
 
 ### Behaviors
     TransitionTo(Listening.<ChoicePoint>(WhoStarted))
@@ -244,7 +246,7 @@ Vertex: Identifying.\<InitialState>
 -----------------------------------------
 - Parent: Identifying
 - Type: InitialState
-- Diagram Id: line_65_column_8
+- Diagram Id: line_66_column_8
 
 ### Behaviors
     TransitionTo(Listening)
@@ -254,7 +256,7 @@ Vertex: Voicemail.\<InitialState>
 -----------------------------------------
 - Parent: Voicemail
 - Type: InitialState
-- Diagram Id: line_73_column_12
+- Diagram Id: line_74_column_12
 
 ### Behaviors
     TransitionTo(WaitingForBeep)
@@ -310,6 +312,8 @@ Vertex: OneWayAudio
 
 ### Behaviors
     enter / { hearAsks += 1; }
+
+    BEEP [messageStarted]
 
     HELLO_REPEATED [hearAsks < maxHearAsks] TransitionTo(OneWayAudio)
 

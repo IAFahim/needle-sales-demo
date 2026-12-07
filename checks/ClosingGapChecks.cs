@@ -91,6 +91,37 @@ namespace Machines
                 Cl("callbackAsked", CE.SPEECH_DONE, CE.HUMAN_ASKED, CE.SPEECH_DONE, CE.CALLEE_NO, CE.SPEECH_DONE, CE.BYE, CE.CALL_ENDED),
                 "AGENTHUNGUP cb=True appt=False cbk=False stop=False xfer=False human=False");
 
+            check("C.N1a agreed specialist callback, a second offer, 'bye', then 'nah': the specialist still calls",
+                Cl("humanAsked", CE.SPEECH_DONE, CE.CALLEE_YES, CE.SPEECH_DONE, CE.HUMAN_ASKED, CE.SPEECH_DONE, CE.BYE, CE.SPEECH_DONE, CE.CALLEE_NO, CE.SPEECH_DONE, CE.BYE, CE.CALL_ENDED),
+                "AGENTHUNGUP cb=True appt=False cbk=True stop=False xfer=False human=True");
+            check("C.N1b agreed specialist callback, a second hold, 'bye' on hold, then 'nah': the specialist still calls",
+                Cl("humanAsked,transferAvailable", CE.TRANSFER_FAILED, CE.SPEECH_DONE, CE.CALLEE_YES, CE.SPEECH_DONE, CE.HUMAN_ASKED, CE.BYE, CE.SPEECH_DONE, CE.CALLEE_NO, CE.SPEECH_DONE, CE.BYE, CE.CALL_ENDED),
+                "AGENTHUNGUP cb=True appt=False cbk=True stop=False xfer=False human=True cancelXfer=True");
+            check("C.N2a confirmed visit, 'bye' to the specialist offer, then 'not interested': the visit stays, unconfirmed",
+                Cl("appointmentBooked", CE.CALLEE_YES, CE.SPEECH_DONE, CE.HUMAN_ASKED, CE.SPEECH_DONE, CE.BYE, CE.SPEECH_DONE, CE.NOT_INTERESTED, CE.SPEECH_DONE, CE.BYE, CE.CALL_ENDED),
+                "AGENTHUNGUP cb=True appt=False cbk=False stop=False xfer=False human=False tent=True");
+            check("C.N2b their agreed callback, 'bye' on hold, then 'not interested': their callback stays",
+                Cl("callbackAsked,transferAvailable", CE.SPEECH_DONE, CE.CALLEE_YES, CE.SPEECH_DONE, CE.HUMAN_ASKED, CE.BYE, CE.SPEECH_DONE, CE.NOT_INTERESTED, CE.SPEECH_DONE, CE.BYE, CE.CALL_ENDED),
+                "AGENTHUNGUP cb=True appt=False cbk=True stop=False xfer=False human=False cancelXfer=True");
+            check("C.N2c agreed specialist callback, a second offer, 'bye', then 'not interested': the specialist still calls",
+                Cl("humanAsked", CE.SPEECH_DONE, CE.CALLEE_YES, CE.SPEECH_DONE, CE.HUMAN_ASKED, CE.SPEECH_DONE, CE.BYE, CE.SPEECH_DONE, CE.NOT_INTERESTED, CE.SPEECH_DONE, CE.BYE, CE.CALL_ENDED),
+                "AGENTHUNGUP cb=True appt=False cbk=True stop=False xfer=False human=True");
+            check("C.N2d visit, person declined, 'can someone call me later?', 'bye', then 'not interested': the visit stays, unconfirmed",
+                Cl("appointmentBooked", CE.HUMAN_ASKED, CE.CALLEE_NO, CE.OTHER_TIME, CE.SPEECH_DONE, CE.BYE, CE.SPEECH_DONE, CE.NOT_INTERESTED, CE.SPEECH_DONE, CE.BYE, CE.CALL_ENDED),
+                "AGENTHUNGUP cb=True appt=False cbk=False stop=False xfer=False human=False tent=True");
+            check("C.N2e their unanswered callback, 'bye' to the offer, then 'not interested': no call, as at the offer",
+                Cl("callbackAsked", CE.SPEECH_DONE, CE.HUMAN_ASKED, CE.SPEECH_DONE, CE.BYE, CE.SPEECH_DONE, CE.NOT_INTERESTED, CE.SPEECH_DONE, CE.BYE, CE.CALL_ENDED),
+                "AGENTHUNGUP cb=False appt=False cbk=False stop=False xfer=False human=False");
+            check("C.N2f no offer open: 'not interested' in the goodbye still cancels a confirmed visit",
+                Cl("appointmentBooked", CE.CALLEE_YES, CE.SPEECH_DONE, CE.NOT_INTERESTED, CE.SPEECH_DONE, CE.BYE, CE.CALL_ENDED),
+                "AGENTHUNGUP cb=False appt=False cbk=False stop=False xfer=False human=False");
+            check("C.N3a their callback joined into an agreed specialist callback, moved, then 'no' to the new time: no call",
+                Cl("callbackAsked", CE.SPEECH_DONE, CE.HUMAN_ASKED, CE.SPEECH_DONE, CE.CALLEE_YES, CE.SPEECH_DONE, CE.OTHER_TIME, CE.SPEECH_DONE, CE.CALLEE_NO, CE.SPEECH_DONE, CE.BYE, CE.CALL_ENDED),
+                "AGENTHUNGUP cb=False appt=False cbk=False stop=False xfer=False human=False");
+            check("C.N3b the same after a failed hold: no call",
+                Cl("callbackAsked,transferAvailable", CE.SPEECH_DONE, CE.HUMAN_ASKED, CE.TRANSFER_FAILED, CE.SPEECH_DONE, CE.CALLEE_YES, CE.SPEECH_DONE, CE.OTHER_TIME, CE.SPEECH_DONE, CE.CALLEE_NO, CE.SPEECH_DONE, CE.BYE, CE.CALL_ENDED),
+                "AGENTHUNGUP cb=False appt=False cbk=False stop=False xfer=False human=False cancelXfer=True");
+
             Search(check, 8);
         }
 
@@ -98,7 +129,10 @@ namespace Machines
         {
             public bool specialistAgreed;
             public bool optedOut;
+            public bool offerPending;
         }
+
+        static bool Holding(ClosingSm.StateId s) => s == ClosingSm.StateId.ONHOLD || s == ClosingSm.StateId.STILLCONNECTING;
 
         static bool IsEnd(ClosingSm.StateId s) =>
             s == ClosingSm.StateId.AGENTHUNGUP || s == ClosingSm.StateId.CALLERHUNGUP || s == ClosingSm.StateId.LINEDROPPED
@@ -122,6 +156,10 @@ namespace Machines
             if (e == CE.NOT_INTERESTED) t.optedOut = true;
             if (e == CE.HUMAN_ASKED || e == CE.OTHER_TIME) t.optedOut = false;
             if ((n.callbackConfirmed && !p.callbackConfirmed) || (n.appointmentConfirmed && !p.appointmentConfirmed)) t.optedOut = false;
+            if (e == CE.STOP || e == CE.TRANSFER_CONNECTED) t.offerPending = false;
+            if (e == CE.CALLEE_YES && AnswersCallback(before)) t.offerPending = false;
+            if ((e == CE.CALLEE_NO || e == CE.NOT_INTERESTED) && (AnswersCallback(before) || Holding(before.stateId))) t.offerPending = false;
+            if ((Holding(after.stateId) || after.stateId == ClosingSm.StateId.CONFIRMINGCALLBACK) && n.humanAsked && n.humanCallback) t.offerPending = true;
             return t;
         }
 
@@ -131,6 +169,15 @@ namespace Machines
             var n = after.vars;
             if (e == CE.CALLEE_NO && p.callbackConfirmed && !n.callbackConfirmed && p.humanCallback && !t.specialistAgreed)
                 return "a no to the specialist offer dropped the callback they agreed";
+            if (e == CE.CALLEE_NO && t.offerPending && p.callbackConfirmed && !n.callbackConfirmed)
+                return "a no to the offer of a person dropped the callback agreed before it";
+            bool visitBefore = p.appointmentConfirmed || p.appointmentTentative;
+            bool visitAfter = n.appointmentConfirmed || n.appointmentTentative;
+            if (e == CE.NOT_INTERESTED && t.offerPending && before.stateId != ClosingSm.StateId.HANGINGUP
+                && ((p.callbackConfirmed && !n.callbackConfirmed) || (visitBefore && !visitAfter)))
+                return "'not interested' to the offer of a person dropped what was agreed before it";
+            if (e == CE.CALLEE_NO && AnswersCallback(before) && !t.offerPending && p.lastAsked == 2 && n.callBack && !n.appointmentTentative && !n.callbackConfirmed)
+                return "a no to the only callback still calls back";
             return null;
         }
 
@@ -148,7 +195,7 @@ namespace Machines
 
         static string Key(ClosingSm m, Trail t, bool held) =>
             Convert.ToBase64String(MemoryMarshal.AsBytes(MemoryMarshal.CreateReadOnlySpan(ref m, 1)))
-            + (t.specialistAgreed ? "s" : "-") + (t.optedOut ? "o" : "-") + (held ? "h" : "-");
+            + (t.specialistAgreed ? "s" : "-") + (t.optedOut ? "o" : "-") + (t.offerPending ? "p" : "-") + (held ? "h" : "-");
 
         static void Search(Action<string, string, string> check, int depth)
         {
@@ -169,6 +216,7 @@ namespace Machines
                     var m0 = Begin(why);
                     var t0 = new Trail();
                     if (m0.vars.notInterested) t0.optedOut = true;
+                    if (m0.vars.humanAsked && (Holding(m0.stateId) || m0.stateId == ClosingSm.StateId.CONFIRMINGCALLBACK)) t0.offerPending = true;
                     seen.Add(Key(m0, t0, false));
                     queue.Enqueue((m0, t0, false, 0, -1));
                     while (queue.Count > 0 && fail == null)

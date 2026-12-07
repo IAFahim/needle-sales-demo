@@ -8,7 +8,7 @@ Vertex: AcknowledgingStop
 - Diagram Id: AcknowledgingStop
 
 ### Behaviors
-    enter / { stopRequested = true; callBack = false; appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; humanCallback = false; }
+    enter / { offerPending = false; stopRequested = true; callBack = false; appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; humanCallback = false; }
 
     STOP
 
@@ -70,7 +70,7 @@ Vertex: Closing
 - Diagram Id: Closing
 
 ### Behaviors
-    NOT_INTERESTED / { notInterested = true; callBack = false; appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; humanCallback = false; }
+    NOT_INTERESTED / { offerPending = false; notInterested = true; callBack = false; appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; humanCallback = false; }
 
     OTHER_TIME
 
@@ -129,11 +129,11 @@ Vertex: ConfirmingCallback
 - Diagram Id: ConfirmingCallback
 
 ### Behaviors
-    enter / { waitMs = 0; callBack = true; callbackAsks += 1; lastAsked = 2; }
+    enter / { waitMs = 0; callBack = true; callbackAsks += 1; lastAsked = 2; offerPending = humanAsked && humanCallback; }
 
     (OTHER_TIME, PERSON_SPEAKS) [callbackAsks < maxCallbackAsks] TransitionTo(ConfirmingCallback)
 
-    CALLEE_YES / { callbackConfirmed = true; callbackForSpecialist = humanCallback; } TransitionTo(PoliteClose)
+    CALLEE_YES / { offerPending = false; callbackOpen = false; callbackConfirmed = true; callbackForSpecialist = humanCallback; } TransitionTo(PoliteClose)
 
     CALLEE_NO TransitionTo(Closing.<ChoicePoint>(OfferDeclined))
 
@@ -167,7 +167,7 @@ Vertex: Goodbye
 
     CALLEE_YES [lastAsked == 1 && appointmentTentative] / { appointmentTentative = false; appointmentConfirmed = true; callBack = false; }
 
-    CALLEE_YES [lastAsked == 2 && callBack] / { callbackConfirmed = true; callbackForSpecialist = humanCallback; }
+    CALLEE_YES [lastAsked == 2 && callBack] / { offerPending = false; callbackOpen = false; callbackConfirmed = true; callbackForSpecialist = humanCallback; }
 
     BYE TransitionTo(HangingUp)
 
@@ -177,11 +177,13 @@ Vertex: Goodbye
 
     CALLEE_NO [lastAsked == 1 && (appointmentConfirmed || appointmentTentative)] / { appointmentConfirmed = false; appointmentTentative = false; notInterested = true; callBack = false; } TransitionTo(PoliteClose)
 
-    CALLEE_NO [lastAsked == 2 && humanAsked && humanCallback && (callbackConfirmed ? !callbackForSpecialist : callbackOpen)] TransitionTo(Closing.<ChoicePoint>(OfferDeclined))
+    CALLEE_NO [lastAsked == 2 && offerPending && (callbackConfirmed || callbackOpen)] TransitionTo(Closing.<ChoicePoint>(OfferDeclined))
 
-    CALLEE_NO [lastAsked == 2 && callBack] / { callbackConfirmed = false; humanCallback = false; notInterested = true; callBack = appointmentTentative; lastAsked = 0; } TransitionTo(PoliteClose)
+    CALLEE_NO [lastAsked == 2 && callBack] / { offerPending = false; callbackConfirmed = false; humanCallback = false; notInterested = true; callBack = appointmentTentative; lastAsked = 0; } TransitionTo(PoliteClose)
 
-    NOT_INTERESTED [appointmentConfirmed || callbackConfirmed || appointmentTentative] / { appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; notInterested = true; callBack = false; humanCallback = false; } TransitionTo(PoliteClose)
+    NOT_INTERESTED [lastAsked == 2 && offerPending] / { appointmentTentative = appointmentTentative || appointmentConfirmed; appointmentConfirmed = false; callbackOpen = false; } TransitionTo(Closing.<ChoicePoint>(OfferDeclined))
+
+    NOT_INTERESTED [appointmentConfirmed || callbackConfirmed || appointmentTentative] / { offerPending = false; appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; notInterested = true; callBack = false; humanCallback = false; } TransitionTo(PoliteClose)
 
     OTHER_TIME [lastAsked == 3 && !stopRequested && callbackAsks < maxCallbackAsks] / { humanCallback = true; callbackConfirmed = false; appointmentTentative = appointmentTentative || appointmentConfirmed; appointmentConfirmed = false; } TransitionTo(ConfirmingCallback)
 
@@ -199,7 +201,7 @@ Vertex: HangingUp
 ### Behaviors
     enter / { waitMs = 1000; hangUpSent = true; }
 
-    STOP / { stopRequested = true; callBack = false; appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; humanCallback = false; }
+    STOP / { offerPending = false; stopRequested = true; callBack = false; appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; humanCallback = false; }
 
     (HUMAN_ASKED, QUESTION, TRANSFER_CONNECTED)
 
@@ -242,9 +244,9 @@ Vertex: Closing.\<ChoicePoint>(OfferDeclined)
 - Diagram Id: OfferDeclined
 
 ### Behaviors
-    [callbackOpen && humanCallback] / { notInterested = true; humanCallback = false; callBack = true; lastAsked = 2; } TransitionTo(PoliteClose)
+    [callbackOpen && humanCallback] / { offerPending = false; notInterested = true; humanCallback = false; callBack = true; lastAsked = 2; } TransitionTo(PoliteClose)
 
-    else / { notInterested = true; humanCallback = callbackConfirmed && callbackForSpecialist; callBack = appointmentTentative || callbackConfirmed; lastAsked = 3; } TransitionTo(PoliteClose)
+    else / { offerPending = false; notInterested = true; humanCallback = callbackConfirmed && callbackForSpecialist; callBack = appointmentTentative || callbackConfirmed; lastAsked = 3; } TransitionTo(PoliteClose)
 
 
 Vertex: OnHold
@@ -332,7 +334,7 @@ Vertex: Transferring
 - Initial State: Transferring.\<InitialState>
 
 ### Behaviors
-    enter / { callBack = true; humanCallback = true; cancelTransfer = false; lastAsked = 2; }
+    enter / { callBack = true; humanCallback = true; cancelTransfer = false; lastAsked = 2; offerPending = true; }
 
     exit / { cancelTransfer = true; }
 
@@ -364,7 +366,7 @@ Vertex: WaitingForAnswer
 
     BYE TransitionTo(PoliteClose)
 
-    NOT_INTERESTED / { notInterested = true; callBack = false; humanCallback = false; appointmentTentative = false; } TransitionTo(PoliteClose)
+    NOT_INTERESTED / { offerPending = false; notInterested = true; callBack = false; humanCallback = false; appointmentTentative = false; } TransitionTo(PoliteClose)
 
 
 Vertex: WaitingForBye

@@ -455,6 +455,7 @@ Check("C.P6 stop at pickup gets acknowledged", PC(false,P.STOP), "STOPCALLING ->
 Check("C.P7 dead number", PC(false,P.NOT_IN_SERVICE), "DONOTCALLBACK -> HANGINGUP cb=False stop=False");
 
 ClosingGapChecks.Run(Check);
+PickupRoundChecks.Run(Check);
 CallFlowChecks.Run(Check);
 OfflineSalesPathChecks.Run(Check);
 VoiceFlowChecks.Run(Check);
