@@ -1,0 +1,23 @@
+{
+  "start": "Decision",
+  "context": {
+    "callerDate": "2028-02-28"
+  },
+  "steps": [
+    {
+      "type": "plan",
+      "path": "plans/4625a44ea6bd.json"
+    },
+    {
+      "type": "question",
+      "id": "q",
+      "purpose": "callback"
+    },
+    {
+      "type": "text",
+      "text": "Saturday",
+      "questionId": "q",
+      "planRevision": "zone.a"
+    }
+  ]
+}

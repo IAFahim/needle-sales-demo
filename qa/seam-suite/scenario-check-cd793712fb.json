@@ -1,0 +1,10 @@
+{
+  "start": "Disclosures",
+  "context": {},
+  "steps": [
+    {
+      "type": "text",
+      "text": "Are you human?"
+    }
+  ]
+}

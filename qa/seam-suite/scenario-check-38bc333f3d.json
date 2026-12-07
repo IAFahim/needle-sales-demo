@@ -1,0 +1,28 @@
+{
+  "start": "Pickup",
+  "context": {},
+  "steps": [
+    {
+      "type": "event",
+      "event": "SilenceTick"
+    },
+    {
+      "type": "event",
+      "event": "SilenceTick"
+    },
+    {
+      "type": "event",
+      "event": "SilenceTick"
+    },
+    {
+      "type": "text",
+      "text": "Maybe 42.",
+      "questionId": "old",
+      "planRevision": "r0"
+    },
+    {
+      "type": "event",
+      "event": "HangUp"
+    }
+  ]
+}

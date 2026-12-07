@@ -1,0 +1,7 @@
+{
+  "start": "Pickup",
+  "context": {
+    "inbound": true
+  },
+  "steps": []
+}

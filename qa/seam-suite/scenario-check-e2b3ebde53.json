@@ -1,0 +1,66 @@
+{
+  "start": "Pickup",
+  "context": {
+    "admtRequired": true
+  },
+  "steps": [
+    {
+      "type": "event",
+      "event": "PersonSpeaks"
+    },
+    {
+      "type": "event",
+      "event": "PlaybackDone"
+    },
+    {
+      "type": "event",
+      "event": "PlaybackDone"
+    },
+    {
+      "type": "event",
+      "event": "PlaybackDone"
+    },
+    {
+      "type": "event",
+      "event": "PlaybackDone"
+    },
+    {
+      "type": "event",
+      "event": "PlaybackDone"
+    },
+    {
+      "type": "event",
+      "event": "BargeIn"
+    },
+    {
+      "type": "event",
+      "event": "CallerDone"
+    },
+    {
+      "type": "event",
+      "event": "PlaybackDone",
+      "token": 6
+    },
+    {
+      "type": "event",
+      "event": "PlaybackDone",
+      "token": 0
+    },
+    {
+      "type": "event",
+      "event": "Stop"
+    },
+    {
+      "type": "event",
+      "event": "HangUp"
+    },
+    {
+      "type": "event",
+      "event": "PlaybackDone"
+    },
+    {
+      "type": "event",
+      "event": "PersonSpeaks"
+    }
+  ]
+}

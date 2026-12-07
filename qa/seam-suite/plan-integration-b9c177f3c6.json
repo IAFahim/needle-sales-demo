@@ -1,0 +1,29 @@
+{
+  "start": "Decision",
+  "context": {
+    "callerDate": "2026-12-07"
+  },
+  "steps": [
+    {
+      "type": "plan",
+      "path": "../plan-scenarios/friday-r1.json"
+    },
+    {
+      "type": "question",
+      "id": "q",
+      "purpose": "callback"
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "q",
+      "planRevision": "r1"
+    },
+    {
+      "type": "text",
+      "text": "I confirm everything",
+      "questionId": "q",
+      "planRevision": "r1"
+    }
+  ]
+}

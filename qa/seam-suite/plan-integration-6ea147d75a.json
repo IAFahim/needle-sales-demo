@@ -1,0 +1,20 @@
+{
+  "start": "Closing",
+  "context": {
+    "callerDate": "2026-12-07"
+  },
+  "steps": [
+    {
+      "type": "plan",
+      "path": "../plan-scenarios/friday-r1.json"
+    },
+    {
+      "type": "text",
+      "text": "Can you call me later?"
+    },
+    {
+      "type": "text",
+      "text": "Friday"
+    }
+  ]
+}

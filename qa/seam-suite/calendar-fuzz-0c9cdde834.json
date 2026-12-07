@@ -1,0 +1,26 @@
+{
+  "start": "ConsentBoundary",
+  "context": {
+    "callerDate": "2026-12-07"
+  },
+  "steps": [
+    {
+      "type": "text",
+      "text": "I need an appointment on Thursday."
+    },
+    {
+      "type": "text",
+      "text": "Actually Friday",
+      "final": false
+    },
+    {
+      "type": "text",
+      "text": "Actually Saturday",
+      "quality": 0.499
+    },
+    {
+      "type": "text",
+      "text": "Actually Friday"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "start": "Pickup",
+  "context": {},
+  "steps": [
+    {
+      "type": "text",
+      "text": "data.check.Z83@example.invalid"
+    }
+  ]
+}

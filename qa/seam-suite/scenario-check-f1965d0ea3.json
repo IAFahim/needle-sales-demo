@@ -1,0 +1,30 @@
+{
+  "start": "Pickup",
+  "context": {},
+  "steps": [
+    {
+      "type": "event",
+      "event": "SilenceTick"
+    },
+    {
+      "type": "event",
+      "event": "SilenceTick"
+    },
+    {
+      "type": "event",
+      "event": "SilenceTick"
+    },
+    {
+      "type": "event",
+      "event": "CallEnded"
+    },
+    {
+      "type": "event",
+      "event": "Stop"
+    },
+    {
+      "type": "event",
+      "event": "PersonSpeaks"
+    }
+  ]
+}

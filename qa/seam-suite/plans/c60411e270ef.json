@@ -1,0 +1,1 @@
+{"version": 1, "revision": "select", "callerTimeZone": "Asia/Dhaka", "slots": [{"id": "friday-early", "purpose": "callback", "startsAt": "2028-03-03T09:00:00+06:00"}, {"id": "friday-late", "purpose": "callback", "startsAt": "2028-03-03T15:00:00+06:00"}, {"id": "saturday-late", "purpose": "callback", "startsAt": "2028-03-04T15:00:00+06:00"}]}

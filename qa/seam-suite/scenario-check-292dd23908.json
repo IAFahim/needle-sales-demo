@@ -1,0 +1,14 @@
+{
+  "start": "Closing",
+  "context": {},
+  "steps": [
+    {
+      "type": "text",
+      "text": "Are you human?"
+    },
+    {
+      "type": "event",
+      "event": "CallEnded"
+    }
+  ]
+}

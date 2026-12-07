@@ -1,0 +1,17 @@
+{
+  "start": "Stopped",
+  "context": {
+    "callerDate": "2028-02-28"
+  },
+  "steps": [
+    {
+      "type": "plan",
+      "path": "plans/4625a44ea6bd.json"
+    },
+    {
+      "type": "question",
+      "id": "boundary",
+      "purpose": "callback"
+    }
+  ]
+}

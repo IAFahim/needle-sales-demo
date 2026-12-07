@@ -1,0 +1,10 @@
+{
+  "start": "NoSale",
+  "context": {},
+  "steps": [
+    {
+      "type": "event",
+      "event": "FixtureDirectYes"
+    }
+  ]
+}

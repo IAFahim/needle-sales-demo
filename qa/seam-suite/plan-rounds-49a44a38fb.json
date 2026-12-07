@@ -1,0 +1,76 @@
+{
+  "start": "Decision",
+  "context": {
+    "callerDate": "2028-02-28"
+  },
+  "steps": [
+    {
+      "type": "plan",
+      "path": "plans/c60411e270ef.json"
+    },
+    {
+      "type": "question",
+      "id": "time",
+      "purpose": "callback"
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "time",
+      "planRevision": "select"
+    },
+    {
+      "type": "text",
+      "text": "at 3 pm",
+      "questionId": "time",
+      "planRevision": "select"
+    },
+    {
+      "type": "text",
+      "text": "at 9 am",
+      "questionId": "time",
+      "planRevision": "stale"
+    },
+    {
+      "type": "text",
+      "text": "at 9 am",
+      "final": false,
+      "questionId": "time",
+      "planRevision": "select"
+    },
+    {
+      "type": "text",
+      "text": "at 7 pm",
+      "questionId": "time",
+      "planRevision": "select"
+    },
+    {
+      "type": "text",
+      "text": "Friday or Saturday",
+      "questionId": "time",
+      "planRevision": "select"
+    },
+    {
+      "type": "text",
+      "text": "15:00",
+      "questionId": "time",
+      "planRevision": "select"
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "time",
+      "planRevision": "select"
+    },
+    {
+      "type": "text",
+      "text": "at 3 p.m.",
+      "questionId": "time",
+      "planRevision": "select"
+    },
+    {
+      "type": "event",
+      "event": "Stop"
+    }
+  ]
+}

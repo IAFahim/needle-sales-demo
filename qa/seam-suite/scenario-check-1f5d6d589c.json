@@ -1,0 +1,12 @@
+{
+  "start": "Quote",
+  "context": {
+    "callerDate": "2026-12-31"
+  },
+  "steps": [
+    {
+      "type": "text",
+      "text": "I want an appointment on Friday."
+    }
+  ]
+}

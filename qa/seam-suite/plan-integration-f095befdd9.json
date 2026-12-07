@@ -1,0 +1,25 @@
+{
+  "start": "Decision",
+  "context": {
+    "callerDate": "2026-12-07"
+  },
+  "steps": [
+    {
+      "type": "text",
+      "text": "I need an appointment on Thursday."
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "q",
+      "planRevision": "r1",
+      "final": false
+    },
+    {
+      "type": "text",
+      "text": "Friday",
+      "questionId": "q",
+      "planRevision": "r1"
+    }
+  ]
+}

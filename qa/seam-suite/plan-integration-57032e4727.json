@@ -1,0 +1,29 @@
+{
+  "start": "Decision",
+  "context": {
+    "callerDate": "2026-10-26"
+  },
+  "steps": [
+    {
+      "type": "plan",
+      "path": "plans/affeca280ea3.json"
+    },
+    {
+      "type": "question",
+      "id": "q",
+      "purpose": "callback"
+    },
+    {
+      "type": "text",
+      "text": "Sunday",
+      "questionId": "q",
+      "planRevision": "fold"
+    },
+    {
+      "type": "text",
+      "text": "01:30",
+      "questionId": "q",
+      "planRevision": "fold"
+    }
+  ]
+}

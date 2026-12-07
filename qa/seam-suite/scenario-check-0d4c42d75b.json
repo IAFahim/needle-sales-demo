@@ -1,0 +1,10 @@
+{
+  "start": "Quote",
+  "context": {},
+  "steps": [
+    {
+      "type": "text",
+      "text": "I want an appointment on Friday."
+    }
+  ]
+}

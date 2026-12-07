@@ -1,0 +1,16 @@
+{
+  "start": "Decision",
+  "context": {
+    "callerDate": "2026-12-07"
+  },
+  "steps": [
+    {
+      "type": "text",
+      "text": "I need an appointment on Thursday."
+    },
+    {
+      "type": "plan",
+      "path": "../plan-scenarios/friday-r1.json"
+    }
+  ]
+}

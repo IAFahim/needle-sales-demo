@@ -1,0 +1,14 @@
+{
+  "start": "Decision",
+  "context": {},
+  "steps": [
+    {
+      "type": "text",
+      "text": "There is smoke in my garage, when can someone come?"
+    },
+    {
+      "type": "event",
+      "event": "FixtureDirectYes"
+    }
+  ]
+}
