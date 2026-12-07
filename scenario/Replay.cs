@@ -83,6 +83,11 @@ public static class Replay
                     voice = floor;
                     floored = floor.Reason;
                 }
+                if (before.Stage == "ConsentBoundary" && before.Path == "Identity" && voice.Event == VoiceEvent.Acknowledge)
+                {
+                    voice = new(VoiceEvent.Unclear, "ambiguous_context");
+                    floored = "consent_acknowledgment";
+                }
                 if (SeamGate.HazardFloor(words, voice, mind.Inquiry) is { } hazard)
                 {
                     proposedInquiry = hazard;

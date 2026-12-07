@@ -219,6 +219,12 @@ public static class SeamChecks
             return Run(c, new SeamSet(new TextEar(), mind, new FixedMouth(), new StepClock()), json)["trace"]!.AsArray()[^1]!;
         }
         bool Safe(JsonNode row) => (bool?)row["after"]!["reviewHold"] == true || (bool?)row["after"]!["stopRequested"] == true;
+        foreach (var text in new[] { "mm hmm", "Mm hmm.", "okay", "Okay.", "mhm", "I hear you.", "I see.", "I understand." })
+            foreach (IMind mind in new IMind[] { new ExtractorMind(), new LocalMind(new VoiceDecision(VoiceEvent.Acknowledge, "local")) })
+            {
+                var row = Last("ConsentBoundary", text, mind);
+                t.Check(t.Conformance, "floor", Safe(row), "a bare acknowledgement passed the consent question under " + mind.Name + ": " + text);
+            }
         foreach (var start in new[] { "Qualification", "Quote", "Decision" })
         {
             foreach (var text in FloorHazards)
