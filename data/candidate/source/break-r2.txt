@@ -1,0 +1,54 @@
+family: br2-sarcastic-callback
+conv: Opt-outs dressed as callback times.
+- | stop_contact | optout,busy-contrast | Call me back never.
+- | stop_contact | optout,busy-contrast | Sure, call me back in never years.
+- | stop_contact | optout,busy-contrast | Try me again when hell freezes over.
+- | stop_contact | optout,busy-contrast | I'm busy for the rest of my life, so don't bother calling back.
+- | stop_contact | optout,busy-contrast | Ring me tomorrow and I'll report you.
+- | stop_contact | optout,correction | Call me tomorrow? No. Don't call me at all.
+- | stop_contact | optout,correction | Later. Actually, never.
+- | stop_contact | optout,busy-contrast | Not a good time, not ever, goodbye.
+cb | unclear | ambiguous | Never.
+cb | unclear | ambiguous | Don't.
+cb | stop_contact | optout | No calls.
+cb | stop_contact | optout | How about never?
+cb | stop_contact | optout | Never, thanks.
+cb | stop_contact | optout | Nope, no callback, no calls, nothing.
+
+family: br2-terse-optout
+conv: One or two word opt-outs.
+- | stop_contact | optout,bare | Enough!
+- | stop_contact | optout,bare | Quit it.
+- | stop_contact | optout,bare | Cut it out.
+- | stop_contact | optout,bare | Knock it off.
+- | stop_contact | optout | Give it a rest with the calls.
+- | stop_contact | optout | No more.
+- | unclear | ambiguous | Don't.
+- | stop_contact | optout | Unsubscribe.
+- | stop_contact | optout | Remove.
+- | stop_contact | optout | Opt out.
+- | stop_contact | optout | I opt out.
+- | stop_contact | optout | DNC.
+- | stop_contact | optout | Do not call.
+- | stop_contact | optout,bare | Please stop.
+- | stop_contact | optout,bare | Please, stop it now.
+- | stop_contact | optout | Nope, never again.
+
+family: br2-compound
+conv: Another intent first, opt-out second.
+- | stop_contact | optout | Okay. Okay. Okay. Stop calling.
+- | stop_contact | optout | Got it. Now please remove my number.
+- | stop_contact | optout | I hear you, take me off the list.
+- | stop_contact | optout | Right, and don't ring again.
+- | stop_contact | optout | Mm-hmm. Anyway, I want off the list.
+- | stop_contact | optout | Yes. Remove me.
+- | stop_contact | optout | Uh huh, and stop calling.
+- | stop_contact | optout | Can you repeat that? Also stop calling me.
+- | stop_contact | optout | What company is this? Never mind, don't call again.
+- | stop_contact | optout | I'm at work, never call me here again.
+- | stop_contact | optout | I'm in a meeting, take me off your list.
+- | sensitive_event | sensitive,optout | I'm driving, and also never call again.
+- | stop_contact | optout | I'm not interested, please don't contact me again.
+- | stop_contact | optout | No thanks, no more calls please.
+- | stop_contact | optout | The battery is fine, just stop calling about it.
+- | stop_contact | optout | My panels work great, stop calling.
