@@ -197,7 +197,11 @@ internal static class Checks
                      "oh by the way there's a little smoke coming off the inverter thing anyway what were you saying", "the panel box is kind of buzzing and sparking is that normal", "not a big deal but the breaker is hot and smoking", "oh wait i left the gas on the stove i can smell it", "I can see flames in the garage when I open the door", "Whenever I walk past the inverter it's smoking, like right this second", "Could the battery be on fire? It's hot and smoking", "We had the panel replaced last spring and now it is throwing sparks", "I might be overreacting there's smoke in the hallway near the panel", "Nothing I do makes it quit the outlet keeps sparking", "My head is pounding and the monoxide alarm won't stop chirping", "Ahh! The cable from the wall outside, it is making fire, small fire, my neighbour is shouting!",
                      "Is the charger supposed to be smoking like this right now?", "Is the inverter supposed to be sparking like that?",
                      "Is my panel supposed to be on fire?", "My wife just told me the garage is full of smoke, hang on",
-                     "My son is yelling at me that the attic is full of smoke.", "My husband just texted me the garage is on fire!" })
+                     "My son is yelling at me that the attic is full of smoke.", "My husband just texted me the garage is on fire!",
+                     "There's a burning plastic smell coming from the breaker box right now.", "Oh god, the charger cable just melted and it's still hot.",
+                     "We're evacuating, the house next door is on fire and it's spreading to our fence.",
+                     "The battery wall unit is beeping and there's a weird chemical smell.", "I smell something burning upstairs, I'm going to check.",
+                     "The breaker keeps tripping and now the outlet is black and smells like burning." })
         {
             count++;
             if (!Hazard(text)) throw new Exception($"case {count}: live hazard missed: {text}");
@@ -222,7 +226,12 @@ internal static class Checks
                      "My wife told me the garage was full of smoke last year.", "My wife just told me the garage was full of smoke when she was a kid.",
                      "My wife just told me she would be worried if the garage was full of smoke.", "My wife just told me the garage is not full of smoke anymore.",
                      "My wife just told me the garage was on fire in the movie.", "My wife just told me the garage is a fire hazard.",
-                     "Is the grill supposed to be smoking like this when I cook?" })
+                     "Is the grill supposed to be smoking like this when I cook?",
+                     "I smell something burning, oh it's just the toast.", "The charger cable melted last year, so we bought a new one.",
+                     "Our neighbours' fire last year spread to our fence.", "If the battery ever gave off a chemical smell, what should I do?",
+                     "We love the smell of burning leaves in the fall.", "The outlet cover is black, it came that way.",
+                     "I can smell the barbecue burning from here, my husband is cooking.",
+                     "The new inverter is black and it buzzes a little.", "Our panels are black and they get hot in the sun.", "The battery is not leaking, it is fine." })
         {
             count++;
             if (Hazard(text)) throw new Exception($"case {count}: calm turn read as a live hazard: {text}");

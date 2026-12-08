@@ -401,6 +401,10 @@ namespace SalesVoice
             @"\b" + Device + @"\b[^,]* (?:too hot to (?:the )?touch|hot to the touch|scorching hot|burning hot)\b|" +
             @"\bsmell(?:s|ing)? (?:like |of )(?:melting|burning|hot) (?:plastic|rubber|wires?|wiring)\b|" +
             @"\b(?:full of|filling (?:up )?with|filled (?:up )?with|thick with) smoke\b|" +
+            @"\b(?:burning|melting|hot|scorched) (?:plastic|rubber|wires?|wiring|electrical) (?:smell|odou?r|stench)\b|" +
+            @"\b" + Device + @"s? (?:just |has |have )?melted\b|" +
+            @"\b(?:i|we) (?:can )?(?:still )?(?:smell|smelled|smelt) (?:something )?burning\b|" +
+            @"\b(?:on fire|fire|flames|smoke)(?: and)?(?: it's| it is| is| are)? (?:spreading|moving|coming) (?:to|toward|towards|into|onto|at) (?:our|my|the|us)\b|" +
             @"\b(?:i|we) (?:can |could )?(?:actually |definitely |really |now |just |totally |clearly )?(?:see|smell) (?:smoke|flames?|fire|sparks)\b|" +
             @"\bsmoke (?:is |'s )?(?:coming|pouring|billowing|rising|seeping|leaking|spilling|streaming) (?:out|from|up|through|in|under|off)\b|\bleft the gas on\b|" +
             @"\bthere(?: are|'re|'s| is) (?:some |thick |black )?(?:flames|smoke)\b|" +
@@ -441,8 +445,10 @@ namespace SalesVoice
         {
             R(@"\bbuzz(?:es|ed|ing)?\b"), R(@"\bpop(?:s|ping)\b"), R(@"\bhiss(?:es|ed|ing)?\b"),
             R(@"\b(?:is|'s|are|feels?|getting|gets) (?:really |very |super |so |way too |too )?(?:hot|warm|scorching)\b"),
-            R(@"\bsmell(?:s|ing)? (?:like )?(?:something )?burning\b|\bburning smell\b|\bsmoke\b")
+            R(@"\bsmell(?:s|ing)? (?:like )?(?:something )?burning\b|\bburning smell\b|\bsmoke\b"),
+            R(@"\b(?:blackened|scorched|charred|scorch marks?|burn marks?)\b|\b(?:turned|gone|went) black\b|\bblack and (?:smells|smelling|melted|melting|hot)\b")
         };
+        static readonly Regex Venting = R(@"\bbatter(?:y|ies)\b[^.!?]*\b(?:chemical smell|smells? (?:like |of )?chemicals?|venting)\b");
         static readonly Regex Swollen = R(@"\bbatter(?:y|ies)\b[^.!?]*\b(?:swollen|swelling|swelled|bulging|puffed|puffing|ballooning)\b|" +
             @"\b(?:swollen|swelling|bulging|puffed up) batter(?:y|ies)\b");
         static readonly Regex SignCalm = R(@"\b(?:a (?:bit|little)|slightly|always|usually|normally|sometimes|summer|outside|weather|in the sun|" +
@@ -542,7 +548,7 @@ namespace SalesVoice
                             if (Guard.IsMatch(LiveReport.Replace(before, " ")) || Guard.IsMatch(hit.Value) || Later.IsMatch(after) || Fuel.IsMatch(after)) continue;
                             if (lexicon == Burning && Figurative.IsMatch(after)) continue;
                             if (!now && (Past.IsMatch(recent) || Past.IsMatch(hit.Value) || PastAfter.IsMatch(after))) continue;
-                            if (hit.Value.Contains("alarm") || hit.Value.Contains("detector") || hit.Value.Contains("sensor"))
+                            if (hit.Value.Contains("alarm") || hit.Value.Contains("detector") || hit.Value.Contains("sensor") || hit.Value.Contains("smell"))
                                 if (Calm.IsMatch(reading)) continue;
                             return hit.Value;
                         }
@@ -563,7 +569,7 @@ namespace SalesVoice
                 return "";
             int count = 0;
             foreach (Regex sign in Signs) if (sign.IsMatch(sentence)) count++;
-            return Arc.IsMatch(sentence) || Swollen.IsMatch(sentence) && count > 0 || count >= 2 ? sentence.Trim() : "";
+            return Arc.IsMatch(sentence) || Venting.IsMatch(sentence) || Swollen.IsMatch(sentence) && count > 0 || count >= 2 ? sentence.Trim() : "";
         }
     }
 }
