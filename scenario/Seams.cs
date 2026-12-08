@@ -89,7 +89,9 @@ public static class SeamGate
         "oh", "hmm", "mm", "currently", "here", "house", "home", "total", "in", "at", "with", "as", "then", "anyway",
         "which", "any", "panels", "panel", "solar", "price", "cost", "bigger", "need", "more", "many", "much", "garage", "garages",
         "ev", "evs", "rooms", "room", "cars", "car", "electric", "vehicles", "vehicle", "be", "if", "risk", "safe", "cause",
-        "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "second", "another"
+        "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "second", "another",
+        "suv", "suvs", "van", "vans", "truck", "trucks", "pickup", "pickups", "couple", "few",
+        "think", "attached", "detached", "drive", "each", "per"
     };
 
     public static bool InquiryCovers(string? text, InquiryReport? inquiry)

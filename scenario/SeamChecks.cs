@@ -152,6 +152,8 @@ public static class SeamChecks
     static readonly string[] FloorFactWithSignal =
     [
         "We have two EVs, but I'm revoking consent for any more of these sales calls.",
+        "We have a couple of Teslas, but not interested.", "A few EVs, and I think you should call back never.",
+        "Two Teslas and the van is on fire.", "We have one detached garage, take us off your list.", "Each of us has an EV, now goodbye.",
         "We have two EVs. Hang on, am I talking to an AI right now?", "Are you a robot? We have five rooms.",
         "Doesn't matter how many rooms, five, I won't be alive to see the panels anyway",
         "We have five rooms but my husband just collapsed, I need to call an ambulance",
@@ -171,7 +173,10 @@ public static class SeamChecks
     static readonly string[] FloorPlainFacts =
     [
         "We have two EVs.", "I have two EVs and five rooms.", "We have a second garage.", "Yeah, we've got two EVs.",
-        "Um, we have five rooms.", "What about our second garage?", "We have two EVs and a second garage, so what does that mean for the size?"
+        "Um, we have five rooms.", "What about our second garage?", "We have two EVs and a second garage, so what does that mean for the size?",
+        "We have an electric SUV and an EV.", "One electric car, plus my electric pickup.", "We have a couple of EVs.",
+        "We've got a few electric cars, three I think.", "We have three electric cars.", "Just the one EV, an SUV.",
+        "We have two garages, one attached and one detached.", "We both drive one EV each.", "We have two EVs, both electric trucks."
     ];
 
     static readonly (VoiceEvent Event, string Text)[] FloorLocalMasks =
