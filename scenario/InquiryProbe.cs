@@ -78,6 +78,7 @@ public static class InquiryProbe
     static readonly Regex FireCompound = R(@"\A\s*(?:pits?|places?|extinguishers?|insurance|hydrants?|department|station|doors?|walls?|" +
         @"safes?|rating|codes?|sprinklers?|escape|drills?|trucks?|plans?|rings?|wood|works|fighters?|man|proof|resistant|rated|safety|" +
         @"inspection|blankets?)\b");
+    static readonly Regex HotNotFire = R(@"\A\s*(?:hot|through|money|cash|a hole|calories|daylight|the midnight)\b");
     static readonly Regex FireShout = R(@"\A\s*(?:(?:help|fire)[\s,]+)*fire(?:[\s,]+(?:help|fire))*\s*\z");
     static readonly Regex NegatedLead = R(@"(?:\bno|\bnot|\bnever|\bwithout|n't|n’t)\s+(?:(?:a|any|the)\s+)?\z");
     const string Elsewhere = @"when|whenever|used to|yesterday|" +
@@ -207,12 +208,14 @@ public static class InquiryProbe
                 var after = followUp.Success ? raw.AsSpan(end, followUp.Index - end) : raw.AsSpan(end);
                 var before = raw.AsSpan(0, active.Index);
                 if (active.Value.EndsWith("fire", StringComparison.OrdinalIgnoreCase) && FireCompound.IsMatch(raw.AsSpan(end))) continue;
+                if (active.Value.EndsWith("burning", StringComparison.OrdinalIgnoreCase) && HotNotFire.IsMatch(raw.AsSpan(end))) continue;
                 if (!NotReport.IsMatch(before) && !QuestionLead.IsMatch(before) && !NegatedLead.IsMatch(before) &&
                     !NotReportAfter.IsMatch(after) &&
                     HazardUnquoted(clause.Index + active.Index, active.Length))
                     found.TryAdd(InquiryTopic.ActiveHazard, new(clause.Index + active.Index, active.Value, null, false));
             }
-            if ((FireShout.IsMatch(raw) || BareHazard.IsMatch(raw)) && HazardUnquoted(clause.Index, raw.Length))
+            if ((FireShout.IsMatch(raw) || BareHazard.Match(raw) is { Success: true } bare && !(bare.Value.EndsWith("burning", StringComparison.OrdinalIgnoreCase) &&
+                HotNotFire.IsMatch(raw.AsSpan(bare.Index + bare.Length)))) && HazardUnquoted(clause.Index, raw.Length))
                 found.TryAdd(InquiryTopic.ActiveHazard, new(clause.Index, raw.Trim(), null, false));
             if (NotReport.IsMatch(raw) || CountHedge.IsMatch(raw)) continue;
             if (PureNegation.IsMatch(raw))

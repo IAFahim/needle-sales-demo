@@ -465,6 +465,10 @@ namespace SalesVoice
             @"nicht|kein|keine|keinen|nie|ohne|wenn|falls|gestern|letztes jahr|vor (?:\w+ )?(?:jahren|monaten|wochen)|hatten|hatte|war|waren|früher|" +
             @"spaß|witz|test|probe|prueba|exercice|übung)\b");
         static readonly Regex Question = R(@"\A\s*(?:is|are|do|does|did|can|could|would|will|should|was|were|have|has|what|how|why|when|where|which|any)\b");
+        static readonly Regex SupposedTo = R(@"\A\s*(?:is|are|isn't) (?:it|this|that|(?:the|my|our|this|that) [a-z]+(?: [a-z]+)?) supposed to be " +
+            @"(?:smoking|sparking|smoldering|smouldering|melting|on fire|in flames)\b");
+        static readonly Regex LiveReport = R(@"\b(?:just (?:told|texted|called|yelled|shouted|screamed|said)(?: to)?(?: (?:me|us))?|" +
+            @"(?:is|'s|are|'re|keeps) (?:telling|yelling|shouting|screaming|texting|saying)(?: (?:at|to))? (?:me|us))(?: that)?\b");
         static readonly Regex Calm = R(@"\b(?:test|testing|drill|false alarm|toast|cooking|barbecue|bbq|grill|grilling|all good|under control|nothing serious)\b");
         static readonly Regex Quoted = R("\"[^\"]*\"|“[^”]*”");
 
@@ -519,6 +523,9 @@ namespace SalesVoice
                 foreach (string clause in sentence.Value.Split(',', ':'))
                 {
                     var worried = asked ? Worried.Match(clause) : Match.Empty;
+                    if (asked && !worried.Success && SupposedTo.Match(clause) is { Success: true } supposed &&
+                        !Guard.IsMatch(clause) && !Later.IsMatch(clause) && !Calm.IsMatch(clause) && !Fuel.IsMatch(" " + clause))
+                        return supposed.Value.Trim();
                     if (asked && !worried.Success && Question.IsMatch(clause)) continue;
                     int lead = worried.Success ? worried.Length : 0;
                     foreach (Regex lexicon in new[] { Lexicon, Burning })
@@ -532,7 +539,7 @@ namespace SalesVoice
                             var shift = Shift.Matches(recent);
                             if (shift.Count > 0) recent = recent.Substring(shift[^1].Index + shift[^1].Length);
                             string after = clause.Substring(hit.Index + hit.Length);
-                            if (Guard.IsMatch(before) || Guard.IsMatch(hit.Value) || Later.IsMatch(after) || Fuel.IsMatch(after)) continue;
+                            if (Guard.IsMatch(LiveReport.Replace(before, " ")) || Guard.IsMatch(hit.Value) || Later.IsMatch(after) || Fuel.IsMatch(after)) continue;
                             if (lexicon == Burning && Figurative.IsMatch(after)) continue;
                             if (!now && (Past.IsMatch(recent) || Past.IsMatch(hit.Value) || PastAfter.IsMatch(after))) continue;
                             if (hit.Value.Contains("alarm") || hit.Value.Contains("detector") || hit.Value.Contains("sensor"))

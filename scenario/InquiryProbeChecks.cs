@@ -272,7 +272,7 @@ public static class InquiryProbeChecks
             "my garage is full of smoke", "smoke is coming out of the inverter", "the inverter caught fire", "the battery just caught fire",
             "it's smoking", "flames are coming from the roof", "the house is on fire, if that matters",
             "the house is on fire whether you believe it or not", "smoke coming out of the inverter", "the garage caught on fire",
-            "the battery has caught fire"
+            "the battery has caught fire", "the house is burning, hot smoke everywhere", "the garage is burning up"
         })
         {
             var report = Read(text);
@@ -283,7 +283,9 @@ public static class InquiryProbeChecks
         {
             "is smoke coming out of the inverter", "is the garage full of smoke", "the inverter caught fire last year",
             "the battery caught fire two years ago", "what if the inverter caught fire", "the house caught fire in the video",
-            "my neighbor said the garage caught fire", "smoke is coming out of the inverter when it starts up"
+            "my neighbor said the garage caught fire", "smoke is coming out of the inverter when it starts up",
+            "The house is burning hot in summer, that is why I want panels.", "the attic is burning hot by noon",
+            "house is burning hot all july", "my garage is burning through power with the old freezer"
         })
         {
             Check(!Read(text).Urgent, "W4 round two hazard control: " + text);

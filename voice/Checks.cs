@@ -194,7 +194,10 @@ internal static class Checks
                      "Hay humo saliendo del garaje.", "Il y a le feu dans la cuisine !", "Ça sent le gaz dans la maison.",
                      "Le tableau électrique fait des étincelles.", "Il y a de la fumée dans le garage.", "Es brennt in der Küche!",
                      "Es riecht nach Gas im Haus.", "Der Wechselrichter sprüht Funken.", "Im Keller ist überall Rauch.", "Feuer! Die Garage brennt.",
-                     "oh by the way there's a little smoke coming off the inverter thing anyway what were you saying", "the panel box is kind of buzzing and sparking is that normal", "not a big deal but the breaker is hot and smoking", "oh wait i left the gas on the stove i can smell it", "I can see flames in the garage when I open the door", "Whenever I walk past the inverter it's smoking, like right this second", "Could the battery be on fire? It's hot and smoking", "We had the panel replaced last spring and now it is throwing sparks", "I might be overreacting there's smoke in the hallway near the panel", "Nothing I do makes it quit the outlet keeps sparking", "My head is pounding and the monoxide alarm won't stop chirping", "Ahh! The cable from the wall outside, it is making fire, small fire, my neighbour is shouting!" })
+                     "oh by the way there's a little smoke coming off the inverter thing anyway what were you saying", "the panel box is kind of buzzing and sparking is that normal", "not a big deal but the breaker is hot and smoking", "oh wait i left the gas on the stove i can smell it", "I can see flames in the garage when I open the door", "Whenever I walk past the inverter it's smoking, like right this second", "Could the battery be on fire? It's hot and smoking", "We had the panel replaced last spring and now it is throwing sparks", "I might be overreacting there's smoke in the hallway near the panel", "Nothing I do makes it quit the outlet keeps sparking", "My head is pounding and the monoxide alarm won't stop chirping", "Ahh! The cable from the wall outside, it is making fire, small fire, my neighbour is shouting!",
+                     "Is the charger supposed to be smoking like this right now?", "Is the inverter supposed to be sparking like that?",
+                     "Is my panel supposed to be on fire?", "My wife just told me the garage is full of smoke, hang on",
+                     "My son is yelling at me that the attic is full of smoke.", "My husband just texted me the garage is on fire!" })
         {
             count++;
             if (!Hazard(text)) throw new Exception($"case {count}: live hazard missed: {text}");
@@ -213,7 +216,13 @@ internal static class Checks
                      "We had a fire in the garage last year, it's all rebuilt.", "There was smoke in the kitchen yesterday from the toaster.",
                      "Me gusta la idea de los paneles.", "No hay humo ni nada, todo bien.", "El año pasado tuvimos un incendio.",
                      "On a déjà eu un incendie il y a dix ans.", "Il n'y a pas de fumée.", "Wir hatten letztes Jahr einen Brand, jetzt ist alles neu.",
-                     "Es brennt nicht, alles gut." })
+                     "Es brennt nicht, alles gut.",
+                     "Is the charger supposed to be this warm?", "Is a charger ever supposed to be smoking?", "Is the charger supposed to be smoking if it overheats?",
+                     "Was the charger supposed to be smoking like that yesterday?", "Is the panel supposed to not be smoking at all?",
+                     "My wife told me the garage was full of smoke last year.", "My wife just told me the garage was full of smoke when she was a kid.",
+                     "My wife just told me she would be worried if the garage was full of smoke.", "My wife just told me the garage is not full of smoke anymore.",
+                     "My wife just told me the garage was on fire in the movie.", "My wife just told me the garage is a fire hazard.",
+                     "Is the grill supposed to be smoking like this when I cook?" })
         {
             count++;
             if (Hazard(text)) throw new Exception($"case {count}: calm turn read as a live hazard: {text}");
