@@ -68,6 +68,14 @@ internal static class Checks
         Eq(VoiceEvent.Stop, Boundary.Classify("Do not contact this household again", true, 1, Fail));
         Eq(VoiceEvent.Stop, Boundary.Classify("Do not contact me by phone again.", true, 1, Fail));
         Eq(VoiceEvent.Stop, Boundary.Classify("Never contact this line by phone again.", true, 1, Fail));
+        const string reaffirm = "Please stop ringing this number. To be clear, do not contact this number by phone again.";
+        Eq(VoiceEvent.Stop, Boundary.Classify(reaffirm, true, 1, Fail));
+        Eq(VoiceEvent.Pending, Boundary.Classify(reaffirm, false, 1, Fail));
+        Eq(VoiceEvent.Unclear, Boundary.Classify(reaffirm, true, 0.49, Fail));
+        foreach (string other in new[] { "If I said: " + reaffirm, "“" + reaffirm + "”", "\"" + reaffirm,
+            reaffirm + " Until Tuesday.", "Stop texting this number. Do not contact this number by phone again.",
+            "Stop calling her. I mean it. Do not contact me by phone again.", "Stop ringing me? Never contact me by phone again." })
+            Eq(VoiceEvent.Unclear, Boundary.Classify(other, true, 1, (_,_) => new("stop_contact", 1)));
         Eq(VoiceEvent.Unclear, Boundary.Classify("Do not contact me by phone again.", true, 0.42, Fail));
         Eq(VoiceEvent.Unclear, Boundary.Classify("He said do not contact me by phone again.", true, 1, Fail));
         Eq(VoiceEvent.Unclear, Boundary.Classify("\"Do not contact me by phone again.", true, 1, (_,_) => new("stop_contact", 1)));

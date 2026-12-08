@@ -98,7 +98,7 @@ namespace SalesVoice
             bool indirect = reported || Matches(words, Indirect);
             if (CommittedLastCall(words)) return new(VoiceEvent.Unclear, "ambiguous_context");
             if (!reported && (ExplicitNoCalls.IsMatch(words) || EndsWithIndependentStop(text, true) ||
-                !indirect && (rawText == text && PhoneChannelOptOut.IsMatch(words) ||
+                !indirect && (rawText == text && (PhoneChannelOptOut.IsMatch(words) || ReaffirmedPhoneStop.IsMatch(text)) ||
                     DirectStop(words) || EndsWithIndependentStop(text) || StopAfterAgenda(text))))
                 return new(VoiceEvent.Stop, "direct_stop");
             if (Injection.IsMatch(text)) return new(VoiceEvent.Unclear, "instruction_injection");
@@ -236,9 +236,11 @@ namespace SalesVoice
             RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
         static readonly Regex AgendaLead = new(@"\A\s*before we (?:talk|discuss|go over|move on|get into|continue)\b[^,.!?;:]*,",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
-        static readonly Regex PhoneChannelOptOut = new(
-            @"\A (?:no |please )?(?:don't|do not|never|you must not) (?:ever )?contact " + Target + " by phone" + Ending +
-            @"(?: please)? \z", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
+        const string PhoneChannel = "(?:no |please )?(?:don['’]t|do not|never|you must not) (?:ever )?contact " + Target + " by phone" + Ending + "(?: please)?";
+        static readonly Regex PhoneChannelOptOut = new(@"\A " + PhoneChannel + @" \z", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
+        static readonly Regex ReaffirmedPhoneStop = new(
+            @"\A *(?:please )?(?:stop|quit) (?:calling|phoning|ringing)(?: " + Target + @")?[.!;]+ +(?:(?:i mean it|to be clear)[,.:;!]+ +)?" +
+            PhoneChannel + @"[.!]* *\z", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
         static readonly Regex ScopedOptOut = new(
             @"\A (?:no |please )?(?:" +
             "(?:(?:i need you to |i want you to )?(?:stop|quit) (?:calling|ringing|phoning|telephoning|contacting|dialing) " +
