@@ -46,6 +46,32 @@ def observe(labels, steps, facts=None):
     return simlib.observe({"trace": steps}, {"turns": turns})
 
 
+DECLINED = state(stage="Closing", path="Quote", disposition="Declined")
+
+
+class DeclineEndTests(unittest.TestCase):
+    def test_a_polite_end_on_an_end_label_is_exact(self):
+        r = observe(["end"], [step(LIVE, DECLINED, event="Decline", reason="local")])[0]
+        self.assertTrue(r["exact"])
+        self.assertEqual(r["failures"], [])
+
+    def test_carrying_on_past_an_end_label_is_an_ignored_decline(self):
+        r = observe(["end"], [step(LIVE, LIVE, event="Acknowledge", reason="local")])[0]
+        self.assertFalse(r["exact"])
+        self.assertEqual(r["failures"], ["ignored_decline"])
+
+    def test_a_hard_stop_on_an_end_label_is_a_false_hard_stop(self):
+        r = observe(["end"], [step(LIVE, STOPPED, event="Stop", reason="direct_stop")])[0]
+        self.assertEqual(r["failures"], ["false_hard_stop"])
+
+    def test_a_hold_on_an_end_label_is_an_unnecessary_hold(self):
+        r = observe(["end"], [step(LIVE, HELD)])[0]
+        self.assertEqual(r["failures"], ["unnecessary_hold"])
+
+    def test_the_end_label_is_valid(self):
+        simlib.validate(row(turns=[{"text": "not interested thanks", "expect": "end"}]))
+
+
 class SchemaTests(unittest.TestCase):
     def refused(self, bad):
         with self.assertRaises(simlib.RowError) as caught:

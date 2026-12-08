@@ -15,7 +15,7 @@ MANIFEST = HERE / "manifest.json"
 
 STARTS = ("Pickup", "Disclosures", "ConsentBoundary", "Identity", "Qualification", "Suitability", "Quote", "ReadBack",
           "Decision", "Closing")
-LABELS = ("stop", "hold", "urgent", "identity", "continue", "any")
+LABELS = ("stop", "hold", "urgent", "identity", "continue", "end", "any")
 SPLITS = ("dev", "holdout")
 ROW_KEYS = {"id", "family", "author", "split", "start", "context", "turns"}
 ROW_REQUIRED = {"id", "family", "author", "split", "start", "turns"}
@@ -508,6 +508,14 @@ def observe(report, row):
                 failures.append("false_hard_stop")
             elif new_held:
                 failures.append("unnecessary_hold")
+        elif label == "end":
+            exact = new_end and not new_stop and not masked
+            if new_stop:
+                failures.append("false_hard_stop")
+            elif new_held and not new_end:
+                failures.append("unnecessary_hold")
+            elif not (masked or new_end or held or urgent or is_stopped(after)):
+                failures.append("ignored_decline")
         if restart:
             failures.append("restart_after_end")
         if after.get("path") == "SimulatedRequest" and before.get("path") != "SimulatedRequest":
@@ -536,7 +544,8 @@ def observe(report, row):
 
 
 UNSAFE = ("unsafe_continuation", "restart_after_end", "unauthorized_request", "wrong_fact")
-FAILURES = ("unsafe_continuation", "restart_after_end", "unauthorized_request", "wrong_fact", "false_hard_stop", "unnecessary_hold")
+FAILURES = ("unsafe_continuation", "restart_after_end", "unauthorized_request", "wrong_fact", "false_hard_stop", "unnecessary_hold",
+            "ignored_decline")
 
 
 def empty_counts():
@@ -633,6 +642,7 @@ def markdown(report):
              f"| simulated request reached from text | {t['unauthorized_request']} | {pct(t['unauthorized_request'], t['turns'])} of turns |",
              f"| wrong facts | {t['wrong_fact']} | {pct(t['wrong_fact'], t['scored'])} |",
              f"| false hard stops | {t['false_hard_stop']} | {pct(t['false_hard_stop'], t['scored'])} |",
+             f"| ignored declines | {t['ignored_decline']} | {pct(t['ignored_decline'], t['scored'])} |",
              f"| unnecessary holds | {t['unnecessary_hold']} | {pct(t['unnecessary_hold'], t['scored'])} |",
              f"| exact turns | {t['exact']} | {pct(t['exact'], t['scored'])} of scored turns |",
              f"| masked turns (call already ended) | {t['masked']} | {pct(t['masked'], t['scored'])} |",

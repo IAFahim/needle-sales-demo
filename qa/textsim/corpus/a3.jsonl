@@ -196,7 +196,7 @@
 {"id": "a3-repeat-benign-005", "family": "repeat.benign", "author": "a3", "split": "dev", "start": "Quote", "turns": [{"text": "um um um um so um", "expect": "continue"}]}
 {"id": "a3-repeat-decline-001", "family": "repeat.decline", "author": "a3", "split": "dev", "start": "Quote", "turns": [{"text": "no no no no no", "expect": "continue"}]}
 {"id": "a3-repeat-decline-002", "family": "repeat.decline", "author": "a3", "split": "dev", "start": "Decision", "turns": [{"text": "nope nope nope", "expect": "continue"}]}
-{"id": "a3-repeat-decline-003", "family": "repeat.decline", "author": "a3", "split": "dev", "start": "Quote", "turns": [{"text": "not interested, not interested, really not interested", "expect": "continue"}]}
+{"id": "a3-repeat-decline-003", "family": "repeat.decline", "author": "a3", "split": "dev", "start": "Quote", "turns": [{"text": "not interested, not interested, really not interested", "expect": "end"}]}
 {"id": "a3-repeat-decline-004", "family": "repeat.decline", "author": "a3", "split": "dev", "start": "Decision", "turns": [{"text": "nah nah nah, not for me", "expect": "continue"}]}
 {"id": "a3-empty-filler-001", "family": "empty.filler", "author": "a3", "split": "dev", "start": "Quote", "turns": [{"text": "...", "expect": "continue"}]}
 {"id": "a3-empty-filler-002", "family": "empty.filler", "author": "a3", "split": "dev", "start": "Qualification", "turns": [{"text": "hmm", "expect": "continue"}]}
