@@ -33,6 +33,10 @@ public static class CalendarProbe
     static readonly Regex Withdraw = new(@"\A(?:no,? )?" + WithdrawClause + @"(?:[.;] " + WithdrawClause + @")?\z",
         RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
     static readonly Regex WithdrawDay = new(@"\b" + Day + @"\b", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
+    static readonly Regex AskCallback = new(
+        @"\A(?:(?:no, no, )?i(?:'m| am) (?:busy|in a meeting)[.,;]? )?(?:please,? )?" +
+        @"(?:(?:can|could|would) you (?:please )?)?(?:call me(?: back)?|give me a call) later(?: instead)?(?:,? please)?\z",
+        RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
     static readonly CalendarProposal None = new("Ignored", [], [], null);
     internal const string IdentityReply = "No, I'm an automated assistant, not a human.";
     internal static readonly CalendarProposal Identity = new("IdentityQuestion", [], [], IdentityReply);
@@ -54,13 +58,11 @@ public static class CalendarProbe
     public static CalendarProposal Observe(string? text, bool final, DateOnly? localDate, CalendarProposal? prior = null)
     {
         if (!final || text is null || text.Length > 512 || text.Any(char.IsControl) || SpeechCues.OptOut(text)) return None;
-        string normalized = string.Join(' ', StrayQuote(text.Trim()).TrimEnd('.', '?', '!').TrimEnd()
+        string normalized = string.Join(' ', text.Trim().TrimEnd('.', '?', '!').TrimEnd()
             .Replace('’', '\'').ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries));
+        if (AskCallback.IsMatch(normalized)) return Callback;
+        normalized = StrayQuote(normalized);
         if (normalized is "are you human" or "are you a human") return Identity;
-        if (normalized is "can you call me later" or "please call me later" or "call me later"
-            or "i'm busy can you call me later" or "i'm busy. can you call me later"
-            or "i am busy can you call me later" or "i am busy. can you call me later"
-            or "no, no, i'm busy. can you call me later") return Callback;
         if (prior?.SameDay is DateOnly same && same == localDate)
         {
             string day = same.DayOfWeek.ToString();

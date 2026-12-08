@@ -23,6 +23,20 @@ public static class CalendarProbeChecks
 
         var monday = new DateOnly(2026, 12, 7);
         CalendarProposal Ask(string s, CalendarProposal? prior = null) => CalendarProbe.Observe(s, true, monday, prior);
+        foreach (string text in new[] { "Can you call me later?", "Could you call me later?", "Would you please call me back later?",
+                     "I am in a meeting, could you call me later?", "Can you give me a call later instead?",
+                     "Please, could you call me later?", "No, no, I'm busy. Can you call me later?" })
+        {
+            var requested = Ask(text);
+            Check(requested.Kind == "CallbackRequest" && requested.Weekdays.Length == 0 && requested.Dates.Length == 0 &&
+                  requested.Reply == "What day works for a callback?", "callback request only: " + text);
+        }
+        foreach (string text in new[] { "\"Could you call me later?", "“Could you call me later?”",
+                     "My brother said could you call me later", "Could you call him later?", "If I decide, could you call me later?",
+                     "Could you call me later at 3 PM?", "Do not call me later.", "Could you call me later? Stop calling me.",
+                     "Cancel my appointment. Could you call me later?" })
+            Check(Ask(text).Kind != "CallbackRequest", "not a direct callback request: " + text);
+        Check(CalendarProbe.Observe("Could you call me later?", false, monday).Kind == "Ignored", "partial callback request");
         var thu = Ask("I need an appointment on Thursday.");
         Check(thu.Kind == "Preference" && thu.Weekdays.SequenceEqual(["Thursday"]) &&
             thu.Dates.SequenceEqual(["2026-12-10"]), "explicit Thursday");
