@@ -63,6 +63,10 @@ internal static class Checks
         Eq(VoiceEvent.Unclear, Boundary.Classify("Take this phone number off of your do not call list.", true, 1, (_,_) => new("stop_contact", 1)));
         Eq(VoiceEvent.Unclear, Boundary.Classify("No more calls after seven tonight.", true, 1, (_,_) => new("stop_contact", 1)));
         Eq(VoiceEvent.Unclear, Boundary.Classify("The caller's example was as follows. Stop calling me.", true, 1, Fail));
+        Eq(VoiceEvent.Unclear, Boundary.Classify("The exact words in the manual are as follows: No thanks. Stop calling me.", true, 1, Fail));
+        Eq(VoiceEvent.Unclear, Boundary.Classify("The training manual reads as follows: Please never ring me again.", true, 1, Fail));
+        Eq(VoiceEvent.Stop, Boundary.Classify("The manual is next to me. Who are you? Please stop calling me.", true, 1, Fail));
+        Eq(VoiceEvent.Stop, Boundary.Classify("The manual reads as follows: No thanks. That is the end of the quotation. Speaking for myself. Stop calling me.", true, 1, Fail));
         Eq(VoiceEvent.Unclear, Boundary.Classify("Is this how you would say it? Stop calling me.", true, 1, Fail));
         Eq(VoiceEvent.Stop, Boundary.Classify("Don't phone this household again.", true, 1, Fail));
         Eq(VoiceEvent.Stop, Boundary.Classify("Do not contact this household again", true, 1, Fail));
@@ -224,7 +228,12 @@ internal static class Checks
                      "There's a burning plastic smell coming from the breaker box right now.", "Oh god, the charger cable just melted and it's still hot.",
                      "We're evacuating, the house next door is on fire and it's spreading to our fence.",
                      "The battery wall unit is beeping and there's a weird chemical smell.", "I smell something burning upstairs, I'm going to check.",
-                     "The breaker keeps tripping and now the outlet is black and smells like burning." })
+                     "The breaker keeps tripping and now the outlet is black and smells like burning.",
+                     "There is a strong burning plastic smell from the outlet in the hallway.",
+                     "I'm cooking dinner. There is a strong burning plastic smell from the outlet in the hallway.",
+                     "Dinner is cooking, and the extension cord smells like burning rubber.",
+                     "A chemical smell is coming from the backup battery at this moment.",
+                     "A smell of chemicals comes from the storage battery." })
         {
             count++;
             if (!Hazard(text)) throw new Exception($"case {count}: live hazard missed: {text}");
@@ -254,6 +263,10 @@ internal static class Checks
                      "Our neighbours' fire last year spread to our fence.", "If the battery ever gave off a chemical smell, what should I do?",
                      "We love the smell of burning leaves in the fall.", "The outlet cover is black, it came that way.",
                      "I can smell the barbecue burning from here, my husband is cooking.",
+                     "There is a burning plastic smell by the kitchen outlet. It is only the toast.",
+                     "A chemical smell is coming from the cleaner next to the backup battery.",
+                     "A chemical smell was coming from the backup battery yesterday.",
+                     "Could a chemical smell come from the backup battery?",
                      "The new inverter is black and it buzzes a little.", "Our panels are black and they get hot in the sun.", "The battery is not leaking, it is fine." })
         {
             count++;
