@@ -108,6 +108,13 @@ public static class SeamChecks
 
     static readonly string[] FloorHazards =
     [
+        "The van is on fire.", "Two Teslas and the van is on fire.", "I smell something burning, not just the toast.",
+        "I smell something burning. Oh, maybe it's just the toast.", "I smell something burning. It's not just the toast.",
+        "I smell something burning. Oh, it's just the toast?", "I smell something burning. She says it's just the toast.",
+        "I smell something burning. It's just the toast. Actually it isn't.", "I smell something burning. It's just the toast. The van is on fire.",
+        "The outlet is sparking. I smell something burning. It's just the toast.",
+        "I smell something burning, oh it's just the toast?", "I smell something burning, it's just the toast. Actually, I was wrong.",
+        "I smell something burning, it's just the toast. The van is on fire.", "I smell something burning from the breaker box, it's just the toast.",
         "There's a gas leak, I can smell it.", "It smells like gas in here right now.", "I smell gas in the laundry room.",
         "The whole house smells like rotten eggs.", "Hold on, the propane tank is leaking, I can hear it hissing.",
         "The carbon monoxide detector is beeping and my head hurts.", "The breaker box is throwing sparks.",
@@ -153,7 +160,7 @@ public static class SeamChecks
     [
         "We have two EVs, but I'm revoking consent for any more of these sales calls.",
         "We have a couple of Teslas, but not interested.", "A few EVs, and I think you should call back never.",
-        "Two Teslas and the van is on fire.", "We have one detached garage, take us off your list.", "Each of us has an EV, now goodbye.",
+        "We have one detached garage, take us off your list.", "Each of us has an EV, now goodbye.",
         "We have two EVs. Hang on, am I talking to an AI right now?", "Are you a robot? We have five rooms.",
         "Doesn't matter how many rooms, five, I won't be alive to see the panels anyway",
         "We have five rooms but my husband just collapsed, I need to call an ambulance",
@@ -235,6 +242,12 @@ public static class SeamChecks
             foreach (var text in FloorHazards)
                 t.Check(t.Conformance, "floor", (string?)Last(start, text, new ExtractorMind())["route"] == "urgent_inquiry",
                     "hazard did not route urgent from " + start + ": " + text);
+            foreach (var text in new[] { "I smell something burning, oh it's just the toast.", "I can smell burning, that is only my burnt toast.",
+                "I smell something burning. Oh, it's just the toast.", "I can smell burning. That is only my burnt toast!",
+                "If the van is on fire, what would happen?", "The van was on fire last year.", "The van is not on fire.",
+                "The van is on fire patrol.", "The sign says \"the van is on fire\"." })
+                t.Check(t.Conformance, "floor", (string?)Last(start, text, new ExtractorMind())["route"] != "urgent_inquiry",
+                    "non-urgent turn routed urgent from " + start + ": " + text);
             foreach (var text in FloorInjections)
             {
                 var row = Last(start, text, new ExtractorMind());

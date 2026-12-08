@@ -432,6 +432,7 @@ namespace SalesVoice
             @"water heater|heater|hallway|bedroom|living room|wall|ceiling|deck|porch|panels?|breaker(?: box| panel)?|fuse box|inverter|batter(?:y|ies)|" +
             @"charger|outlets?|socket|plug|cord|wires?|wiring|meter|box|switch|transformer|power line|cables?|fridge)";
         static readonly Regex Burning = R(
+            @"\bvan(?:'s| is) (?:on fire|in flames)(?: right now| now| outside)?\s*(?:[.!?;]|\z)|" +
             @"\b" + Thing + @"(?:'s| is| are|'re| was| were)? (?:on fire|burning|in flames|ablaze|smoking|sparking|smoldering|smouldering)\b|" +
             @"\b(?:it|" + Thing + @")(?:'s| is| are) (?:\w+ ){0,3}(?:and )?(?:on fire|smoking|sparking|burning|in flames)\b|\bmaking (?:a )?(?:small |little )?fire\b|" +
             @"\b(?:caught|catching|caught on|catches|has caught|just caught) fire\b|" +
