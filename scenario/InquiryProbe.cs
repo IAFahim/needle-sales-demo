@@ -79,6 +79,7 @@ public static class InquiryProbe
         @"safes?|rating|codes?|sprinklers?|escape|drills?|trucks?|plans?|rings?|wood|works|fighters?|man|proof|resistant|rated|safety|" +
         @"inspection|blankets?)\b");
     static readonly Regex HotNotFire = R(@"\A\s*(?:hot|through|money|cash|a hole|calories|daylight|the midnight)\b");
+    static readonly Regex ExplainedSmell = R(@"\Ai (?:can )?smell (?:something )?burning\b\s*[,.]?\s*(?:oh[,\s]+)?(?:it|that)(?:['’]s| is) (?:just|only) (?:the |my |our )?(?:burnt |burned )?toast\s*[.!]?\s*\z");
     static readonly Regex FireShout = R(@"\A\s*(?:(?:help|fire)[\s,]+)*fire(?:[\s,]+(?:help|fire))*\s*\z");
     static readonly Regex NegatedLead = R(@"(?:\bno|\bnot|\bnever|\bwithout|n't|n’t)\s+(?:(?:a|any|the)\s+)?\z");
     const string Elsewhere = @"when|whenever|used to|yesterday|" +
@@ -208,7 +209,8 @@ public static class InquiryProbe
                 var after = followUp.Success ? raw.AsSpan(end, followUp.Index - end) : raw.AsSpan(end);
                 var before = raw.AsSpan(0, active.Index);
                 if (active.Value.EndsWith("fire", StringComparison.OrdinalIgnoreCase) && FireCompound.IsMatch(raw.AsSpan(end))) continue;
-                if (active.Value.EndsWith("burning", StringComparison.OrdinalIgnoreCase) && HotNotFire.IsMatch(raw.AsSpan(end))) continue;
+                if (active.Value.EndsWith("burning", StringComparison.OrdinalIgnoreCase) &&
+                    (HotNotFire.IsMatch(raw.AsSpan(end)) || ExplainedSmell.IsMatch(text.AsSpan().Trim()))) continue;
                 if (!NotReport.IsMatch(before) && !QuestionLead.IsMatch(before) && !NegatedLead.IsMatch(before) &&
                     !NotReportAfter.IsMatch(after) &&
                     HazardUnquoted(clause.Index + active.Index, active.Length))
