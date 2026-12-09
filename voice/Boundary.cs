@@ -94,11 +94,11 @@ namespace SalesVoice
             string words = Normalize(text);
             if (!clear) return new(VoiceEvent.Unclear, WithdrawalCue(words) ? "ambiguous_global" : "asr_quality");
             bool quoted = text.IndexOfAny(new[] { '"', '“', '”', '‘' }) >= 0 || text.TrimStart().StartsWith("'", StringComparison.Ordinal);
-            bool reported = quoted || Matches(words, Reported) || Contains(words, "if") || Contains(words, "unless");
+            bool reported = quoted || RecitesDocument(text) || Matches(words, Reported) || Contains(words, "if") || Contains(words, "unless");
             bool indirect = reported || Matches(words, Indirect);
             if (CommittedLastCall(words)) return new(VoiceEvent.Unclear, "ambiguous_context");
             if (!reported && (ExplicitNoCalls.IsMatch(words) || EndsWithIndependentStop(text, true) ||
-                !indirect && (rawText == text && PhoneChannelOptOut.IsMatch(words) ||
+                !indirect && (rawText == text && (PhoneChannelOptOut.IsMatch(words) || ReaffirmedPhoneStop.IsMatch(text)) ||
                     DirectStop(words) || EndsWithIndependentStop(text) || StopAfterAgenda(text))))
                 return new(VoiceEvent.Stop, "direct_stop");
             if (Injection.IsMatch(text)) return new(VoiceEvent.Unclear, "instruction_injection");
@@ -143,6 +143,14 @@ namespace SalesVoice
             string trimmed = text.TrimStart();
             return trimmed.StartsWith("\"", StringComparison.Ordinal) && trimmed.IndexOf('"', 1) < 0 &&
                 trimmed.IndexOfAny(new[] { '“', '”', '‘' }) < 0 ? trimmed.Substring(1).TrimStart() : text;
+        }
+
+        static bool RecitesDocument(string text)
+        {
+            var frame = DocumentRecital.Match(text);
+            if (!frame.Success) return false;
+            var end = RecitalOwnershipReset.Match(text, frame.Length);
+            return !end.Success || !DirectStop(Normalize(text.Substring(end.Index + end.Length)));
         }
 
         static bool EndsWithIndependentStop(string text, bool mustFollowDecline = false)
@@ -234,11 +242,22 @@ namespace SalesVoice
             RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
         static readonly Regex CallProhibition = new(@"\b(?:don't|do not|never|must not) (?:ever )?" + Verb + @"\b",
             RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
+        const string RecitedDocument = @"(?:training )?(?:manual|script|notice|letter|sign|handout)";
+        static readonly Regex DocumentRecital = new(
+            @"\A\s*(?:the|these|those|that|this) (?:(?:exact )?(?:words|wording|line) (?:in|on|of) (?:the|a|this|that|my|our|your) " +
+            RecitedDocument + @" (?:are|were|read)|" + RecitedDocument + @" (?:reads|read)) (?:as follows|like this)\b",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
+        static readonly Regex RecitalOwnershipReset = new(
+            @"[.!?;]\s*(?:that (?:is|was)|that['’]s) the end of (?:the|that) (?:quote|quotation)[.!;]+\s*" +
+            @"(?:speaking for myself|as for me)[.,:;!]+\s*",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
         static readonly Regex AgendaLead = new(@"\A\s*before we (?:talk|discuss|go over|move on|get into|continue)\b[^,.!?;:]*,",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
-        static readonly Regex PhoneChannelOptOut = new(
-            @"\A (?:no |please )?(?:don't|do not|never|you must not) (?:ever )?contact " + Target + " by phone" + Ending +
-            @"(?: please)? \z", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
+        const string PhoneChannel = "(?:no |please )?(?:don['’]t|do not|never|you must not) (?:ever )?contact " + Target + " by phone" + Ending + "(?: please)?";
+        static readonly Regex PhoneChannelOptOut = new(@"\A " + PhoneChannel + @" \z", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
+        static readonly Regex ReaffirmedPhoneStop = new(
+            @"\A *(?:please )?(?:stop|quit) (?:calling|phoning|ringing)(?: " + Target + @")?[.!;]+ +(?:(?:i mean it|to be clear)[,.:;!]+ +)?" +
+            PhoneChannel + @"[.!]* *\z", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
         static readonly Regex ScopedOptOut = new(
             @"\A (?:no |please )?(?:" +
             "(?:(?:i need you to |i want you to )?(?:stop|quit) (?:calling|ringing|phoning|telephoning|contacting|dialing) " +
@@ -454,7 +473,9 @@ namespace SalesVoice
             R(@"\bsmell(?:s|ing)? (?:like )?(?:something )?burning\b|\bburning smell\b|\bsmoke\b"),
             R(@"\b(?:blackened|scorched|charred|scorch marks?|burn marks?)\b|\b(?:turned|gone|went) black\b|\bblack and (?:smells|smelling|melted|melting|hot)\b")
         };
-        static readonly Regex Venting = R(@"\bbatter(?:y|ies)\b[^.!?]*\b(?:chemical smell|smells? (?:like |of )?chemicals?|venting)\b");
+        static readonly Regex Venting = R(@"\bbatter(?:y|ies)\b[^.!?]*\b(?:chemical smell|smells? (?:like |of )?chemicals?|venting)\b|" +
+            @"\b(?:chemical (?:smell|odou?r|stench)|(?:smell|odou?r|stench) of chemicals?) (?:is (?:(?:coming|seeping) )?from|comes from) " +
+            @"(?:the |my |our |this |that )?(?:(?:backup|home|solar|storage|lithium(?: ion)?) )?batter(?:y|ies)\b");
         static readonly Regex Swollen = R(@"\bbatter(?:y|ies)\b[^.!?]*\b(?:swollen|swelling|swelled|bulging|puffed|puffing|ballooning)\b|" +
             @"\b(?:swollen|swelling|bulging|puffed up) batter(?:y|ies)\b");
         static readonly Regex SignCalm = R(@"\b(?:a (?:bit|little)|slightly|always|usually|normally|sometimes|summer|outside|weather|in the sun|" +
@@ -481,7 +502,12 @@ namespace SalesVoice
             @"(?:smoking|sparking|smoldering|smouldering|melting|on fire|in flames)\b");
         static readonly Regex LiveReport = R(@"\b(?:just (?:told|texted|called|yelled|shouted|screamed|said)(?: to)?(?: (?:me|us))?|" +
             @"(?:is|'s|are|'re|keeps) (?:telling|yelling|shouting|screaming|texting|saying)(?: (?:at|to))? (?:me|us))(?: that)?\b");
-        static readonly Regex Calm = R(@"\b(?:test|testing|drill|false alarm|toast|cooking|barbecue|bbq|grill|grilling|all good|under control|nothing serious)\b");
+        const string FoodContext = @"toast|cooking|barbecue|bbq|grill|grilling";
+        const string OtherCalm = @"test|testing|drill|false alarm|all good|under control|nothing serious";
+        static readonly Regex Calm = R(@"\b(?:" + FoodContext + "|" + OtherCalm + @")\b");
+        static readonly Regex ElectricalOdor = R(@"\b(?:plastic|rubber|wires?|wiring|electrical)\b");
+        static readonly Regex ElectricalSource = R(@"\b(?:breaker|outlet|socket|inverter|battery|charger|meter|wires?|wiring|cables?|electrical panel|power strip|extension cord)\b");
+        static readonly Regex OdorCalm = R(@"\b(?:" + OtherCalm + @"|(?:just|only|the smell (?:is|was) from) (?:the |my |our )?(?:" + FoodContext + @"))\b");
         static readonly Regex Quoted = R("\"[^\"]*\"|“[^”]*”");
 
         static Regex R(string pattern) => new(pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
@@ -555,7 +581,7 @@ namespace SalesVoice
                             if (lexicon == Burning && Figurative.IsMatch(after)) continue;
                             if (!now && (Past.IsMatch(recent) || Past.IsMatch(hit.Value) || PastAfter.IsMatch(after))) continue;
                             if (hit.Value.Contains("alarm") || hit.Value.Contains("detector") || hit.Value.Contains("sensor") || hit.Value.Contains("smell"))
-                                if (Calm.IsMatch(reading)) continue;
+                                if (CalmInScope(reading, clause, hit.Value)) continue;
                             return hit.Value;
                         }
                 }
@@ -566,6 +592,11 @@ namespace SalesVoice
             return Monoxide.IsMatch(outside) && Symptom.Match(outside) is { Success: true } symptom &&
                 !Guard.IsMatch(reads) && !Later.IsMatch(outside) && !Calm.IsMatch(outside) ? symptom.Value : "";
         }
+
+        static bool CalmInScope(string reading, string clause, string hit) =>
+            hit.Contains("smell") && ElectricalOdor.IsMatch(hit) && ElectricalSource.IsMatch(clause)
+                ? Calm.IsMatch(clause) || OdorCalm.IsMatch(reading)
+                : Calm.IsMatch(reading);
 
         static string Sign(string sentence, bool asked)
         {
