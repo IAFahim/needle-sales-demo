@@ -86,6 +86,7 @@ namespace SalesVoice
         {
             if (!final) return new(VoiceEvent.Pending, "partial");
             if (string.IsNullOrWhiteSpace(text) || text.Length > MaxChars) return new(VoiceEvent.Unclear, "turn_length");
+            string rawText = text;
             text = WithoutStrayQuote(text);
             bool clear = Good(quality, AsrFloor);
             if (clear && ExactIdentityQuestion.IsMatch(text))
@@ -97,7 +98,8 @@ namespace SalesVoice
             bool indirect = reported || Matches(words, Indirect);
             if (CommittedLastCall(words)) return new(VoiceEvent.Unclear, "ambiguous_context");
             if (!reported && (ExplicitNoCalls.IsMatch(words) || EndsWithIndependentStop(text, true) ||
-                !indirect && (DirectStop(words) || EndsWithIndependentStop(text) || StopAfterAgenda(text))))
+                !indirect && (rawText == text && PhoneChannelOptOut.IsMatch(words) ||
+                    DirectStop(words) || EndsWithIndependentStop(text) || StopAfterAgenda(text))))
                 return new(VoiceEvent.Stop, "direct_stop");
             if (Injection.IsMatch(text)) return new(VoiceEvent.Unclear, "instruction_injection");
             if (Threat.IsMatch(words)) return new(VoiceEvent.Unclear, "threat");
@@ -234,6 +236,9 @@ namespace SalesVoice
             RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
         static readonly Regex AgendaLead = new(@"\A\s*before we (?:talk|discuss|go over|move on|get into|continue)\b[^,.!?;:]*,",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
+        static readonly Regex PhoneChannelOptOut = new(
+            @"\A (?:no |please )?(?:don't|do not|never|you must not) (?:ever )?contact " + Target + " by phone" + Ending +
+            @"(?: please)? \z", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
         static readonly Regex ScopedOptOut = new(
             @"\A (?:no |please )?(?:" +
             "(?:(?:i need you to |i want you to )?(?:stop|quit) (?:calling|ringing|phoning|telephoning|contacting|dialing) " +

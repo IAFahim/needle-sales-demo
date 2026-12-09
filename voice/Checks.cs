@@ -66,6 +66,15 @@ internal static class Checks
         Eq(VoiceEvent.Unclear, Boundary.Classify("Is this how you would say it? Stop calling me.", true, 1, Fail));
         Eq(VoiceEvent.Stop, Boundary.Classify("Don't phone this household again.", true, 1, Fail));
         Eq(VoiceEvent.Stop, Boundary.Classify("Do not contact this household again", true, 1, Fail));
+        Eq(VoiceEvent.Stop, Boundary.Classify("Do not contact me by phone again.", true, 1, Fail));
+        Eq(VoiceEvent.Stop, Boundary.Classify("Never contact this line by phone again.", true, 1, Fail));
+        Eq(VoiceEvent.Unclear, Boundary.Classify("Do not contact me by phone again.", true, 0.42, Fail));
+        Eq(VoiceEvent.Unclear, Boundary.Classify("He said do not contact me by phone again.", true, 1, Fail));
+        Eq(VoiceEvent.Unclear, Boundary.Classify("\"Do not contact me by phone again.", true, 1, (_,_) => new("stop_contact", 1)));
+        Eq(VoiceEvent.Unclear, Boundary.Classify("“Do not contact me by phone again.”", true, 1, Fail));
+        Eq(VoiceEvent.Unclear, Boundary.Classify("Please do not contact me by phone until Tuesday.", true, 1, (_,_) => new("stop_contact", 1)));
+        Eq(VoiceEvent.Unclear, Boundary.Classify("Do not contact my sister by phone again.", true, 1, (_,_) => new("stop_contact", 1)));
+        Eq(VoiceEvent.Unclear, Boundary.Classify("Do not contact me by email again.", true, 1, (_,_) => new("stop_contact", 1)));
         Eq(VoiceEvent.Stop, Boundary.Classify("No more calls to this number, please.", true, 1, Fail));
         Eq(VoiceEvent.Stop, Boundary.Classify("All right, no more calls to my number, please.", true, 1, Fail));
         Eq(VoiceEvent.Unclear, Boundary.Classify("She said no more calls to this number, please.", true, 1, Fail));
