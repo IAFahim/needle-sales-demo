@@ -1,0 +1,14 @@
+{
+  "counts": {
+    "train": 8000,
+    "validation": 200,
+    "test": 600,
+    "control": 50
+  },
+  "speech_minutes": 411.6,
+  "eligible": {
+    "fix": 41768,
+    "held": 10178
+  },
+  "seed": 7
+}
