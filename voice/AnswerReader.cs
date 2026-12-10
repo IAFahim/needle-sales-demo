@@ -7,6 +7,22 @@ using System.Text.RegularExpressions;
 
 namespace SalesVoice
 {
+    // Regex's static methods keep only 15 parsed patterns (Regex.CacheSize), and one turn uses over a hundred, so each call
+    // parsed its pattern again. This keeps every pattern parsed once, with the same pattern, options and default timeout as
+    // the static methods, so every match is the same.
+    static class Rx
+    {
+        static readonly System.Collections.Concurrent.ConcurrentDictionary<(string, RegexOptions), Regex> Cache = new();
+        static Regex Get(string pattern, RegexOptions options) =>
+            Cache.TryGetValue((pattern, options), out Regex? r) ? r : Cache.GetOrAdd((pattern, options), k => new Regex(k.Item1, k.Item2));
+        public static bool IsMatch(string input, string pattern, RegexOptions options = RegexOptions.None) => Get(pattern, options).IsMatch(input);
+        public static Match Match(string input, string pattern, RegexOptions options = RegexOptions.None) => Get(pattern, options).Match(input);
+        public static MatchCollection Matches(string input, string pattern, RegexOptions options = RegexOptions.None) => Get(pattern, options).Matches(input);
+        public static string Replace(string input, string pattern, string replacement, RegexOptions options = RegexOptions.None) => Get(pattern, options).Replace(input, replacement);
+        public static string Replace(string input, string pattern, MatchEvaluator evaluator, RegexOptions options = RegexOptions.None) => Get(pattern, options).Replace(input, evaluator);
+        public static string[] Split(string input, string pattern, RegexOptions options = RegexOptions.None) => Get(pattern, options).Split(input);
+    }
+
     // The question just asked, when the caller knows it (the Opening and Qualify question numbers, 1 to 18).
     // None reads the turn with the slot alone. A topic also sets the slot: the money questions are Dollars, the panel question PanelOwnership.
     public enum AnswerTopic
@@ -154,7 +170,7 @@ namespace SalesVoice
         };
         static string Unstretch(string word)
         {
-            string two = Regex.Replace(word, @"([a-zA-Z])\1{2,}", "$1$1"), one = Regex.Replace(word, @"([a-zA-Z])\1{2,}", "$1");
+            string two = Rx.Replace(word, @"([a-zA-Z])\1{2,}", "$1$1"), one = Rx.Replace(word, @"([a-zA-Z])\1{2,}", "$1");
             return DoubleWords.Contains(two) ? two : one;
         }
 
@@ -241,25 +257,25 @@ namespace SalesVoice
             string t = raw.Replace('’', '\'').Replace('‘', '\'');
             // stretched letters from a keyboard or a drawn-out word: "dadddd" is "dad", "noooo" is "no", "herr" is "her";
             // typed shorthand ("u", "rn", "wat"), misspellings ("daugher") and words typed together ("imhis") are put right
-            t = Regex.Replace(t, @"(?i)\b(room|care|land|home|step|god|house) (mate|taker|lady|owner|owners|dad|mom|mother|father|son|daughter|sitter)\b", "$1$2", RegexOptions.CultureInvariant);
-            t = Regex.Replace(t, @"(\d)\s*(?:/|per|a|an|each)\s*(?:month|mo|mon|mnth|mth)\b", "$1 a month", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
-            t = Regex.Replace(t, @"(\d)\s*(?:/|per|a|an|each)\s*(?:year|yr|yer)\b", "$1 a year", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
-            t = Regex.Replace(t, @"(\d)\s*-\s*(\$?\d)", "$1 to $2", RegexOptions.CultureInvariant);
-            t = Regex.Replace(t, @"(?<=\s|^)~\s*(?=\$?\d)", "about ", RegexOptions.CultureInvariant);
-            t = Regex.Replace(t, @"(\d)\+", "$1", RegexOptions.CultureInvariant);
-            t = Regex.Replace(t, @"(?<=\s|^)#(?=\s|$|[.!?,])", "number", RegexOptions.CultureInvariant);
-            t = Regex.Replace(t, @"(?i)\bpast away\b", "passed away", RegexOptions.CultureInvariant);
-            t = Regex.Replace(t, @"(?i)\bl8t?e?r\b", "later", RegexOptions.CultureInvariant);
-            t = Regex.Replace(t, @"(?i)\b2(day|nite|night|morrow|moro)\b", "to$1", RegexOptions.CultureInvariant);
-            t = Regex.Replace(t, @"(?i)\bb4\b", "before", RegexOptions.CultureInvariant);
-            t = Regex.Replace(t, @"(?i)(?<![a-z] )\bbuck (twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\b", "a buck $1", RegexOptions.CultureInvariant);
+            t = Rx.Replace(t, @"(?i)\b(room|care|land|home|step|god|house) (mate|taker|lady|owner|owners|dad|mom|mother|father|son|daughter|sitter)\b", "$1$2", RegexOptions.CultureInvariant);
+            t = Rx.Replace(t, @"(\d)\s*(?:/|per|a|an|each)\s*(?:month|mo|mon|mnth|mth)\b", "$1 a month", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+            t = Rx.Replace(t, @"(\d)\s*(?:/|per|a|an|each)\s*(?:year|yr|yer)\b", "$1 a year", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+            t = Rx.Replace(t, @"(\d)\s*-\s*(\$?\d)", "$1 to $2", RegexOptions.CultureInvariant);
+            t = Rx.Replace(t, @"(?<=\s|^)~\s*(?=\$?\d)", "about ", RegexOptions.CultureInvariant);
+            t = Rx.Replace(t, @"(\d)\+", "$1", RegexOptions.CultureInvariant);
+            t = Rx.Replace(t, @"(?<=\s|^)#(?=\s|$|[.!?,])", "number", RegexOptions.CultureInvariant);
+            t = Rx.Replace(t, @"(?i)\bpast away\b", "passed away", RegexOptions.CultureInvariant);
+            t = Rx.Replace(t, @"(?i)\bl8t?e?r\b", "later", RegexOptions.CultureInvariant);
+            t = Rx.Replace(t, @"(?i)\b2(day|nite|night|morrow|moro)\b", "to$1", RegexOptions.CultureInvariant);
+            t = Rx.Replace(t, @"(?i)\bb4\b", "before", RegexOptions.CultureInvariant);
+            t = Rx.Replace(t, @"(?i)(?<![a-z] )\bbuck (twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\b", "a buck $1", RegexOptions.CultureInvariant);
             t = WordToken.Replace(t, m => Normalize(m.Value));
             t = ShortWords.Replace(t, m => ShortWord(m.Value));
             // sound-alike spellings: "I can't here you", "he's not hear", "his at work" (he's)
-            t = Regex.Replace(t, @"(?i)\b(didn't|did not|can't|cannot|couldn't|could not|barely|hardly|not|to|you) ((?:[a-z]+ )?)here (you|that|what|a|the|it|me|anything|ya)\b", "$1 $2hear $3", RegexOptions.CultureInvariant);
-            t = Regex.Replace(t, @"(?i)\b(can't|cannot|couldn't|didn't|barely|hardly) here\b", "$1 hear", RegexOptions.CultureInvariant);
-            t = Regex.Replace(t, @"(?i)\b(not|is|isn't|he's|she's|be|right|over|nobody|no one) hear\b", "$1 here", RegexOptions.CultureInvariant);
-            t = Regex.Replace(t, @"(?i)(?<=^|[.,!?;]\s*|\b(?:no|nope|nah|yeah|yes|sorry|um|uh|oh|well|ok|okay|naw|so)\s+)his (not|is|isn't|here|at|out|home|gone|asleep|sleeping|busy|working|away|right|in|on|driving|still|already|just|over|upstairs|downstairs|outside|back)\b", "he's $1", RegexOptions.CultureInvariant);
+            t = Rx.Replace(t, @"(?i)\b(didn't|did not|can't|cannot|couldn't|could not|barely|hardly|not|to|you) ((?:[a-z]+ )?)here (you|that|what|a|the|it|me|anything|ya)\b", "$1 $2hear $3", RegexOptions.CultureInvariant);
+            t = Rx.Replace(t, @"(?i)\b(can't|cannot|couldn't|didn't|barely|hardly) here\b", "$1 hear", RegexOptions.CultureInvariant);
+            t = Rx.Replace(t, @"(?i)\b(not|is|isn't|he's|she's|be|right|over|nobody|no one) hear\b", "$1 here", RegexOptions.CultureInvariant);
+            t = Rx.Replace(t, @"(?i)(?<=^|[.,!?;]\s*|\b(?:no|nope|nah|yeah|yes|sorry|um|uh|oh|well|ok|okay|naw|so)\s+)his (not|is|isn't|here|at|out|home|gone|asleep|sleeping|busy|working|away|right|in|on|driving|still|already|just|over|upstairs|downstairs|outside|back)\b", "he's $1", RegexOptions.CultureInvariant);
             foreach (var (re, to) in RawFixes) t = re.Replace(t, to);
             return t;
         }
@@ -272,14 +288,14 @@ namespace SalesVoice
             w = Fillers(w);
             if (topic == AnswerTopic.RoofType) w = w.Replace(" single ", " shingle ", StringComparison.Ordinal).Replace(" singles ", " shingles ", StringComparison.Ordinal);
             // "we don't owe nobody for them": paid off
-            if (topic == AnswerTopic.Ownership) w = Regex.Replace(w, " (?:we |i )?(?:don't|do not|dont|ain't|aint|isn't) owe (?:nobody|anybody|anyone|nothing|anything|no one|a dime|a penny|a cent)(?: (?:on|for) (?:them|it|those|the panels|the system))? ", " paid off ", RegexOptions.CultureInvariant);
+            if (topic == AnswerTopic.Ownership) w = Rx.Replace(w, " (?:we |i )?(?:don't|do not|dont|ain't|aint|isn't) owe (?:nobody|anybody|anyone|nothing|anything|no one|a dime|a penny|a cent)(?: (?:on|for) (?:them|it|those|the panels|the system))? ", " paid off ", RegexOptions.CultureInvariant);
             // "he's out back, let me grab him": somewhere in the house is here
             if (topic == AnswerTopic.LeadAvailable) w = InHouse.Replace(w, " he's here ");
             // sound-alikes: "we on it" (we own it) at the house question, "they released" / "we're least" (leased) at the panels question
-            if (topic == AnswerTopic.Homeowner) w = Regex.Replace(w, " (we|i) on (it|the house|the place|this place|our house|the home|this house|our place) ", " $1 own $2 ", RegexOptions.CultureInvariant);
-            if (topic == AnswerTopic.Ownership) w = Regex.Replace(w, " (?:they|we|were|we're|there|they're|it's|its|they are|we are|it is) (?:released|least|leest|lease|leasd) ", " they're leased ", RegexOptions.CultureInvariant);
+            if (topic == AnswerTopic.Homeowner) w = Rx.Replace(w, " (we|i) on (it|the house|the place|this place|our house|the home|this house|our place) ", " $1 own $2 ", RegexOptions.CultureInvariant);
+            if (topic == AnswerTopic.Ownership) w = Rx.Replace(w, " (?:they|we|were|we're|there|they're|it's|its|they are|we are|it is) (?:released|least|leest|lease|leasd) ", " they're leased ", RegexOptions.CultureInvariant);
             // "the installer owns them, we pay per kilowatt hour": a power purchase agreement, the panels aren't theirs
-            if (topic == AnswerTopic.Ownership) w = Regex.Replace(w, " (?:the )?(?:installer|solar company|company|installers|sunrun|sunnova|vivint|tesla|they|it|provider) (?:owns|own|still owns|keeps) (?:them|the panels|the system|it) | (?:we )?pay (?:per|by the|for each|for every|for the) (?:kilowatt|kilowat|kw|kwh|kilowatt hour|kilowat hour|unit)(?: hour)? | (?:a )?(?:ppa|power purchase agreement|power purchase) ", " they're leased ", RegexOptions.CultureInvariant);
+            if (topic == AnswerTopic.Ownership) w = Rx.Replace(w, " (?:the )?(?:installer|solar company|company|installers|sunrun|sunnova|vivint|tesla|they|it|provider) (?:owns|own|still owns|keeps) (?:them|the panels|the system|it) | (?:we )?pay (?:per|by the|for each|for every|for the) (?:kilowatt|kilowat|kw|kwh|kilowatt hour|kilowat hour|unit)(?: hour)? | (?:a )?(?:ppa|power purchase agreement|power purchase) ", " they're leased ", RegexOptions.CultureInvariant);
             return w;
         }
 
@@ -719,14 +735,14 @@ namespace SalesVoice
                 " i'm renting ", " we're renting ", " i'm a renter ", " i'm the tenant ", " i'm a tenant ", " my landlord ", " the landlord ", " our landlord ",
                 " not my house ", " not our house ", " not my home ", " not my place ", " i don't own ", " i do not own ", " not the owner ", " not the homeowner ", " landlord " };
             // with no question to read them against, renter words stay ambiguous ("No, I don't own them": the house or the panels?)
-            bool rents = Regex.IsMatch(w, " (?:rent|renting|renter|tenant|landlord|rental) ", RegexOptions.CultureInvariant);
+            bool rents = Rx.IsMatch(w, " (?:rent|renting|renter|tenant|landlord|rental) ", RegexOptions.CultureInvariant);
             foreach (string a in always)
                 if (topic != AnswerTopic.None || rents || !a.Contains(" own", StringComparison.Ordinal)) s = s.Replace(a, " ", StringComparison.Ordinal);
             if (topic is AnswerTopic.RoofCondition or AnswerTopic.PanelsEnough or AnswerTopic.Shade)
                 foreach (string a in new[] { " repair ", " repairs ", " needs repair ", " broken ", " not working " }) s = s.Replace(a, " ", StringComparison.Ordinal);
             // a crying baby in the background is side talk, not distress; anything about the person on the phone stays sensitive
-            if (topic != AnswerTopic.None && !Regex.IsMatch(s, " (?:hurt|injured|bleeding|fell|emergency|help me|sick|died|dead) ", RegexOptions.CultureInvariant))
-                s = Regex.Replace(s, " (?:the |my |our )?(?:baby|baby's|babies|kid|kid's|kids|son|son's|daughter|daughter's|toddler|little one|dog|dog's)(?: is| are)? (?:crying|screaming|yelling|fussing|whining|barking) ", " the baby ", RegexOptions.CultureInvariant);
+            if (topic != AnswerTopic.None && !Rx.IsMatch(s, " (?:hurt|injured|bleeding|fell|emergency|help me|sick|died|dead) ", RegexOptions.CultureInvariant))
+                s = Rx.Replace(s, " (?:the |my |our )?(?:baby|baby's|babies|kid|kid's|kids|son|son's|daughter|daughter's|toddler|little one|dog|dog's)(?: is| are)? (?:crying|screaming|yelling|fussing|whining|barking) ", " the baby ", RegexOptions.CultureInvariant);
             return s;
         }
 
@@ -760,7 +776,7 @@ namespace SalesVoice
                 string prev = i > 0 ? t[i - 1] : "", next = i + 1 < t.Count ? t[i + 1] : "";
                 bool count = NotMoneyAfter.Contains(next) && next is not ("of" or "more" or "time" or "thing" or "question" or "last" or "other" or "way" or "credit" or "score" or "points" or "a");
                 bool year = v is >= 1950 and <= 2039 && prev is "since" or "in" or "from" or "of" or "back" or "built" or "around" or "until";
-                bool temp = v is >= 55 and <= 90 && prev is "at" or "to" && Regex.IsMatch(" " + string.Join(' ', t) + " ", " (?:ac|a/c|air|thermostat|heat|heater|degrees|air conditioning|air conditioner) ", RegexOptions.CultureInvariant);
+                bool temp = v is >= 55 and <= 90 && prev is "at" or "to" && Rx.IsMatch(" " + string.Join(' ', t) + " ", " (?:ac|a/c|air|thermostat|heat|heater|degrees|air conditioning|air conditioner) ", RegexOptions.CultureInvariant);
                 bool age = v is >= 18 and <= 110 && (prev.EndsWith("'s", StringComparison.Ordinal) && prev is not ("it's" or "that's" or "what's" or "there's" or "bill's" or "credit's" or "score's") || prev is "turned" or "turning" or "aged") ||
                            v is >= 18 and <= 110 && next == "years" && i + 2 < t.Count && t[i + 2] == "old";
                 // "call back after 6", "she gets home at 5": a time of day
@@ -790,7 +806,7 @@ namespace SalesVoice
         internal static string WithoutOthersStops(string words) => OthersStops.Replace(words, m =>
         {
             string before = words.Substring(0, m.Index + 1);
-            return Regex.IsMatch(before, " (?:not|its|it's|is|isn't|with|have|use|from|through|by|was|own|owns|it) $", RegexOptions.CultureInvariant) ? m.Value : " ";
+            return Rx.IsMatch(before, " (?:not|its|it's|is|isn't|with|have|use|from|through|by|was|own|owns|it) $", RegexOptions.CultureInvariant) ? m.Value : " ";
         });
         // "I'm a manager at a bank", "they transfer me around": a role or a transfer that is not a request for a person
         static readonly Regex NotAPersonAsk = R(
@@ -810,8 +826,8 @@ namespace SalesVoice
             {
                 // "okay he's saying yeah we have them": no checking first, the passed-on answer read as said
                 Match only = RelaySays.Match(prepared);
-                bool atStart = only.Success && Regex.IsMatch(prepared.Substring(0, only.Index), @"^(?:\W*(?:ok|okay|so|well|um|uh|alright|like|oh)\W*)*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-                return only.Success && only.Index + only.Length < prepared.Length - 2 && (atStart || Regex.IsMatch(prepared.Substring(only.Index), @"(?i)saying")) ? prepared.Remove(only.Index, only.Length).Insert(only.Index, ". ") : prepared;
+                bool atStart = only.Success && Rx.IsMatch(prepared.Substring(0, only.Index), @"^(?:\W*(?:ok|okay|so|well|um|uh|alright|like|oh)\W*)*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+                return only.Success && only.Index + only.Length < prepared.Length - 2 && (atStart || Rx.IsMatch(prepared.Substring(only.Index), @"(?i)saying")) ? prepared.Remove(only.Index, only.Length).Insert(only.Index, ". ") : prepared;
             }
             Match says = RelaySays.Match(prepared, setup.Index + setup.Length);
             if (!says.Success) return prepared;
@@ -832,9 +848,9 @@ namespace SalesVoice
             if (Sarcasm.IsMatch(w)) return "mixed_answer";
             if ((Topics.Slot(topic) == AnswerSlot.Dollars || topic == AnswerTopic.PanelsEnough) && Compare.IsMatch(w)) return "mixed_answer";
             if (TimeShift.IsMatch(w)) return "mixed_answer";
-            if (topic != AnswerTopic.RoofType && Regex.IsMatch(w, " neither ", RegexOptions.CultureInvariant)) return "mixed_answer";
+            if (topic != AnswerTopic.RoofType && Rx.IsMatch(w, " neither ", RegexOptions.CultureInvariant)) return "mixed_answer";
             // "some are leased, some we own", "some of them face south, some don't"
-            if (Regex.IsMatch(w, " some (?:are|is|of them|of it|we|they|face|get) [a-z' ]{0,40}some ", RegexOptions.CultureInvariant)) return "mixed_answer";
+            if (Rx.IsMatch(w, " some (?:are|is|of them|of it|we|they|face|get) [a-z' ]{0,40}some ", RegexOptions.CultureInvariant)) return "mixed_answer";
             return null;
         }
 
@@ -864,9 +880,9 @@ namespace SalesVoice
             foreach (var e in Echoes)
             {
                 if (e.Topic != topic) continue;
-                var m = Regex.Match(raw, EchoLead + e.Echo + EchoTail, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+                var m = Rx.Match(raw, EchoLead + e.Echo + EchoTail, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
                 if (!m.Success) continue;
-                string rest = Regex.Replace(raw.Substring(m.Index + m.Length), @"^[\s,.!]*(?:that's|thats|that is) (?:us|right|it|correct|true)\b", "", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+                string rest = Rx.Replace(raw.Substring(m.Index + m.Length), @"^[\s,.!]*(?:that's|thats|that is) (?:us|right|it|correct|true)\b", "", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
                 return (m.Groups["yes"].Success ? e.IfYes : e.IfNo) + rest;
             }
             return raw;
@@ -899,7 +915,7 @@ namespace SalesVoice
         // "we had a Leaf until last year, now just gas" is "just gas".
         // "$130 to $190", "between 120 and 170": the middle of the range, at a question about dollars
         public static string Midpoint(string t) =>
-            Regex.Replace(t, @"(?:\bbetween\s+(?<a>\$?\d[\d,]*)\s+and\s+(?<b>\$?\d[\d,]*)|(?<a>\$?\d[\d,]*)\s*(?:to|-|–)\s*(?<b>\$?\d[\d,]*))", m =>
+            Rx.Replace(t, @"(?:\bbetween\s+(?<a>\$?\d[\d,]*)\s+and\s+(?<b>\$?\d[\d,]*)|(?<a>\$?\d[\d,]*)\s*(?:to|-|–)\s*(?<b>\$?\d[\d,]*))", m =>
             {
                 if (Money(m.Groups["a"].Value) is not double a || Money(m.Groups["b"].Value) is not double b || a < 20 || b <= a || b > a * 4) return m.Value;
                 return Whole((a + b) / 2);
@@ -909,25 +925,25 @@ namespace SalesVoice
         {
             string t = raw;
             // double negatives
-            t = Regex.Replace(t, @"\b(?:it's|its|it is|that's|thats)\s+not\s+(?:like|that|as if|as though)\s+((?:[\w']+\s+){1,3}?)(?<neg>" + NegVerb + @")\s+", m => m.Groups[1].Value + Plain(m.Groups["neg"].Value), Ri);
-            t = Regex.Replace(t, @"\b(?:i|we)\s+(?:can't|cant|cannot|can not|couldn't|couldnt)\s+say\s+((?:we|i|it|they|there)(?:'s|'re)?)\s+" + NegVerb + @"\s+", "$1 ", Ri);
-            t = Regex.Replace(t, @"\b(?:i|we)\s+(?:wouldn't|wouldnt|would not)\s+say\s+no\b", "yes", Ri);
-            t = Regex.Replace(t, @"\bnever\s+not\s+", "always ", Ri);
-            t = Regex.Replace(t, @"\bnot a (?:single )?(?:day|week)\s+(?:goes|went|passes)\s+by\s+(?:that|when|where)\s+it\s+(?:isn't|isnt|is not|wasn't)\s+", "it's always ", Ri);
+            t = Rx.Replace(t, @"\b(?:it's|its|it is|that's|thats)\s+not\s+(?:like|that|as if|as though)\s+((?:[\w']+\s+){1,3}?)(?<neg>" + NegVerb + @")\s+", m => m.Groups[1].Value + Plain(m.Groups["neg"].Value), Ri);
+            t = Rx.Replace(t, @"\b(?:i|we)\s+(?:can't|cant|cannot|can not|couldn't|couldnt)\s+say\s+((?:we|i|it|they|there)(?:'s|'re)?)\s+" + NegVerb + @"\s+", "$1 ", Ri);
+            t = Rx.Replace(t, @"\b(?:i|we)\s+(?:wouldn't|wouldnt|would not)\s+say\s+no\b", "yes", Ri);
+            t = Rx.Replace(t, @"\bnever\s+not\s+", "always ", Ri);
+            t = Rx.Replace(t, @"\bnot a (?:single )?(?:day|week)\s+(?:goes|went|passes)\s+by\s+(?:that|when|where)\s+it\s+(?:isn't|isnt|is not|wasn't)\s+", "it's always ", Ri);
             // after a change over time, the part after "now" is how things are today
-            if (Regex.IsMatch(t, @"\b(?:until|used to|at first|originally|before)\b", Ri))
+            if (Rx.IsMatch(t, @"\b(?:until|used to|at first|originally|before)\b", Ri))
             {
-                var now = Regex.Match(t, @"[\s,.;]+(?:but\s+|and\s+)?(?:now|these days|nowadays|today)\b[\s,]*(?:it's\s+|we're\s+|its\s+|we\s+|it\s+)?(?<rest>.+)$", Ri);
+                var now = Rx.Match(t, @"[\s,.;]+(?:but\s+|and\s+)?(?:now|these days|nowadays|today)\b[\s,]*(?:it's\s+|we're\s+|its\s+|we\s+|it\s+)?(?<rest>.+)$", Ri);
                 if (now.Success && now.Groups["rest"].Value.Trim().Length > 0) t = now.Groups["rest"].Value;
             }
-            t = Regex.Replace(t, @"^.*\b(?:at|in)\s+(?:the|our|my)\s+(?:old|last|previous|other)\s+(?:house|place|home)[\s,.]+(?:but\s+)?not\s+(?:here|this one|this house|at this one)\b", "no", Ri);
+            t = Rx.Replace(t, @"^.*\b(?:at|in)\s+(?:the|our|my)\s+(?:old|last|previous|other)\s+(?:house|place|home)[\s,.]+(?:but\s+)?not\s+(?:here|this one|this house|at this one)\b", "no", Ri);
             if (Topics.Slot(topic) != AnswerSlot.Dollars) return t;
             t = Midpoint(t);
             // "double last year's, which was a hundred", "a third of what it was before panels, it was two forty"
-            var mul = Regex.Match(t, @"\b(?<f>double|twice|triple|three times|half|a third|a quarter|a fourth)\b(?: of)?(?: (?:what|that|it|last|the|our|my)\b)", Ri);
+            var mul = Rx.Match(t, @"\b(?<f>double|twice|triple|three times|half|a third|a quarter|a fourth)\b(?: of)?(?: (?:what|that|it|last|the|our|my)\b)", Ri);
             if (mul.Success)
             {
-                var nums = Regex.Matches(t.Substring(mul.Index), @"(?<![\w$])" + Spoken + @"(?![\w])", Ri);
+                var nums = Rx.Matches(t.Substring(mul.Index), @"(?<![\w$])" + Spoken + @"(?![\w])", Ri);
                 if (nums.Count == 1 && Money(nums[0].Value) is double n && n >= 10)
                 {
                     double f = mul.Groups["f"].Value.ToLowerInvariant() switch { "double" or "twice" => 2, "triple" or "three times" => 3, "half" => 0.5, "a third" => 1.0 / 3, _ => 0.25 };
@@ -935,13 +951,13 @@ namespace SalesVoice
                 }
             }
             // "about five hundred more than last year's fifteen hundred"
-            var diff = Regex.Match(t, @"(?<d>" + Spoken + @")\s+(?:bucks\s+|dollars\s+)?(?<dir>more|less|higher|lower|cheaper|bigger)\s+than\b(?<rest>.*)$", Ri);
+            var diff = Rx.Match(t, @"(?<d>" + Spoken + @")\s+(?:bucks\s+|dollars\s+)?(?<dir>more|less|higher|lower|cheaper|bigger)\s+than\b(?<rest>.*)$", Ri);
             if (diff.Success)
             {
-                var nums = Regex.Matches(diff.Groups["rest"].Value, @"(?<![\w$])" + Spoken + @"(?![\w])", Ri);
+                var nums = Rx.Matches(diff.Groups["rest"].Value, @"(?<![\w$])" + Spoken + @"(?![\w])", Ri);
                 if (nums.Count == 1 && Money(diff.Groups["d"].Value) is double d && Money(nums[0].Value) is double baseAmt && baseAmt >= 10)
                 {
-                    bool up = Regex.IsMatch(diff.Groups["dir"].Value, "more|higher|bigger", Ri);
+                    bool up = Rx.IsMatch(diff.Groups["dir"].Value, "more|higher|bigger", Ri);
                     return "about " + Whole(up ? baseAmt + d : baseAmt - d);
                 }
             }
@@ -953,18 +969,18 @@ namespace SalesVoice
             raw = EchoFlip(raw, topic);
             raw = Resolve(raw, topic);
             // "I'm not not interested", "it's not not in good shape": the double "not" is lost once words are tidied
-            if (topic != AnswerTopic.None && Regex.IsMatch(raw, @"\b(?:can't|cant|cannot|can not|won't|wont|wouldn't|wouldnt) (?:say|tell you|pretend) (?:that )?(?:i'm|im|i am|we're|were|we are|it's|its|it is|they're|theyre) not\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)) return new(VoiceEvent.Unclear, "mixed_answer");
+            if (topic != AnswerTopic.None && Rx.IsMatch(raw, @"\b(?:can't|cant|cannot|can not|won't|wont|wouldn't|wouldnt) (?:say|tell you|pretend) (?:that )?(?:i'm|im|i am|we're|were|we are|it's|its|it is|they're|theyre) not\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)) return new(VoiceEvent.Unclear, "mixed_answer");
             // "no, not you, I'm talking to my wife": a no to someone else in the room, not to the question
-            raw = Regex.Replace(raw, @"\b(?:no|nope|nah)[\s,.!]+(?:sorry[\s,]+)?not you\b[\s,.!]*(?:(?:honey|hon|babe|dear|sweetie|buddy|kids|mom|dad|sweetheart)\b[\s,.!]*)?(?:(?:i'm|im|i am|i was) (?:talking|speaking) to (?:my|the|our) [a-z]+(?: [a-z]+)?\b[\s,.!]*)?", " ", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+            raw = Rx.Replace(raw, @"\b(?:no|nope|nah)[\s,.!]+(?:sorry[\s,]+)?not you\b[\s,.!]*(?:(?:honey|hon|babe|dear|sweetie|buddy|kids|mom|dad|sweetheart)\b[\s,.!]*)?(?:(?:i'm|im|i am|i was) (?:talking|speaking) to (?:my|the|our) [a-z]+(?: [a-z]+)?\b[\s,.!]*)?", " ", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
             // "no major damage, no", "no leaks, no": at the roof question that is a roof in good shape
             if (topic == AnswerTopic.RoofCondition)
-                raw = Regex.Replace(raw, @"^\s*(?:(?:oh|uh|um|hmm|well|so|okay|ok)[\s,.]+)*no (?:major |real |serious |big |bad |actual )?(?:damage|leaks?|problems?|issues?|holes?|missing shingles)\b(?:[\s,.!]+(?:no|nope|none|nothing))?", "it's in good shape", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+                raw = Rx.Replace(raw, @"^\s*(?:(?:oh|uh|um|hmm|well|so|okay|ok)[\s,.]+)*no (?:major |real |serious |big |bad |actual )?(?:damage|leaks?|problems?|issues?|holes?|missing shingles)\b(?:[\s,.!]+(?:no|nope|none|nothing))?", "it's in good shape", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
             // "two hundred a month for the whole year" at the yearly true-up question
             if (topic == AnswerTopic.TrueUpAmount)
-                raw = Regex.Replace(raw, @"(?<num>\$?\d[\d,]*|(?:(?:a|one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|and)\s+)*(?:one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred))\s+(?:dollars\s+|bucks\s+)?a month (?:for|over|across|through) the (?:whole |entire |full )?year",
+                raw = Rx.Replace(raw, @"(?<num>\$?\d[\d,]*|(?:(?:a|one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|and)\s+)*(?:one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred))\s+(?:dollars\s+|bucks\s+)?a month (?:for|over|across|through) the (?:whole |entire |full )?year",
                     m => Respelling.Amount(m.Groups["num"].Value) is double v && v > 0 ? ((int)(v * 12)).ToString(System.Globalization.CultureInfo.InvariantCulture) + " for the year" : m.Value,
                     RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-            if (topic == AnswerTopic.RoofType) raw = Regex.Replace(raw, @"^\s*(?:(?:oh|uh|um|hmm|well|so|okay|ok)[\s,.]+)*neither\b", "no", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+            if (topic == AnswerTopic.RoofType) raw = Rx.Replace(raw, @"^\s*(?:(?:oh|uh|um|hmm|well|so|okay|ok)[\s,.]+)*neither\b", "no", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
             string prepared = Relay(Prepare(raw));
             string w = Fix(Boundary.Words(prepared), topic);
             var clauses = Split(prepared, topic);
@@ -992,31 +1008,31 @@ namespace SalesVoice
             bool callBack = false, weakLater = false;
             foreach (var c in clauses)
             {
-                string lw = Regex.Replace(c.Words, " (?:have|got|need) to go (?:look|check|see|ask|find|outside|up)", " ", RegexOptions.CultureInvariant);
+                string lw = Rx.Replace(c.Words, " (?:have|got|need) to go (?:look|check|see|ask|find|outside|up)", " ", RegexOptions.CultureInvariant);
                 // "I had to call back twice to fix the autopay": a call they made, not a request for one
-                lw = Regex.Replace(lw, " (?:i|we|he|she) (?:had to |have to |needed to |)(?:call|called) (?:them |pge |pg |it |the company |the utility |)back ", " ", RegexOptions.CultureInvariant);
+                lw = Rx.Replace(lw, " (?:i|we|he|she) (?:had to |have to |needed to |)(?:call|called) (?:them |pge |pg |it |the company |the utility |)back ", " ", RegexOptions.CultureInvariant);
                 lw = WithoutOthersStops(lw); // "they never call back"
                 // "he's not available right now": at "is Sam around?" that answers for Sam, not a request to call back
                 if (topic == AnswerTopic.LeadAvailable) lw = LeadAside.Replace(ThirdBusy.Replace(lw, " "), " ");
                 if (!IsLater(lw) || BadTimeWith.IsMatch(lw) || LaterCancel.IsMatch(lw)) continue;
-                if (IsLater(WeakLater.Replace(Situational.Replace(lw, " "), " ")) || Regex.IsMatch(lw, " (?:right now|at the moment|currently|now|today|tonight|this (?:morning|afternoon|evening)) ", RegexOptions.CultureInvariant)) callBack = true; else weakLater = true;
+                if (IsLater(WeakLater.Replace(Situational.Replace(lw, " "), " ")) || Rx.IsMatch(lw, " (?:right now|at the moment|currently|now|today|tonight|this (?:morning|afternoon|evening)) ", RegexOptions.CultureInvariant)) callBack = true; else weakLater = true;
             }
             if (!callBack && Situational.IsMatch(w) && !HoldCue.IsMatch(w) && !LaterCancel.IsMatch(w)) callBack = true;
             if (weakLater && !callBack && !HoldCue.IsMatch(w) && Count(clauses, c => Polarity(c, topic) != Polar.None) == 0) callBack = true;
             if (callBack && LaterCancel.IsMatch(w) && !Has(w, "call")) callBack = false;
             // "sure, but not right now", "yes but later": the answer waits for another time
-            if (Regex.IsMatch(w, " but (?:not (?:right )?now|later|maybe later|not today|another time|some other time) ", RegexOptions.CultureInvariant)) callBack = true;
+            if (Rx.IsMatch(w, " but (?:not (?:right )?now|later|maybe later|not today|another time|some other time) ", RegexOptions.CultureInvariant)) callBack = true;
             bool productNo = (topic is AnswerTopic.Battery or AnswerTopic.Ev) && ProductNo.IsMatch(w);
             // at the battery and EV questions "we don't need it" answers the question about that product
             string dw = topic is AnswerTopic.Battery or AnswerTopic.Ev
-                ? Regex.Replace(w, " (?:i|we) (?:don't|do not|dont) (?:really )?(?:need|want) (?:it|that|one|any|a battery|batteries|an ev|that one|one of those) ", " ", RegexOptions.CultureInvariant) : w;
-            dw = Regex.Replace(dw, " (?:i'll|i will|let me|we'll|i can|i could) pass (?:you|the phone|this phone) ", " ", RegexOptions.CultureInvariant); // "I'll pass you over to him"
+                ? Rx.Replace(w, " (?:i|we) (?:don't|do not|dont) (?:really )?(?:need|want) (?:it|that|one|any|a battery|batteries|an ev|that one|one of those) ", " ", RegexOptions.CultureInvariant) : w;
+            dw = Rx.Replace(dw, " (?:i'll|i will|let me|we'll|i can|i could) pass (?:you|the phone|this phone) ", " ", RegexOptions.CultureInvariant); // "I'll pass you over to him"
             bool declines = !productNo && DeclineCue.IsMatch(dw) && !ProductOnly(w);
             // "thankfully no, we're good" at the battery question: a no to the battery, not a goodbye
             if (declines && Topics.Slot(topic) == AnswerSlot.YesNo && topic is not (AnswerTopic.Identity or AnswerTopic.LeadAvailable) &&
-                Regex.IsMatch(w, "^ (?:(?:oh|uh|um|hmm|well|so|thankfully|luckily|honestly|nah|no|nope) )*(?:no|nope|nah) (?:(?:we're|we are|i'm|i am) (?:good|fine|all good|set|okay) )?$", RegexOptions.CultureInvariant))
+                Rx.IsMatch(w, "^ (?:(?:oh|uh|um|hmm|well|so|thankfully|luckily|honestly|nah|no|nope) )*(?:no|nope|nah) (?:(?:we're|we are|i'm|i am) (?:good|fine|all good|set|okay) )?$", RegexOptions.CultureInvariant))
                 return new(VoiceEvent.No, "answer");
-            if (declines && !indirect && Regex.IsMatch(w, " (?:we're|we are|i'm|i am) (?:good|fine|all good|okay|set|all set) (?:thanks|thank you)", RegexOptions.CultureInvariant)) return new(VoiceEvent.Decline, "answer");
+            if (declines && !indirect && Rx.IsMatch(w, " (?:we're|we are|i'm|i am) (?:good|fine|all good|okay|set|all set) (?:thanks|thank you)", RegexOptions.CultureInvariant)) return new(VoiceEvent.Decline, "answer");
             if (indirect && declines && !person && !callBack && DeclineObject.IsMatch(dw)) return new(VoiceEvent.Decline, "answer");
             if (indirect && (person || callBack || declines)) return new(VoiceEvent.Unclear, "ambiguous_context");
             if (person) return new(VoiceEvent.Human, "answer");
@@ -1026,7 +1042,7 @@ namespace SalesVoice
                 // "No thanks" alone could be a refusal or a polite "no" to the question: Needle's answer pass decides, as before.
                 string rest = dw.Replace(" no thanks ", " ", StringComparison.Ordinal).Replace(" no thank you ", " ", StringComparison.Ordinal)
                     .Replace(" we're good ", " ", StringComparison.Ordinal).Replace(" i'm good ", " ", StringComparison.Ordinal);
-                bool polite = Regex.IsMatch(w, " (?:we're|we are|i'm|i am) (?:good|fine|all good|all set|set) ", RegexOptions.CultureInvariant) && (Has(w, "no") || Has(w, "nah") || Has(w, "nope") || Has(w, "no thanks") || Has(w, "no thank you"));
+                bool polite = Rx.IsMatch(w, " (?:we're|we are|i'm|i am) (?:good|fine|all good|all set|set) ", RegexOptions.CultureInvariant) && (Has(w, "no") || Has(w, "nah") || Has(w, "nope") || Has(w, "no thanks") || Has(w, "no thank you"));
                 if (DeclineCue.IsMatch(rest) || polite && !Any(clauses, c => { Polarity(c, topic, out bool f); return f; }) ||
                     Count(clauses, c => Polarity(c, topic) != Polar.None) == 0 && !Has(w, "no thanks") && !Has(w, "no thank you"))
                     return new(VoiceEvent.Decline, "answer");
@@ -1034,11 +1050,11 @@ namespace SalesVoice
             }
 
             if (topic != AnswerTopic.Identity && !indirect && Renter(clauses, w) &&
-                (topic != AnswerTopic.Ownership || Regex.IsMatch(w, " (?:house|home|place|here|landlord|tenant|tenants|renter|renters|apartment|property|rental) ", RegexOptions.CultureInvariant)))
+                (topic != AnswerTopic.Ownership || Rx.IsMatch(w, " (?:house|home|place|here|landlord|tenant|tenants|renter|renters|apartment|property|rental) ", RegexOptions.CultureInvariant)))
                 return new(VoiceEvent.Renter, "answer");
 
             if (topic is AnswerTopic.None or AnswerTopic.Identity && slot == AnswerSlot.YesNo && !indirect && FamilyMember.IsMatch(w) &&
-                !Regex.IsMatch(FamilyMember.Replace(w, " "), " (?:this is sam|i'm sam|it's sam|sam speaking|this is (?:she|he|her|him) speaking|(?:she|he) speaking|permission|authorized|go ahead|i handle|i take care|i can help|i make the decisions|on the account|i can answer) ", RegexOptions.CultureInvariant))
+                !Rx.IsMatch(FamilyMember.Replace(w, " "), " (?:this is sam|i'm sam|it's sam|sam speaking|this is (?:she|he|her|him) speaking|(?:she|he) speaking|permission|authorized|go ahead|i handle|i take care|i can help|i make the decisions|on the account|i can answer) ", RegexOptions.CultureInvariant))
                 return new(VoiceEvent.No, purposeOrWho(clauses) ? "answer_and_purpose" : "answer");
             var credit = CreditScore(prepared, topic);
             string? why = RulesOut(clauses, topic);
@@ -1059,7 +1075,7 @@ namespace SalesVoice
             }
 
             // "yes and no", "it's a yes and no": both, so neither
-            if (Regex.IsMatch(w, " (?:yes and no|yeah and no|yes or no|kind of yes and no|a yes and a no|both yes and no) ", RegexOptions.CultureInvariant) &&
+            if (Rx.IsMatch(w, " (?:yes and no|yeah and no|yes or no|kind of yes and no|a yes and a no|both yes and no) ", RegexOptions.CultureInvariant) &&
                 Topics.Slot(topic) != AnswerSlot.Dollars) return new(VoiceEvent.Unclear, "mixed_answer");
 
             // Money questions: the amount said, with "under", "over", ranges and echoes of the question.
@@ -1197,8 +1213,8 @@ namespace SalesVoice
             Has(words, "supervisor") || Has(words, "manager") || Has(words, "whoever is in charge");
 
         static bool ProductOnly(string words) =>
-            Regex.IsMatch(words, " not interested in (?:a |the |any |more |another |a new |)(?:battery|batteries|electric cars?|an? ev|evs|cars?|more panels|panels yet|selling|moving|refinancing|roof|a new roof|roofing) ", RegexOptions.CultureInvariant) &&
-            !Regex.IsMatch(words.Replace(" not interested in ", " ", StringComparison.Ordinal), " not interested ", RegexOptions.CultureInvariant);
+            Rx.IsMatch(words, " not interested in (?:a |the |any |more |another |a new |)(?:battery|batteries|electric cars?|an? ev|evs|cars?|more panels|panels yet|selling|moving|refinancing|roof|a new roof|roofing) ", RegexOptions.CultureInvariant) &&
+            !Rx.IsMatch(words.Replace(" not interested in ", " ", StringComparison.Ordinal), " not interested ", RegexOptions.CultureInvariant);
 
         static Polar YeahNo(string w)
         {
@@ -1216,7 +1232,7 @@ namespace SalesVoice
             {
                 if (c.Asked && AskBack.IsMatch(c.Words)) continue; // "do we rent?" asks back
                 said.Append(c.Words.Trim()).Append(' ');
-                if (RenterCue.IsMatch(c.Words) && !OwnerCue.IsMatch(c.Words) && !Regex.IsMatch(c.Words, " (?:rent out|renting out|rent it out|rent them|renting them) ", RegexOptions.CultureInvariant))
+                if (RenterCue.IsMatch(c.Words) && !OwnerCue.IsMatch(c.Words) && !Rx.IsMatch(c.Words, " (?:rent out|renting out|rent it out|rent them|renting them) ", RegexOptions.CultureInvariant))
                     return true;
             }
             string sw = said.ToString();
@@ -1240,22 +1256,22 @@ namespace SalesVoice
                 {
                     Match m = re.Match(c);
                     if (!m.Success) continue;
-                    if (why == "no_utility" && topic == AnswerTopic.Ownership && Regex.IsMatch(c, " (?:from|by|with|through) (?:another|a different) company ", RegexOptions.CultureInvariant)) continue;
-                    if (why == "no_utility" && topic is not (AnswerTopic.Utility or AnswerTopic.None) && Regex.IsMatch(c, " (?:switched (?:to|from)|different company|another company) ", RegexOptions.CultureInvariant) &&
-                        !Regex.IsMatch(c, " (?:electric|power|energy|utility|pge|smud|provider) ", RegexOptions.CultureInvariant)) continue;
-                    if (why == "bills_behind" && Regex.IsMatch(c, " behind (?:the|our|my|a|that|this) (?:house|home|garage|yard|tree|fence|roof|building|barn) ", RegexOptions.CultureInvariant)) continue;
+                    if (why == "no_utility" && topic == AnswerTopic.Ownership && Rx.IsMatch(c, " (?:from|by|with|through) (?:another|a different) company ", RegexOptions.CultureInvariant)) continue;
+                    if (why == "no_utility" && topic is not (AnswerTopic.Utility or AnswerTopic.None) && Rx.IsMatch(c, " (?:switched (?:to|from)|different company|another company) ", RegexOptions.CultureInvariant) &&
+                        !Rx.IsMatch(c, " (?:electric|power|energy|utility|pge|smud|provider) ", RegexOptions.CultureInvariant)) continue;
+                    if (why == "bills_behind" && Rx.IsMatch(c, " behind (?:the|our|my|a|that|this) (?:house|home|garage|yard|tree|fence|roof|building|barn) ", RegexOptions.CultureInvariant)) continue;
                     string before = c.Substring(0, m.Index + 1);
-                    if (!Regex.IsMatch(m.Value, "^ (?:my|our|me|i|we|we're|i'm|i've|we've) ", RegexOptions.CultureInvariant) && FactNegated(before, m.Value)) continue;
-                    if (Regex.IsMatch(before, " (?:not|never|no longer|aren't|isn't|weren't|wasn't) (?:really |ever |even )?$", RegexOptions.CultureInvariant)) continue;
+                    if (!Rx.IsMatch(m.Value, "^ (?:my|our|me|i|we|we're|i'm|i've|we've) ", RegexOptions.CultureInvariant) && FactNegated(before, m.Value)) continue;
+                    if (Rx.IsMatch(before, " (?:not|never|no longer|aren't|isn't|weren't|wasn't) (?:really |ever |even )?$", RegexOptions.CultureInvariant)) continue;
                     string near = string.Join(' ', before.Split(' ', StringSplitOptions.RemoveEmptyEntries)[^Math.Min(5, before.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length)..]);
-                    if (OtherPerson.IsMatch(" " + near + " ") && !Regex.IsMatch(" " + near + " ", " (?:my|our|we|i) ", RegexOptions.CultureInvariant)) continue;
+                    if (OtherPerson.IsMatch(" " + near + " ") && !Rx.IsMatch(" " + near + " ", " (?:my|our|we|i) ", RegexOptions.CultureInvariant)) continue;
                     if (PastOnly.IsMatch(c)) continue;
                     // "we had SMUD at our old house", "we were behind last year, but we're caught up now": the past, not today
                     if (PastClause.IsMatch(c) && (PastWhen.IsMatch(c) || i + 1 < clauses.Count && NowFixed.IsMatch(clauses[i + 1].Words))) continue;
                     // an echo of the question answered right after: "bad credit? no, it's fine"
-                    if (clauses[i].Asked && i + 1 < clauses.Count && Regex.IsMatch(clauses[i + 1].Words, "^ (?:no|nope|nah|not at all|never) ", RegexOptions.CultureInvariant)) continue;
-                    if (i + 1 < clauses.Count && Regex.IsMatch(clauses[i + 1].Words, "^ (?:but )?(?:that's|that is|that was) (?:him|her|them|my|not|in the past|years ago|old|fixed|over) ", RegexOptions.CultureInvariant)) continue;
-                    if (why == "credit_under_650" && topic == AnswerTopic.Credit && Regex.IsMatch(c, " (?:not|isn't|wasn't|never) (?:that |too |very |so )?(?:low|bad|poor) ", RegexOptions.CultureInvariant)) continue;
+                    if (clauses[i].Asked && i + 1 < clauses.Count && Rx.IsMatch(clauses[i + 1].Words, "^ (?:no|nope|nah|not at all|never) ", RegexOptions.CultureInvariant)) continue;
+                    if (i + 1 < clauses.Count && Rx.IsMatch(clauses[i + 1].Words, "^ (?:but )?(?:that's|that is|that was) (?:him|her|them|my|not|in the past|years ago|old|fixed|over) ", RegexOptions.CultureInvariant)) continue;
+                    if (why == "credit_under_650" && topic == AnswerTopic.Credit && Rx.IsMatch(c, " (?:not|isn't|wasn't|never) (?:that |too |very |so )?(?:low|bad|poor) ", RegexOptions.CultureInvariant)) continue;
                     return why;
                 }
             }
@@ -1267,7 +1283,7 @@ namespace SalesVoice
         {
             string[] t = before.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             static bool Neg(string x) => x is "not" or "never" or "no" or "isn't" or "aren't" or "wasn't" or "weren't" or "don't" or "doesn't" or "didn't" or "haven't" or "hasn't" or "ain't" or "nothing" or "without";
-            if (t.Length >= 1 && Neg(t[^1])) return !(t[^1] == "no" && !Determinable.IsMatch(fact) && !Regex.IsMatch(fact, "^ (?:credit|bad|low|poor|late|missed|behind|past|overdue|debt) ", RegexOptions.CultureInvariant));
+            if (t.Length >= 1 && Neg(t[^1])) return !(t[^1] == "no" && !Determinable.IsMatch(fact) && !Rx.IsMatch(fact, "^ (?:credit|bad|low|poor|late|missed|behind|past|overdue|debt) ", RegexOptions.CultureInvariant));
             if (t.Length >= 2 && Neg(t[^2]) && t[^1] is "have" or "been" or "really" or "that" or "too" or "so" or "ever" or "even" or "got" or "gotten" or "any" or "very" or "currently" or "at" or "with") return true;
             if (t.Length >= 3 && Neg(t[^3]) && t[^2] is "have" or "got" && t[^1] is "any" or "a" or "that" or "no") return true;
             return false;
@@ -1331,7 +1347,7 @@ namespace SalesVoice
                 if (topic is AnswerTopic.Ownership or AnswerTopic.PanelsEnough or AnswerTopic.TrueUp && t == AnswerTopic.Solar) continue;
                 if (topic is AnswerTopic.Ownership && t == AnswerTopic.Homeowner) continue;
                 if (topic is AnswerTopic.BillsCurrent && t == AnswerTopic.Utility) continue;
-                if (Regex.IsMatch(s, " (?:" + words + ") ", RegexOptions.CultureInvariant)) return true;
+                if (Rx.IsMatch(s, " (?:" + words + ") ", RegexOptions.CultureInvariant)) return true;
             }
             return false;
         }
@@ -1355,12 +1371,12 @@ namespace SalesVoice
             // "no complaints, how about yourself", "alright ask away", "no, put that down": not an answer to the question
             if (!topical && (SmallTalk.IsMatch(s) || Permission.IsMatch(s))) return Polar.None;
             string s0 = " " + string.Join(' ', WithoutOpeners(c.Words).Split(' ', StringSplitOptions.RemoveEmptyEntries)) + " ";
-            if (!topical && Regex.IsMatch(s0, "^ (?:(?:yes|yeah|yea|yep|ya|no|nope|nah|okay|ok|so|well|oh) )+", RegexOptions.CultureInvariant) &&
-                SideCommand.IsMatch(Regex.Replace(s0, "^ (?:(?:yes|yeah|yea|yep|ya|no|nope|nah|okay|ok|so|well|oh) )+", " ", RegexOptions.CultureInvariant))) return Polar.None;
+            if (!topical && Rx.IsMatch(s0, "^ (?:(?:yes|yeah|yea|yep|ya|no|nope|nah|okay|ok|so|well|oh) )+", RegexOptions.CultureInvariant) &&
+                SideCommand.IsMatch(Rx.Replace(s0, "^ (?:(?:yes|yeah|yea|yep|ya|no|nope|nah|okay|ok|so|well|oh) )+", " ", RegexOptions.CultureInvariant))) return Polar.None;
             // "the homeowner, no, not really": the question's own words said back, then the answer to them
             if (tf.yes != null)
             {
-                Match e = Regex.Match(s, "^ (?:the |a |an |my |our )?([a-z&']+(?: [a-z&']+)??) (no|nope|nah|not really|yes|yeah|yep|yup)(?: |$)", RegexOptions.CultureInvariant);
+                Match e = Rx.Match(s, "^ (?:the |a |an |my |our )?([a-z&']+(?: [a-z&']+)??) (no|nope|nah|not really|yes|yeah|yep|yup)(?: |$)", RegexOptions.CultureInvariant);
                 if (e.Success)
                 {
                     string said = " " + e.Groups[1].Value + " ";
@@ -1374,9 +1390,9 @@ namespace SalesVoice
                     }
                 }
             }
-            if (StrongNot.IsMatch(s) && !Regex.IsMatch(s, " not (?:a hundred|one hundred|100|a 100) (?:percent|%)| not (?:totally |entirely |completely |really |quite )?(?:sure|certain|positive) ", RegexOptions.CultureInvariant)) { fact = true; return Polar.No; }
+            if (StrongNot.IsMatch(s) && !Rx.IsMatch(s, " not (?:a hundred|one hundred|100|a 100) (?:percent|%)| not (?:totally |entirely |completely |really |quite )?(?:sure|certain|positive) ", RegexOptions.CultureInvariant)) { fact = true; return Polar.No; }
             bool unsure = Unsure.IsMatch(s);
-            if (Regex.IsMatch(s, "^ (?:i|we) (?:don't|do not) know ", RegexOptions.CultureInvariant)) return Polar.Unsure;
+            if (Rx.IsMatch(s, "^ (?:i|we) (?:don't|do not) know ", RegexOptions.CultureInvariant)) return Polar.Unsure;
             Facts.TryGetValue(topic, out var f);
 
             // "I think so, it's under that": a soft lead in front of a fact is a hedge on the fact, which decides
@@ -1404,8 +1420,8 @@ namespace SalesVoice
                 foreach (string h in NoHeads)
                     if (s.StartsWith(" " + h + " ", StringComparison.Ordinal))
                     {
-                        if (h == "no" && f.yes != null && s.Length > 4 && (f.yes.Match(s).Index == 3 || f.no.Match(s).Index == 3) && Regex.IsMatch(s, "^ no [a-z]", RegexOptions.CultureInvariant)
-                            && !Regex.IsMatch(s, "^ no (?:i|we|it|they|there|that|he|she|you|this|it's|they're|we're|i'm|its|theyre|were|im|sir|ma'am|thanks|thank|way|no|not|nope|my|our) ", RegexOptions.CultureInvariant))
+                        if (h == "no" && f.yes != null && s.Length > 4 && (f.yes.Match(s).Index == 3 || f.no.Match(s).Index == 3) && Rx.IsMatch(s, "^ no [a-z]", RegexOptions.CultureInvariant)
+                            && !Rx.IsMatch(s, "^ no (?:i|we|it|they|there|that|he|she|you|this|it's|they're|we're|i'm|its|theyre|were|im|sir|ma'am|thanks|thank|way|no|not|nope|my|our) ", RegexOptions.CultureInvariant))
                             break;
                         if (h != "no" && h.StartsWith("not", StringComparison.Ordinal) && f.yes != null && s.Length > h.Length + 3)
                         {
@@ -1427,19 +1443,19 @@ namespace SalesVoice
             if (Again.IsMatch(s) || Purpose.IsMatch(s) || Who.IsMatch(s) || Robot.IsMatch(s) || Confused.IsMatch(s) || PersonAsk.IsMatch(s) || IsLater(s) && topic != AnswerTopic.LeadAvailable) return head;
 
             Match yi2 = YesIdiom.Match(s), ni2 = NoIdiom.Match(s);
-            if (ni2.Success && ni2.Index == 0) { fact = true; return unsure && !Regex.IsMatch(s, " (?:probably not|i don't think so|i doubt it|doubt it) ", RegexOptions.CultureInvariant) ? Polar.Unsure : Polar.No; }
+            if (ni2.Success && ni2.Index == 0) { fact = true; return unsure && !Rx.IsMatch(s, " (?:probably not|i don't think so|i doubt it|doubt it) ", RegexOptions.CultureInvariant) ? Polar.Unsure : Polar.No; }
             if (yi2.Success && yi2.Index == 0) { fact = true; return unsure ? Polar.Unsure : Polar.Yes; }
             if (f.yes != null)
             {
                 Polar p = TopicFact(s, f.yes, f.no);
                 if (p != Polar.None) { fact = true; return unsure ? Polar.Unsure : p; }
             }
-            if (ni2.Success) { fact = true; return unsure && !Regex.IsMatch(s, " (?:probably not|i don't think so|i doubt it|doubt it) ", RegexOptions.CultureInvariant) ? Polar.Unsure : Polar.No; }
+            if (ni2.Success) { fact = true; return unsure && !Rx.IsMatch(s, " (?:probably not|i don't think so|i doubt it|doubt it) ", RegexOptions.CultureInvariant) ? Polar.Unsure : Polar.No; }
             if (yi2.Success && !NegatedBefore(s, yi2.Index)) { fact = true; return unsure ? Polar.Unsure : Polar.Yes; }
             if (unsure) return Polar.Unsure;
 
             // "there's a small one", "there is some": something exists, which answers "do you have", "are there"
-            if (Regex.IsMatch(s, "^ (?:i think |i guess |well )?there(?: is|'s| are) (?:a|an|some|one|two|a few|a couple) ", RegexOptions.CultureInvariant))
+            if (Rx.IsMatch(s, "^ (?:i think |i guess |well )?there(?: is|'s| are) (?:a|an|some|one|two|a few|a couple) ", RegexOptions.CultureInvariant))
             {
                 if (head != Polar.None && head != Polar.Yes) return head;
                 fact = true;
@@ -1453,11 +1469,11 @@ namespace SalesVoice
             {
                 string after = s.Substring(aux.Index + aux.Length - 1);
                 int more = after.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length;
-                bool neg = Regex.IsMatch(aux.Value, " (?:not|n't) ", RegexOptions.CultureInvariant) || after.StartsWith(" not ", StringComparison.Ordinal);
-                if (Regex.IsMatch(after, "^ (?:pretty |so |very |quite |really |totally |)?(?:sure|certain|positive|sorry|afraid|good|fine|okay|ok|here|there|listening|calling|asking|busy|driving|working|eating|kidding|joking|not sure) ", RegexOptions.CultureInvariant))
+                bool neg = Rx.IsMatch(aux.Value, " (?:not|n't) ", RegexOptions.CultureInvariant) || after.StartsWith(" not ", StringComparison.Ordinal);
+                if (Rx.IsMatch(after, "^ (?:pretty |so |very |quite |really |totally |)?(?:sure|certain|positive|sorry|afraid|good|fine|okay|ok|here|there|listening|calling|asking|busy|driving|working|eating|kidding|joking|not sure) ", RegexOptions.CultureInvariant))
                     return head;
                 if (neg ? more <= 4 : more == 0 || more == 1 && after.Trim() is "it" or "one" or "them" or "that" or "so" or "too" or "yes" or "indeed" ||
-                    Regex.IsMatch(after, "^ (?:have|has|got|own|owns)(?: (?:it|them|those|one|em|that|some|those things|a system))? $", RegexOptions.CultureInvariant))
+                    Rx.IsMatch(after, "^ (?:have|has|got|own|owns)(?: (?:it|them|those|one|em|that|some|those things|a system))? $", RegexOptions.CultureInvariant))
                 {
                     Polar p = neg ? Polar.No : Polar.Yes;
                     if (head != Polar.None && head != p) return head;
@@ -1466,9 +1482,9 @@ namespace SalesVoice
                 }
                 return head;
             }
-            if (Regex.IsMatch(s, "^ (?:i|we|it|they|there|that|he|she|this)(?:'re|'s|'m)? (?:not|never) ", RegexOptions.CultureInvariant) ||
-                Regex.IsMatch(s, "^ (?:i|we|it|they|there|that|he|she|this) (?:don't|doesn't|didn't|isn't|aren't|wasn't|weren't|haven't|hasn't|can't|won't|never) ", RegexOptions.CultureInvariant) ||
-                Regex.IsMatch(s, "^ (?:it's|they're|we're|i'm|that's|there's|its|theyre|were|im|thats|theres) (?:not|never) ", RegexOptions.CultureInvariant))
+            if (Rx.IsMatch(s, "^ (?:i|we|it|they|there|that|he|she|this)(?:'re|'s|'m)? (?:not|never) ", RegexOptions.CultureInvariant) ||
+                Rx.IsMatch(s, "^ (?:i|we|it|they|there|that|he|she|this) (?:don't|doesn't|didn't|isn't|aren't|wasn't|weren't|haven't|hasn't|can't|won't|never) ", RegexOptions.CultureInvariant) ||
+                Rx.IsMatch(s, "^ (?:it's|they're|we're|i'm|that's|there's|its|theyre|were|im|thats|theres) (?:not|never) ", RegexOptions.CultureInvariant))
             {
                 if (s.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length <= 6 && !OtherTopic(s, topic)) { fact = head == Polar.None; return Polar.No; }
             }
@@ -1497,12 +1513,12 @@ namespace SalesVoice
         {
             Match y = yes.Match(s), n = no.Match(s);
             Polar py = Polar.None, pn = Polar.None;
-            if (y.Success) py = Regex.IsMatch(y.Value, "^ (?:not|don't|do not|never) ", RegexOptions.CultureInvariant) ? Polar.Yes      // "not a rental": a yes said with its own negator
-                : NegatedBefore(s, y.Index) || Regex.IsMatch(y.Value, " (?:not|no) ", RegexOptions.CultureInvariant) ? Polar.No : Polar.Yes;
+            if (y.Success) py = Rx.IsMatch(y.Value, "^ (?:not|don't|do not|never) ", RegexOptions.CultureInvariant) ? Polar.Yes      // "not a rental": a yes said with its own negator
+                : NegatedBefore(s, y.Index) || Rx.IsMatch(y.Value, " (?:not|no) ", RegexOptions.CultureInvariant) ? Polar.No : Polar.Yes;
             // a no-phrase that holds its own negator ("not enough", "don't need") is taken as said
-            if (n.Success) pn = !Regex.IsMatch(n.Value, "^ (?:not|no|don't|do not|never|nothing|haven't|none) ", RegexOptions.CultureInvariant) && NegatedBefore(s, n.Index) &&
+            if (n.Success) pn = !Rx.IsMatch(n.Value, "^ (?:not|no|don't|do not|never|nothing|haven't|none) ", RegexOptions.CultureInvariant) && NegatedBefore(s, n.Index) &&
                 !(s.Substring(0, n.Index + 1).EndsWith(" no ", StringComparison.Ordinal) && !Determinable.IsMatch(n.Value)) &&
-                !Regex.IsMatch(s.Substring(0, n.Index + 1), " (?:nope|nah|not at all|not really|afraid not|i'm afraid not|absolutely not|definitely not|of course not|not quite|negative) $", RegexOptions.CultureInvariant) ? Polar.Yes : Polar.No;
+                !Rx.IsMatch(s.Substring(0, n.Index + 1), " (?:nope|nah|not at all|not really|afraid not|i'm afraid not|absolutely not|definitely not|of course not|not quite|negative) $", RegexOptions.CultureInvariant) ? Polar.Yes : Polar.No;
             if (py != Polar.None && pn != Polar.None)
             {
                 // the longer, later match is the more specific one ("they don't make enough" over "enough")
@@ -1715,7 +1731,7 @@ namespace SalesVoice
                 if (n.Value == 0 && !moneyWord) continue;
                 if (n.Value == 1 && next is "moment" or "sec" or "second" or "minute") continue;
                 if (prev is "the" && n.Value > 99 && !moneyWord) continue;
-                if (Regex.IsMatch(string.Join(' ', t.GetRange(Math.Max(0, n.Start - 4), Math.Min(4, n.Start))), @"\b(?:credit|score|fico)\b", RegexOptions.CultureInvariant)) continue;
+                if (Rx.IsMatch(string.Join(' ', t.GetRange(Math.Max(0, n.Start - 4), Math.Min(4, n.Start))), @"\b(?:credit|score|fico)\b", RegexOptions.CultureInvariant)) continue;
                 if (n.Value == 911 || n.Value == 411) continue;
                 money.Add(n);
             }
@@ -1745,10 +1761,10 @@ namespace SalesVoice
                     // "a hundred, no wait, more like two hundred": the last amount after a correction is the answer
                     var last = money[^1];
                     string between = " " + string.Join(' ', t.GetRange(money[^2].End, last.Start - money[^2].End)) + " ";
-                    if (Regex.IsMatch(between, " (?:no wait|wait|scratch that|i mean|i meant|actually|sorry|more like|or rather|correction|my bad|no no|nope|not that|make that|let me rephrase|i'm wrong|brain fart) ", RegexOptions.CultureInvariant))
+                    if (Rx.IsMatch(between, " (?:no wait|wait|scratch that|i mean|i meant|actually|sorry|more like|or rather|correction|my bad|no no|nope|not that|make that|let me rephrase|i'm wrong|brain fart) ", RegexOptions.CultureInvariant))
                         money = new List<Num> { last };
                     // "400 in the summer, 200 in the winter": a bill that changes with the season, read as its middle
-                    else if (money.Count == 2 && Regex.IsMatch(all, " (?:summer|winter|summers|winters|spring|fall|hot months|cold months|in the heat|peak|off season|offseason) ", RegexOptions.CultureInvariant) && !money[0].Range && !money[1].Range)
+                    else if (money.Count == 2 && Rx.IsMatch(all, " (?:summer|winter|summers|winters|spring|fall|hot months|cold months|in the heat|peak|off season|offseason) ", RegexOptions.CultureInvariant) && !money[0].Range && !money[1].Range)
                         money = new List<Num> { new Num { Value = (money[0].Value + money[1].Value) / 2, Start = money[0].Start, End = money[1].End } };
                 }
                 if (money.Count > 1) { many = true; return null; }
@@ -1759,8 +1775,8 @@ namespace SalesVoice
             while (q < t.Count && t[q] is "a" or "month" or "dollars" or "bucks" or "per" or "monthly") q++;
             if (q < t.Count && t[q] == "?" && (q + 1 < t.Count || x.Start == 0 || Before(t, x.Start, new[] { "is", "you mean", "like", "did you say", "more than", "over", "at least" }, 3))) echo = true;
             string tail = string.Join(' ', t.GetRange(x.End, t.Count - x.End));
-            if (Regex.IsMatch(" " + tail + " ", " (?:what do you mean|let me think|let me check|i'd have to|i would have to|is that|are you asking|you mean|why do you ask|how come) ", RegexOptions.CultureInvariant)) echo = true;
-            if (Regex.IsMatch(" " + string.Join(' ', t.GetRange(0, x.Start)) + " ", " (?:is it|is that|you mean|did you say|you said|are you asking if|you asking if) $", RegexOptions.CultureInvariant)) echo = true;
+            if (Rx.IsMatch(" " + tail + " ", " (?:what do you mean|let me think|let me check|i'd have to|i would have to|is that|are you asking|you mean|why do you ask|how come) ", RegexOptions.CultureInvariant)) echo = true;
+            if (Rx.IsMatch(" " + string.Join(' ', t.GetRange(0, x.Start)) + " ", " (?:is it|is that|you mean|did you say|you said|are you asking if|you asking if) $", RegexOptions.CultureInvariant)) echo = true;
             if (echo) return null;
             if (x.Range) return new Amount(AmountKind.Range, x.Value, x.Value, x.RangeHigh);
             bool below = Before(t, x.Start, Below) || After(t, x.End, BelowAfter);
@@ -1782,7 +1798,7 @@ namespace SalesVoice
         static Score? CreditScore(string prepared, AnswerTopic topic)
         {
             var t = Tokens(prepared);
-            bool context = topic == AnswerTopic.Credit || Regex.IsMatch(" " + string.Join(' ', t) + " ", " (?:credit|score|fico|credit's|score's|scores|credits) ", RegexOptions.CultureInvariant);
+            bool context = topic == AnswerTopic.Credit || Rx.IsMatch(" " + string.Join(' ', t) + " ", " (?:credit|score|fico|credit's|score's|scores|credits) ", RegexOptions.CultureInvariant);
             if (!context) return null;
             var nums = ReadNumbers(t, AnswerTopic.Credit);
             Score? found = null;
@@ -1794,10 +1810,10 @@ namespace SalesVoice
                 if (topic != AnswerTopic.Credit)
                 {
                     string near = string.Join(' ', t.GetRange(Math.Max(0, n.Start - 5), n.Start - Math.Max(0, n.Start - 5)));
-                    if (!Regex.IsMatch(" " + near + " ", " (?:credit|score|fico|credit's|score's) ", RegexOptions.CultureInvariant) &&
+                    if (!Rx.IsMatch(" " + near + " ", " (?:credit|score|fico|credit's|score's) ", RegexOptions.CultureInvariant) &&
                         !(n.End < t.Count && t[n.End] is "credit" or "score")) continue;
                     // "my brother's score is like 550": someone else's
-                    if (Regex.IsMatch(" " + near + " ", " (?:ex|ex's|brother's|sister's|mom's|dad's|mother's|father's|son's|daughter's|neighbor's|friend's|cousin's|parents'|roommate's|tenant's|landlord's|he|she|his|her|their|they) ", RegexOptions.CultureInvariant)) continue;
+                    if (Rx.IsMatch(" " + near + " ", " (?:ex|ex's|brother's|sister's|mom's|dad's|mother's|father's|son's|daughter's|neighbor's|friend's|cousin's|parents'|roommate's|tenant's|landlord's|he|she|his|her|their|they) ", RegexOptions.CultureInvariant)) continue;
                 }
                 bool below = Before(t, n.Start, Below), above = Before(t, n.Start, Above) || After(t, n.End, AboveAfter);
                 Score s = below ? new Score(300, v - 1) : above ? new Score(v, 850) : new Score(v, hi);

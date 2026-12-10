@@ -391,7 +391,7 @@ namespace SalesVoice
                 if (char.IsLetter(c)) { if (c > '\u024F') return true; continue; }
                 // typed amounts: "$150/month", "~2k", "3k+", "150/mo"
                 char before = i > 0 ? text[i - 1] : ' ', after = i + 1 < text.Length ? text[i + 1] : ' ';
-                if (c == '/' && (char.IsDigit(before) && char.IsLetter(after) || Regex.IsMatch(text.Substring(i + 1), @"^(?:mo|mon|month|mth|mnth|yr|year|week|wk)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)) || c is '$' or '~' && char.IsDigit(after) || c == '+' && char.IsLetterOrDigit(before) && !char.IsLetterOrDigit(after)) continue;
+                if (c == '/' && (char.IsDigit(before) && char.IsLetter(after) || Rx.IsMatch(text.Substring(i + 1), @"^(?:mo|mon|month|mth|mnth|yr|year|week|wk)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)) || c is '$' or '~' && char.IsDigit(after) || c == '+' && char.IsLetterOrDigit(before) && !char.IsLetterOrDigit(after)) continue;
                 if ("'’‘\"“”.,!?-–—…():;".IndexOf(c) < 0) return true;
             }
             return false;
@@ -841,7 +841,7 @@ namespace SalesVoice
         public static string Active(string reading)
         {
             string outside = Surprise.Replace(Quoted.Replace(reading, " "), ". ");
-            foreach (Match sentence in Regex.Matches(outside, @"[^.!?;\n]+[.!?;\n]*"))
+            foreach (Match sentence in Rx.Matches(outside, @"[^.!?;\n]+[.!?;\n]*"))
             {
                 bool asked = sentence.Value.TrimEnd().EndsWith('?');
                 bool now = Now.IsMatch(sentence.Value);
@@ -1042,7 +1042,7 @@ namespace SalesVoice
         static readonly Regex WereForWe = new Regex(" were (not|behind|with|renting|current|good|all|a|the|up|paid|fine|late) ", Options);
 
         public static string WithoutPge(string text) =>
-            Regex.Replace(text, @"\b[Pp]\.? ?[Gg]\.? ?(?:&|and|n) ?[Ee]\b", "PGE", RegexOptions.CultureInvariant);
+            Rx.Replace(text, @"\b[Pp]\.? ?[Gg]\.? ?(?:&|and|n) ?[Ee]\b", "PGE", RegexOptions.CultureInvariant);
 
         public static string Repaired(string words, AnswerSlot slot)
         {
@@ -1074,14 +1074,14 @@ namespace SalesVoice
         // Digits that may be private: a contact, account or address word, or a run that looks like a phone, card or account number.
         public static bool PrivateDigits(string text, string words)
         {
-            if (PrivateCue.IsMatch(words) && !Regex.IsMatch(words, " (?:credit score|score is|bill is|the bill|my bill|true up) ", RegexOptions.CultureInvariant)) return true;
+            if (PrivateCue.IsMatch(words) && !Rx.IsMatch(words, " (?:credit score|score is|bill is|the bill|my bill|true up) ", RegexOptions.CultureInvariant)) return true;
             int run = 0, total = 0;
             foreach (char c in text)
             {
                 if (char.IsDigit(c)) { run++; total++; if (run >= 6) return true; }
                 else if (c != ',' && c != '.') run = 0;
             }
-            return total > 7 || Regex.IsMatch(text, @"[0-9]{3}[-. ][0-9]{3,4}", RegexOptions.CultureInvariant);
+            return total > 7 || Rx.IsMatch(text, @"[0-9]{3}[-. ][0-9]{3,4}", RegexOptions.CultureInvariant);
         }
 
         public static string WithoutMoneySigns(string text) =>
