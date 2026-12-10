@@ -14,7 +14,7 @@ The call is now a synthetic simulation: an LLM salesperson says the lines from i
 6. "Hello, uh, hi" is a greeting, not a yes to "is this Sam?": the name is asked once more. A yes with a misheard name ("it's similar") counts as yes.
 7. The privacy guard held back every turn with a digit. On a money question one amount now gets through, read by code and never by Needle; phone numbers, emails, account numbers, addresses and turns with more than one number are still held back (`AnswerReading.TryNumber`). Times of day are read the same way for a booking stage.
 
-Checks: `voice/Checks.cs` (answers and numbers, through `Boundary.Classify` with a stand-in for Needle) and `checks/RolePlayChecks.cs` (`RP1` to `RP22`, each role-play line through Boundary, the binding and the machines). Test profile is made up: Sam Rivera on Maple Court, with PG&E, Tuesday and Wednesday open.
+Checks: `voice/Checks.cs` (answers and numbers, through `Boundary.Classify` with a stand-in for Needle) and `checks/RolePlayChecks.cs` (`RP1` to `RP31`, each role-play line through Boundary, the binding and the machines). Test profile is made up: Sam Rivera on Maple Court, with PG&E, Tuesday and Wednesday open.
 
 **Not built or run.** .NET could not be installed in the session that wrote this, so nothing was compiled, `ess r` was not run, and `OpeningSm.cs`, `QualifySm.cs` and their simulators do not exist yet. The machines were checked with `docs/handoff/tools/clash.py` (no clashes) and a rough Python stand-in for StateSmith; the C# was checked by reading only. To build and check, in this order:
 
@@ -29,9 +29,12 @@ Still open from this work:
 
 - **Needle's accuracy on the new labels is untested.** The weights were not retrained; `yes` and `no` are new tool descriptions only. The model gates in `qa/gates.sh` are the first real measure.
 - **`CallFlow` and the timed runtime (`CallRuntime`) still play the disclosures.** About a hundred runtime checks lean on disclosure receipts, so moving them to Opening was left for a session that can build and run them. The linked call in `checks/ConversationFlow.cs` goes Pickup, Opening, Qualify, middle stub, Closing.
-- **Being behind on bills** (question 10) is recorded, not an exit. Should it end the call?
-- **"I don't own them"** about panels (question 12) is caught by the renter guard in `Masked` and held for review, so the question is not answered until a silence re-asks it. The guard does not know which question was asked.
-- `NO_UTILITY`, `CREDIT_UNDER_650` and `BILL_UNDER_100` as global exits are for the salesperson to send when the caller volunteers it; nothing in the voice path sends them yet.
+
+Settled from the salesperson prompt (2026-12-10, checks `RP23` to `RP31`):
+
+- Behind on the PG&E bills fails qualification: `BillsBehind`, a polite close with no call back, as for credit under 650.
+- "I don't own them" or "they're leased" about the panels is a no: path 3, the battery question. The panel question is read with `AnswerSlot.PanelOwnership`, so the renter guard does not catch it; the same words at the homeowner question are still a renter.
+- The salesperson sends `NO_UTILITY`, `CREDIT_UNDER_650`, `BILL_UNDER_100` and `BILLS_BEHIND` when the caller volunteers it, at any point in Opening or Qualify (`ConversationFlow.SalespersonReports`).
 
 ## Waiting on Fahim
 

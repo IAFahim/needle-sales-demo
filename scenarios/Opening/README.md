@@ -39,5 +39,8 @@ From any point in the opening:
 | `NO_UTILITY` | `NoUtility` | polite close, no call back |
 | `CREDIT_UNDER_650` | `CreditTooLow` | polite close, no call back |
 | `BILL_UNDER_100` | `BillTooLow` | polite close, no call back |
+| `BILLS_BEHIND` | `BillsBehind` | polite close, no call back |
+
+The four not-suitable events (`NO_UTILITY`, `CREDIT_UNDER_650`, `BILL_UNDER_100`, `BILLS_BEHIND`) are sent by the salesperson when the caller says so, whatever was asked (`ConversationFlow.SalespersonReports`).
 
 `WrongPerson` and `CouldNotConfirm` get the plain polite close and keep the call back. `NoAnswer` just hangs up. `OpeningDone` hands the call to [Qualify](../Qualify/README.md). The links are in `checks/CallLinks.cs` and the turn-by-turn driver in `checks/ConversationFlow.cs`.

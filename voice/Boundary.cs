@@ -10,7 +10,8 @@ namespace SalesVoice
     public enum VoicePass { Global, Local, Answer }
     // What the machine just asked. None keeps the old two passes exactly; any other slot reads the turn as an answer to that question.
     // Dollars and TimeOfDay also let one bounded number through the privacy guard; the number is read by code, never by Needle.
-    public enum AnswerSlot { None, YesNo, Dollars, TimeOfDay }
+    // PanelOwnership is a yes-or-no question where "I don't own them" or "they're leased" is a no, not a renter.
+    public enum AnswerSlot { None, YesNo, Dollars, TimeOfDay, PanelOwnership }
     public readonly struct VoiceProposal
     {
         public readonly string Name;
@@ -133,6 +134,7 @@ namespace SalesVoice
                     if (WithdrawalCue(words)) return new(VoiceEvent.Unclear, "ambiguous_global");
                     if (slot != AnswerSlot.None)
                     {
+                        if (slot == AnswerSlot.PanelOwnership && AnswerReading.Leased(words)) return new(VoiceEvent.No, "answer");
                         if (AnswerReading.NotOwner(words)) return new(VoiceEvent.Renter, "answer");
                         if (Masked.IsMatch(words) || Marked(modelText)) return new(VoiceEvent.Unclear, "ambiguous_context");
                         if (number != null) return new(VoiceEvent.Number, "answer", number.Value);
@@ -709,7 +711,7 @@ namespace SalesVoice
             " (?:(?:i|we) (?:just |only )?rent(?: it| the (?:house|home|place))?|" +
             "(?:i'm|i am|we're|we are) (?:just |only )?(?:renting|a renter|renters|a tenant|tenants|the tenants?|the renters?)|" +
             "(?:it's|it is) (?:a )?rental|(?:not|isn't|isnt) (?:my|our) (?:house|home|place|property)|" +
-            "(?:i|we) (?:don't|do not) own (?:the |this |our |my )?(?:house|home|place|property)|" +
+            "(?:i|we) (?:don't|do not) own (?:it|(?:the |this |our |my )?(?:house|home|place|property))|" +
             "not the (?:owner|homeowner|home owner)|(?:my|our|the) landlord) ", Options);
         static readonly Regex PrivateCue = new Regex(
             " (?:account|acct|phone|cell|mobile|card|social|ssn|zip|zipcode|postcode|code|routing|address|street|avenue|road|lane|" +
@@ -718,6 +720,9 @@ namespace SalesVoice
         static readonly Regex NotMoney = new Regex(
             " (?:years?|year old|kids?|children|child|people|persons?|days?|weeks?|times|panels?|percent|minutes?|hours?|miles?|feet|foot|square) ",
             Options);
+        static readonly Regex LeasedPhrase = new Regex(
+            " (?:(?:i|we) (?:don't|do not) own (?:them|those|the panels|the system|it)|(?:they're|they are|it's|it is|they were|it was) leased|" +
+            "(?:i|we) lease (?:them|those|the panels|the system|it)|leased|on a lease|a lease|a ppa|power purchase agreement) ", Options);
         static readonly Regex MoneyWord = new Regex(" (?:dollars?|bucks|hundred|thousand|grand) ", Options);
         static readonly Regex DigitToken = new Regex(@"\$?[0-9][0-9,]*(?:\.[0-9]{1,2})?(?::[0-9]{2})?", Options);
         static readonly Regex DollarShape = new Regex(@"\A(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]{1,2})?\z", Options);
@@ -773,7 +778,24 @@ namespace SalesVoice
 
         // "I'm renting", "it's not my house": not the homeowner. Anything else sensitive in the turn wins.
         public static bool NotOwner(string words) =>
-            NotOwnerPhrase.IsMatch(words) && !Boundary.IsMasked(NotOwnerPhrase.Replace(words, " "));
+            NotOwnerPhrase.IsMatch(words) && !Boundary.IsMasked(StripAll(NotOwnerPhrase, words));
+
+        // Phrases share their edge spaces, so one pass can miss the second of two in a row.
+        static string StripAll(Regex phrase, string words)
+        {
+            string left = words;
+            for (string next = phrase.Replace(left, " "); next != left; next = phrase.Replace(left, " ")) left = next;
+            return left;
+        }
+
+        // "I don't own them", "they're leased": a no to "do you own the panels?", asked only with AnswerSlot.PanelOwnership.
+        // A yes in the same turn, or anything else sensitive, leaves it to the usual reading.
+        public static bool Leased(string words)
+        {
+            if (!LeasedPhrase.IsMatch(words)) return false;
+            string rest = StripAll(LeasedPhrase, words);
+            return !Boundary.IsMasked(rest) && !HasAny(Without(rest, NoWords), YesWords);
+        }
 
         // One bounded number for a Dollars or TimeOfDay question, or false. On success the digits are masked for Needle.
         public static bool TryNumber(string text, string words, AnswerSlot slot, out int value, out string masked)

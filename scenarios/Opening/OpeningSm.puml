@@ -16,6 +16,7 @@ state NotHomeowner
 state NoUtility
 state CreditTooLow
 state BillTooLow
+state BillsBehind
 state WrongPerson
 state CouldNotConfirm
 state NoAnswer
@@ -67,6 +68,7 @@ Opening --> CouldNotConfirm : (UNCLEAR, GREETING, NUMBER, REPEAT)
 Opening --> NoAnswer : SILENCE_TICK [waitMs > 0]
 
 ' ---- global exits, from any point in the opening
+' The not-suitable ones (NO_UTILITY, CREDIT_UNDER_650, BILL_UNDER_100, BILLS_BEHIND) are sent by the salesperson when the caller volunteers it.
 Opening --> StopRequested : STOP
 Opening --> StopRequested : DO_NOT_CALL / dncAsked = true;
 Opening --> NotInterested : NOT_INTERESTED
@@ -76,6 +78,7 @@ Opening --> NotHomeowner : RENTER
 Opening --> NoUtility : NO_UTILITY
 Opening --> CreditTooLow : CREDIT_UNDER_650
 Opening --> BillTooLow : BILL_UNDER_100
+Opening --> BillsBehind : BILLS_BEHIND
 
 OpeningDone : enter / question = 0; openingComplete = true;
 StopRequested : enter / stopRequested = true; callBack = false;
@@ -86,6 +89,7 @@ NotHomeowner : enter / notSuitable = 1; callBack = false;
 NoUtility : enter / notSuitable = 2; callBack = false;
 CreditTooLow : enter / notSuitable = 3; callBack = false;
 BillTooLow : enter / notSuitable = 4; callBack = false;
+BillsBehind : enter / notSuitable = 5; callBack = false;
 WrongPerson : enter / callBack = true;
 CouldNotConfirm : enter / unconfirmed = question; callBack = true;
 NoAnswer : enter / callBack = true;
@@ -120,7 +124,7 @@ AutoExpandedVars = """
     public bool notInterested;
     public bool humanAsked;
     public bool callBack;
-    // 1 not the homeowner, 2 not with the utility, 3 credit under 650, 4 bill under $100
+    // 1 not the homeowner, 2 not with the utility, 3 credit under 650, 4 bill under $100, 5 behind on utility bills
     public int notSuitable;
     // the question still unclear after the re-ask
     public int unconfirmed;

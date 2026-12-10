@@ -17,6 +17,7 @@ state NotHomeowner
 state NoUtility
 state CreditTooLow
 state BillTooLow
+state BillsBehind
 state CouldNotConfirm
 state NoAnswer
 
@@ -72,7 +73,7 @@ state Qualify {
         state AskingBillsCurrent
         AskingBillsCurrent : enter / question = 10; reasks = 0; repeats = 0; silences = 0; waitMs = 0; line += 1;
         AskingBillsCurrent --> AskingCredit : YES / billsCurrent = true;
-        AskingBillsCurrent --> AskingCredit : NO / billsBehind = true;
+        AskingBillsCurrent --> BillsBehind : NO
 
         state AskingCredit
         AskingCredit : enter / question = 11; reasks = 0; repeats = 0; silences = 0; waitMs = 0; line += 1;
@@ -137,6 +138,7 @@ Qualify --> CouldNotConfirm : (UNCLEAR, GREETING, NUMBER, REPEAT)
 Qualify --> NoAnswer : SILENCE_TICK [waitMs > 0]
 
 ' ---- global exits, from any point in qualifying
+' The not-suitable ones (NO_UTILITY, CREDIT_UNDER_650, BILL_UNDER_100, BILLS_BEHIND) are sent by the salesperson when the caller volunteers it.
 Qualify --> StopRequested : STOP
 Qualify --> StopRequested : DO_NOT_CALL / dncAsked = true;
 Qualify --> NotInterested : NOT_INTERESTED
@@ -146,6 +148,7 @@ Qualify --> NotHomeowner : RENTER
 Qualify --> NoUtility : NO_UTILITY
 Qualify --> CreditTooLow : CREDIT_UNDER_650
 Qualify --> BillTooLow : BILL_UNDER_100
+Qualify --> BillsBehind : BILLS_BEHIND
 
 Qualified : enter / question = 0; qualified = true;
 NothingToOffer : enter / callBack = false;
@@ -157,6 +160,7 @@ NotHomeowner : enter / notSuitable = 1; callBack = false;
 NoUtility : enter / notSuitable = 2; callBack = false;
 CreditTooLow : enter / notSuitable = 3; callBack = false;
 BillTooLow : enter / notSuitable = 4; callBack = false;
+BillsBehind : enter / billsBehind = true; notSuitable = 5; callBack = false;
 CouldNotConfirm : enter / unconfirmed = question; callBack = true;
 NoAnswer : enter / callBack = true;
 
@@ -214,7 +218,7 @@ AutoExpandedVars = """
     public bool notInterested;
     public bool humanAsked;
     public bool callBack;
-    // 1 not the homeowner, 2 not with the utility, 3 credit under 650, 4 bill under $100
+    // 1 not the homeowner, 2 not with the utility, 3 credit under 650, 4 bill under $100, 5 behind on utility bills
     public int notSuitable;
     // the question still unclear after the re-ask
     public int unconfirmed;

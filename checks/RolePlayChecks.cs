@@ -172,6 +172,56 @@ namespace Machines
                 check("RP22 asking to hear it again repeats the question and does not use up the one re-ask",
                     heard + " " + O(f) + " reasks=" + f.Opening.vars.reasks, "Repeat Opening.ASKINGHOMEOWNER q=2 line=4 reasks=0");
             }
+            {
+                // Settled from the salesperson prompt on 2026-12-10: behind on utility bills fails qualification, as credit under 650 does.
+                var f = AtSolar();
+                Say(f, "Not yet.", "no");
+                Say(f, "About $200.", "yes");
+                Say(f, "Yes.", "yes");
+                Say(f, "Yes.", "yes");
+                Say(f, "No.", "no");
+                check("RP23 at the bills question", f.State + " q=" + f.Question, "Qualify.ASKINGBILLSCURRENT q=10");
+                var heard = Say(f, "No, we're a couple months behind.", "no");
+                check("RP24 behind on the utility bills ends the call politely, as credit under 650 does",
+                    heard + " " + f.State + " cb=" + f.Closing.vars.callBack, "No Closing.POLITECLOSE cb=False");
+            }
+            {
+                // "I don't own them" about the panels is a no (leased): on to the battery question, not the renter exit.
+                var f = AtSolar();
+                Say(f, "Yes, we have panels.", "yes");
+                var heard = Say(f, "No, I don't own them.", "no");
+                check("RP25 'I don't own them' about the panels means leased: the battery question, not the renter close",
+                    heard + " " + f.State + " q=" + f.Question + " path=" + f.Qualify.vars.path + " leased=" + f.Qualify.vars.leased,
+                    "No Qualify.ASKINGBATTERY q=15 path=3 leased=True");
+                f = AtSolar();
+                Say(f, "Yes, we have panels.", "yes");
+                Say(f, "They're leased.", "unclear");
+                check("RP26 'They're leased' with no yes or no word is a no too", f.State + " q=" + f.Question, "Qualify.ASKINGBATTERY q=15");
+                f = Call();
+                Say(f, "Yes, this is Sam.", "yes");
+                f.Spoke();
+                Say(f, "No, I don't own it, I rent.", "no");
+                check("RP27 the same words at the homeowner question are still a renter", f.State + " cb=" + f.Closing.vars.callBack,
+                    "Closing.POLITECLOSE cb=False");
+            }
+            {
+                // The salesperson sends the not-suitable exits when the caller volunteers them.
+                var f = Call();
+                Say(f, "Yes, this is Sam.", "yes");
+                f.Spoke();
+                f.SalespersonReports(CallerSaid.NoUtility);
+                check("RP28 'we switched to another utility' during the opening: not suitable, polite close",
+                    f.State + " cb=" + f.Closing.vars.callBack, "Closing.POLITECLOSE cb=False");
+                f = AtSolar();
+                f.SalespersonReports(CallerSaid.CreditUnder650);
+                check("RP29 credit under 650 said during Qualify", f.State + " cb=" + f.Closing.vars.callBack, "Closing.POLITECLOSE cb=False");
+                f = AtSolar();
+                f.SalespersonReports(CallerSaid.BillUnder100);
+                check("RP30 bill under $100 said before the bill question", f.State, "Closing.POLITECLOSE");
+                f = AtSolar();
+                f.SalespersonReports(CallerSaid.BillsBehind);
+                check("RP31 behind on bills said early", f.State, "Closing.POLITECLOSE");
+            }
         }
     }
 }

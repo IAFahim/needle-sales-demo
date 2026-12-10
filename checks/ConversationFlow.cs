@@ -9,13 +9,17 @@ namespace Machines
         public const int Identity = 1, Homeowner = 2, Utility = 3, Solar = 4, Bill = 5, BillOver100 = 6, RoofType = 7, RoofCondition = 8,
             Shade = 9, BillsCurrent = 10, Credit = 11, Ownership = 12, TrueUp = 13, TrueUpAmount = 14, Battery = 15, Ev = 16, PanelsEnough = 17;
 
-        // Only the money questions let a number through Needle's privacy guard.
+        // Only the money questions let a number through Needle's privacy guard. The panel question reads "I don't own them" as a no.
         public static AnswerSlot SlotFor(int question) =>
             question <= 0 ? AnswerSlot.None :
+            question == Ownership ? AnswerSlot.PanelOwnership :
             question == Bill || question == BillOver100 || question == TrueUpAmount ? AnswerSlot.Dollars : AnswerSlot.YesNo;
     }
 
     public enum ConversationStage { Opening, Qualify, Middle, Closing, Ended }
+
+    // What the salesperson heard the caller say that rules them out, whatever was asked.
+    public enum CallerSaid { NoUtility, CreditUnder650, BillUnder100, BillsBehind }
 
     // The linked call after Pickup, one heard turn at a time: Pickup -> Opening -> Qualify -> middle stub -> Closing.
     // Each turn is read against the question just asked (AnswerBinding) and becomes at most one machine event.
@@ -86,6 +90,15 @@ namespace Machines
             Binding.Close();
             Dispatch(name);
             return signal;
+        }
+
+        // The salesperson heard the caller rule themselves out ("we're with SMUD now", "my credit's around 600"): the not-suitable exit.
+        public void SalespersonReports(CallerSaid what)
+        {
+            if (Stage != ConversationStage.Opening && Stage != ConversationStage.Qualify) return;
+            Binding.Close();
+            Dispatch(what == CallerSaid.NoUtility ? "NO_UTILITY" : what == CallerSaid.CreditUnder650 ? "CREDIT_UNDER_650" :
+                what == CallerSaid.BillUnder100 ? "BILL_UNDER_100" : "BILLS_BEHIND");
         }
 
         public void Silence() => Dispatch("SILENCE_TICK");
@@ -159,13 +172,13 @@ namespace Machines
             s == OpeningSm.StateId.OPENINGDONE || s == OpeningSm.StateId.STOPREQUESTED || s == OpeningSm.StateId.NOTINTERESTED ||
             s == OpeningSm.StateId.HUMANASKED || s == OpeningSm.StateId.HUNGUP || s == OpeningSm.StateId.NOTHOMEOWNER ||
             s == OpeningSm.StateId.NOUTILITY || s == OpeningSm.StateId.CREDITTOOLOW || s == OpeningSm.StateId.BILLTOOLOW ||
-            s == OpeningSm.StateId.WRONGPERSON || s == OpeningSm.StateId.COULDNOTCONFIRM || s == OpeningSm.StateId.NOANSWER;
+            s == OpeningSm.StateId.BILLSBEHIND || s == OpeningSm.StateId.WRONGPERSON || s == OpeningSm.StateId.COULDNOTCONFIRM || s == OpeningSm.StateId.NOANSWER;
 
         static bool QualifyEnded(QualifySm.StateId s) =>
             s == QualifySm.StateId.QUALIFIED || s == QualifySm.StateId.NOTHINGTOOFFER || s == QualifySm.StateId.STOPREQUESTED ||
             s == QualifySm.StateId.NOTINTERESTED || s == QualifySm.StateId.HUMANASKED || s == QualifySm.StateId.HUNGUP ||
             s == QualifySm.StateId.NOTHOMEOWNER || s == QualifySm.StateId.NOUTILITY || s == QualifySm.StateId.CREDITTOOLOW ||
-            s == QualifySm.StateId.BILLTOOLOW || s == QualifySm.StateId.COULDNOTCONFIRM || s == QualifySm.StateId.NOANSWER;
+            s == QualifySm.StateId.BILLTOOLOW || s == QualifySm.StateId.BILLSBEHIND || s == QualifySm.StateId.COULDNOTCONFIRM || s == QualifySm.StateId.NOANSWER;
 
         static bool ClosingEnded(ClosingSm.StateId s) =>
             s == ClosingSm.StateId.AGENTHUNGUP || s == ClosingSm.StateId.CALLERHUNGUP || s == ClosingSm.StateId.LINEDROPPED ||

@@ -71,7 +71,7 @@ namespace Machines
             return true;
         }
 
-        // A caller who is not suitable (renter, another utility, credit, bill) gets the not-interested close: polite, no call back.
+        // A caller who is not suitable (renter, another utility, credit, bill, behind on bills) gets the not-interested close: polite, no call back.
         // Wrong person and still unclear get the plain polite close and keep the call back. No answer just hangs up.
         public static bool ClosingAfterOpening(OpeningSm o, bool transferAvailable, out ClosingSm c)
         {
@@ -85,7 +85,8 @@ namespace Machines
                 case OpeningSm.StateId.NOTHOMEOWNER:
                 case OpeningSm.StateId.NOUTILITY:
                 case OpeningSm.StateId.CREDITTOOLOW:
-                case OpeningSm.StateId.BILLTOOLOW: c.vars.notInterested = true; break;
+                case OpeningSm.StateId.BILLTOOLOW:
+                case OpeningSm.StateId.BILLSBEHIND: c.vars.notInterested = true; break;
                 case OpeningSm.StateId.HUMANASKED: c.vars.humanAsked = true; c.vars.transferAvailable = transferAvailable; break;
                 case OpeningSm.StateId.NOANSWER: c.vars.justHangUp = true; break;
                 case OpeningSm.StateId.WRONGPERSON:
@@ -109,7 +110,8 @@ namespace Machines
                 case QualifySm.StateId.NOTHOMEOWNER:
                 case QualifySm.StateId.NOUTILITY:
                 case QualifySm.StateId.CREDITTOOLOW:
-                case QualifySm.StateId.BILLTOOLOW: c.vars.notInterested = true; break;
+                case QualifySm.StateId.BILLTOOLOW:
+                case QualifySm.StateId.BILLSBEHIND: c.vars.notInterested = true; break;
                 case QualifySm.StateId.HUMANASKED: c.vars.humanAsked = true; c.vars.transferAvailable = transferAvailable; break;
                 case QualifySm.StateId.NOANSWER: c.vars.justHangUp = true; break;
                 case QualifySm.StateId.COULDNOTCONFIRM: break;
