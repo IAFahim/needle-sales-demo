@@ -55,6 +55,7 @@ an answer was expected). Harmful means the call would act on a wrong reading (a 
 | build | what it is |
 |---|---|
 | `round3-start` | the build the round-3 testers broke (after the round-1 and round-2 fixes) |
+| `round4-start` | the build the round-4 testers broke (after the round-3 fixes); only the round-4 sets |
 | `latest` | the build on this branch now |
 
 ## Training use

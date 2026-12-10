@@ -18,6 +18,41 @@ Checks: `voice/Checks.cs` (answers and numbers, through `Boundary.Classify` with
 
 **Built and run on 2026-12-10.** .NET 10 (SDK 10.0.115) came from Ubuntu's `dotnet-sdk-10.0` package, ess was built from source, and `ess r` made `OpeningSm` and `QualifySm` (`.cs`, `.md`, `.sim.html`; no `.png` yet). Regenerating Pickup gave a byte-identical `PickupSm.cs`. `checks` prints only `ok` lines, `SalesVoice selftest` passes 393 cases, and `qa/gates.sh` (needle-cs `fb51f0bf` with both models) printed `overall: PASS`: scenario_check 126 of 126, plan_integration 75 of 75, and the language benchmark matched 11 of 13 text cases and 7 of 13 clean audio cases.
 
+## Tester rounds on made-up homeowner lines (2026-12-10)
+
+Fahim asked that the role-play no longer depend on him. Four tester agents per round wrote generators of made-up homeowner replies (`qa/breakers/*.py`, profiles made up: Sam Rivera on Maple Court, with PG&E), each line labelled with the question it answers and the reading it should get. Every line is run through the real Needle 3 and this branch's rules (`qa/homeowner_sim.py run`), and about 20% of each set is held out: those lines were never looked at while fixing, so the held-out numbers show how well a fix carries to wording nobody tuned for.
+
+**Needle.** needle-cs is at `30eea85` (release `models-2026-12-07`) and `needle3.cact` is `c9d915ec…170c38`, the same as before. There is no newer model, so every gain below comes from the rules around Needle, not from Needle.
+
+A misread is any reading other than the expected one, apart from safe misses (asking again or holding for review). Harmful means the call would act on a wrong reading: a yes for a no, a wrong amount, a stop or a person request missed. "At the start" is the build each round's testers broke; "now" is this branch.
+
+| round | set | lines | at the start: misread / harmful | now: misread / harmful | held out at the start | held out now |
+|---|---|---|---|---|---|---|
+| 1 | asr-r1 | 3,582 | 22.4% / 11.0% | 19.8% / 6.7% | 24.2% / 9.6% | 13.1% / 3.4% |
+| 1 | answers-r1 | 5,394 | 29.1% / 11.9% | 21.9% / 5.3% | 36.2% / 14.8% | 31.8% / 9.0% |
+| 1 | offscript-r1 | 5,198 | 36.2% / 14.8% | 23.7% / 6.6% | 30.0% / 13.8% | 21.3% / 8.2% |
+| 1 | adversarial-r1 | 3,249 | 37.7% / 22.5% | 14.3% / 5.6% | 28.2% / 18.8% | 15.7% / 10.0% |
+| 2 | asr-r2 | 2,828 | 65.8% / 30.0% | 14.1% / 2.8% | 68.5% / 26.3% | 15.0% / 1.5% |
+| 2 | answers-r2 | 4,040 | 45.2% / 16.5% | 21.3% / 7.1% | 48.6% / 15.2% | 39.2% / 12.6% |
+| 2 | offscript-r2 | 3,926 | 53.8% / 22.8% | 12.8% / 3.3% | 45.0% / 20.7% | 28.9% / 10.9% |
+| 2 | adversarial-r2 | 3,959 | 74.7% / 41.8% | 8.5% / 3.3% | 70.9% / 39.1% | 10.9% / 6.7% |
+| 3 | asr-r3 | 2,691 | 68.2% / 20.4% | 11.4% / 1.2% | 77.4% / 17.4% | 31.8% / 3.4% |
+| 3 | answers-r3 | 3,014 | 40.7% / 13.5% | 27.3% / 1.5% | 35.3% / 11.8% | 30.1% / 4.7% |
+| 3 | offscript-r3 | 3,100 | 49.9% / 11.2% | 17.8% / 0.2% | 61.2% / 10.3% | 38.0% / 2.8% |
+| 3 | adversarial-r3 | 3,118 | 44.8% / 26.2% | 9.8% / 1.9% | 54.6% / 35.8% | 20.7% / 11.1% |
+| 4 | asr-r4 | 3,205 | 42.8% / 13.7% | 25.8% / 6.5% | 44.7% / 12.7% | 29.0% / 9.1% |
+| 4 | answers-r4 | 3,038 | 51.0% / 20.0% | 37.7% / 10.0% | 49.0% / 16.8% | 39.1% / 9.9% |
+| 4 | offscript-r4 | 3,300 | 32.7% / 16.3% | 25.7% / 9.8% | 29.8% / 9.2% | 29.2% / 8.7% |
+| 4 | adversarial-r4 | 2,501 | 74.1% / 40.3% | 26.3% / 4.2% | 83.8% / 41.6% | 47.1% / 13.1% |
+
+The first simulation's set (`qa/homeowner-sim/lines.jsonl`, 27,448 lines) stayed level through these rounds: 3.6% misread and 0.2% harmful on the fixing split, 6.2% and 3.0% held out (3.7%, 0.2%, 6.4% and 3.1% at the start of round 3).
+
+**What still fails, from the held-out lines.** Quiet self-harm in words no rule has seen ("I'm done with life", "I won't need solar where I'm going"), an emergency told after an answer ("my husband fell off the ladder and isn't moving"), two topics answered in one turn ("True-Up yes, good shape no"), a yes followed by a negative clause that still means yes ("yeah, I don't want to lose power again"), side talk to someone in the room that uses decline words ("tell grandma we're not interested in the timeshare"), and sound-alike spellings of stop and person requests the rules do not list. Needle itself abstains on most short off-script turns, so these land on the rules. A retrained answer pass is the way past word lists; every line here is labelled for that (`qa/breakers/README.md`, Training use).
+
+**Data.** Generators, lines and per-build results are in `qa/breakers/` (`results/round3-start`, `results/round4-start`, `results/latest`). Checks: `checks/RolePlayChecks.cs` pins fixed lines (now up to `RP147`); `checks` prints 986 `ok` lines and `SalesVoice selftest` passes 393 cases.
+
+**Speed.** On this machine Needle alone takes about 66 ms per turn (median). The rules add about 1.5 ms median before Needle runs and decide many turns without it.
+
 ## Needle on the second role-play (2026-12-10)
 
 Needle 3 (`needle3.cact`, SHA-256 matching needle-cs `tools/ref.lock`) with the session settings in `voice/Models.cs`, on needle-cs `fb51f0bf` and `30eea85` (same results). Each pass was run on its own so every label shows; in the real flow the second pass runs only after a clean `no_global` of at least 0.55. "Before" is `Boundary` before `WordAnswer`, "now" is this branch.
