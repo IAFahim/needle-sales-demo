@@ -23,6 +23,10 @@ def acceptable(row):
     acc = {row["expect"]} | set(row.get("accept") or [])
     if row["q"] == "homeowner" and "no" in acc: acc.add("renter")
     if row["q"] == "homeowner" and "renter" in acc: acc.add("no")
+    # PR 10 (cb132b7 on) reads the roof question as yes = shingle or tile, no = anything else, which the state machine needs.
+    if row["q"] == "roof_type":
+        if acc & {"shingle", "tile"}: acc.add("yes")
+        if "other_roof" in acc: acc.add("no")
     return acc
 
 def judge(row, res):

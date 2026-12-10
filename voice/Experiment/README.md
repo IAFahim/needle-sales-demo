@@ -9,6 +9,8 @@ Nothing here changes how PR 10 behaves by default. Every new path is opt-in (`sc
 
 ## Short answer
 
+(Measured against PR 10 at `2371040`. See the update below for PR 10's newer answer reader.)
+
 1. **Per-question label sets beat the global set, but only by a little, and only once the word layer is in front.**
    On the 4,412 held-out and fresh lines, per-question Needle on top of the new word layer (`C1+r@0.4`) got 76.2% correct on the
    locked-away lines against 75.4% for the same words with no Needle at all, and 75.4% for PR 10's global Needle behind them.
@@ -23,6 +25,36 @@ Nothing here changes how PR 10 behaves by default. Every new path is opt-in (`sc
 4. **Recommendation:** keep the guard and safety scan always on, read the answer with the question-aware words first, and ask
    Needle with the question's own small set only when the words find nothing. Then put a small LLM behind Needle (arm D) for the
    lines both leave unread, because the misses that remain are meaning, not wording, and word lists keep leaking on them.
+
+## Update: against PR 10's new answer reader (`cb132b7`)
+
+PR 10 then added its own question-aware answer reader (`voice/AnswerReader.cs`). This branch now merges it; with default
+arguments the merged `Boundary.Classify` gives the same event, reason and number as `cb132b7`'s own build on all 4,412 held-out
+lines. The scorer now also accepts PR 10's roof reading (yes = shingle or tile, no = anything else). Same lines, same floors:
+
+| Arm | Locked-away correct / wrong / safety recall | Fresh correct / wrong / safety recall |
+|---|---|---|
+| B@0.55 (PR 10 now) | 66.1% / 5.0% / 72.2% | 66.0% / 8.7% / 63.5% |
+| B+s@0.55 (PR 10 now, plus the safety scan) | 69.2% / 3.3% / 93.1% | 74.1% / 3.4% / 94.8% |
+| R+r (this branch's words only) | 76.3% / 2.7% / 92.1% | 83.6% / 0.9% / 94.0% |
+| **C1+r@0.4** (words, then per-question Needle) | **77.1% / 3.0% / 92.1%** | **83.4% / 1.1% / 94.0%** |
+
+PR 10's reader closed most of the gap on correct answers (36% to 66%). The safety scan is the part it still lacks: adding it
+alone lifts PR 10 from 72% to 93% safety recall on the locked-away lines. PR 10 now also has more wrong answers than this
+branch's reading (5.0% vs 2.7%, 8.7% vs 0.9% on fresh lines). Its largest groups on these lines:
+
+- "no major damage, no" to the roof condition question read as no (15).
+- A no about something else read as the answer, like "no, and you're the fifth solar call this week" (7) or "no, not you,
+  I'm talking to my wife" (6).
+- Shade, bills and credit lines where the answer is implied: "trees but not over the house", "they've never sent me a late
+  notice", "it used to be good" (17).
+- "No thanks" read as an answer no rather than a refusal (9).
+
+Of 278 safety lines PR 10 missed, 87 are questions about the do-not-call policy that it treated as a stop. That is arguably the
+safe direction, but the caller asked for the policy, not to stop. The rest are mostly driving or distress (58), unlawful asks
+(66, 24 of them committed as an answer no) and cancel requests (20).
+
+The comparison above still holds: per-question Needle behind a word layer adds about one point over the words alone.
 
 ## Test set
 
