@@ -60,6 +60,9 @@ public sealed class Models : IDisposable
                 ("decline", "Caller is not interested in talking at all."),
                 ("unclear", "None of these fits, the answer is unsure, or it is only a greeting.")
             });
+            // The word rules build their patterns on first use, about a second of work. Do it here, while the models load,
+            // so the first caller turn of the first call does not wait for it.
+            Boundary.Warm();
             if (whistlePath != null)
             {
                 speech = Model.Open(whistlePath);
