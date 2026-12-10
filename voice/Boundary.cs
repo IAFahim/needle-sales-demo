@@ -90,6 +90,21 @@ namespace SalesVoice
             { "take", "remove", "off", "list", "calling", "call", "contact", "contacting", "number", "stop", "unsubscribe", "phoning", "ringing" };
         static bool Local(VoiceEvent value) => value == VoiceEvent.Repeat || value == VoiceEvent.Decline || value == VoiceEvent.Acknowledge;
 
+        // Runs a few made-up turns through every rule with Needle stubbed out, so the patterns are built before a call starts.
+        public static void Warm()
+        {
+            Func<string, VoicePass, VoiceProposal> none = static (_, _) => default;
+            foreach (var (line, topic) in new[] {
+                ("yes this is Sam", AnswerTopic.Identity), ("we own it, no we don't rent", AnswerTopic.Homeowner),
+                ("about two hundred a month, maybe $150 to $250", AnswerTopic.Bill), ("they're leased, not ours", AnswerTopic.Ownership),
+                ("behind? no, never", AnswerTopic.BillsCurrent), ("who is this and why are you calling", AnswerTopic.Utility),
+                ("please stop calling me", AnswerTopic.Solar), ("can I talk to a real person", AnswerTopic.Shade) })
+            {
+                Classify(line, true, 1, none, Topics.Slot(topic), topic);
+                Classify(line, true, 1, none);
+            }
+        }
+
         public static VoiceDecision Classify(string text, bool final, double quality, Func<string, VoicePass, VoiceProposal> infer,
             AnswerSlot slot = AnswerSlot.None, AnswerTopic topic = AnswerTopic.None, bool wordRules = true, double floor = NeedleFloor, bool scan = false)
         {

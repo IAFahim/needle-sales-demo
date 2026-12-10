@@ -68,6 +68,9 @@ public sealed class Models : IDisposable
             // Read only when the machine has just asked a question (AnswerSlot is not None). New labels, untrained weights:
             // how well Needle picks between them: on Dec 10 the global pass refused most short answers first, so Boundary.WordAnswer reads plain answers.
             if (needle != null) answer = Create(AnswerLabels);
+            // The word rules build their patterns on first use, about a second of work. Do it here, while the models load,
+            // so the first caller turn of the first call does not wait for it.
+            Boundary.Warm();
             if (whistlePath != null)
             {
                 speech = Model.Open(whistlePath);
