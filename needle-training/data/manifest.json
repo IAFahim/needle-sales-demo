@@ -27,6 +27,7 @@
  "train_rows": 55576,
  "test_rows": 4412,
  "test_sim_rows": 14369,
+ "test_sim_experiment_rows": 6939,
  "train_by_source": {
   "pr11:break1": 1267,
   "pr11:break2": 1318,

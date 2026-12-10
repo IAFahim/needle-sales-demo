@@ -191,12 +191,24 @@ def main():
     with open(OUT / "rows-test-sim.jsonl", "w") as h:
         for r in sim_test:
             h.write(json.dumps(r, ensure_ascii=False) + "\n")
+    # the same held lines in the experiment's test format (q, text, expect), where they map to a design question
+    sim_exp = 0
+    with open(OUT / "test-sim-experiment.jsonl", "w") as h:
+        for r in sim_test:
+            got = sim_outcome(r)
+            if isinstance(got, str) or got[0] is None:
+                continue
+            q, out = got
+            h.write(json.dumps({"q": q, "text": r["text"], "expect": out, "accept": [], "also": [], "tag": r.get("kind", ""),
+                                "src": r["src"], "id": r["id"], "split": "simheld"}, ensure_ascii=False) + "\n")
+            sim_exp += 1
     manifest = {
         "seed": args.seed,
         "sources": sources,
         "train_rows": len(kept),
         "test_rows": len(test),
         "test_sim_rows": len(sim_test),
+        "test_sim_experiment_rows": sim_exp,
         "train_by_source": dict(Counter(r["src"] for r in kept)),
         "train_by_outcome": dict(Counter(r["outcome"] for r in kept).most_common()),
         "drops": dict(drops),
