@@ -57,7 +57,8 @@ public sealed class Models : IDisposable
     public Models(string? needlePath, string? whistlePath = null)
     {
         if (needlePath == null && whistlePath == null) throw new ArgumentException("A model path is required.");
-        if (needlePath != null) Verify(needlePath, NeedleSha);
+        // A tuned Needle (needle-training/) is pinned by its own hash: set SALESVOICE_NEEDLE_SHA256 to that file's SHA-256.
+        if (needlePath != null) Verify(needlePath, Environment.GetEnvironmentVariable("SALESVOICE_NEEDLE_SHA256") is { Length: 64 } pin ? pin : NeedleSha);
         if (whistlePath != null) Verify(whistlePath, WhistleSha);
         if (needlePath != null) needle = Model.Open(needlePath);
         try
