@@ -29,7 +29,7 @@ def patch():
             s = ab.get(name) if ab else None
 
             def apply(w):
-                out = qz.cq_ste(w * s["b"] if s else w, width, group_size)
+                out = cq_ste(w * s["b"] if s else w, width, group_size)
                 return out * s["a"] if s else out
 
             if qz._reduces_second_last(path):
@@ -37,6 +37,25 @@ def patch():
             return apply(leaf)
 
         return jax.tree_util.tree_map_with_path(q, params)
+
+    def cq_quantize_ls(w, bits, group_size):
+        # As quantize.cq_quantize, but each group's FP16 scale is the least-squares fit (the export in
+        # build_cact.py --match-bits writes the same), so the base trains from exactly the weights needle3.cact holds.
+        cb = jnp.asarray(qz._cq_codebook_np(bits, group_size))
+        D, g = w.shape[-1], group_size
+        pad = (-D) % g
+        wp = jnp.pad(w, [(0, 0)] * (w.ndim - 1) + [(0, pad)]) if pad else w
+        groups = wp.reshape(*wp.shape[:-1], -1, g).astype(jnp.float32)
+        H = jnp.asarray(qz._cq_hadamard_np(g))
+        rot = groups @ H
+        norm = jnp.sqrt(jnp.sum(rot ** 2, axis=-1, keepdims=True))
+        c = qz._cq_nearest(rot / jnp.maximum(norm, 1e-12), cb)
+        scale = jnp.sum(rot * c, -1, keepdims=True) / jnp.maximum(jnp.sum(c * c, -1, keepdims=True), 1e-30)
+        deq = ((c * scale.astype(jnp.float16).astype(jnp.float32)) @ H).reshape(wp.shape).astype(w.dtype)
+        return deq[..., :D] if pad else deq
+
+    def cq_ste(w, bits, group_size):
+        return w + jax.lax.stop_gradient(cq_quantize_ls(w, bits, group_size) - w)
 
     qz.cq_ste_params = cq_ste_params
 

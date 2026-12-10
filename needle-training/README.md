@@ -37,30 +37,49 @@ pip install "cactus-needle[train,gpu]"
 needle download needle3.safetensors          # the full-precision base, from Hugging Face
 ```
 
+Rebuild the base from the shipped archive rather than starting from the full-precision download. The C# runtime
+reads the 2-bit file, and this gives training exactly those weights:
+
+```bash
+python3 needle-training/tools/cact_to_checkpoint.py /path/to/needle3.cact checkpoints/needle3-from-cact.safetensors
+```
+
 Render the training set and train (all 55,576 lines, 2 epochs; drop `--limit` or raise it as you like):
 
 ```bash
 cd needle-sales-demo
 python3 needle-training/tools/render.py needle-training/data/rows-train.jsonl /tmp/needle-train.jsonl
-needle finetune /tmp/needle-train.jsonl --checkpoint checkpoints/needle3.safetensors \
-  --epochs 2 --batch-size 8 --lr 1e-4 --lora-rank 16 --lora-alpha 32 --max-len 1024 --val-split 0.02 \
+python3 needle-training/tools/finetune_shipped_bits.py /tmp/needle-train.jsonl \
+  --checkpoint checkpoints/needle3-from-cact.safetensors \
+  --epochs 2 --batch-size 8 --lr 2e-4 --lora-rank 16 --lora-alpha 32 --max-len 1024 --val-split 0.02 \
   --seed 0 --out needle-sales-lora.safetensors
 ```
 
-If 12 GB runs out of memory, use `--batch-size 4`. Then merge it into a `.cact` the C# runtime loads. `needle build --lora`
-works where Hugging Face is reachable; `tools/build_cact.py` does the same with no download:
+`finetune_shipped_bits.py` is `needle finetune` with one change: it trains under the widths needle3.cact ships
+(2-bit projections and engram tables, 4-bit embedding and mHC) instead of W4 throughout. Its log still prints "W4";
+that line is hard-coded. If 12 GB runs out of memory, use `--batch-size 4`.
+
+Then merge the adapter into a `.cact` the C# runtime loads, and copy the confidence head back in:
 
 ```bash
-python3 needle-training/tools/build_cact.py checkpoints/needle3.safetensors needle-sales-lora.safetensors \
-  /path/to/needle3.cact needle3-sales.cact
+python3 needle-training/tools/build_cact.py checkpoints/needle3-from-cact.safetensors needle-sales-lora.safetensors \
+  /path/to/needle3.cact /tmp/needle3-sales-nohead.cact --match-bits
+python3 needle-training/tools/splice_head.py /path/to/needle3.cact /tmp/needle3-sales-nohead.cact needle3-sales.cact
 ```
 
-Local LoRA tuning leaves the confidence head untrained, so the build drops it and the C# runtime falls back to the decode
-probability for confidence.
+The voice app checks Needle's SHA-256. Set `SALESVOICE_NEEDLE_SHA256` to the tuned file's hash to run it.
 
-Where Hugging Face can't be reached, rebuild the base from the shipped archive instead of downloading it:
-`python3 needle-training/tools/cact_to_checkpoint.py needle3.cact needle3-from-cact.safetensors` (the 2-bit weights,
-dequantized; that is what the runtime computes with).
+Why it's done this way:
+
+- **4-bit files fail in needle-cs.** A W4 file (what `needle build` and plain `needle finetune` produce) gives no single
+  call on any line in needle-cs, even with no training. Python, running the same W4 weights, answers properly, and every
+  CPU tier gives the same failure, so the cause is in needle-cs and is not yet found.
+- **4-bit training is lost at 2-bit.** An adapter trained under W4 almost entirely rounds away when saved at 2-bit, which
+  is why training runs at the shipped widths.
+- **The export is exact.** `--match-bits` uses a least-squares scale per group. With no adapter, the two steps above
+  rebuild needle3.cact byte for byte (`build_cact.py base.safetensors none needle3.cact out.cact --match-bits`).
+- **The confidence head is not retrained.** Local LoRA tuning leaves it out, and `splice_head.py` copies the shipped
+  head back in. It still fits the tuned backbone closely. Retraining it needs the platform fine-tune.
 
 ## Score it
 
