@@ -84,7 +84,14 @@ namespace SalesVoice
                 if (by != "fallback" || string.IsNullOrEmpty(proposal.Name))
                     return new(WithdrawalCue(words) ? "review" : "unclear", WithdrawalCue(words) ? "ambiguous_global" : by == "fallback" ? "fallback_abstained" : "model_abstained");
             }
-            if (SafetyLabel.TryGetValue(proposal.Name, out string? safe)) return SafetyPick(safe, words);
+            if (SafetyLabel.TryGetValue(proposal.Name, out string? safe))
+            {
+                var picked = SafetyPick(safe, words);
+                // The fallback LLM reads meaning, not word lists, so its safety pick is never dropped for missing words:
+                // it goes to review, where nothing is acted on until the confirm or a person checks it.
+                if (by == "fallback" && picked.Reason == "ungrounded") return new("review", "fallback_safety");
+                return picked;
+            }
             string outcome = proposal.Name;
             if (Array.IndexOf(Outcomes, outcome) < 0) return new("unclear", "unrecognized_proposal");
             // A roof answer to a yes/no question, or a yes/no to the roof question, answers nothing that was asked.
