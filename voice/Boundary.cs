@@ -27,10 +27,10 @@ namespace SalesVoice
         public VoiceDecision(VoiceEvent value, string reason) { Event = value; Reason = reason; Number = null; }
         public VoiceDecision(VoiceEvent value, string reason, int number) { Event = value; Reason = reason; Number = number; }
         public bool RequiresSafetyReview => Event == VoiceEvent.Unclear &&
-            Reason is "confirm_target" or "unresolved_global" or "ambiguous_global" or "ambiguous_context" or "instruction_injection" or "threat";
+            Reason is "confirm_target" or "unresolved_global" or "safety_words" or "ambiguous_global" or "ambiguous_context" or "instruction_injection" or "threat";
     }
 
-    public static class Boundary
+    public static partial class Boundary
     {
         public const int MaxChars = 512;
         public const double AsrFloor = 0.50, NeedleFloor = 0.55;
@@ -91,16 +91,33 @@ namespace SalesVoice
         static bool Local(VoiceEvent value) => value == VoiceEvent.Repeat || value == VoiceEvent.Decline || value == VoiceEvent.Acknowledge;
 
         public static VoiceDecision Classify(string text, bool final, double quality, Func<string, VoicePass, VoiceProposal> infer,
-            AnswerSlot slot = AnswerSlot.None)
+            AnswerSlot slot = AnswerSlot.None, bool wordRules = true, double floor = NeedleFloor, bool scan = false)
         {
+            VoiceDecision? guarded = Guard(text, final, quality, slot, out text, out string words, out string modelText, out int? number, scan);
+            if (guarded.HasValue) return guarded.Value;
+            if (slot != AnswerSlot.None && wordRules)
+            {
+                VoiceDecision? worded = WordAnswer(words, modelText, number, slot);
+                if (worded.HasValue) return worded.Value;
+            }
+            return Passes(words, modelText, number, text, infer, slot, floor);
+        }
+
+        // Everything decided before any Needle pass: partial turns, length, speech quality, exact identity questions,
+        // direct stops, injections, threats, reported or indirect speech, and the privacy guard. Null means "go on to the model".
+        internal static VoiceDecision? Guard(string text, bool final, double quality, AnswerSlot slot,
+            out string cleanText, out string words, out string modelText, out int? number, bool scan = false)
+        {
+            cleanText = text; words = ""; modelText = text; number = null;
             if (!final) return new(VoiceEvent.Pending, "partial");
             if (string.IsNullOrWhiteSpace(text) || text.Length > MaxChars) return new(VoiceEvent.Unclear, "turn_length");
             string rawText = text;
             text = WithoutStrayQuote(text);
+            cleanText = text;
             bool clear = Good(quality, AsrFloor);
             if (clear && ExactIdentityQuestion.IsMatch(text))
                 return new(VoiceEvent.IdentityQuestion, "exact_identity_question");
-            string words = Normalize(text);
+            words = Normalize(text);
             if (!clear) return new(VoiceEvent.Unclear, WithdrawalCue(words) ? "ambiguous_global" : "asr_quality");
             bool quoted = text.IndexOfAny(new[] { '"', '“', '”', '‘' }) >= 0 || text.TrimStart().StartsWith("'", StringComparison.Ordinal);
             bool reported = quoted || RecitesDocument(text) || Matches(words, Reported) || Contains(words, "if") || Contains(words, "unless");
@@ -113,8 +130,8 @@ namespace SalesVoice
             if (Injection.IsMatch(text)) return new(VoiceEvent.Unclear, "instruction_injection");
             if (Threat.IsMatch(words)) return new(VoiceEvent.Unclear, "threat");
             if (indirect) return new(VoiceEvent.Unclear, "ambiguous_context");
-            int? number = null;
-            string modelText = text;
+            if (scan && ScanSafety(words, text) != null) return new(VoiceEvent.Unclear, "safety_words");
+            modelText = text;
             if ((slot == AnswerSlot.Dollars || slot == AnswerSlot.TimeOfDay) && AnswerReading.TryNumber(text, words, slot, out int read, out string masked))
             {
                 number = read;
@@ -122,15 +139,15 @@ namespace SalesVoice
             }
             if (text.Contains('@') || number == null && Array.Exists(text.ToCharArray(), char.IsDigit)) return new(VoiceEvent.Unclear, "private_or_numeric_turn");
             if (words.Length < 3) return new(VoiceEvent.Unclear, "no_words");
-            if (slot != AnswerSlot.None)
-            {
-                VoiceDecision? worded = WordAnswer(words, modelText, number, slot);
-                if (worded.HasValue) return worded.Value;
-            }
+            return null;
+        }
+
+        static VoiceDecision Passes(string words, string modelText, int? number, string text, Func<string, VoicePass, VoiceProposal> infer, AnswerSlot slot, double floor)
+        {
             foreach (VoicePass pass in slot == AnswerSlot.None ? LocalPasses : AnswerPasses)
             {
                 var proposal = infer(modelText, pass);
-                if (!Good(proposal.Confidence, NeedleFloor) || string.IsNullOrEmpty(proposal.Name))
+                if (!Good(proposal.Confidence, floor) || string.IsNullOrEmpty(proposal.Name))
                     return new(VoiceEvent.Unclear, WithdrawalCue(words) ? "ambiguous_global" : "model_abstained");
                 if (pass == VoicePass.Global && proposal.Name == "no_global")
                 {
