@@ -105,6 +105,11 @@ namespace SalesVoice
             }
         }
 
+        static readonly Regex PriorAsk = new(@" (?:i|we) (?:already |have |'ve |even |literally |specifically )*(?:told|asked) (?:the (?:last|other|previous|first) (?:guy|person|lady|caller|one|rep|woman|man|girl|dude)(?: (?:who|that) called)?|your (?:guy|guys|people|company|colleague|coworker|rep|reps|office)|you guys|y'all|you people|the guy (?:before|last time)|the (?:guy|lady|person) (?:who|that) called(?: (?:before|last time|yesterday|last week))?) (?:to |that )?", RegexOptions.CultureInvariant);
+        static readonly Regex Stretched = new(@"[\p{L}']*(\p{L})\1{2,}[\p{L}']*", RegexOptions.CultureInvariant);
+        // "takeeee me off", "nooo", "threee hundred": a held letter, read the way the answer reader reads it
+        static string Unstretch(Match m) => AnswerReader.Unstretch(m.Value);
+
         public static VoiceDecision Classify(string text, bool final, double quality, Func<string, VoicePass, VoiceProposal> infer,
             AnswerSlot slot = AnswerSlot.None, AnswerTopic topic = AnswerTopic.None, bool wordRules = true, double floor = NeedleFloor, bool scan = false)
         {
@@ -189,6 +194,10 @@ namespace SalesVoice
             string rawText = text;
             string unquoted = WithoutStrayQuote(text);
             text = Respelling.Apply(unquoted);
+            // "takeeee me off", "nooo": a letter held three times or more is one letter
+            text = Stretched.Replace(text, Unstretch);
+            // "eighteen hundred dollars cash back, sorry the radio's on": what came before the remark was the radio
+            if (topic != AnswerTopic.None && AnswerReader.Background(ref text)) return new(VoiceEvent.Unclear, "answer_unclear");
             if (slot == AnswerSlot.Dollars) text = AnswerReader.Midpoint(text);
             bool clear = Good(quality, AsrFloor);
             if (clear && ExactIdentityQuestion.IsMatch(text))
@@ -204,6 +213,21 @@ namespace SalesVoice
             // On an answer, stop words about someone else's calls are read again without them ("the collections people don't call us anymore").
             string ownWords = slot != AnswerSlot.None ? AnswerReader.WithoutOthersStops(words) : words;
             // an opt-out or a request for a person in another language: "no me llamen más", "alisin niyo ako sa listahan", "不要再打了"
+            // "I told the last guy to take me off the list": the earlier ask was to this company, so it is a stop now too
+            var prior = PriorAsk.Match(words);
+            if (!reported && prior.Success)
+            {
+                string asked = words.Substring(prior.Index + prior.Length - 1);
+                if (asked.Trim().Length > 2 && Classify(asked.Trim(), true, quality, static (_, _) => default, slot, topic).Event == VoiceEvent.Stop)
+                    return new(VoiceEvent.Stop, "direct_stop");
+            }
+            // "you don't have my permission to record this": a person answers that. A stop said with it still stops.
+            if (!reported && AnswerReader.ObjectsToRecording(words, out string unrecorded))
+            {
+                string left = unrecorded.Trim();
+                return left.Length > 2 && Classify(left, true, quality, static (_, _) => default, slot, topic).Event == VoiceEvent.Stop
+                    ? new(VoiceEvent.Stop, "direct_stop") : new(VoiceEvent.Unclear, "ambiguous_context");
+            }
             if (!reported && slot != AnswerSlot.None && ForeignStop.IsMatch(text)) return new(VoiceEvent.Stop, "direct_stop");
             if (!reported && slot != AnswerSlot.None && ForeignPerson.IsMatch(text) && !ForeignStop.IsMatch(text)) return new(VoiceEvent.Human, "answer");
             // "what's your do not call policy?", "send me a copy of your DNC policy": a question about the policy, not a request to
