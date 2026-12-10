@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <SalesRoot Condition="'$(SalesRoot)' == ''">$(MSBuildThisFileDirectory)..</SalesRoot>
+    <NeedleRoot Condition="'$(NeedleRoot)' == ''">$(MSBuildThisFileDirectory)../../needle-cs</NeedleRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(SalesRoot)/voice/SalesVoice.csproj" AdditionalProperties="NeedleRoot=$(NeedleRoot)" />
+    <ProjectReference Include="StateMachines/SolarStateMachines.csproj" />
+    <Compile Remove="StateMachines/**" />
+    <Compile Include="$(SalesRoot)/voice/WavInput.cs" />
+  </ItemGroup>
+  <Target Name="CheckSalesSource" BeforeTargets="PrepareForBuild" Condition="!Exists('$(SalesRoot)/checks/ConversationFlow.cs')">
+    <Error Text="Set SalesRoot to the needle-sales-demo PR 10 checkout, or build this project from that checkout." />
+  </Target>
+</Project>

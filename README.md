@@ -2,6 +2,8 @@
 
 The call flow of the Needle sales agent as StateSmith state machines, and an offline pipeline around them. Each scenario has its own folder with the diagram, the generated code, a simulator you can click through, and a README. The offline runtime links Pickup, Disclosures, a stub for the unbuilt middle and Closing into one call ([docs/handoff/11-runtime.md](docs/handoff/11-runtime.md)).
 
+The [Soler web simulator](web/README.md) runs the linked call in a browser and includes a local text and WAV replay runner.
+
 New to the project? Start with [docs/handoff/](docs/handoff/README.md): the research, every break round, the tooling and what is left, written so anyone can pick the work up.
 
 ## Run every gate

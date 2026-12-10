@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Soler · Solar call simulator</title>
+  <link rel="stylesheet" href="/site.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="sun" aria-hidden="true">☀</span><span>Soler</span></div>
+    <button id="logout" type="button" class="subtle">Sign out</button>
+  </header>
+  <main class="workspace">
+    <section class="chat panel" aria-labelledby="chat-heading">
+      <div class="panel-heading">
+        <div><h1 id="chat-heading">Solar call simulator</h1><p>Play the homeowner in a synthetic call.</p></div>
+        <button id="reset" type="button" class="subtle" disabled>New call</button>
+      </div>
+      <div id="transcript" class="transcript" role="log" aria-label="Call transcript" aria-live="polite"></div>
+      <div class="composer">
+        <form id="composer">
+          <label for="message" class="visually-hidden">Homeowner reply</label>
+          <textarea id="message" rows="2" maxlength="512" placeholder="Reply as the homeowner…" required disabled></textarea>
+          <div class="composer-actions">
+            <button id="record" type="button" class="subtle" hidden disabled>Record voice</button>
+            <button id="discard-recording" type="button" class="subtle" hidden>Discard</button>
+            <label id="audio-label" class="subtle upload" hidden>
+              <input id="audio" type="file" accept=".wav,audio/wav" aria-label="Upload WAV utterance" disabled>
+              Upload WAV
+            </label>
+            <button id="send" type="submit" class="primary" disabled>Send reply</button>
+          </div>
+        </form>
+        <p id="status" class="notice" role="status">Loading call…</p>
+      </div>
+    </section>
+    <aside class="panel inspector" aria-labelledby="trace-heading">
+      <h2 id="trace-heading">Turn trace</h2>
+      <p id="state" class="current-state">Connecting…</p>
+      <dl id="trace" class="trace"></dl>
+      <p id="empty-trace" class="muted">Send a reply to inspect the stages it passes through.</p>
+      <div class="profile">
+        <h2>Test profile</h2>
+        <p>Sam Rivera · Maple Court · PG&amp;E</p>
+        <p id="capabilities" class="muted"></p>
+      </div>
+    </aside>
+  </main>
+</body>
+</html>

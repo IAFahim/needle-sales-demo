@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Soler · Sign in</title>
+  <link rel="stylesheet" href="/site.css">
+  <script defer src="/login.js"></script>
+</head>
+<body class="login-page">
+  <main class="login-panel">
+    <div class="brand"><span class="sun" aria-hidden="true">☀</span><span>Soler</span></div>
+    <h1>Solar call simulator</h1>
+    <form id="login" method="post" action="/login">
+      <label for="password">Demo password</label>
+      <input type="password" id="password" name="password" maxlength="128" required autocomplete="current-password">
+      <button class="primary" type="submit">Enter simulator</button>
+      <p id="login-status" class="notice" role="alert"></p>
+    </form>
+  </main>
+</body>
+</html>

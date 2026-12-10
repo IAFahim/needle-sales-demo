@@ -1,0 +1,258 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+using Machines;
+using SalesVoice;
+
+sealed class Call
+{
+    public const string Opening = "Hi, this is Emma from the solar assessment team. Am I speaking with Sam Rivera?";
+    static readonly Regex Callback = Pattern(@"^(?:(?:uh|um)[, ]+)*(?:(?:i have to check|i'm busy|i'm in the middle of something)[,. ]+)?(?:(?:please |(?:can|could|would) you )?call (?:me |us )?back|(?:please |(?:can|could|would) you )?call (?:me|us) (?:later|tomorrow))(?: (?:later|tomorrow|another time))?[.?! ]*$");
+    static readonly Regex Decline = Pattern(@"^(?:(?:uh|um|no)[, ]+)*(?:(?:i'm |we're )?not interested|no thanks|no thank you)[.?! ]*$");
+    static readonly Regex HumanRequest = Pattern(@"^(?:(?:can|could|may) i|i (?:want|need) to|i'd like to|please let me) (?:speak|talk) (?:to|with) a (?:real person|human|representative)(?: please)?[.?! ]*$");
+    static readonly Regex Purpose = Pattern(@"\b(?:what(?:'s| is) (?:this|the call) about|what are you calling about|why are you (?:asking|calling))\b");
+    static readonly Regex UtilitySource = Pattern(@"\bhow (?:do|did) you know(?: that)?\b");
+    static readonly Regex LeasedSoundalike = Pattern(@"^(?:(?:uh|um)[, ]+)*(?:they(?:'re| are)|the panels are) (?:uh[, ]+)?least(?:[, ]+i think)?[.! ]*$");
+    static readonly Regex SideTalk = Pattern(@"^(?:(?:uh|um)[, ]+)*(?:honey|sweetie|dear)[, ]+.*\b(?:can you|could you|would you|do we|is .* our)\b");
+    static readonly Regex Credit = Pattern(@"^(?:my|our) credit(?: score)? (?:is |is around |is about |is currently )?(?<score>[0-9]{3})[.! ]*$");
+    static readonly Regex NegatedNumber = Pattern(@"\b(?:not|instead of|except|anything but|can't|cannot|won't)\b");
+    readonly ConversationFlow flow;
+    readonly Booking booking = new();
+    public bool Ended { get; private set; }
+    public string State => Ended ? "Ended" : flow.Stage == ConversationStage.Middle ? booking.State : flow.State;
+
+    public Call()
+    {
+        var pickup = new PickupSm();
+        pickup.Start();
+        pickup.DispatchEvent(PickupSm.EventId.PERSON_SPEAKS);
+        if (!ConversationFlow.Start(pickup, false, out var conversation))
+            throw new InvalidOperationException("Pickup did not reach Opening.");
+        flow = conversation;
+        flow.Spoke();
+    }
+
+    public async Task<Turn> Run(string? typed, float[]? audio, VoiceReader voice, LocalLlm llm)
+    {
+        var before = State;
+        var slot = flow.Stage == ConversationStage.Middle ? booking.Slot : flow.Binding.Slot;
+        var (text, decision, trace) = voice.Read(typed, audio, slot);
+        string applied = decision.Event.ToString(), fallback = "Skipped", source = "Script", reply, after;
+        string current = Prompt();
+        bool safeText = trace.Input == "Text" || trace.AsrQuality is >= Boundary.AsrFloor;
+        string words = text.Replace('’', '\'').Trim();
+        string? clarification = safeText && flow.Question == Questions.Utility && UtilitySource.IsMatch(words)
+            ? "PG&E is listed on the fictional test profile. I'm checking whether that's correct."
+            : safeText && Purpose.IsMatch(words) ? "I'm checking whether a solar assessment would fit the home." : null;
+
+        if (decision.Event == VoiceEvent.Stop)
+            (reply, after) = End(decision, "Understood. The simulated call will stop here. Goodbye.");
+        else if (safeText && HazardReading.Readings(text).Any(line => HazardReading.Active(line) != ""))
+        {
+            applied = "Active hazard";
+            (reply, after) = End(null, "Let's end the call so you can focus on your safety.");
+        }
+        else if (decision.Event is VoiceEvent.Human or VoiceEvent.Cancel or VoiceEvent.Sensitive or VoiceEvent.Unlawful)
+            (reply, after) = End(decision, "Understood. I'll end the simulated call here.");
+        else if (safeText && !decision.RequiresSafetyReview && HumanRequest.IsMatch(words))
+        {
+            applied = "Human requested";
+            (reply, after) = End(new VoiceDecision(VoiceEvent.Human, "explicit_human_request"), "I'll end the simulation here. This demo has no live operator.");
+        }
+        else if (decision.Event == VoiceEvent.Decline || (safeText && !decision.RequiresSafetyReview && Decline.IsMatch(words)))
+        {
+            applied = "Decline";
+            (reply, after) = End(new VoiceDecision(VoiceEvent.Decline, "explicit_decline"), "Understood. Thanks for your time. Goodbye.");
+        }
+        else if (safeText && !decision.RequiresSafetyReview && Callback.IsMatch(words))
+        {
+            applied = "Callback requested";
+            (reply, after) = End(null, "Of course. I'll end this call here. A callback is noted for this simulation.");
+        }
+        else if (decision.RequiresSafetyReview)
+        {
+            applied = "Review";
+            (reply, after) = End(null, "I'll pause here so this can be reviewed. Thanks for your time.");
+        }
+        else if (safeText && decision.Event == VoiceEvent.IdentityQuestion)
+            (reply, after) = ($"This is Emma, the AI salesperson in this solar assessment simulation. {current}", State);
+        else if (clarification is not null && decision.Event == VoiceEvent.Unclear)
+            (reply, after, applied) = ($"{clarification} {current}", State, "Answered question");
+        else if (safeText && decision.Event == VoiceEvent.Unclear && SideTalk.IsMatch(words))
+            (reply, after, applied) = ("Take your time. I'll hold here.", State, "Hold");
+        else if (flow.Stage == ConversationStage.Middle)
+        {
+            var result = booking.Hear(words, safeText, decision);
+            (reply, after, applied) = (result.Text, booking.State, result.Applied);
+            if (result.Finished)
+            {
+                flow.Middle.Scripted(result.Confirmed ? MiddleOutcome.ReachedBooking : MiddleOutcome.RanCourse);
+                flow.Advance();
+                after = flow.State;
+                flow.Spoke();
+                Ended = true;
+            }
+        }
+        else
+        {
+            var credit = Credit.Match(words);
+            if (safeText && credit.Success && int.TryParse(credit.Groups["score"].Value, out var score) && score is >= 300 and <= 850)
+            {
+                if (score < 650)
+                {
+                    applied = "Credit under 650";
+                    flow.SalespersonReports(CallerSaid.CreditUnder650);
+                }
+                else if (flow.Question == Questions.Credit)
+                    applied = flow.Hear(new VoiceDecision(VoiceEvent.Yes, "bounded_credit")).ToString();
+                else
+                    applied = flow.Hear(decision).ToString();
+            }
+            else
+            {
+                int question = flow.Question;
+                bool eligible = question is Questions.RoofType or Questions.RoofCondition or Questions.Shade or Questions.Ev or Questions.PanelsEnough;
+                if (safeText && question == Questions.Ownership && decision.Event == VoiceEvent.Unclear && LeasedSoundalike.IsMatch(words))
+                    decision = new(VoiceEvent.No, "lease_soundalike");
+                else if (decision.Event == VoiceEvent.Number && RejectNumber(words))
+                    decision = new(VoiceEvent.Repeat, "negated_amount");
+                else if (safeText && eligible && decision.Reason is "model_abstained" or "ungrounded" &&
+                    text.Length <= Boundary.MaxChars && !text.Any(c => char.IsDigit(c) || c == '@') && !text.Contains('?'))
+                {
+                    var (label, status) = await llm.Label(current, text);
+                    fallback = label is null ? status : label;
+                    if (label is "yes" or "no") decision = new(label == "yes" ? VoiceEvent.Yes : VoiceEvent.No, "llm_scoped_answer");
+                }
+                applied = flow.Hear(decision).ToString();
+                if (decision.Reason == "lease_soundalike") applied += " · leased-panel wording";
+            }
+
+            if (flow.Stage == ConversationStage.Closing || flow.Stage == ConversationStage.Ended)
+                (reply, after) = End(null, "Thanks for your time. We'll end the solar assessment here. Goodbye.", preserveClosing: true);
+            else
+            {
+                bool intro = flow.Stage == ConversationStage.Opening && flow.Opening.stateId == OpeningSm.StateId.INTRODUCING;
+                if (intro) flow.Spoke();
+                after = State;
+                reply = Prompt();
+                if (intro)
+                    reply = "Thanks, Sam. I'm following up about a solar assessment for homes on Maple Court. " + reply;
+                else if (clarification is not null)
+                    reply = clarification + " " + reply;
+                else if (before == after && applied is "Unclear" or "Greeting")
+                    reply = "Could you clarify? " + reply;
+                else if (after != before && applied is "Yes" or "No" or "Number" && llm.Configured)
+                    (reply, source) = await llm.Say(reply);
+                if (flow.Stage != ConversationStage.Middle) flow.Spoke();
+            }
+        }
+
+        string caller = text.Length <= Boundary.MaxChars ? text : text[..Boundary.MaxChars];
+        if (string.IsNullOrWhiteSpace(caller)) caller = "WAV utterance";
+        return new(caller, reply, trace, slot.ToString(), applied, before, after, fallback, source);
+    }
+
+    (string Reply, string State) End(VoiceDecision? decision, string line, bool preserveClosing = false)
+    {
+        if (decision is { } signal) flow.Hear(signal);
+        var state = flow.State;
+        if (flow.Stage == ConversationStage.Closing) flow.Spoke();
+        else if (!preserveClosing && flow.Stage != ConversationStage.Ended)
+        {
+            flow.HangUp();
+            state = flow.State;
+        }
+        Ended = true;
+        return (line, state);
+    }
+
+    string Prompt() => flow.Stage == ConversationStage.Middle ? booking.Prompt : flow.Question switch
+    {
+        Questions.Identity => Opening,
+        Questions.Homeowner => "Do you own or co-own the home?",
+        Questions.Utility => "Is PG&E your electric utility?",
+        Questions.Solar => "Are there solar panels on the house today?",
+        Questions.Bill => "Is your average electric bill around $150 a month or higher?",
+        Questions.BillOver100 => "Is it usually $100 a month or more?",
+        Questions.RoofType => "Does the home have a shingle roof?",
+        Questions.RoofCondition => "Is the roof in good condition?",
+        Questions.Shade => "Does the roof get much shade during the day?",
+        Questions.BillsCurrent => "Are you up to date on your PG&E bills?",
+        Questions.Credit => "For this test profile, is the credit score at least 650?",
+        Questions.Ownership => "Do you own the panels, or are they leased?",
+        Questions.TrueUp => "Do you get a yearly True-Up bill?",
+        Questions.TrueUpAmount => "Is the yearly bill at least $1,800?",
+        Questions.Battery => "Would you be interested in battery storage?",
+        Questions.Ev => "Do you have an electric vehicle?",
+        Questions.PanelsEnough => "Do the existing panels cover your electricity use?",
+        _ => "Could you repeat what you said?"
+    };
+
+    static Regex Pattern(string value) => new(value, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
+
+    public static bool RejectNumber(string text) => AnswerReading.IsNo(text) || NegatedNumber.IsMatch(text);
+}
+
+sealed class Booking
+{
+    enum Step { Day, Time, Format, Confirm, Complete }
+    Step step;
+    string day = "";
+    int minutes;
+    bool meet;
+    int attempts;
+    const string SampleAddress = "sam.rivera@example.test";
+    static readonly Regex Day = new(@"\A(?:(?:on|how about) )?(?<day>tuesday|wednesday)(?: works(?: for me)?)?[.! ]*\z", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    static readonly Regex Visit = new(@"\A(?:(?:i'd prefer|let's do|a) )?(?:home visit|in person)[.! ]*\z", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    static readonly Regex Remote = new(@"\A(?:(?:i'd prefer|let's do|via) )?google meet[.! ]*\z", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    public string State => "Booking." + step;
+    public AnswerSlot Slot => step == Step.Time ? AnswerSlot.TimeOfDay : step == Step.Confirm ? AnswerSlot.YesNo : AnswerSlot.None;
+    string Appointment => day + " at " + new TimeOnly(minutes / 60, minutes % 60).ToString("h:mm tt", CultureInfo.InvariantCulture) + " Pacific";
+    string Format => meet ? "via Google Meet" : "as a home visit";
+    public string Prompt => step switch
+    {
+        Step.Day => "For this simulation, would Tuesday or Wednesday work for an assessment?",
+        Step.Time => "We can try 10 AM, noon, 4 PM, or 6 PM Pacific. What exact time works for you?",
+        Step.Format => "Would you prefer a home visit or Google Meet?",
+        Step.Confirm => $"I have {Appointment}, {Format}. The sample email is {SampleAddress}, spelled S A M dot R I V E R A at example dot test. Is that correct?",
+        _ => ""
+    };
+
+    public (string Text, string Applied, bool Finished, bool Confirmed) Hear(string text, bool safeText, VoiceDecision decision)
+    {
+        if (safeText && !text.Contains('@') && !text.Contains('?'))
+        {
+            var dayChoice = Day.Match(text);
+            if (step == Step.Day && dayChoice.Success)
+            {
+                day = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(dayChoice.Groups["day"].Value.ToLowerInvariant());
+                return Move(Step.Time, "Day selected");
+            }
+            if (step == Step.Time && decision.Event == VoiceEvent.Number && decision.Number is >= 0 and < 1440 && !Call.RejectNumber(text))
+            {
+                minutes = decision.Number.Value;
+                return Move(Step.Format, "Exact time selected");
+            }
+            if (step == Step.Format && (Remote.IsMatch(text) || Visit.IsMatch(text)))
+            {
+                meet = Remote.IsMatch(text);
+                return Move(Step.Confirm, "Meeting format selected");
+            }
+            if (step == Step.Confirm && decision.Event == VoiceEvent.No) return Move(Step.Day, "Reselect date and time");
+            if (step == Step.Confirm && decision.Event == VoiceEvent.Yes)
+            {
+                step = Step.Complete;
+                return ($"Confirmed in this simulation for {Appointment}, {Format}. Thanks for trying the demo.", "Simulated confirmation", true, true);
+            }
+        }
+        if (++attempts < 3) return ("Could you clarify? " + Prompt, "Unclear", false, false);
+        return ("We'll end the simulation without a confirmed appointment. Thanks for your time.", "Booking unconfirmed", true, false);
+    }
+
+    (string, string, bool, bool) Move(Step next, string applied)
+    {
+        step = next;
+        attempts = 0;
+        return (Prompt, applied, false, false);
+    }
+}

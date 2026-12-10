@@ -1,0 +1,24 @@
+[
+  {
+    "name": "No existing solar",
+    "turns": [
+      {"text": "Yes, this is Sam.", "expect": {"after": "Opening.ASKINGHOMEOWNER"}},
+      {"text": "Yes, I own the home.", "expect": {"after": "Opening.ASKINGUTILITY"}},
+      {"text": "Yes.", "expect": {"after": "Qualify.ASKINGSOLAR"}},
+      {"text": "Not yet.", "expect": {"after": "Qualify.ASKINGBILL", "applied": "No"}},
+      {"text": "$150", "expect": {"after": "Qualify.ASKINGROOFTYPE", "applied": "Number"}}
+    ]
+  },
+  {
+    "name": "Direct opt-out",
+    "turns": [
+      {"text": "Do not call me again.", "expect": {"applied": "Stop", "ended": true}}
+    ]
+  },
+  {
+    "name": "Callback request",
+    "turns": [
+      {"text": "Uh, I have to check, can you call me later?", "expect": {"applied": "Callback requested", "ended": true}}
+    ]
+  }
+]

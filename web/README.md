@@ -1,0 +1,53 @@
+# Soler
+
+Password-protected solar-call role-play. Type a reply, upload a WAV, or use **Record voice** and **Stop & send** to submit up to 30 seconds from a microphone. The server runs the [PR 10](https://github.com/IAFahim/needle-sales-demo/pull/10) voice boundary and linked StateSmith call. The turn trace shows the actual model pass outcomes, the accepted observation, the transition, and the reply source.
+
+The synthetic booking step supports Tuesday and Wednesday, exact Pacific times, home visits and Google Meet, and a fixed example email. Its effects remain inside the simulator. The Listen button uses the browser's speech synthesis.
+
+## Run
+
+Run on the machine that hosts the tunnel connector. Use the .NET 10 SDK, a compatible `needle-cs` source checkout, and the pinned Needle 3 and optional Whistle archives. The launch script defaults to this checkout if it contains PR 10 or to a sibling `needle-sales-pr10` directory. `SOLER_SOURCE`, `NEEDLE_SOURCE`, and `DOTNET_BIN` override those defaults.
+
+```sh
+bash web/run-local.sh
+```
+
+The origin listens on `http://localhost:8874`. The login password is read from `~/.local/state/soler/password`, or from `SOLER_PASSWORD_FILE`, with the file kept private to the service user. Signed-in transcripts live in memory until the session expires or the service restarts. Use fictional caller details and WAV files.
+
+Set `SOLER_LLM_URL` to the LLM PC's private OpenAI-compatible base URL ending in `/v1` and `SOLER_LLM_MODEL` to the ID served by that endpoint. Set `SOLER_LLM_KEY` through the service's private environment if the model server requires one. The adapter can choose an acknowledgement and offer a yes/no interpretation at selected low-risk questions. The state machine selects the next question and locked script. If the LLM is unavailable, the app continues using the script and records the failed or skipped call in the turn trace.
+
+On the current host, `soler-web.service` serves the Release build and `soler-llm.service` forwards MiniCPM through SSH to loopback port 18874. The model settings are in `~/.local/state/soler/llm.env`. Check both services with `systemctl --user status soler-web.service soler-llm.service`.
+
+## Replay a local call
+
+With the app running, use the Python 3 runner to create a separate session and replay the checked-in examples.
+
+```sh
+python3 web/replay.py
+python3 web/replay.py --url http://localhost:8875 --case path/to/cases.json > trace.jsonl
+```
+
+A file can describe one case or a list of cases. Give each case a `name` and `turns`. Each turn has either `text` or a `wav` path relative to the case file. Use `--case -` to read JSON from stdin, with WAV paths relative to the working directory.
+
+```json
+{
+  "name": "Confirm the lead",
+  "turns": [
+    {"text": "Yes, this is Sam.", "expect": {"after": "Opening.ASKINGHOMEOWNER"}},
+    {"text": "Please do not call me again.", "expect": {"applied": "Stop", "ended": true}}
+  ]
+}
+```
+
+Optional expectations are `label`, `reason`, `modelPasses`, `applied`, `before`, `after`, `fallback`, `ended`, and `replyContains`. Each output line contains the actual turn trace and any failed expectations. The process exits nonzero on failures. The runner uses the same password file as the app and accepts a different location with `--password-file`.
+
+## Cloudflare
+
+The dedicated `soler-web` tunnel publishes `soler.iafahim.tech`. Its locally managed configuration at `~/.local/state/soler/cloudflared.yml` routes that hostname to `http://127.0.0.1:8874`. The user service `soler-cloudflared.service` runs the connector. The proxied CNAME for `soler` points to this tunnel. [Cloudflare tunnel routing](https://developers.cloudflare.com/tunnel/concepts/routing/).
+
+```sh
+cloudflared tunnel --config ~/.local/state/soler/cloudflared.yml ingress validate
+systemctl --user status soler-cloudflared.service
+```
+
+Confirm the public URL shows the password form in a fresh browser session, rejects a wrong password, opens the simulator with the configured password, and produces an actual turn trace.

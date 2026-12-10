@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <NoWarn>$(NoWarn);CS0162</NoWarn>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <SalesRoot Condition="'$(SalesRoot)' == ''">$(MSBuildThisFileDirectory)../..</SalesRoot>
+    <NeedleRoot Condition="'$(NeedleRoot)' == ''">$(MSBuildThisFileDirectory)../../../needle-cs</NeedleRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(SalesRoot)/voice/SalesVoice.csproj" AdditionalProperties="NeedleRoot=$(NeedleRoot)" />
+    <Compile Include="$(SalesRoot)/checks/CallLinks.cs;$(SalesRoot)/checks/ConversationFlow.cs" />
+    <Compile Include="$(SalesRoot)/scenarios/*/*Sm.cs" />
+  </ItemGroup>
+</Project>
