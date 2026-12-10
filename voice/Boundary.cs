@@ -105,6 +105,9 @@ namespace SalesVoice
             }
         }
 
+        static readonly Regex LastCallAsk = new(@" (?:can|could|will|would) (?:we|you|you guys|y'all) (?:please )?make (?:this|that|it|today) (?:the|your|our) (?:last|final) (?:call|time)| (?:let's|lets) make (?:this|it) (?:the|our) (?:last|final) (?:call|time)| (?:make|let) (?:this|it) be the (?:last|final) (?:call|time) (?:you|y'all|ever)", RegexOptions.CultureInvariant);
+        static readonly Regex RemoveOnly = new(@"^ (?:(?:oh|boy|oh boy|um|uh|hey|so|just|please|look|okay|ok|yeah|no)\s+)*remove(?:\s+(?:remove|me|us|it|please|now|my number|the number))*\s*$", RegexOptions.CultureInvariant);
+        static readonly Regex QuitContacting = new(@" (?:quit|stop|cease) (?:contacting|reaching out to|bugging|harassing|texting and calling|calling and texting) (?:me|us|this (?:number|house|household))(?! (?:about|for) (?:the|my|our|that) (?:bill|account|order|delivery))", RegexOptions.CultureInvariant);
         static readonly Regex PriorAsk = new(@" (?:i|we) (?:already |have |'ve |even |literally |specifically )*(?:told|asked) (?:the (?:last|other|previous|first) (?:guy|person|lady|caller|one|rep|woman|man|girl|dude)(?: (?:who|that) called)?|your (?:guy|guys|people|company|colleague|coworker|rep|reps|office)|you guys|y'all|you people|the guy (?:before|last time)|the (?:guy|lady|person) (?:who|that) called(?: (?:before|last time|yesterday|last week))?) (?:to |that )?", RegexOptions.CultureInvariant);
         static readonly Regex Stretched = new(@"[\p{L}']*(\p{L})\1{2,}[\p{L}']*", RegexOptions.CultureInvariant);
         // "takeeee me off", "nooo", "threee hundred": a held letter, read the way the answer reader reads it
@@ -134,6 +137,9 @@ namespace SalesVoice
             string ifWords = PoliteIf.Replace(words, " ");
             bool reported = quoted || RecitesDocument(text) || Matches(ifWords, Reported) || Contains(ifWords, "if") || Contains(ifWords, "unless");
             bool indirect = reported || Matches(words, Indirect);
+            // "can we make this the last call?", "remove, remove", "quit contacting us": asks not to be called again
+            if (!reported && (LastCallAsk.IsMatch(words) || RemoveOnly.IsMatch(words) || QuitContacting.IsMatch(words)))
+                return new(VoiceEvent.Stop, "direct_stop");
             if (CommittedLastCall(words)) return new(VoiceEvent.Unclear, "ambiguous_context");
             // On an answer, stop words about someone else's calls are read again without them ("the collections people don't call us anymore").
             string ownWords = slot != AnswerSlot.None ? AnswerReader.WithoutOthersStops(words) : words;
@@ -153,8 +159,8 @@ namespace SalesVoice
                 return left.Length > 2 && Classify(left, true, quality, static (_, _) => default, slot, topic).Event == VoiceEvent.Stop
                     ? new(VoiceEvent.Stop, "direct_stop") : new(VoiceEvent.Unclear, "ambiguous_context");
             }
-            if (!reported && slot != AnswerSlot.None && ForeignStop.IsMatch(text)) return new(VoiceEvent.Stop, "direct_stop");
-            if (!reported && slot != AnswerSlot.None && ForeignPerson.IsMatch(text) && !ForeignStop.IsMatch(text)) return new(VoiceEvent.Human, "answer");
+            if (!reported && slot != AnswerSlot.None && (ForeignStop.IsMatch(text) || ForeignStop.IsMatch(unquoted))) return new(VoiceEvent.Stop, "direct_stop");
+            if (!reported && slot != AnswerSlot.None && (ForeignPerson.IsMatch(text) || ForeignPerson.IsMatch(unquoted)) && !ForeignStop.IsMatch(text) && !ForeignStop.IsMatch(unquoted)) return new(VoiceEvent.Human, "answer");
             // "what's your do not call policy?", "send me a copy of your DNC policy": a question about the policy, not a request to
             // stop. Any ask to be taken off, not called or put on the list in the same turn is still a stop.
             if (!reported && PolicyAsk.IsMatch(words) && !RemovalAsk.IsMatch(words)) return new(VoiceEvent.DncPolicy, "policy_question");
