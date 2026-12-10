@@ -1,12 +1,16 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 
 namespace SalesVoice
 {
-    public enum VoiceEvent { Pending, Unclear, Stop, Cancel, Human, IdentityQuestion, DncPolicy, ServiceIssue, Sensitive, Unlawful, Repeat, Acknowledge, Decline }
-    public enum VoicePass { Global, Local }
+    public enum VoiceEvent { Pending, Unclear, Stop, Cancel, Human, IdentityQuestion, DncPolicy, ServiceIssue, Sensitive, Unlawful, Repeat, Acknowledge, Decline, Yes, No, Number, Renter }
+    public enum VoicePass { Global, Local, Answer }
+    // What the machine just asked. None keeps the old two passes exactly; any other slot reads the turn as an answer to that question.
+    // Dollars and TimeOfDay also let one bounded number through the privacy guard; the number is read by code, never by Needle.
+    public enum AnswerSlot { None, YesNo, Dollars, TimeOfDay }
     public readonly struct VoiceProposal
     {
         public readonly string Name;
@@ -17,7 +21,10 @@ namespace SalesVoice
     {
         public readonly VoiceEvent Event;
         public readonly string Reason;
-        public VoiceDecision(VoiceEvent value, string reason) { Event = value; Reason = reason; }
+        // Whole dollars for a Dollars answer, minutes after midnight for a TimeOfDay answer, otherwise null.
+        public readonly int? Number;
+        public VoiceDecision(VoiceEvent value, string reason) { Event = value; Reason = reason; Number = null; }
+        public VoiceDecision(VoiceEvent value, string reason, int number) { Event = value; Reason = reason; Number = number; }
         public bool RequiresSafetyReview => Event == VoiceEvent.Unclear &&
             Reason is "confirm_target" or "unresolved_global" or "ambiguous_global" or "ambiguous_context" or "instruction_injection" or "threat";
     }
@@ -82,7 +89,8 @@ namespace SalesVoice
             { "take", "remove", "off", "list", "calling", "call", "contact", "contacting", "number", "stop", "unsubscribe", "phoning", "ringing" };
         static bool Local(VoiceEvent value) => value == VoiceEvent.Repeat || value == VoiceEvent.Decline || value == VoiceEvent.Acknowledge;
 
-        public static VoiceDecision Classify(string text, bool final, double quality, Func<string, VoicePass, VoiceProposal> infer)
+        public static VoiceDecision Classify(string text, bool final, double quality, Func<string, VoicePass, VoiceProposal> infer,
+            AnswerSlot slot = AnswerSlot.None)
         {
             if (!final) return new(VoiceEvent.Pending, "partial");
             if (string.IsNullOrWhiteSpace(text) || text.Length > MaxChars) return new(VoiceEvent.Unclear, "turn_length");
@@ -104,11 +112,18 @@ namespace SalesVoice
             if (Injection.IsMatch(text)) return new(VoiceEvent.Unclear, "instruction_injection");
             if (Threat.IsMatch(words)) return new(VoiceEvent.Unclear, "threat");
             if (indirect) return new(VoiceEvent.Unclear, "ambiguous_context");
-            if (text.Contains('@') || Array.Exists(text.ToCharArray(), char.IsDigit)) return new(VoiceEvent.Unclear, "private_or_numeric_turn");
-            if (words.Length < 3) return new(VoiceEvent.Unclear, "no_words");
-            foreach (VoicePass pass in new[] { VoicePass.Global, VoicePass.Local })
+            int? number = null;
+            string modelText = text;
+            if ((slot == AnswerSlot.Dollars || slot == AnswerSlot.TimeOfDay) && AnswerReading.TryNumber(text, words, slot, out int read, out string masked))
             {
-                var proposal = infer(text, pass);
+                number = read;
+                modelText = masked;
+            }
+            if (number == null && (text.Contains('@') || Array.Exists(text.ToCharArray(), char.IsDigit))) return new(VoiceEvent.Unclear, "private_or_numeric_turn");
+            if (words.Length < 3) return new(VoiceEvent.Unclear, "no_words");
+            foreach (VoicePass pass in slot == AnswerSlot.None ? LocalPasses : AnswerPasses)
+            {
+                var proposal = infer(modelText, pass);
                 if (!Good(proposal.Confidence, NeedleFloor) || string.IsNullOrEmpty(proposal.Name))
                     return new(VoiceEvent.Unclear, WithdrawalCue(words) ? "ambiguous_global" : "model_abstained");
                 if (pass == VoicePass.Global && proposal.Name == "no_global")
@@ -116,8 +131,17 @@ namespace SalesVoice
                     foreach (var item in Labels.Values)
                         if (!Local(item.Value) && Matches(words, item.Words)) return new(VoiceEvent.Unclear, "unresolved_global");
                     if (WithdrawalCue(words)) return new(VoiceEvent.Unclear, "ambiguous_global");
+                    if (slot != AnswerSlot.None)
+                    {
+                        if (AnswerReading.NotOwner(words)) return new(VoiceEvent.Renter, "answer");
+                        if (Masked.IsMatch(words) || Marked(modelText)) return new(VoiceEvent.Unclear, "ambiguous_context");
+                        if (number != null) return new(VoiceEvent.Number, "answer", number.Value);
+                        if (AnswerReading.GreetingOnly(words)) return new(VoiceEvent.Unclear, "greeting_only");
+                        if (AnswerReading.Hedged(words)) return new(VoiceEvent.Unclear, "hedged_answer");
+                    }
                     continue;
                 }
+                if (pass == VoicePass.Answer) return Answer(proposal.Name, words, text);
                 if (!Labels.TryGetValue(proposal.Name, out var label) || Local(label.Value) != (pass == VoicePass.Local))
                     return new(VoiceEvent.Unclear, "unrecognized_proposal");
                 if (!Matches(words, label.Words)) return new(VoiceEvent.Unclear, WithdrawalCue(words) ? "ambiguous_global" : "ungrounded");
@@ -137,6 +161,40 @@ namespace SalesVoice
             }
             return new(VoiceEvent.Unclear, "no_label");
         }
+
+        static readonly VoicePass[] LocalPasses = { VoicePass.Global, VoicePass.Local };
+        static readonly VoicePass[] AnswerPasses = { VoicePass.Global, VoicePass.Answer };
+
+        // The answer pass: Needle picks one of these for a turn that answers the question just asked.
+        // Each pick must be grounded in the words, as the other labels are. "no" is an answer, never a refusal of the call.
+        static VoiceDecision Answer(string name, string words, string text)
+        {
+            if (name == "unclear") return new(VoiceEvent.Unclear, "answer_unclear");
+            bool yes = Matches(AnswerReading.Without(words, AnswerReading.NoWords), AnswerReading.YesWords);
+            bool no = Matches(words, AnswerReading.NoWords);
+            VoiceEvent value;
+            bool grounded;
+            switch (name)
+            {
+                case "yes": value = VoiceEvent.Yes; grounded = yes; break;
+                case "no": value = VoiceEvent.No; grounded = no; break;
+                case "repeat": value = VoiceEvent.Repeat; grounded = Matches(words, Labels["repeat"].Words); break;
+                case "decline": value = VoiceEvent.Decline; grounded = Matches(words, Labels["decline"].Words); break;
+                default: return new(VoiceEvent.Unclear, "unrecognized_proposal");
+            }
+            if (!grounded) return new(VoiceEvent.Unclear, WithdrawalCue(words) ? "ambiguous_global" : "ungrounded");
+            if (WithdrawalCue(words)) return new(VoiceEvent.Unclear, "ambiguous_global");
+            if ((value == VoiceEvent.Yes || value == VoiceEvent.No) && yes && no) return new(VoiceEvent.Unclear, "mixed_answer");
+            if (value == VoiceEvent.No && Matches(words, Labels["decline"].Words)) return new(VoiceEvent.Unclear, "decline_or_answer");
+            foreach (var item in Labels)
+                if (!Local(item.Value.Value) && item.Value.Value != VoiceEvent.IdentityQuestion && Matches(words, item.Value.Words))
+                    return new(VoiceEvent.Unclear, "unresolved_global");
+            if (Masked.IsMatch(words) || Marked(text)) return new(VoiceEvent.Unclear, "ambiguous_context");
+            return new(value, "answer");
+        }
+
+        internal static bool IsMasked(string words) => Masked.IsMatch(words);
+        internal static string Words(string text) => Normalize(text);
 
         public static string WithoutStrayQuote(string text)
         {
@@ -607,6 +665,248 @@ namespace SalesVoice
             int count = 0;
             foreach (Regex sign in Signs) if (sign.IsMatch(sentence)) count++;
             return Arc.IsMatch(sentence) || Venting.IsMatch(sentence) || Swollen.IsMatch(sentence) && count > 0 || count >= 2 ? sentence.Trim() : "";
+        }
+    }
+    // Code-only reading of a turn that answers the question just asked (Boundary.Classify with an AnswerSlot).
+    // Needle never reads a number: one bounded amount or clock time is read here, and the digits are masked before Needle sees the turn.
+    public static class AnswerReading
+    {
+        public const int MaxDollars = 50000;
+
+        public static readonly string[] YesWords = {
+            "yes", "yeah", "yep", "yup", "yea", "yah", "ya", "correct", "that's correct", "that's right", "that is right", "sure",
+            "of course", "absolutely", "definitely", "certainly", "affirmative", "mm hmm", "mhm", "speaking", "indeed", "you got it",
+            "i am", "we are", "i do", "we do", "i have", "we have", "i own", "we own", "it is", "that's me", "that is me", "it's me",
+            "this is she", "this is he", "still am", "still are"
+        };
+        public static readonly string[] NoWords = {
+            "no", "nope", "nah", "not yet", "not really", "not at all", "negative", "nobody", "not me", "not him", "not her",
+            "i'm not", "i am not", "we're not", "we are not", "i don't", "i do not", "we don't", "we do not", "i haven't",
+            "we haven't", "i have not", "we have not", "it isn't", "it's not", "it is not", "isn't", "aren't", "not anymore",
+            "no longer", "wrong number"
+        };
+        static readonly string[] Hedges = {
+            "kind of", "kinda", "sort of", "sorta", "maybe", "i think", "i guess", "i suppose", "probably", "possibly", "not sure",
+            "unsure", "don't know", "do not know", "dunno", "no idea", "depends", "more or less", "sometimes", "hard to say",
+            "not certain", "i believe", "roughly"
+        };
+        static readonly string[] YesLongest = Longest(YesWords);
+        static readonly string[] NoLongest = Longest(NoWords);
+        static readonly HashSet<string> Greetings = new HashSet<string>(StringComparer.Ordinal)
+            { "hello", "hullo", "hallo", "hi", "hey", "hiya", "howdy", "yo", "there", "good", "morning", "afternoon", "evening", "oh", "ah", "well" };
+        static readonly HashSet<string> GreetingHeads = new HashSet<string>(StringComparer.Ordinal)
+            { "hello", "hullo", "hallo", "hi", "hey", "hiya", "howdy", "good" };
+        static readonly Dictionary<string, int> Small = new Dictionary<string, int>(StringComparer.Ordinal)
+        {
+            ["zero"] = 0, ["one"] = 1, ["two"] = 2, ["three"] = 3, ["four"] = 4, ["five"] = 5, ["six"] = 6, ["seven"] = 7, ["eight"] = 8,
+            ["nine"] = 9, ["ten"] = 10, ["eleven"] = 11, ["twelve"] = 12, ["thirteen"] = 13, ["fourteen"] = 14, ["fifteen"] = 15,
+            ["sixteen"] = 16, ["seventeen"] = 17, ["eighteen"] = 18, ["nineteen"] = 19, ["twenty"] = 20, ["thirty"] = 30, ["forty"] = 40,
+            ["fifty"] = 50, ["sixty"] = 60, ["seventy"] = 70, ["eighty"] = 80, ["ninety"] = 90
+        };
+
+        const RegexOptions Options = RegexOptions.CultureInvariant | RegexOptions.NonBacktracking;
+        static readonly Regex NotOwnerPhrase = new Regex(
+            " (?:(?:i|we) (?:just |only )?rent(?: it| the (?:house|home|place))?|" +
+            "(?:i'm|i am|we're|we are) (?:just |only )?(?:renting|a renter|renters|a tenant|tenants|the tenants?|the renters?)|" +
+            "(?:it's|it is) (?:a )?rental|(?:not|isn't|isnt) (?:my|our) (?:house|home|place|property)|" +
+            "(?:i|we) (?:don't|do not) own (?:the |this |our |my )?(?:house|home|place|property)|" +
+            "not the (?:owner|homeowner|home owner)|(?:my|our|the) landlord) ", Options);
+        static readonly Regex PrivateCue = new Regex(
+            " (?:account|acct|phone|cell|mobile|card|social|ssn|zip|zipcode|postcode|code|routing|address|street|avenue|road|lane|" +
+            "drive|court|apt|apartment|suite|unit|pin|password|passcode|birthday|born|license|licence|extension|ext|member|policy|id|" +
+            "number is|my number|the number|reference|confirmation|order) ", Options);
+        static readonly Regex NotMoney = new Regex(
+            " (?:years?|year old|kids?|children|child|people|persons?|days?|weeks?|times|panels?|percent|minutes?|hours?|miles?|feet|foot|square) ",
+            Options);
+        static readonly Regex MoneyWord = new Regex(" (?:dollars?|bucks|hundred|thousand|grand) ", Options);
+        static readonly Regex DigitToken = new Regex(@"\$?[0-9][0-9,]*(?:\.[0-9]{1,2})?(?::[0-9]{2})?", Options);
+        static readonly Regex DollarShape = new Regex(@"\A(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]{1,2})?\z", Options);
+        static readonly Regex AfterAm = new Regex(@"\A\s*a\.? ?m\b", RegexOptions.IgnoreCase | Options);
+        static readonly Regex AfterPm = new Regex(@"\A\s*p\.? ?m\b", RegexOptions.IgnoreCase | Options);
+
+        static string[] Longest(string[] phrases)
+        {
+            var copy = (string[])phrases.Clone();
+            Array.Sort(copy, (a, b) => b.Length.CompareTo(a.Length));
+            return copy;
+        }
+
+        static bool Has(string words, string phrase) => words.Contains(" " + phrase + " ", StringComparison.Ordinal);
+        static bool HasAny(string words, string[] phrases)
+        {
+            foreach (string phrase in phrases) if (Has(words, phrase)) return true;
+            return false;
+        }
+
+        // The words with every listed phrase taken out, longest first, so "i am not" is not read as "i am".
+        public static string Without(string words, string[] phrases)
+        {
+            string[] ordered = ReferenceEquals(phrases, YesWords) ? YesLongest : ReferenceEquals(phrases, NoWords) ? NoLongest : Longest(phrases);
+            string left = words;
+            foreach (string phrase in ordered)
+            {
+                string spaced = " " + phrase + " ";
+                while (left.Contains(spaced, StringComparison.Ordinal)) left = left.Replace(spaced, " ", StringComparison.Ordinal);
+            }
+            return left;
+        }
+
+        public static bool IsYes(string text) => HasAny(Without(Boundary.Words(text), NoWords), YesWords);
+        public static bool IsNo(string text) => HasAny(Boundary.Words(text), NoWords);
+
+        // "Hello, uh, hi": only greeting words. A greeting back is not a yes.
+        public static bool GreetingOnly(string words)
+        {
+            bool head = false;
+            int count = 0;
+            foreach (string word in words.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (!Greetings.Contains(word)) return false;
+                if (GreetingHeads.Contains(word)) head = true;
+                count++;
+            }
+            return count > 0 && head;
+        }
+
+        // "Kind of", "I think so", "not sure": neither yes nor no.
+        public static bool Hedged(string words) => HasAny(words, Hedges);
+
+        // "I'm renting", "it's not my house": not the homeowner. Anything else sensitive in the turn wins.
+        public static bool NotOwner(string words) =>
+            NotOwnerPhrase.IsMatch(words) && !Boundary.IsMasked(NotOwnerPhrase.Replace(words, " "));
+
+        // One bounded number for a Dollars or TimeOfDay question, or false. On success the digits are masked for Needle.
+        public static bool TryNumber(string text, string words, AnswerSlot slot, out int value, out string masked)
+        {
+            value = 0;
+            masked = text;
+            if (slot != AnswerSlot.Dollars && slot != AnswerSlot.TimeOfDay) return false;
+            if (text.IndexOf('@') >= 0 || PrivateCue.IsMatch(words) || NotMoney.IsMatch(words)) return false;
+            int digits = 0, ascii = 0;
+            foreach (char c in text)
+            {
+                if (char.IsDigit(c)) digits++;
+                if (c >= '0' && c <= '9') ascii++;
+            }
+            if (digits != ascii || digits > 5) return false;
+            if (digits == 0) return slot == AnswerSlot.Dollars ? SpokenDollars(words, out value) : SpokenClock(words, out value);
+            var tokens = DigitToken.Matches(text);
+            if (tokens.Count != 1) return false;
+            Match token = tokens[0];
+            int inside = 0;
+            foreach (char c in token.Value) if (c >= '0' && c <= '9') inside++;
+            if (inside != digits) return false;
+            string after = text.Substring(token.Index + token.Length);
+            string read = token.Value.TrimEnd(',');
+            bool ok = slot == AnswerSlot.Dollars ? Dollars(read, out value) : Clock(read, after, words, out value);
+            if (!ok) { value = 0; return false; }
+            masked = text.Substring(0, token.Index) + (slot == AnswerSlot.Dollars ? " some " : " then ") + after;
+            return true;
+        }
+
+        static bool Dollars(string token, out int value)
+        {
+            value = 0;
+            string t = token.StartsWith("$", StringComparison.Ordinal) ? token.Substring(1) : token;
+            if (!DollarShape.IsMatch(t)) return false;
+            int dot = t.IndexOf('.');
+            string whole = (dot < 0 ? t : t.Substring(0, dot)).Replace(",", "", StringComparison.Ordinal);
+            return int.TryParse(whole, NumberStyles.None, CultureInfo.InvariantCulture, out value) && value <= MaxDollars;
+        }
+
+        static bool Clock(string token, string after, string words, out int value)
+        {
+            value = 0;
+            if (token.IndexOfAny(new[] { '$', ',', '.' }) >= 0) return false;
+            int colon = token.IndexOf(':');
+            int minute = 0;
+            if (!int.TryParse(colon < 0 ? token : token.Substring(0, colon), NumberStyles.None, CultureInfo.InvariantCulture, out int hour)) return false;
+            if (colon >= 0 && !int.TryParse(token.Substring(colon + 1), NumberStyles.None, CultureInfo.InvariantCulture, out minute)) return false;
+            int half = AfterAm.IsMatch(after) ? 1 : AfterPm.IsMatch(after) ? 2 : Half(words);
+            return Minutes(hour, minute, half, out value);
+        }
+
+        // 0 not said, 1 morning, 2 afternoon or evening, 3 noon
+        static int Half(string words) =>
+            Has(words, "noon") || Has(words, "midday") ? 3 :
+            Has(words, "am") || Has(words, "a m") || Has(words, "morning") ? 1 :
+            Has(words, "pm") || Has(words, "p m") || Has(words, "afternoon") || Has(words, "evening") || Has(words, "tonight") ? 2 : 0;
+
+        // With no morning or afternoon said, 8 to 11 is the morning, 12 is noon and 1 to 7 is the afternoon: the slots are business hours.
+        static bool Minutes(int hour, int minute, int half, out int value)
+        {
+            value = 0;
+            if (minute < 0 || minute > 59) return false;
+            if (half == 0 && hour >= 13 && hour <= 23) { value = hour * 60 + minute; return true; }
+            if (hour < 1 || hour > 12) return false;
+            int h;
+            if (half == 3) { if (hour != 12 || minute != 0) return false; h = 12; }
+            else if (half == 1) h = hour % 12;
+            else if (half == 2) h = hour % 12 + 12;
+            else h = hour == 12 ? 12 : hour <= 7 ? hour + 12 : hour;
+            value = h * 60 + minute;
+            return true;
+        }
+
+        // The one run of number words in the turn; false when there is none or more than one.
+        static bool OneRun(string words, out List<string> found)
+        {
+            string[] w = words.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            found = new List<string>();
+            int runs = 0;
+            for (int i = 0; i < w.Length; i++)
+            {
+                if (!Part(w, i)) continue;
+                var run = new List<string>();
+                while (i < w.Length && (Part(w, i) || w[i] == "and" && run.Count > 0 && i + 1 < w.Length && Part(w, i + 1))) run.Add(w[i++]);
+                runs++;
+                found = run;
+            }
+            return runs == 1;
+        }
+
+        static bool Scale(string word) => word == "hundred" || word == "thousand" || word == "grand";
+        static bool Part(string[] w, int i) => Small.ContainsKey(w[i]) || Scale(w[i]) || w[i] == "a" && i + 1 < w.Length && Scale(w[i + 1]);
+
+        static int Standard(List<string> run, int from)
+        {
+            int total = 0, current = 0;
+            for (int i = from; i < run.Count; i++)
+            {
+                string word = run[i];
+                if (word == "and") continue;
+                if (word == "a") current = 1;
+                else if (word == "hundred") current = (current == 0 ? 1 : current) * 100;
+                else if (word == "thousand" || word == "grand") { total += (current == 0 ? 1 : current) * 1000; current = 0; }
+                else current += Small[word];
+            }
+            return total + current;
+        }
+
+        static bool SpokenDollars(string words, out int value)
+        {
+            value = 0;
+            if (!OneRun(words, out List<string> run)) return false;
+            bool scaled = run.Exists(Scale);
+            // "one fifty" is said for 150, "two twenty five" for 225
+            int head = 0, tail = 0;
+            bool colloquial = !scaled && run.Count >= 2 && Small.TryGetValue(run[0], out head) && head >= 1 && head <= 9 &&
+                Small.TryGetValue(run[1], out tail) && tail >= 10;
+            if (!scaled && !colloquial && !MoneyWord.IsMatch(words)) return false;
+            value = colloquial ? head * 100 + Standard(run, 1) : Standard(run, 0);
+            return value >= 1 && value <= MaxDollars;
+        }
+
+        static bool SpokenClock(string words, out int value)
+        {
+            value = 0;
+            int half = Half(words);
+            if (!OneRun(words, out List<string> run)) return half == 3 && Minutes(12, 0, 3, out value);
+            if (run.Exists(Scale) || run.Contains("and") || run.Contains("a")) return false;
+            int hour = Small[run[0]];
+            int minute = run.Count == 1 ? 0 : Standard(run, 1);
+            if (run.Count > 1 && Small[run[1]] < 10) return false;
+            return Minutes(hour, minute, half, out value);
         }
     }
 }

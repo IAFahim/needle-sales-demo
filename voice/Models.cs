@@ -11,7 +11,7 @@ public sealed class Models : IDisposable
     public const string NeedleSha = "c9d915eca282ed42d1a09b143b592adb4cc6744ffe2d294adf5cfc5548170c38";
     public const string WhistleSha = "b6e02f048568ac5d01a2042556c658061e699acbc0aa2a1439f52f3d461dffeb";
     readonly Model? needle;
-    readonly NeedleSession? global, local;
+    readonly NeedleSession? global, local, answer;
     readonly Model? speech;
     readonly Whistle? whistle;
     public int GlobalCalls { get; private set; }
@@ -51,6 +51,15 @@ public sealed class Models : IDisposable
                 ("decline", "Caller declines or is not interested."),
                 ("unclear", "None of these labels fits, or the utterance is ambiguous.")
             });
+            // Read only when the machine has just asked a question (AnswerSlot is not None). New labels, untrained weights:
+            // how well Needle picks between them is untested until the checks are run against the real model.
+            if (needle != null) answer = Create(new[] {
+                ("yes", "Caller answers yes to the question just asked, or agrees that it is right."),
+                ("no", "Caller answers no to the question just asked. This is an answer, not a refusal of the call."),
+                ("repeat", "Caller asks to repeat what was said."),
+                ("decline", "Caller is not interested in talking at all."),
+                ("unclear", "None of these fits, the answer is unsure, or it is only a greeting.")
+            });
             if (whistlePath != null)
             {
                 speech = Model.Open(whistlePath);
@@ -72,10 +81,10 @@ public sealed class Models : IDisposable
         new NeedleOptions { Threads = 1, RetrievalTopK = labels.Length, MaxCallTokens = 64, ReasoningBudget = 32, RefuseBelow = (float)Boundary.NeedleFloor,
             Repair = false, Stateless = true, System = "Label this single caller utterance with exactly one of the supplied functions. Do not answer the caller." });
 
-    public VoiceDecision Text(string text, bool final, double quality)
+    public VoiceDecision Text(string text, bool final, double quality, AnswerSlot slot = AnswerSlot.None)
     {
         Clear();
-        return Boundary.Classify(text, final, quality, Infer);
+        return Boundary.Classify(text, final, quality, Infer, slot);
     }
 
     void Clear()
@@ -86,14 +95,14 @@ public sealed class Models : IDisposable
         AsrWords = null;
     }
 
-    public VoiceDecision Pcm(float[] samples, bool final = true, bool captureTranscript = false)
+    public VoiceDecision Pcm(float[] samples, bool final = true, bool captureTranscript = false, AnswerSlot slot = AnswerSlot.None)
     {
         Clear();
         if (!final) return new(VoiceEvent.Pending, "partial");
         var heard = Listen(samples);
         if (captureTranscript) AsrTranscript = heard.Text;
         if (heard.Failure != null) return new(VoiceEvent.Unclear, heard.Failure);
-        return Boundary.Classify(heard.Text!, true, heard.Quality, Infer);
+        return Boundary.Classify(heard.Text!, true, heard.Quality, Infer, slot);
     }
 
     public SpeechTranscript Listen(float[] samples)
@@ -112,18 +121,18 @@ public sealed class Models : IDisposable
         return new(t.Text, q, AsrQuality, AsrWords, AsrLanguage, null);
     }
 
-    public VoiceDecision Classify(string text, double quality)
+    public VoiceDecision Classify(string text, double quality, AnswerSlot slot = AnswerSlot.None)
     {
         GlobalCalls = LocalCalls = 0;
         GlobalOutcome = LocalOutcome = null;
         GlobalConfidence = LocalConfidence = null;
-        return Boundary.Classify(text, true, quality, Infer);
+        return Boundary.Classify(text, true, quality, Infer, slot);
     }
 
     VoiceProposal Infer(string text, VoicePass pass)
     {
         if (pass == VoicePass.Global) GlobalCalls++; else LocalCalls++;
-        var session = (pass == VoicePass.Global ? global : local) ?? throw new InvalidOperationException("Needle is not loaded.");
+        var session = (pass == VoicePass.Global ? global : pass == VoicePass.Answer ? answer : local) ?? throw new InvalidOperationException("Needle is not loaded.");
         session.Reset();
         var r = session.Complete(text);
         double? score = r.Confidence is float c && float.IsFinite(c) ? c : null;
@@ -147,6 +156,7 @@ public sealed class Models : IDisposable
     {
         whistle?.Dispose();
         speech?.Dispose();
+        answer?.Dispose();
         local?.Dispose();
         global?.Dispose();
         needle?.Dispose();

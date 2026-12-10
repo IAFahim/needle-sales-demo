@@ -63,6 +63,7 @@ The call has four parts: Ear (Whistle, speech to text) -> Mind (Needle 3 plus sm
 ## The short version of where things stand
 
 - Three stages are built in `needle-sales-demo`: **Disclosures playing** (the fixed opening), **Pickup** (the first seconds: who answered) and **Closing** (every way a call ends). They run as one call in the runtime ([11-runtime.md](11-runtime.md)). The middle of the call is a stub.
+- Since 2026-12-10 the call is a synthetic simulation, and two more stages are written but not yet generated or run: **Opening** and **Qualify**, which replace the disclosures in the linked call. See the role-play fixes in [09-open-items.md](09-open-items.md).
 - Pickup went through five break rounds (27 real holes fixed). Closing went through five (23 fixed), and ends with a check that plays every order of events 8 deep from every hand-off.
 - Dec 7: Closing's three known gaps were fixed, and rounds 6 to 8 found 5 more real holes (4 Closing, 1 Pickup), all fixed. These rounds were played by one session, not separate agents. A second search, `C.X2`, tracks what was agreed. The PNG pictures are from before this work.
 - Dec 7: five workstreams ran in parallel and were merged into `main` at `5c99cc4`: Closing gaps, seams, runtime, extractors and the candidate Mind.

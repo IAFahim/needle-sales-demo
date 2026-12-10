@@ -1,6 +1,37 @@
 # Open items
 
-What is left, as of 2026-12-07.
+What is left, as of 2026-12-10.
+
+## Role-play fixes (2026-12-10, branch `claude/project-thread-jv98y4`)
+
+The call is now a synthetic simulation: an LLM salesperson says the lines from its prompt, Needle labels the homeowner's turns, and the machines pick the next step. No AI disclosure is needed in that setting, so the linked call no longer plays the disclosures. Seven gaps found in the role-play review were fixed:
+
+1. Needle's labels for an answer were only repeat, acknowledge, decline and unclear. A third Needle pass, used only when a question is open, adds `yes` and `no` (an answer, not a refusal of the call), plus repeat, decline and unclear (`voice/Models.cs`). Each pick must still be backed by the words, as the other labels are (`Boundary.Answer`).
+2. "Not yet" to "do you have solar?" was read as a decline. Turns are now read against the question just asked (`voice/AnswerBinding.cs`): a late answer to an older question is ignored, while stop, a person, not interested and renter always count.
+3. "You're the homeowner and still with PG&E, correct?" was two questions answered by one yes. They are asked one at a time (`scenarios/Opening`).
+4. The prompt branched on solar but never asked. Qualify asks it first (`scenarios/Qualify`, question 4).
+5. "Kind of" to the $150 bill question: asked once more, narrower (over $100?). Still unclear: "about $150" is recorded and the call carries on.
+6. "Hello, uh, hi" is a greeting, not a yes to "is this Sam?": the name is asked once more. A yes with a misheard name ("it's similar") counts as yes.
+7. The privacy guard held back every turn with a digit. On a money question one amount now gets through, read by code and never by Needle; phone numbers, emails, account numbers, addresses and turns with more than one number are still held back (`AnswerReading.TryNumber`). Times of day are read the same way for a booking stage.
+
+Checks: `voice/Checks.cs` (answers and numbers, through `Boundary.Classify` with a stand-in for Needle) and `checks/RolePlayChecks.cs` (`RP1` to `RP22`, each role-play line through Boundary, the binding and the machines). Test profile is made up: Sam Rivera on Maple Court, with PG&E, Tuesday and Wednesday open.
+
+**Not built or run.** .NET could not be installed in the session that wrote this, so nothing was compiled, `ess r` was not run, and `OpeningSm.cs`, `QualifySm.cs` and their simulators do not exist yet. The machines were checked with `docs/handoff/tools/clash.py` (no clashes) and a rough Python stand-in for StateSmith; the C# was checked by reading only. To build and check, in this order:
+
+```
+cd scenarios/Opening && ess r && cd ../..
+cd scenarios/Qualify && ess r && cd ../..
+cd checks && dotnet run -c Release && cd ..
+qa/gates.sh <needle-cs dir>
+```
+
+Still open from this work:
+
+- **Needle's accuracy on the new labels is untested.** The weights were not retrained; `yes` and `no` are new tool descriptions only. The model gates in `qa/gates.sh` are the first real measure.
+- **`CallFlow` and the timed runtime (`CallRuntime`) still play the disclosures.** About a hundred runtime checks lean on disclosure receipts, so moving them to Opening was left for a session that can build and run them. The linked call in `checks/ConversationFlow.cs` goes Pickup, Opening, Qualify, middle stub, Closing.
+- **Being behind on bills** (question 10) is recorded, not an exit. Should it end the call?
+- **"I don't own them"** about panels (question 12) is caught by the renter guard in `Masked` and held for review, so the question is not answered until a silence re-asks it. The guard does not know which question was asked.
+- `NO_UTILITY`, `CREDIT_UNDER_650` and `BILL_UNDER_100` as global exits are for the salesperson to send when the caller volunteers it; nothing in the voice path sends them yet.
 
 ## Waiting on Fahim
 
@@ -15,7 +46,7 @@ Closing: the three gaps listed here before are fixed (checks `C.G1` to `C.G3`, s
 1. Rounds 6 to 9 were played by one session as breaker and judge, not by separate agents (no subagent tool was available). A fresh round by independent agents would be stronger evidence.
 2. `ClosingSm.png`, `PickupSm.png` and `DisclosuresPlayingSm.png` are stale: `tools/render5.mjs` needs `npm install` (mermaid, puppeteer and chromium) and could not run offline here. The simulators (`.sim.html`) are current.
 3. A call transferred to a rep after a booked visit keeps `appointmentTentative` on. The rep must confirm or cancel the visit; nothing in the machines does it.
-4. "Not interested" or "a real person" said before the opening has played reaches Closing, whose lines do not name the company or say that the caller is an AI. Closing has no input that says the opening has not played. The opening stage, when it is built, should decide what the first line after such an exit must say.
+4. "Not interested" or "a real person" said before the opening has played reaches Closing, whose lines do not name the company. Closing has no input that says the opening has not played. (In the synthetic simulation no AI disclosure is needed; the company name still is.)
 
 Pickup: the 15 s pickup timeout and 2 s silence tick are assumptions, not measured.
 
@@ -28,10 +59,10 @@ Closing's 20 s transfer wait is a guess.
 The 96-state list in the learning repo (`states/`) and the plan's "StateSmith call structure" section are the map. In call order, still to build:
 
 0. **Pre-dial gate**: code before any audio (consent, do-not-call lists, calling hours, jurisdiction and more). Probably plain code, not a machine.
-1. **Opening and preamble**: Pickup hands a live person to `ReadyForOpening`. `DisclosuresPlaying` already plays the fixed disclosures; the rest of the preamble and the turn after it are not built.
+1. **Opening and preamble**: built as `scenarios/Opening` (name, introduction, homeowner, utility) on 2026-12-10, not yet generated or run. `DisclosuresPlaying` is unused in the linked call.
 2. **Identity**: challenge-response against the lead record.
 3. **Icebreaker and discovery.**
-4. **Qualify and suitability**, with the honest "not suitable" exit.
+4. **Qualify and suitability**, with the honest "not suitable" exit: built as `scenarios/Qualify` on 2026-12-10, not yet generated or run.
 5. **Quote.**
 6. **Read-back.**
 7. **Commit**: this is where Closing's `BackToBooking` would land, and what sets Closing's `appointmentBooked` and `callbackAsked`.

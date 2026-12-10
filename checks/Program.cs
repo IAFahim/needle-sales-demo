@@ -449,6 +449,7 @@ PickupRoundChecks.Run(Check);
 CallFlowChecks.Run(Check);
 OfflineSalesPathChecks.Run(Check);
 VoiceFlowChecks.Run(Check);
+RolePlayChecks.Run(Check);
 CallRuntimeChecks.Run(Check, rtSeeds, rtSteps, showTime);
 MachineRound2Checks.Run(Check);
 return failed == 0 ? 0 : 1;
