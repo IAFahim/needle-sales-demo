@@ -278,6 +278,8 @@ namespace SalesVoice
             // sound-alikes: "we on it" (we own it) at the house question, "they released" / "we're least" (leased) at the panels question
             if (topic == AnswerTopic.Homeowner) w = Regex.Replace(w, " (we|i) on (it|the house|the place|this place|our house|the home|this house|our place) ", " $1 own $2 ", RegexOptions.CultureInvariant);
             if (topic == AnswerTopic.Ownership) w = Regex.Replace(w, " (?:they|we|were|we're|there|they're|it's|its|they are|we are|it is) (?:released|least|leest|lease|leasd) ", " they're leased ", RegexOptions.CultureInvariant);
+            // "the installer owns them, we pay per kilowatt hour": a power purchase agreement, the panels aren't theirs
+            if (topic == AnswerTopic.Ownership) w = Regex.Replace(w, " (?:the )?(?:installer|solar company|company|installers|sunrun|sunnova|vivint|tesla|they|it|provider) (?:owns|own|still owns|keeps) (?:them|the panels|the system|it) | (?:we )?pay (?:per|by the|for each|for every|for the) (?:kilowatt|kilowat|kw|kwh|kilowatt hour|kilowat hour|unit)(?: hour)? | (?:a )?(?:ppa|power purchase agreement|power purchase) ", " they're leased ", RegexOptions.CultureInvariant);
             return w;
         }
 
@@ -639,7 +641,7 @@ namespace SalesVoice
                 "(?:ain't|aint) (?:here|home|around|in)|(?:he|she) (?:is |'s )?(?:out|working|at work|asleep|away)|at (?:his|her|their) (?:moms|dads|mom's|dad's|sisters|brothers|friends|girlfriends|boyfriends|grandmas|parents)) ")),
             [AnswerTopic.Homeowner] = (R(" (?:own|owns|owner|owners|homeowner|homeowners|co-owner|it's ours|it is ours|its ours|(?:it's|its|it is) (?:so |all |definitely |really |totally )ours|is ours|are ours|our house|our home|bought (?:it|the house|the place|this place)|" +
                 "mortgage|refinanced|refinance|refied|refi|paying (?:it|the house) off|paid (?:it|the house) off|on the deed|my house|my home|title|closed on (?:it|the house|the place)|paid off|own it outright|outright|" +
-                "not a rental|not renting|(?:don't|do not) rent|not renters|not tenants|not a tenant|not a renter) "),
+                "not a rental|not renting|(?:don't|do not) rent|not renters|not tenants|not a tenant|not a renter|(?:me|us|we) and the bank|(?:the )?bank and (?:me|us)) "),
                 R(" (?:belongs to|my (?:parents|mom|mother|dad|father|brother|sister|aunt|uncle|grandma|grandpa|grandmother|grandfather|grandparents|son|daughter|in-laws|in laws|girlfriend|boyfriend|gf|bf|fiance|fiancee|partner's parents|landlady|land lady|landlord|roommate|cousin|friend|boss|mother in law|father in law) (?:own|owns|owned)|" +
                 "it's my (?:parents|mom|mother|dad|father|brother|sister|aunt|uncle|grandma|grandpa)'s|(?:my|his|her) (?:parents|mom|dad|brother|sister|aunt|uncle)'s (?:house|place|home)|" +
                 "the owner is|live with my|living with my|staying with|i just live here|i only live here|we just live here|" +
@@ -647,7 +649,7 @@ namespace SalesVoice
                 "(?:it's|its|it is|this is|that's|thats|the house is|the place is|house is|place is|it belongs to|belongs to) (?:in )?(?:my|our) (?:" + OwnerRel + ")(?:s|'s)?(?: (?:house|place|home|name|property))?|" +
                 "in (?:my|our) (?:" + OwnerRel + ")(?:s|'s)? name|(?:the )?owner(?:s|'s| is) (?:my|our) (?:" + OwnerRel + ")) ")),
             [AnswerTopic.Utility] = (R(" (?:pge|pg|pacific gas|that's our (?:company|provider|utility)|that's who we have|that's them|we're with them|with them|that's the one|still with them) "),
-                R(" (?:a different|another|switched|smud|municipal|co-op|cooperative|edison|sce|sdge|irrigation district|utility district|power district|public power|public utilities|city utilities|city power|" +
+                R(" (?:a different|another|switched|smud|municipal|co-op|co op|coop|cooperative|edison|sce|sdge|irrigation district|utility district|power district|public power|public utilities|city utilities|city power|" +
                 "(?:power|electric|electricity) (?:is |comes )?(?:from|through) the city|(?:roseville|alameda|palo alto|lodi|healdsburg|ukiah|redding|lompoc|anaheim|riverside|pasadena|burbank|glendale|turlock|modesto|merced|truckee|plumas|silicon valley|santa clara|gridley|biggs|shasta|trinity|lassen) " +
                 "(?:electric|power|utilities|utility|public utilities|irrigation|municipal|energy)) ")),
             [AnswerTopic.Solar] = (R(" (?:solar|panels|panel|went solar|put (?:them|it|those|panels|solar) in|installed|on the roof|system) "),
@@ -817,8 +819,152 @@ namespace SalesVoice
             return head + "?" + prepared.Substring(says.Index + says.Length);
         }
 
+        static readonly Regex Litotes = R(" (?:(?:it's|its|it is|it was|that's|thats) not(?: that| as if| as though)?|(?:it|that) isn't(?: that| as if)?|(?:it|that) isnt(?: that| as if)?) (?:[a-z']+ ){0,3}?(?:don't|do not|dont|didn't|isn't|isnt|aren't|arent|not|can't|haven't|havent|never|no|nothing|wasn't) |" +
+            " (?:i|we) (?:can't|cannot|cant|couldn't|couldnt|wouldn't|wouldnt|won't|wont) (?:say|tell you|claim)(?: (?:that|we|i|it|its|it's|they|there's|theres|i'm|im|we're))* (?:[a-z']+ )?(?:don't|do not|dont|didn't|isn't|isnt|aren't|not|no|haven't|havent|never|nothing|anything wrong|any|wrong) |" +
+            " (?:there's|there is|theres|there isn't|there isnt|there's not|theres not|there is not) (?:not )?(?:a|one|any|a single) (?:[a-z'-]+ ){1,4}?(?:that|we|i|they|it)(?: [a-z']+)? (?:haven't|havent|have not|didn't|didnt|don't|dont|isn't|isnt|wasn't|hasn't|aren't|not) |" +
+            " not a (?:day|month|week|year|single day|single month) (?:goes|went|passes) by | (?:i'm|im|i am|we're|were|it's|its|it is) not not | never not | (?:i|we) wouldn't say no | (?:i|we) (?:wouldn't|would not) say (?:it's|its|it is|we're|were|i'm|im) not ");
+        static readonly Regex Sarcasm = R(" (?:yeah|oh|sure) right (?:like|as if|ha|good one|sure) | yeah right $| said no one ever | not in a million years | (?:are|r) you (?:kidding|joking|serious|crazy|nuts) | you're kidding | is the (?:pope|sky|bear) (?:catholic|blue) | (?:and )?a (?:yacht|private jet|pony|unicorn|mansion) | let me just | print (?:some |more )?money | money grows on trees | fat chance | (?:i|we) wish | as if | dream on | in your dreams | not even half | barely (?:run|runs|covers|power) | could power the whole ");
+        static readonly Regex Compare = R(" (?:double|twice|triple|three times|two times) (?:what|that|the|our|my|last|it|as) | half (?:what|of what|of the|of our|of last|as much|last) | (?:more|less|higher|lower|bigger|smaller|cheaper) than (?:last|the neighbors|our neighbors|the neighbor's|what (?:it|we) used|it used|before|a year ago) | (?:went|go|goes|gone|was) (?:up|down) (?:by |about |like )?[a-z0-9]+ (?:from|since|over) | used to be | than last (?:year|month|summer|winter)'?s? ");
+        static readonly Regex TimeShift = R(" (?:(?:getting|being|gonna be|going to be|will be) (?:installed|put in|turned on)|(?:picking up|ordering|ordered|getting|buying) (?:a|an|our|one|the) [a-z]+ (?:next|soon|this|in)|until (?:last|this|we|they|recently|a)|at first|(?:never )?used to|originally|bought (?:them|the panels|the system) out|as of|wanted one last|were with [a-z&]+ until) ");
+        static string? Doubtful(string w, AnswerTopic topic)
+        {
+            if (Litotes.IsMatch(w)) return "mixed_answer";
+            if (Sarcasm.IsMatch(w)) return "mixed_answer";
+            if ((Topics.Slot(topic) == AnswerSlot.Dollars || topic == AnswerTopic.PanelsEnough) && Compare.IsMatch(w)) return "mixed_answer";
+            if (TimeShift.IsMatch(w)) return "mixed_answer";
+            if (topic != AnswerTopic.RoofType && Regex.IsMatch(w, " neither ", RegexOptions.CultureInvariant)) return "mixed_answer";
+            // "some are leased, some we own", "some of them face south, some don't"
+            if (Regex.IsMatch(w, " some (?:are|is|of them|of it|we|they|face|get) [a-z' ]{0,40}some ", RegexOptions.CultureInvariant)) return "mixed_answer";
+            return null;
+        }
+
+        // "behind? no, never", "renting? yes, for now", "under 650? no way", "any damage? none": the homeowner repeats the question
+        // turned the other way and answers that. The answer is read against the echo, so "behind? no" is "we're current".
+        static readonly (AnswerTopic Topic, string Echo, string IfYes, string IfNo)[] Echoes =
+        {
+            (AnswerTopic.BillsCurrent, "behind|late|past due|overdue|owe anything|owing", "no we're behind", "yes we're current"),
+            (AnswerTopic.Homeowner, "rent|renting|renters|rented|tenants?|a rental|leasing", "we rent", "yes we own it"),
+            (AnswerTopic.Ownership, "leased|lease|leest|least|leasing|renting them|rented|a ppa|financed through them", "they're leased", "we own them"),
+            (AnswerTopic.Credit, "under(?: [a-z0-9 ]{1,20})?|below(?: [a-z0-9 ]{1,20})?|less than(?: [a-z0-9 ]{1,20})?|low|bad|poor|not good", "no", "yes"),
+            (AnswerTopic.Utility, "(?:the )?(?:city|municipal|other|different|local)(?: [a-z]+){0,2}|smud|a co-?op|co-?op", "no", "yes"),
+            (AnswerTopic.Solar, "bare(?: roof)?|no panels|nothing up there|none", "no", "yes"),
+            (AnswerTopic.Battery, "pass(?: on it)?|skip(?: (?:it|the battery|that))?|no battery", "no", "yes"),
+            (AnswerTopic.RoofCondition, "(?:does it )?leaks?|(?:any )?damage|damaged|bad shape|needs work|old|falling apart|problems?", "no", "yes"),
+            (AnswerTopic.TrueUp, "(?:do we )?skip(?: it)?|(?:are we )?off(?: the true-?up| it)?|no true-?up", "no", "yes"),
+            (AnswerTopic.Shade, "sunny|full sun|bare|no trees|wide open", "no", "yes"),
+            (AnswerTopic.PanelsEnough, "short|not enough|too few|underproduce|come up short", "no", "yes"),
+            (AnswerTopic.Bill, "under(?: [a-z0-9 ]{1,20})?|less(?: than(?: [a-z0-9 ]{1,20})?)?|below(?: [a-z0-9 ]{1,20})?|lower(?: than(?: [a-z0-9 ]{1,20})?)?", "no", "yes"),
+            (AnswerTopic.BillOver100, "under(?: [a-z0-9 ]{1,20})?|less(?: than(?: [a-z0-9 ]{1,20})?)?|below(?: [a-z0-9 ]{1,20})?|lower(?: than(?: [a-z0-9 ]{1,20})?)?", "no", "yes"),
+            (AnswerTopic.TrueUpAmount, "under(?: [a-z0-9 ]{1,20})?|less(?: than(?: [a-z0-9 ]{1,20})?)?|below(?: [a-z0-9 ]{1,20})?|lower(?: than(?: [a-z0-9 ]{1,20})?)?", "no", "yes"),
+        };
+        const string EchoLead = @"^\s*(?:(?:oh|uh|um|hmm|well|so|okay|ok|like)[\s,.]+)*(?:we |i )?(?:(?:do|are|is|did|does|have|was|were) (?:we|you|i|it|they|there) (?:be )?)?(?:are we |is it |any |a )?(?:";
+        const string EchoTail = @")\s*(?:\?|,|\.\.\.|\.)?\s*(?:(?<yes>yes|yeah|yep|yup|yea|yeh|yah|ya|correct|that's right|thats right|that's us|thats us|sure)|(?<no>no way|nope|nah|no|never|none|not at all|not really))\b";
+        static string EchoFlip(string raw, AnswerTopic topic)
+        {
+            foreach (var e in Echoes)
+            {
+                if (e.Topic != topic) continue;
+                var m = Regex.Match(raw, EchoLead + e.Echo + EchoTail, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+                if (!m.Success) continue;
+                string rest = Regex.Replace(raw.Substring(m.Index + m.Length), @"^[\s,.!]*(?:that's|thats|that is) (?:us|right|it|correct|true)\b", "", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+                return (m.Groups["yes"].Success ? e.IfYes : e.IfNo) + rest;
+            }
+            return raw;
+        }
+
+
+        static readonly RegexOptions Ri = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
+        const string NegVerb = @"(?:don't|dont|do not|didn't|didnt|did not|isn't|isnt|is not|aren't|arent|are not|not|haven't|havent|have not|doesn't|doesnt|does not)";
+        static string Plain(string neg) => neg.ToLowerInvariant() switch
+        {
+            "isn't" or "isnt" or "is not" => "is ",
+            "aren't" or "arent" or "are not" => "are ",
+            "haven't" or "havent" or "have not" => "have ",
+            "doesn't" or "doesnt" or "does not" => "does ",
+            _ => ""
+        };
+        // A spoken amount: "$1,500", "two fifty", "a hundred and twenty", "two grand"
+        const string Spoken = @"(?:\$?\d[\d,]*(?:\.\d+)?(?:\s*k\b)?|(?:(?:a|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|and)\s+)*(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|grand))";
+        static double? Money(string s)
+        {
+            s = s.Trim().ToLowerInvariant();
+            if (s.EndsWith("k", StringComparison.Ordinal) && Respelling.Amount(s.TrimEnd('k').Trim()) is double k) return k * 1000;
+            if (s.EndsWith(" grand", StringComparison.Ordinal) || s == "grand") return (Respelling.Amount(s.Replace("grand", "").Trim()) ?? 1) * 1000;
+            return Respelling.Amount(s);
+        }
+        static string Whole(double v) => ((int)Math.Round(v)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+        // Turns that say the answer in a roundabout way, rewritten to the plain answer before reading:
+        // "it's not like we don't own it" is "we own it", "between 120 and 170" is about 145, "double last year's, which was a hundred" is about 200,
+        // "we had a Leaf until last year, now just gas" is "just gas".
+        // "$130 to $190", "between 120 and 170": the middle of the range, at a question about dollars
+        public static string Midpoint(string t) =>
+            Regex.Replace(t, @"(?:\bbetween\s+(?<a>\$?\d[\d,]*)\s+and\s+(?<b>\$?\d[\d,]*)|(?<a>\$?\d[\d,]*)\s*(?:to|-|–)\s*(?<b>\$?\d[\d,]*))", m =>
+            {
+                if (Money(m.Groups["a"].Value) is not double a || Money(m.Groups["b"].Value) is not double b || a < 20 || b <= a || b > a * 4) return m.Value;
+                return Whole((a + b) / 2);
+            }, Ri);
+
+        static string Resolve(string raw, AnswerTopic topic)
+        {
+            string t = raw;
+            // double negatives
+            t = Regex.Replace(t, @"\b(?:it's|its|it is|that's|thats)\s+not\s+(?:like|that|as if|as though)\s+((?:[\w']+\s+){1,3}?)(?<neg>" + NegVerb + @")\s+", m => m.Groups[1].Value + Plain(m.Groups["neg"].Value), Ri);
+            t = Regex.Replace(t, @"\b(?:i|we)\s+(?:can't|cant|cannot|can not|couldn't|couldnt)\s+say\s+((?:we|i|it|they|there)(?:'s|'re)?)\s+" + NegVerb + @"\s+", "$1 ", Ri);
+            t = Regex.Replace(t, @"\b(?:i|we)\s+(?:wouldn't|wouldnt|would not)\s+say\s+no\b", "yes", Ri);
+            t = Regex.Replace(t, @"\bnever\s+not\s+", "always ", Ri);
+            t = Regex.Replace(t, @"\bnot a (?:single )?(?:day|week)\s+(?:goes|went|passes)\s+by\s+(?:that|when|where)\s+it\s+(?:isn't|isnt|is not|wasn't)\s+", "it's always ", Ri);
+            // after a change over time, the part after "now" is how things are today
+            if (Regex.IsMatch(t, @"\b(?:until|used to|at first|originally|before)\b", Ri))
+            {
+                var now = Regex.Match(t, @"[\s,.;]+(?:but\s+|and\s+)?(?:now|these days|nowadays|today)\b[\s,]*(?:it's\s+|we're\s+|its\s+|we\s+|it\s+)?(?<rest>.+)$", Ri);
+                if (now.Success && now.Groups["rest"].Value.Trim().Length > 0) t = now.Groups["rest"].Value;
+            }
+            t = Regex.Replace(t, @"^.*\b(?:at|in)\s+(?:the|our|my)\s+(?:old|last|previous|other)\s+(?:house|place|home)[\s,.]+(?:but\s+)?not\s+(?:here|this one|this house|at this one)\b", "no", Ri);
+            if (Topics.Slot(topic) != AnswerSlot.Dollars) return t;
+            t = Midpoint(t);
+            // "double last year's, which was a hundred", "a third of what it was before panels, it was two forty"
+            var mul = Regex.Match(t, @"\b(?<f>double|twice|triple|three times|half|a third|a quarter|a fourth)\b(?: of)?(?: (?:what|that|it|last|the|our|my)\b)", Ri);
+            if (mul.Success)
+            {
+                var nums = Regex.Matches(t.Substring(mul.Index), @"(?<![\w$])" + Spoken + @"(?![\w])", Ri);
+                if (nums.Count == 1 && Money(nums[0].Value) is double n && n >= 10)
+                {
+                    double f = mul.Groups["f"].Value.ToLowerInvariant() switch { "double" or "twice" => 2, "triple" or "three times" => 3, "half" => 0.5, "a third" => 1.0 / 3, _ => 0.25 };
+                    return "about " + Whole(n * f);
+                }
+            }
+            // "about five hundred more than last year's fifteen hundred"
+            var diff = Regex.Match(t, @"(?<d>" + Spoken + @")\s+(?:bucks\s+|dollars\s+)?(?<dir>more|less|higher|lower|cheaper|bigger)\s+than\b(?<rest>.*)$", Ri);
+            if (diff.Success)
+            {
+                var nums = Regex.Matches(diff.Groups["rest"].Value, @"(?<![\w$])" + Spoken + @"(?![\w])", Ri);
+                if (nums.Count == 1 && Money(diff.Groups["d"].Value) is double d && Money(nums[0].Value) is double baseAmt && baseAmt >= 10)
+                {
+                    bool up = Regex.IsMatch(diff.Groups["dir"].Value, "more|higher|bigger", Ri);
+                    return "about " + Whole(up ? baseAmt + d : baseAmt - d);
+                }
+            }
+            return t;
+        }
+
         public static VoiceDecision? Read(string raw, string wholeWords, AnswerTopic topic, AnswerSlot slot, bool indirect)
         {
+            raw = EchoFlip(raw, topic);
+            raw = Resolve(raw, topic);
+            // "I'm not not interested", "it's not not in good shape": the double "not" is lost once words are tidied
+            if (topic != AnswerTopic.None && Regex.IsMatch(raw, @"\b(?:can't|cant|cannot|can not|won't|wont|wouldn't|wouldnt) (?:say|tell you|pretend) (?:that )?(?:i'm|im|i am|we're|were|we are|it's|its|it is|they're|theyre) not\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)) return new(VoiceEvent.Unclear, "mixed_answer");
+            // "no, not you, I'm talking to my wife": a no to someone else in the room, not to the question
+            raw = Regex.Replace(raw, @"\b(?:no|nope|nah)[\s,.!]+(?:sorry[\s,]+)?not you\b[\s,.!]*(?:(?:honey|hon|babe|dear|sweetie|buddy|kids|mom|dad|sweetheart)\b[\s,.!]*)?(?:(?:i'm|im|i am|i was) (?:talking|speaking) to (?:my|the|our) [a-z]+(?: [a-z]+)?\b[\s,.!]*)?", " ", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+            // "no major damage, no", "no leaks, no": at the roof question that is a roof in good shape
+            if (topic == AnswerTopic.RoofCondition)
+                raw = Regex.Replace(raw, @"^\s*(?:(?:oh|uh|um|hmm|well|so|okay|ok)[\s,.]+)*no (?:major |real |serious |big |bad |actual )?(?:damage|leaks?|problems?|issues?|holes?|missing shingles)\b(?:[\s,.!]+(?:no|nope|none|nothing))?", "it's in good shape", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+            // "two hundred a month for the whole year" at the yearly true-up question
+            if (topic == AnswerTopic.TrueUpAmount)
+                raw = Regex.Replace(raw, @"(?<num>\$?\d[\d,]*|(?:(?:a|one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|and)\s+)*(?:one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred))\s+(?:dollars\s+|bucks\s+)?a month (?:for|over|across|through) the (?:whole |entire |full )?year",
+                    m => Respelling.Amount(m.Groups["num"].Value) is double v && v > 0 ? ((int)(v * 12)).ToString(System.Globalization.CultureInfo.InvariantCulture) + " for the year" : m.Value,
+                    RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+            if (topic == AnswerTopic.RoofType) raw = Regex.Replace(raw, @"^\s*(?:(?:oh|uh|um|hmm|well|so|okay|ok)[\s,.]+)*neither\b", "no", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
             string prepared = Relay(Prepare(raw));
             string w = Fix(Boundary.Words(prepared), topic);
             var clauses = Split(prepared, topic);
@@ -830,6 +976,11 @@ namespace SalesVoice
 
             if (StopCue.IsMatch(WithoutOthersStops(w)) && !indirect) return new(VoiceEvent.Stop, "direct_stop");
             if (AgentInstruction.IsMatch(w)) return new(VoiceEvent.Unclear, "instruction_injection");
+
+            // "it's not like we don't own it", "over 650? not in a million years", "under a hundred? no", "double what it used to be":
+            // a double negative, sarcasm, a yes or no to the caller's own flipped echo, or a comparison. Reading these word by word
+            // gets them backwards, so the question is asked again.
+            if (topic != AnswerTopic.None && Doubtful(w, topic) is string doubt) return new(VoiceEvent.Unclear, doubt);
 
             bool person = false, robot = Robot.IsMatch(w);
             foreach (var c in clauses)
@@ -861,6 +1012,10 @@ namespace SalesVoice
                 ? Regex.Replace(w, " (?:i|we) (?:don't|do not|dont) (?:really )?(?:need|want) (?:it|that|one|any|a battery|batteries|an ev|that one|one of those) ", " ", RegexOptions.CultureInvariant) : w;
             dw = Regex.Replace(dw, " (?:i'll|i will|let me|we'll|i can|i could) pass (?:you|the phone|this phone) ", " ", RegexOptions.CultureInvariant); // "I'll pass you over to him"
             bool declines = !productNo && DeclineCue.IsMatch(dw) && !ProductOnly(w);
+            // "thankfully no, we're good" at the battery question: a no to the battery, not a goodbye
+            if (declines && Topics.Slot(topic) == AnswerSlot.YesNo && topic is not (AnswerTopic.Identity or AnswerTopic.LeadAvailable) &&
+                Regex.IsMatch(w, "^ (?:(?:oh|uh|um|hmm|well|so|thankfully|luckily|honestly|nah|no|nope) )*(?:no|nope|nah) (?:(?:we're|we are|i'm|i am) (?:good|fine|all good|set|okay) )?$", RegexOptions.CultureInvariant))
+                return new(VoiceEvent.No, "answer");
             if (declines && !indirect && Regex.IsMatch(w, " (?:we're|we are|i'm|i am) (?:good|fine|all good|okay|set|all set) (?:thanks|thank you)", RegexOptions.CultureInvariant)) return new(VoiceEvent.Decline, "answer");
             if (indirect && declines && !person && !callBack && DeclineObject.IsMatch(dw)) return new(VoiceEvent.Decline, "answer");
             if (indirect && (person || callBack || declines)) return new(VoiceEvent.Unclear, "ambiguous_context");

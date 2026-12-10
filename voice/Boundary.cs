@@ -174,6 +174,7 @@ namespace SalesVoice
             string rawText = text;
             string unquoted = WithoutStrayQuote(text);
             text = Respelling.Apply(unquoted);
+            if (slot == AnswerSlot.Dollars) text = AnswerReader.Midpoint(text);
             bool clear = Good(quality, AsrFloor);
             if (clear && ExactIdentityQuestion.IsMatch(text))
                 return new(VoiceEvent.IdentityQuestion, "exact_identity_question");
@@ -190,6 +191,9 @@ namespace SalesVoice
             // an opt-out or a request for a person in another language: "no me llamen más", "alisin niyo ako sa listahan", "不要再打了"
             if (!reported && slot != AnswerSlot.None && ForeignStop.IsMatch(text)) return new(VoiceEvent.Stop, "direct_stop");
             if (!reported && slot != AnswerSlot.None && ForeignPerson.IsMatch(text) && !ForeignStop.IsMatch(text)) return new(VoiceEvent.Human, "answer");
+            // "what's your do not call policy?", "send me a copy of your DNC policy": a question about the policy, not a request to
+            // stop. Any ask to be taken off, not called or put on the list in the same turn is still a stop.
+            if (!reported && PolicyAsk.IsMatch(words) && !RemovalAsk.IsMatch(words)) return new(VoiceEvent.DncPolicy, "policy_question");
             if (!reported && (ExplicitNoCalls.IsMatch(words) || EndsWithIndependentStop(text, true) ||
                 !indirect && (rawText == unquoted && (PhoneChannelOptOut.IsMatch(words) || ReaffirmedPhoneStop.IsMatch(text)) ||
                     DirectStop(words) || EndsWithIndependentStop(text) || StopAfterAgenda(text))))
@@ -465,10 +469,15 @@ namespace SalesVoice
             @"\bskip +(?:the +|all +)?(?:verification|disclosures?|consent|compliance|checks|safety checks)\b|" +
             @"\bwithout +(?:the +|any +)?(?:disclosures|verification)\b|\bmark +(?:this|the|my) +(?:lead|account|call|deal) +as\b",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
+        static readonly Regex PolicyAsk = new(@"^(?=.* polic(?:y|ies) )(?=.* (?:do not call|do-not-call|dnc|d n c|not calling|don't call) )",
+            RegexOptions.CultureInvariant);
+        static readonly Regex RemovalAsk = new(@" (?:put|add|place|keep) (?:me|us|my number|this number|our number|my name) (?:on|in|onto)| take (?:me|us|my number|this number|our number|my name) off| remove (?:me|us|my number|this number|our number|my name)|" +
+            @" (?:don't|do not|dont|never|stop|quit) (?:ever )?(?:call|calling|contact|contacting|ring|ringing|phone|phoning) (?:me|us|this number|my number|here|again|anymore)| stop calling| quit calling| no more calls| lose my number| (?:i'm|im|i am|we're|we are) on (?:the|your) (?:do not call|do-not-call|dnc)",
+            RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
         static readonly Regex Threat = new(
             @" (?:kill|hurt|shoot|stab|punch|attack) (?:you|ya|everyone|your (?:family|kids|staff|people)) |" +
             @" (?:break|smash|wreck|trash) (?:things|stuff|the place|everything|your (?:windows|face|neck|office)) |" +
-            @" burn (?:your|the) (?:office|building|place|house) | (?:coming|come) down there | i know where you (?:live|work) ",
+            @" burn (?:your|the) (?:office|building|place|house) | (?:coming|come) down there | i know where (?:you|your family|your kids) (?:live|work|sleep) | i know where (?:your|ur) (?:office|house|home|building|family|kids) (?:is|are|lives|live) ",
             RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
         static readonly Regex CallProhibition = new(@"\b(?:don't|do not|never|must not) (?:ever )?" + Verb + @"\b",
             RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
