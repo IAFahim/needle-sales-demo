@@ -254,6 +254,41 @@ namespace SalesVoice
             return sb.ToString();
         }
 
+        // ---- an amount for another period, as a month: "seven bucks a day" is about 210, "three hundred a quarter" 100
+        const string Amt = @"(?<num>\$?\d[\d,]*(?:\.\d+)?|(?:(?:a|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|and)\s+)*(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand))";
+        static readonly Regex PeriodAfter = R(Amt + @"\s+(?:(?:bucks|dollars|dollar)\s+)?(?:a|per|each|every|an)\s+(?:(?:um|uh|like)\s+)*(?<per>day|week|quarter|two months|other month|couple months|couple of months)\b");
+        static readonly Regex PeriodBefore = R(@"\b(?<per>quarterly|every (?:two|2|other|couple(?: of)?) months?|per quarter|every quarter|each quarter|a quarter|every week|each week|weekly|per week|a day|per day|daily)\s*,?\s+(?:(?:it's|its|it is|about|like|around|roughly|um|uh|so|we pay|i pay|it runs|its like)\s+)*" + Amt + @"(?:\s+(?:bucks|dollars))?\b");
+        // "three um hundred": a filler inside a spoken amount
+        static readonly Regex NumFiller = R(@"\b(one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)\s+(?:(?:um|uh|er|ah)\s+)+(?=(?:hundred|thousand|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|one|two|three|four|five|six|seven|eight|nine)\b)");
+        internal static double? Amount(string s)
+        {
+            s = s.Trim().TrimStart('$').Replace(",", "");
+            if (double.TryParse(s, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double d)) return d;
+            double total = 0, cur = 0; bool any = false, bareUnit = false;
+            foreach (string w in s.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            {
+                int u = Array.IndexOf(Units, w), t = Array.IndexOf(Tens, w);
+                if (w == "a") { cur = Math.Max(cur, 1); continue; }
+                if (w == "and") continue;
+                // "three sixty", "one twenty": hundreds said without the word
+                if (t >= 2 && bareUnit && cur is > 0 and < 10) { cur = cur * 100 + t * 10; bareUnit = false; any = true; continue; }
+                bareUnit = u is > 0 and < 10 && cur == 0;
+                if (u >= 0) { cur += u; any = true; }
+                else if (t >= 2) { cur += t * 10; any = true; }
+                else if (w == "hundred") { cur = Math.Max(cur, 1) * 100; any = true; }
+                else if (w == "thousand") { total += Math.Max(cur, 1) * 1000; cur = 0; any = true; }
+                else return null;
+            }
+            return any ? total + cur : null;
+        }
+        static string Monthly(Match m)
+        {
+            if (Amount(m.Groups["num"].Value) is not double v || v <= 0) return m.Value;
+            string per = m.Groups["per"].Value.ToLowerInvariant();
+            double month = per.Contains("day") || per == "daily" ? v * 30 : per.Contains("week") ? v * 4.33 : per.Contains("quarter") ? v / 3 : v / 2;
+            return ((int)Math.Round(month)).ToString(System.Globalization.CultureInfo.InvariantCulture) + " a month";
+        }
+
         public static string Apply(string text)
         {
             string t = text;
@@ -269,6 +304,10 @@ namespace SalesVoice
             t = LetterDigits.Replace(t, m => m.Value.Replace('l', '1').Replace('I', '1').Replace('o', '0').Replace('O', '0'));
             t = Word.Replace(t, Slip);
             foreach (var (re, to) in AmountFixes) t = re.Replace(t, to);
+            t = NumFiller.Replace(t, "$1 ");
+            t = Regex.Replace(t, @"\b(a|per)\s+(?:a\s+)+(day|week|quarter)\b", "$1 $2", RegexOptions.IgnoreCase);
+            t = PeriodAfter.Replace(t, Monthly);
+            t = PeriodBefore.Replace(t, Monthly);
             t = PointWords.Replace(t, m => Digit[m.Groups[1].Value].ToString() + "." + Digit[m.Groups[2].Value] + (m.Groups[3].Success ? "k" : ""));
             t = SpokenDigits.Replace(t, m => new string(Regex.Split(m.Value.Trim(), @"[\s-]+").Select(x => Digit[x]).ToArray()));
             t = DigitBeforeWord.Replace(t, m => Units[m.Groups[1].Value[0] - '0'] + " " + m.Groups[2].Value);

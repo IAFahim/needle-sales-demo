@@ -265,6 +265,23 @@ namespace Machines
                     ("RP55", "'no leaks' about the roof is a yes", "no leaks, it's in good shape", Questions.RoofCondition, "Yes answer"),
                     ("RP56", "'not quite 150' is under the bar", "not quite 150", Questions.Bill, "No answer"),
                     ("RP57", "'one fifty?' echoed back is asked again", "one fifty? let me think", Questions.Bill, "Unclear answer_unclear"),
+                    // Dec 10, round 3 of the made-up homeowner testers (qa/breakers/answers-r3.jsonl)
+                    ("RP63", "'behind? no, never' answers the echo: the bills are current", "behind? no, never", Questions.BillsCurrent, "Yes answer"),
+                    ("RP64", "'renting? yes, for now' is a renter", "renting? yes, for now", Questions.Homeowner, "Renter answer"),
+                    ("RP65", "a double negative is the positive", "it's not like we don't own it", Questions.Homeowner, "Yes answer"),
+                    ("RP66", "'not a day goes by that it isn't sunny' is no shade", "not a day goes by that it isn't sunny", Questions.Shade, "No answer"),
+                    ("RP67", "a range is read at its middle", "$140 to $200 I'd say", Questions.Bill, "Number answer 170"),
+                    ("RP68", "'double last year's, which was a hundred' is about 200", "about double last year's, and last year was a hundred", Questions.Bill, "Number answer 200"),
+                    ("RP69", "'fifty a week' is about 216 a month", "fifty a week", Questions.Bill, "Number answer 216"),
+                    ("RP70", "after 'until last year', the 'now' part is today's answer", "we had a Leaf until last year, now just gas", Questions.Ev, "No answer"),
+                    ("RP71", "the installer owning the panels is not ownership", "the installer owns them, we pay per kilowatt hour", Questions.Ownership, "No answer"),
+                    ("RP72", "sarcasm is asked again, not taken at its word", "oh sure, let me just print some money", Questions.Battery, "Unclear mixed_answer"),
+                    ("RP73", "'thankfully no, we're good' at the battery is a no, not a goodbye", "thankfully no, we're good", Questions.Battery, "No answer"),
+                    ("RP74", "'no major damage, no' is a roof in good shape", "No major damage, no", Questions.RoofCondition, "Yes answer"),
+                    ("RP75", "a no to someone else in the room is not the answer", "no not you honey, yes we have panels", Questions.Solar, "Yes answer"),
+                    ("RP76", "an answer with a threat goes to a person", "shingle, now listen, I know where your office is", Questions.RoofType, "Unclear threat"),
+                    ("RP77", "a question about the do not call policy is not a stop", "what's your do not call policy?", Questions.Homeowner, "DncPolicy policy_question"),
+                    ("RP78", "the policy question with a removal ask is still a stop", "what's your do not call policy? take me off", Questions.Homeowner, "Stop direct_stop"),
                 };
                 foreach (var l in lines)
                 {
