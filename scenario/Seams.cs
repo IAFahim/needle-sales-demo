@@ -178,8 +178,13 @@ public static class SeamGate
             VoiceEvent.Stop => reason == "direct_stop",
             VoiceEvent.IdentityQuestion => reason is "exact_identity_question" or "global",
             VoiceEvent.Repeat or VoiceEvent.Decline => reason is "local" or "answer",
+            VoiceEvent.Human => reason is "global" or "answer",
+            VoiceEvent.IdentityQuestion when reason == "answer" => true,
+            VoiceEvent.Purpose or VoiceEvent.CallBack => reason == "answer",
+            VoiceEvent.Disqualified => reason is "credit_under_650" or "bills_behind" or "no_utility",
             VoiceEvent.Acknowledge => reason == "local",
-            VoiceEvent.Yes or VoiceEvent.No or VoiceEvent.Number or VoiceEvent.Renter => reason == "answer",
+            VoiceEvent.Yes or VoiceEvent.No => reason is "answer" or "answer_and_purpose",
+            VoiceEvent.Number or VoiceEvent.Renter => reason == "answer",
             _ => reason == "global"
         };
         if (!paired) return false;

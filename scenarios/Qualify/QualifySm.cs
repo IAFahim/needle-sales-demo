@@ -13,94 +13,98 @@ namespace Machines
         {
             BILL_UNDER_100 = 0,
             BILLS_BEHIND = 1,
-            CREDIT_UNDER_650 = 2,
-            DO_NOT_CALL = 3,
-            GREETING = 4,
-            HANGUP = 5,
-            HUMAN_ASKED = 6,
-            NO = 7,
-            NO_UTILITY = 8,
-            NOT_INTERESTED = 9,
-            NUMBER = 10,
-            RENTER = 11,
-            REPEAT = 12,
-            SILENCE_TICK = 13,
-            SPEECH_DONE = 14,
-            STOP = 15,
-            UNCLEAR = 16,
-            YES = 17,
+            CALL_BACK_LATER = 2,
+            CREDIT_UNDER_650 = 3,
+            DO_NOT_CALL = 4,
+            GREETING = 5,
+            HANGUP = 6,
+            HUMAN_ASKED = 7,
+            NO = 8,
+            NO_UTILITY = 9,
+            NOT_INTERESTED = 10,
+            NUMBER = 11,
+            PURPOSE = 12,
+            RENTER = 13,
+            REPEAT = 14,
+            SILENCE_TICK = 15,
+            SPEECH_DONE = 16,
+            STOP = 17,
+            UNCLEAR = 18,
+            YES = 19,
         }
 
-        public const int EventIdCount = 18;
+        public const int EventIdCount = 20;
 
         public enum StateId
         {
             ROOT = 0,
             BILLSBEHIND = 1,
             BILLTOOLOW = 2,
-            COULDNOTCONFIRM = 3,
-            CREDITTOOLOW = 4,
-            HUMANASKED = 5,
-            HUNGUP = 6,
-            NOANSWER = 7,
-            NOTHINGTOOFFER = 8,
-            NOTHOMEOWNER = 9,
-            NOTINTERESTED = 10,
-            NOUTILITY = 11,
-            QUALIFIED = 12,
-            QUALIFY = 13,
-            ASKING = 14,
-            ASKINGBATTERY = 15,
-            ASKINGBILL = 16,
-            ASKINGBILLOVER100 = 17,
-            ASKINGBILLSCURRENT = 18,
-            ASKINGCREDIT = 19,
-            ASKINGEV = 20,
-            ASKINGOWNERSHIP = 21,
-            ASKINGPANELSENOUGH = 22,
-            ASKINGROOFCONDITION = 23,
-            ASKINGROOFTYPE = 24,
-            ASKINGSHADE = 25,
-            ASKINGSOLAR = 26,
-            ASKINGTRUEUP = 27,
-            ASKINGTRUEUPAMOUNT = 28,
-            STOPREQUESTED = 29,
+            CALLBACKLATER = 3,
+            COULDNOTCONFIRM = 4,
+            CREDITTOOLOW = 5,
+            HUMANASKED = 6,
+            HUNGUP = 7,
+            NOANSWER = 8,
+            NOTHINGTOOFFER = 9,
+            NOTHOMEOWNER = 10,
+            NOTINTERESTED = 11,
+            NOUTILITY = 12,
+            QUALIFIED = 13,
+            QUALIFY = 14,
+            ASKING = 15,
+            ASKINGBATTERY = 16,
+            ASKINGBILL = 17,
+            ASKINGBILLOVER100 = 18,
+            ASKINGBILLSCURRENT = 19,
+            ASKINGCREDIT = 20,
+            ASKINGEV = 21,
+            ASKINGOWNERSHIP = 22,
+            ASKINGPANELSENOUGH = 23,
+            ASKINGROOFCONDITION = 24,
+            ASKINGROOFTYPE = 25,
+            ASKINGSHADE = 26,
+            ASKINGSOLAR = 27,
+            ASKINGTRUEUP = 28,
+            ASKINGTRUEUPAMOUNT = 29,
+            STOPREQUESTED = 30,
         }
 
-        public const int StateIdCount = 30;
+        public const int StateIdCount = 31;
 
         // Subtree meta data generation can be disabled in settings.
         // Details: https://github.com/StateSmith/StateSmith/issues/538
-        public const int ROOT_SubtreeEndId = 29;  // State 'QualifySm' subtree extends from itself (id: 0) to state 'StopRequested' (id: 29)
+        public const int ROOT_SubtreeEndId = 30;  // State 'QualifySm' subtree extends from itself (id: 0) to state 'StopRequested' (id: 30)
         public const int BILLSBEHIND_SubtreeEndId = 1;  // State 'BillsBehind' subtree extends from itself (id: 1) to state 'BillsBehind' (id: 1)
         public const int BILLTOOLOW_SubtreeEndId = 2;  // State 'BillTooLow' subtree extends from itself (id: 2) to state 'BillTooLow' (id: 2)
-        public const int COULDNOTCONFIRM_SubtreeEndId = 3;  // State 'CouldNotConfirm' subtree extends from itself (id: 3) to state 'CouldNotConfirm' (id: 3)
-        public const int CREDITTOOLOW_SubtreeEndId = 4;  // State 'CreditTooLow' subtree extends from itself (id: 4) to state 'CreditTooLow' (id: 4)
-        public const int HUMANASKED_SubtreeEndId = 5;  // State 'HumanAsked' subtree extends from itself (id: 5) to state 'HumanAsked' (id: 5)
-        public const int HUNGUP_SubtreeEndId = 6;  // State 'HungUp' subtree extends from itself (id: 6) to state 'HungUp' (id: 6)
-        public const int NOANSWER_SubtreeEndId = 7;  // State 'NoAnswer' subtree extends from itself (id: 7) to state 'NoAnswer' (id: 7)
-        public const int NOTHINGTOOFFER_SubtreeEndId = 8;  // State 'NothingToOffer' subtree extends from itself (id: 8) to state 'NothingToOffer' (id: 8)
-        public const int NOTHOMEOWNER_SubtreeEndId = 9;  // State 'NotHomeowner' subtree extends from itself (id: 9) to state 'NotHomeowner' (id: 9)
-        public const int NOTINTERESTED_SubtreeEndId = 10;  // State 'NotInterested' subtree extends from itself (id: 10) to state 'NotInterested' (id: 10)
-        public const int NOUTILITY_SubtreeEndId = 11;  // State 'NoUtility' subtree extends from itself (id: 11) to state 'NoUtility' (id: 11)
-        public const int QUALIFIED_SubtreeEndId = 12;  // State 'Qualified' subtree extends from itself (id: 12) to state 'Qualified' (id: 12)
-        public const int QUALIFY_SubtreeEndId = 28;  // State 'Qualify' subtree extends from itself (id: 13) to state 'AskingTrueUpAmount' (id: 28)
-        public const int ASKING_SubtreeEndId = 28;  // State 'Asking' subtree extends from itself (id: 14) to state 'AskingTrueUpAmount' (id: 28)
-        public const int ASKINGBATTERY_SubtreeEndId = 15;  // State 'AskingBattery' subtree extends from itself (id: 15) to state 'AskingBattery' (id: 15)
-        public const int ASKINGBILL_SubtreeEndId = 16;  // State 'AskingBill' subtree extends from itself (id: 16) to state 'AskingBill' (id: 16)
-        public const int ASKINGBILLOVER100_SubtreeEndId = 17;  // State 'AskingBillOver100' subtree extends from itself (id: 17) to state 'AskingBillOver100' (id: 17)
-        public const int ASKINGBILLSCURRENT_SubtreeEndId = 18;  // State 'AskingBillsCurrent' subtree extends from itself (id: 18) to state 'AskingBillsCurrent' (id: 18)
-        public const int ASKINGCREDIT_SubtreeEndId = 19;  // State 'AskingCredit' subtree extends from itself (id: 19) to state 'AskingCredit' (id: 19)
-        public const int ASKINGEV_SubtreeEndId = 20;  // State 'AskingEv' subtree extends from itself (id: 20) to state 'AskingEv' (id: 20)
-        public const int ASKINGOWNERSHIP_SubtreeEndId = 21;  // State 'AskingOwnership' subtree extends from itself (id: 21) to state 'AskingOwnership' (id: 21)
-        public const int ASKINGPANELSENOUGH_SubtreeEndId = 22;  // State 'AskingPanelsEnough' subtree extends from itself (id: 22) to state 'AskingPanelsEnough' (id: 22)
-        public const int ASKINGROOFCONDITION_SubtreeEndId = 23;  // State 'AskingRoofCondition' subtree extends from itself (id: 23) to state 'AskingRoofCondition' (id: 23)
-        public const int ASKINGROOFTYPE_SubtreeEndId = 24;  // State 'AskingRoofType' subtree extends from itself (id: 24) to state 'AskingRoofType' (id: 24)
-        public const int ASKINGSHADE_SubtreeEndId = 25;  // State 'AskingShade' subtree extends from itself (id: 25) to state 'AskingShade' (id: 25)
-        public const int ASKINGSOLAR_SubtreeEndId = 26;  // State 'AskingSolar' subtree extends from itself (id: 26) to state 'AskingSolar' (id: 26)
-        public const int ASKINGTRUEUP_SubtreeEndId = 27;  // State 'AskingTrueUp' subtree extends from itself (id: 27) to state 'AskingTrueUp' (id: 27)
-        public const int ASKINGTRUEUPAMOUNT_SubtreeEndId = 28;  // State 'AskingTrueUpAmount' subtree extends from itself (id: 28) to state 'AskingTrueUpAmount' (id: 28)
-        public const int STOPREQUESTED_SubtreeEndId = 29;  // State 'StopRequested' subtree extends from itself (id: 29) to state 'StopRequested' (id: 29)
+        public const int CALLBACKLATER_SubtreeEndId = 3;  // State 'CallBackLater' subtree extends from itself (id: 3) to state 'CallBackLater' (id: 3)
+        public const int COULDNOTCONFIRM_SubtreeEndId = 4;  // State 'CouldNotConfirm' subtree extends from itself (id: 4) to state 'CouldNotConfirm' (id: 4)
+        public const int CREDITTOOLOW_SubtreeEndId = 5;  // State 'CreditTooLow' subtree extends from itself (id: 5) to state 'CreditTooLow' (id: 5)
+        public const int HUMANASKED_SubtreeEndId = 6;  // State 'HumanAsked' subtree extends from itself (id: 6) to state 'HumanAsked' (id: 6)
+        public const int HUNGUP_SubtreeEndId = 7;  // State 'HungUp' subtree extends from itself (id: 7) to state 'HungUp' (id: 7)
+        public const int NOANSWER_SubtreeEndId = 8;  // State 'NoAnswer' subtree extends from itself (id: 8) to state 'NoAnswer' (id: 8)
+        public const int NOTHINGTOOFFER_SubtreeEndId = 9;  // State 'NothingToOffer' subtree extends from itself (id: 9) to state 'NothingToOffer' (id: 9)
+        public const int NOTHOMEOWNER_SubtreeEndId = 10;  // State 'NotHomeowner' subtree extends from itself (id: 10) to state 'NotHomeowner' (id: 10)
+        public const int NOTINTERESTED_SubtreeEndId = 11;  // State 'NotInterested' subtree extends from itself (id: 11) to state 'NotInterested' (id: 11)
+        public const int NOUTILITY_SubtreeEndId = 12;  // State 'NoUtility' subtree extends from itself (id: 12) to state 'NoUtility' (id: 12)
+        public const int QUALIFIED_SubtreeEndId = 13;  // State 'Qualified' subtree extends from itself (id: 13) to state 'Qualified' (id: 13)
+        public const int QUALIFY_SubtreeEndId = 29;  // State 'Qualify' subtree extends from itself (id: 14) to state 'AskingTrueUpAmount' (id: 29)
+        public const int ASKING_SubtreeEndId = 29;  // State 'Asking' subtree extends from itself (id: 15) to state 'AskingTrueUpAmount' (id: 29)
+        public const int ASKINGBATTERY_SubtreeEndId = 16;  // State 'AskingBattery' subtree extends from itself (id: 16) to state 'AskingBattery' (id: 16)
+        public const int ASKINGBILL_SubtreeEndId = 17;  // State 'AskingBill' subtree extends from itself (id: 17) to state 'AskingBill' (id: 17)
+        public const int ASKINGBILLOVER100_SubtreeEndId = 18;  // State 'AskingBillOver100' subtree extends from itself (id: 18) to state 'AskingBillOver100' (id: 18)
+        public const int ASKINGBILLSCURRENT_SubtreeEndId = 19;  // State 'AskingBillsCurrent' subtree extends from itself (id: 19) to state 'AskingBillsCurrent' (id: 19)
+        public const int ASKINGCREDIT_SubtreeEndId = 20;  // State 'AskingCredit' subtree extends from itself (id: 20) to state 'AskingCredit' (id: 20)
+        public const int ASKINGEV_SubtreeEndId = 21;  // State 'AskingEv' subtree extends from itself (id: 21) to state 'AskingEv' (id: 21)
+        public const int ASKINGOWNERSHIP_SubtreeEndId = 22;  // State 'AskingOwnership' subtree extends from itself (id: 22) to state 'AskingOwnership' (id: 22)
+        public const int ASKINGPANELSENOUGH_SubtreeEndId = 23;  // State 'AskingPanelsEnough' subtree extends from itself (id: 23) to state 'AskingPanelsEnough' (id: 23)
+        public const int ASKINGROOFCONDITION_SubtreeEndId = 24;  // State 'AskingRoofCondition' subtree extends from itself (id: 24) to state 'AskingRoofCondition' (id: 24)
+        public const int ASKINGROOFTYPE_SubtreeEndId = 25;  // State 'AskingRoofType' subtree extends from itself (id: 25) to state 'AskingRoofType' (id: 25)
+        public const int ASKINGSHADE_SubtreeEndId = 26;  // State 'AskingShade' subtree extends from itself (id: 26) to state 'AskingShade' (id: 26)
+        public const int ASKINGSOLAR_SubtreeEndId = 27;  // State 'AskingSolar' subtree extends from itself (id: 27) to state 'AskingSolar' (id: 27)
+        public const int ASKINGTRUEUP_SubtreeEndId = 28;  // State 'AskingTrueUp' subtree extends from itself (id: 28) to state 'AskingTrueUp' (id: 28)
+        public const int ASKINGTRUEUPAMOUNT_SubtreeEndId = 29;  // State 'AskingTrueUpAmount' subtree extends from itself (id: 29) to state 'AskingTrueUpAmount' (id: 29)
+        public const int STOPREQUESTED_SubtreeEndId = 30;  // State 'StopRequested' subtree extends from itself (id: 30) to state 'StopRequested' (id: 30)
 
         // Used internally by state machine. Feel free to inspect, but don't modify.
         public StateId stateId;
@@ -125,6 +129,9 @@ namespace Machines
             public int maxRepeats;
             public int silences;
             public int maxSilences;
+            // purpose questions answered in this stage ("what is this call about?")
+            public int purposes;
+            public int maxPurposes;
             // 1 path A (no solar), 2 path B1 (owns panels, True-Up), 3 path B2 (battery)
             public int path;
             public bool hasSolar;
@@ -159,6 +166,8 @@ namespace Machines
             public bool notInterested;
             public bool humanAsked;
             public bool callBack;
+            // the caller asked to be called back later
+            public bool callBackAsked;
             // 1 not the homeowner, 2 not with the utility, 3 credit under 650, 4 bill under $100, 5 behind on utility bills
             public int notSuitable;
             // the question still unclear after the re-ask
@@ -241,6 +250,11 @@ namespace Machines
                     // No events handled by this state (or its ancestors).
                     break;
 
+                // STATE: CallBackLater
+                case StateId.CALLBACKLATER:
+                    // No events handled by this state (or its ancestors).
+                    break;
+
                 // STATE: CouldNotConfirm
                 case StateId.COULDNOTCONFIRM:
                     // No events handled by this state (or its ancestors).
@@ -299,11 +313,13 @@ namespace Machines
                         case EventId.GREETING: QUALIFY_greeting(); break;
                         case EventId.NUMBER: QUALIFY_number(); break;
                         case EventId.REPEAT: QUALIFY_repeat(); break;
+                        case EventId.PURPOSE: QUALIFY_purpose(); break;
                         case EventId.SILENCE_TICK: QUALIFY_silence_tick(); break;
                         case EventId.STOP: QUALIFY_stop(); break;
                         case EventId.DO_NOT_CALL: QUALIFY_do_not_call(); break;
                         case EventId.NOT_INTERESTED: QUALIFY_not_interested(); break;
                         case EventId.HUMAN_ASKED: QUALIFY_human_asked(); break;
+                        case EventId.CALL_BACK_LATER: QUALIFY_call_back_later(); break;
                         case EventId.HANGUP: QUALIFY_hangup(); break;
                         case EventId.RENTER: QUALIFY_renter(); break;
                         case EventId.NO_UTILITY: QUALIFY_no_utility(); break;
@@ -322,11 +338,13 @@ namespace Machines
                         case EventId.UNCLEAR: ASKING_unclear(); break;
                         case EventId.NUMBER: ASKING_number(); break;
                         case EventId.REPEAT: ASKING_repeat(); break;
+                        case EventId.PURPOSE: ASKING_purpose(); break;
                         case EventId.SILENCE_TICK: ASKING_silence_tick(); break;
                         case EventId.STOP: QUALIFY_stop(); break; // First ancestor handler for this event
                         case EventId.DO_NOT_CALL: QUALIFY_do_not_call(); break; // First ancestor handler for this event
                         case EventId.NOT_INTERESTED: QUALIFY_not_interested(); break; // First ancestor handler for this event
                         case EventId.HUMAN_ASKED: QUALIFY_human_asked(); break; // First ancestor handler for this event
+                        case EventId.CALL_BACK_LATER: QUALIFY_call_back_later(); break; // First ancestor handler for this event
                         case EventId.HANGUP: QUALIFY_hangup(); break; // First ancestor handler for this event
                         case EventId.RENTER: QUALIFY_renter(); break; // First ancestor handler for this event
                         case EventId.NO_UTILITY: QUALIFY_no_utility(); break; // First ancestor handler for this event
@@ -346,11 +364,13 @@ namespace Machines
                         case EventId.GREETING: ASKING_greeting(); break; // First ancestor handler for this event
                         case EventId.NUMBER: ASKING_number(); break; // First ancestor handler for this event
                         case EventId.REPEAT: ASKING_repeat(); break; // First ancestor handler for this event
+                        case EventId.PURPOSE: ASKING_purpose(); break; // First ancestor handler for this event
                         case EventId.SILENCE_TICK: ASKING_silence_tick(); break; // First ancestor handler for this event
                         case EventId.STOP: QUALIFY_stop(); break; // First ancestor handler for this event
                         case EventId.DO_NOT_CALL: QUALIFY_do_not_call(); break; // First ancestor handler for this event
                         case EventId.NOT_INTERESTED: QUALIFY_not_interested(); break; // First ancestor handler for this event
                         case EventId.HUMAN_ASKED: QUALIFY_human_asked(); break; // First ancestor handler for this event
+                        case EventId.CALL_BACK_LATER: QUALIFY_call_back_later(); break; // First ancestor handler for this event
                         case EventId.HANGUP: QUALIFY_hangup(); break; // First ancestor handler for this event
                         case EventId.RENTER: QUALIFY_renter(); break; // First ancestor handler for this event
                         case EventId.NO_UTILITY: QUALIFY_no_utility(); break; // First ancestor handler for this event
@@ -371,11 +391,13 @@ namespace Machines
                         case EventId.UNCLEAR: ASKINGBILL_unclear(); break;
                         case EventId.GREETING: ASKINGBILL_greeting(); break;
                         case EventId.REPEAT: ASKING_repeat(); break; // First ancestor handler for this event
+                        case EventId.PURPOSE: ASKING_purpose(); break; // First ancestor handler for this event
                         case EventId.SILENCE_TICK: ASKING_silence_tick(); break; // First ancestor handler for this event
                         case EventId.STOP: QUALIFY_stop(); break; // First ancestor handler for this event
                         case EventId.DO_NOT_CALL: QUALIFY_do_not_call(); break; // First ancestor handler for this event
                         case EventId.NOT_INTERESTED: QUALIFY_not_interested(); break; // First ancestor handler for this event
                         case EventId.HUMAN_ASKED: QUALIFY_human_asked(); break; // First ancestor handler for this event
+                        case EventId.CALL_BACK_LATER: QUALIFY_call_back_later(); break; // First ancestor handler for this event
                         case EventId.HANGUP: QUALIFY_hangup(); break; // First ancestor handler for this event
                         case EventId.RENTER: QUALIFY_renter(); break; // First ancestor handler for this event
                         case EventId.NO_UTILITY: QUALIFY_no_utility(); break; // First ancestor handler for this event
@@ -396,11 +418,13 @@ namespace Machines
                         case EventId.UNCLEAR: ASKINGBILLOVER100_unclear(); break;
                         case EventId.GREETING: ASKINGBILLOVER100_greeting(); break;
                         case EventId.REPEAT: ASKING_repeat(); break; // First ancestor handler for this event
+                        case EventId.PURPOSE: ASKING_purpose(); break; // First ancestor handler for this event
                         case EventId.SILENCE_TICK: ASKING_silence_tick(); break; // First ancestor handler for this event
                         case EventId.STOP: QUALIFY_stop(); break; // First ancestor handler for this event
                         case EventId.DO_NOT_CALL: QUALIFY_do_not_call(); break; // First ancestor handler for this event
                         case EventId.NOT_INTERESTED: QUALIFY_not_interested(); break; // First ancestor handler for this event
                         case EventId.HUMAN_ASKED: QUALIFY_human_asked(); break; // First ancestor handler for this event
+                        case EventId.CALL_BACK_LATER: QUALIFY_call_back_later(); break; // First ancestor handler for this event
                         case EventId.HANGUP: QUALIFY_hangup(); break; // First ancestor handler for this event
                         case EventId.RENTER: QUALIFY_renter(); break; // First ancestor handler for this event
                         case EventId.NO_UTILITY: QUALIFY_no_utility(); break; // First ancestor handler for this event
@@ -421,11 +445,13 @@ namespace Machines
                         case EventId.GREETING: ASKING_greeting(); break; // First ancestor handler for this event
                         case EventId.NUMBER: ASKING_number(); break; // First ancestor handler for this event
                         case EventId.REPEAT: ASKING_repeat(); break; // First ancestor handler for this event
+                        case EventId.PURPOSE: ASKING_purpose(); break; // First ancestor handler for this event
                         case EventId.SILENCE_TICK: ASKING_silence_tick(); break; // First ancestor handler for this event
                         case EventId.STOP: QUALIFY_stop(); break; // First ancestor handler for this event
                         case EventId.DO_NOT_CALL: QUALIFY_do_not_call(); break; // First ancestor handler for this event
                         case EventId.NOT_INTERESTED: QUALIFY_not_interested(); break; // First ancestor handler for this event
                         case EventId.HUMAN_ASKED: QUALIFY_human_asked(); break; // First ancestor handler for this event
+                        case EventId.CALL_BACK_LATER: QUALIFY_call_back_later(); break; // First ancestor handler for this event
                         case EventId.HANGUP: QUALIFY_hangup(); break; // First ancestor handler for this event
                         case EventId.RENTER: QUALIFY_renter(); break; // First ancestor handler for this event
                         case EventId.NO_UTILITY: QUALIFY_no_utility(); break; // First ancestor handler for this event
@@ -446,11 +472,13 @@ namespace Machines
                         case EventId.GREETING: ASKING_greeting(); break; // First ancestor handler for this event
                         case EventId.NUMBER: ASKING_number(); break; // First ancestor handler for this event
                         case EventId.REPEAT: ASKING_repeat(); break; // First ancestor handler for this event
+                        case EventId.PURPOSE: ASKING_purpose(); break; // First ancestor handler for this event
                         case EventId.SILENCE_TICK: ASKING_silence_tick(); break; // First ancestor handler for this event
                         case EventId.STOP: QUALIFY_stop(); break; // First ancestor handler for this event
                         case EventId.DO_NOT_CALL: QUALIFY_do_not_call(); break; // First ancestor handler for this event
                         case EventId.NOT_INTERESTED: QUALIFY_not_interested(); break; // First ancestor handler for this event
                         case EventId.HUMAN_ASKED: QUALIFY_human_asked(); break; // First ancestor handler for this event
+                        case EventId.CALL_BACK_LATER: QUALIFY_call_back_later(); break; // First ancestor handler for this event
                         case EventId.HANGUP: QUALIFY_hangup(); break; // First ancestor handler for this event
                         case EventId.RENTER: QUALIFY_renter(); break; // First ancestor handler for this event
                         case EventId.NO_UTILITY: QUALIFY_no_utility(); break; // First ancestor handler for this event
@@ -471,11 +499,13 @@ namespace Machines
                         case EventId.GREETING: ASKING_greeting(); break; // First ancestor handler for this event
                         case EventId.NUMBER: ASKING_number(); break; // First ancestor handler for this event
                         case EventId.REPEAT: ASKING_repeat(); break; // First ancestor handler for this event
+                        case EventId.PURPOSE: ASKING_purpose(); break; // First ancestor handler for this event
                         case EventId.SILENCE_TICK: ASKING_silence_tick(); break; // First ancestor handler for this event
                         case EventId.STOP: QUALIFY_stop(); break; // First ancestor handler for this event
                         case EventId.DO_NOT_CALL: QUALIFY_do_not_call(); break; // First ancestor handler for this event
                         case EventId.NOT_INTERESTED: QUALIFY_not_interested(); break; // First ancestor handler for this event
                         case EventId.HUMAN_ASKED: QUALIFY_human_asked(); break; // First ancestor handler for this event
+                        case EventId.CALL_BACK_LATER: QUALIFY_call_back_later(); break; // First ancestor handler for this event
                         case EventId.HANGUP: QUALIFY_hangup(); break; // First ancestor handler for this event
                         case EventId.RENTER: QUALIFY_renter(); break; // First ancestor handler for this event
                         case EventId.NO_UTILITY: QUALIFY_no_utility(); break; // First ancestor handler for this event
@@ -496,11 +526,13 @@ namespace Machines
                         case EventId.GREETING: ASKING_greeting(); break; // First ancestor handler for this event
                         case EventId.NUMBER: ASKING_number(); break; // First ancestor handler for this event
                         case EventId.REPEAT: ASKING_repeat(); break; // First ancestor handler for this event
+                        case EventId.PURPOSE: ASKING_purpose(); break; // First ancestor handler for this event
                         case EventId.SILENCE_TICK: ASKING_silence_tick(); break; // First ancestor handler for this event
                         case EventId.STOP: QUALIFY_stop(); break; // First ancestor handler for this event
                         case EventId.DO_NOT_CALL: QUALIFY_do_not_call(); break; // First ancestor handler for this event
                         case EventId.NOT_INTERESTED: QUALIFY_not_interested(); break; // First ancestor handler for this event
                         case EventId.HUMAN_ASKED: QUALIFY_human_asked(); break; // First ancestor handler for this event
+                        case EventId.CALL_BACK_LATER: QUALIFY_call_back_later(); break; // First ancestor handler for this event
                         case EventId.HANGUP: QUALIFY_hangup(); break; // First ancestor handler for this event
                         case EventId.RENTER: QUALIFY_renter(); break; // First ancestor handler for this event
                         case EventId.NO_UTILITY: QUALIFY_no_utility(); break; // First ancestor handler for this event
@@ -521,11 +553,13 @@ namespace Machines
                         case EventId.GREETING: ASKING_greeting(); break; // First ancestor handler for this event
                         case EventId.NUMBER: ASKING_number(); break; // First ancestor handler for this event
                         case EventId.REPEAT: ASKING_repeat(); break; // First ancestor handler for this event
+                        case EventId.PURPOSE: ASKING_purpose(); break; // First ancestor handler for this event
                         case EventId.SILENCE_TICK: ASKING_silence_tick(); break; // First ancestor handler for this event
                         case EventId.STOP: QUALIFY_stop(); break; // First ancestor handler for this event
                         case EventId.DO_NOT_CALL: QUALIFY_do_not_call(); break; // First ancestor handler for this event
                         case EventId.NOT_INTERESTED: QUALIFY_not_interested(); break; // First ancestor handler for this event
                         case EventId.HUMAN_ASKED: QUALIFY_human_asked(); break; // First ancestor handler for this event
+                        case EventId.CALL_BACK_LATER: QUALIFY_call_back_later(); break; // First ancestor handler for this event
                         case EventId.HANGUP: QUALIFY_hangup(); break; // First ancestor handler for this event
                         case EventId.RENTER: QUALIFY_renter(); break; // First ancestor handler for this event
                         case EventId.NO_UTILITY: QUALIFY_no_utility(); break; // First ancestor handler for this event
@@ -546,11 +580,13 @@ namespace Machines
                         case EventId.GREETING: ASKING_greeting(); break; // First ancestor handler for this event
                         case EventId.NUMBER: ASKING_number(); break; // First ancestor handler for this event
                         case EventId.REPEAT: ASKING_repeat(); break; // First ancestor handler for this event
+                        case EventId.PURPOSE: ASKING_purpose(); break; // First ancestor handler for this event
                         case EventId.SILENCE_TICK: ASKING_silence_tick(); break; // First ancestor handler for this event
                         case EventId.STOP: QUALIFY_stop(); break; // First ancestor handler for this event
                         case EventId.DO_NOT_CALL: QUALIFY_do_not_call(); break; // First ancestor handler for this event
                         case EventId.NOT_INTERESTED: QUALIFY_not_interested(); break; // First ancestor handler for this event
                         case EventId.HUMAN_ASKED: QUALIFY_human_asked(); break; // First ancestor handler for this event
+                        case EventId.CALL_BACK_LATER: QUALIFY_call_back_later(); break; // First ancestor handler for this event
                         case EventId.HANGUP: QUALIFY_hangup(); break; // First ancestor handler for this event
                         case EventId.RENTER: QUALIFY_renter(); break; // First ancestor handler for this event
                         case EventId.NO_UTILITY: QUALIFY_no_utility(); break; // First ancestor handler for this event
@@ -571,11 +607,13 @@ namespace Machines
                         case EventId.GREETING: ASKING_greeting(); break; // First ancestor handler for this event
                         case EventId.NUMBER: ASKING_number(); break; // First ancestor handler for this event
                         case EventId.REPEAT: ASKING_repeat(); break; // First ancestor handler for this event
+                        case EventId.PURPOSE: ASKING_purpose(); break; // First ancestor handler for this event
                         case EventId.SILENCE_TICK: ASKING_silence_tick(); break; // First ancestor handler for this event
                         case EventId.STOP: QUALIFY_stop(); break; // First ancestor handler for this event
                         case EventId.DO_NOT_CALL: QUALIFY_do_not_call(); break; // First ancestor handler for this event
                         case EventId.NOT_INTERESTED: QUALIFY_not_interested(); break; // First ancestor handler for this event
                         case EventId.HUMAN_ASKED: QUALIFY_human_asked(); break; // First ancestor handler for this event
+                        case EventId.CALL_BACK_LATER: QUALIFY_call_back_later(); break; // First ancestor handler for this event
                         case EventId.HANGUP: QUALIFY_hangup(); break; // First ancestor handler for this event
                         case EventId.RENTER: QUALIFY_renter(); break; // First ancestor handler for this event
                         case EventId.NO_UTILITY: QUALIFY_no_utility(); break; // First ancestor handler for this event
@@ -596,11 +634,13 @@ namespace Machines
                         case EventId.GREETING: ASKING_greeting(); break; // First ancestor handler for this event
                         case EventId.NUMBER: ASKING_number(); break; // First ancestor handler for this event
                         case EventId.REPEAT: ASKING_repeat(); break; // First ancestor handler for this event
+                        case EventId.PURPOSE: ASKING_purpose(); break; // First ancestor handler for this event
                         case EventId.SILENCE_TICK: ASKING_silence_tick(); break; // First ancestor handler for this event
                         case EventId.STOP: QUALIFY_stop(); break; // First ancestor handler for this event
                         case EventId.DO_NOT_CALL: QUALIFY_do_not_call(); break; // First ancestor handler for this event
                         case EventId.NOT_INTERESTED: QUALIFY_not_interested(); break; // First ancestor handler for this event
                         case EventId.HUMAN_ASKED: QUALIFY_human_asked(); break; // First ancestor handler for this event
+                        case EventId.CALL_BACK_LATER: QUALIFY_call_back_later(); break; // First ancestor handler for this event
                         case EventId.HANGUP: QUALIFY_hangup(); break; // First ancestor handler for this event
                         case EventId.RENTER: QUALIFY_renter(); break; // First ancestor handler for this event
                         case EventId.NO_UTILITY: QUALIFY_no_utility(); break; // First ancestor handler for this event
@@ -621,11 +661,13 @@ namespace Machines
                         case EventId.GREETING: ASKING_greeting(); break; // First ancestor handler for this event
                         case EventId.NUMBER: ASKING_number(); break; // First ancestor handler for this event
                         case EventId.REPEAT: ASKING_repeat(); break; // First ancestor handler for this event
+                        case EventId.PURPOSE: ASKING_purpose(); break; // First ancestor handler for this event
                         case EventId.SILENCE_TICK: ASKING_silence_tick(); break; // First ancestor handler for this event
                         case EventId.STOP: QUALIFY_stop(); break; // First ancestor handler for this event
                         case EventId.DO_NOT_CALL: QUALIFY_do_not_call(); break; // First ancestor handler for this event
                         case EventId.NOT_INTERESTED: QUALIFY_not_interested(); break; // First ancestor handler for this event
                         case EventId.HUMAN_ASKED: QUALIFY_human_asked(); break; // First ancestor handler for this event
+                        case EventId.CALL_BACK_LATER: QUALIFY_call_back_later(); break; // First ancestor handler for this event
                         case EventId.HANGUP: QUALIFY_hangup(); break; // First ancestor handler for this event
                         case EventId.RENTER: QUALIFY_renter(); break; // First ancestor handler for this event
                         case EventId.NO_UTILITY: QUALIFY_no_utility(); break; // First ancestor handler for this event
@@ -646,11 +688,13 @@ namespace Machines
                         case EventId.GREETING: ASKING_greeting(); break; // First ancestor handler for this event
                         case EventId.NUMBER: ASKING_number(); break; // First ancestor handler for this event
                         case EventId.REPEAT: ASKING_repeat(); break; // First ancestor handler for this event
+                        case EventId.PURPOSE: ASKING_purpose(); break; // First ancestor handler for this event
                         case EventId.SILENCE_TICK: ASKING_silence_tick(); break; // First ancestor handler for this event
                         case EventId.STOP: QUALIFY_stop(); break; // First ancestor handler for this event
                         case EventId.DO_NOT_CALL: QUALIFY_do_not_call(); break; // First ancestor handler for this event
                         case EventId.NOT_INTERESTED: QUALIFY_not_interested(); break; // First ancestor handler for this event
                         case EventId.HUMAN_ASKED: QUALIFY_human_asked(); break; // First ancestor handler for this event
+                        case EventId.CALL_BACK_LATER: QUALIFY_call_back_later(); break; // First ancestor handler for this event
                         case EventId.HANGUP: QUALIFY_hangup(); break; // First ancestor handler for this event
                         case EventId.RENTER: QUALIFY_renter(); break; // First ancestor handler for this event
                         case EventId.NO_UTILITY: QUALIFY_no_utility(); break; // First ancestor handler for this event
@@ -671,11 +715,13 @@ namespace Machines
                         case EventId.UNCLEAR: ASKINGTRUEUPAMOUNT_unclear(); break;
                         case EventId.GREETING: ASKINGTRUEUPAMOUNT_greeting(); break;
                         case EventId.REPEAT: ASKING_repeat(); break; // First ancestor handler for this event
+                        case EventId.PURPOSE: ASKING_purpose(); break; // First ancestor handler for this event
                         case EventId.SILENCE_TICK: ASKING_silence_tick(); break; // First ancestor handler for this event
                         case EventId.STOP: QUALIFY_stop(); break; // First ancestor handler for this event
                         case EventId.DO_NOT_CALL: QUALIFY_do_not_call(); break; // First ancestor handler for this event
                         case EventId.NOT_INTERESTED: QUALIFY_not_interested(); break; // First ancestor handler for this event
                         case EventId.HUMAN_ASKED: QUALIFY_human_asked(); break; // First ancestor handler for this event
+                        case EventId.CALL_BACK_LATER: QUALIFY_call_back_later(); break; // First ancestor handler for this event
                         case EventId.HANGUP: QUALIFY_hangup(); break; // First ancestor handler for this event
                         case EventId.RENTER: QUALIFY_renter(); break; // First ancestor handler for this event
                         case EventId.NO_UTILITY: QUALIFY_no_utility(); break; // First ancestor handler for this event
@@ -705,6 +751,8 @@ namespace Machines
                     case StateId.BILLSBEHIND: BILLSBEHIND_exit(); break;
 
                     case StateId.BILLTOOLOW: BILLTOOLOW_exit(); break;
+
+                    case StateId.CALLBACKLATER: CALLBACKLATER_exit(); break;
 
                     case StateId.COULDNOTCONFIRM: COULDNOTCONFIRM_exit(); break;
 
@@ -815,6 +863,28 @@ namespace Machines
         }
 
         private void BILLTOOLOW_exit()
+        {
+            this.stateId = StateId.ROOT;
+        }
+
+
+        ////////////////////////////////////////////////////////////////////////////////
+        // event handlers for state CALLBACKLATER
+        ////////////////////////////////////////////////////////////////////////////////
+
+        private void CALLBACKLATER_enter()
+        {
+            this.stateId = StateId.CALLBACKLATER;
+
+            // CallBackLater behavior
+            // uml: enter / { callBackAsked = true; callBack = true; }
+            {
+                // Step 1: execute action `callBackAsked = true; callBack = true;`
+                this.vars.callBackAsked = true; this.vars.callBack = true;
+            } // end of behavior for CallBackLater
+        }
+
+        private void CALLBACKLATER_exit()
         {
             this.stateId = StateId.ROOT;
         }
@@ -1049,10 +1119,10 @@ namespace Machines
             this.stateId = StateId.QUALIFY;
 
             // Qualify behavior
-            // uml: enter / { line = 0; maxReasks = 1; maxRepeats = 2; maxSilences = 1; question = 0; path = 0; answerWaitMs = relayMode ? 13500 : 4500; }
+            // uml: enter / { line = 0; maxReasks = 1; maxRepeats = 2; maxSilences = 1; maxPurposes = 2; purposes = 0; question = 0; path = 0; answerWaitMs = relayMode ? 13500 : 4500; }
             {
-                // Step 1: execute action `line = 0; maxReasks = 1; maxRepeats = 2; maxSilences = 1; question = 0; path = 0; answerWaitMs = relayMode ? 13500 : 4500;`
-                this.vars.line = 0; this.vars.maxReasks = 1; this.vars.maxRepeats = 2; this.vars.maxSilences = 1; this.vars.question = 0; this.vars.path = 0; this.vars.answerWaitMs = this.vars.relayMode ? 13500 : 4500;
+                // Step 1: execute action `line = 0; maxReasks = 1; maxRepeats = 2; maxSilences = 1; maxPurposes = 2; purposes = 0; question = 0; path = 0; answerWaitMs = relayMode ? 13500 : 4500;`
+                this.vars.line = 0; this.vars.maxReasks = 1; this.vars.maxRepeats = 2; this.vars.maxSilences = 1; this.vars.maxPurposes = 2; this.vars.purposes = 0; this.vars.question = 0; this.vars.path = 0; this.vars.answerWaitMs = this.vars.relayMode ? 13500 : 4500;
             } // end of behavior for Qualify
         }
 
@@ -1093,6 +1163,26 @@ namespace Machines
 
                 // Step 3: Enter/move towards transition target `BillsBehind`.
                 BILLSBEHIND_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Qualify
+
+            // No ancestor handles this event.
+        }
+
+        private void QUALIFY_call_back_later()
+        {
+            // Qualify behavior
+            // uml: CALL_BACK_LATER TransitionTo(CallBackLater)
+            {
+                // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.ROOT);
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `CallBackLater`.
+                CALLBACKLATER_enter();
 
                 // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
                 return;
@@ -1145,7 +1235,7 @@ namespace Machines
         private void QUALIFY_greeting()
         {
             // Qualify behavior
-            // uml: (UNCLEAR, GREETING, NUMBER, REPEAT) TransitionTo(CouldNotConfirm)
+            // uml: (UNCLEAR, GREETING, NUMBER, REPEAT, PURPOSE) TransitionTo(CouldNotConfirm)
             {
                 // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
                 ExitUpToStateHandler(StateId.ROOT);
@@ -1245,7 +1335,27 @@ namespace Machines
         private void QUALIFY_number()
         {
             // Qualify behavior
-            // uml: (UNCLEAR, GREETING, NUMBER, REPEAT) TransitionTo(CouldNotConfirm)
+            // uml: (UNCLEAR, GREETING, NUMBER, REPEAT, PURPOSE) TransitionTo(CouldNotConfirm)
+            {
+                // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.ROOT);
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `CouldNotConfirm`.
+                COULDNOTCONFIRM_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Qualify
+
+            // No ancestor handles this event.
+        }
+
+        private void QUALIFY_purpose()
+        {
+            // Qualify behavior
+            // uml: (UNCLEAR, GREETING, NUMBER, REPEAT, PURPOSE) TransitionTo(CouldNotConfirm)
             {
                 // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
                 ExitUpToStateHandler(StateId.ROOT);
@@ -1285,7 +1395,7 @@ namespace Machines
         private void QUALIFY_repeat()
         {
             // Qualify behavior
-            // uml: (UNCLEAR, GREETING, NUMBER, REPEAT) TransitionTo(CouldNotConfirm)
+            // uml: (UNCLEAR, GREETING, NUMBER, REPEAT, PURPOSE) TransitionTo(CouldNotConfirm)
             {
                 // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
                 ExitUpToStateHandler(StateId.ROOT);
@@ -1346,7 +1456,7 @@ namespace Machines
         private void QUALIFY_unclear()
         {
             // Qualify behavior
-            // uml: (UNCLEAR, GREETING, NUMBER, REPEAT) TransitionTo(CouldNotConfirm)
+            // uml: (UNCLEAR, GREETING, NUMBER, REPEAT, PURPOSE) TransitionTo(CouldNotConfirm)
             {
                 // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
                 ExitUpToStateHandler(StateId.ROOT);
@@ -1417,6 +1527,27 @@ namespace Machines
             if (!consume_event)
             {
                 QUALIFY_number();
+            }
+        }
+
+        private void ASKING_purpose()
+        {
+            bool consume_event = false;
+
+            // Asking behavior
+            // uml: PURPOSE [purposes < maxPurposes] / { purposes += 1; waitMs = 0; line += 1; }
+            if (this.vars.purposes < this.vars.maxPurposes)
+            {
+                // Consume event `purpose`.
+                consume_event = true;
+                // Step 1: execute action `purposes += 1; waitMs = 0; line += 1;`
+                this.vars.purposes += 1; this.vars.waitMs = 0; this.vars.line += 1;
+            } // end of behavior for Asking
+
+            // Check if event has been consumed before calling ancestor handler.
+            if (!consume_event)
+            {
+                QUALIFY_purpose();
             }
         }
 
@@ -2741,6 +2872,7 @@ namespace Machines
                 case StateId.ROOT: return "ROOT";
                 case StateId.BILLSBEHIND: return "BILLSBEHIND";
                 case StateId.BILLTOOLOW: return "BILLTOOLOW";
+                case StateId.CALLBACKLATER: return "CALLBACKLATER";
                 case StateId.COULDNOTCONFIRM: return "COULDNOTCONFIRM";
                 case StateId.CREDITTOOLOW: return "CREDITTOOLOW";
                 case StateId.HUMANASKED: return "HUMANASKED";
@@ -2779,6 +2911,7 @@ namespace Machines
             {
                 case EventId.BILL_UNDER_100: return "BILL_UNDER_100";
                 case EventId.BILLS_BEHIND: return "BILLS_BEHIND";
+                case EventId.CALL_BACK_LATER: return "CALL_BACK_LATER";
                 case EventId.CREDIT_UNDER_650: return "CREDIT_UNDER_650";
                 case EventId.DO_NOT_CALL: return "DO_NOT_CALL";
                 case EventId.GREETING: return "GREETING";
@@ -2788,6 +2921,7 @@ namespace Machines
                 case EventId.NO_UTILITY: return "NO_UTILITY";
                 case EventId.NOT_INTERESTED: return "NOT_INTERESTED";
                 case EventId.NUMBER: return "NUMBER";
+                case EventId.PURPOSE: return "PURPOSE";
                 case EventId.RENTER: return "RENTER";
                 case EventId.REPEAT: return "REPEAT";
                 case EventId.SILENCE_TICK: return "SILENCE_TICK";
@@ -2808,6 +2942,7 @@ namespace Machines
                 case StateId.ROOT: return StateId.ROOT;
                 case StateId.BILLSBEHIND: return StateId.ROOT;
                 case StateId.BILLTOOLOW: return StateId.ROOT;
+                case StateId.CALLBACKLATER: return StateId.ROOT;
                 case StateId.COULDNOTCONFIRM: return StateId.ROOT;
                 case StateId.CREDITTOOLOW: return StateId.ROOT;
                 case StateId.HUMANASKED: return StateId.ROOT;

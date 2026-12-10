@@ -13,74 +13,80 @@ namespace Machines
         {
             BILL_UNDER_100 = 0,
             BILLS_BEHIND = 1,
-            CREDIT_UNDER_650 = 2,
-            DO_NOT_CALL = 3,
-            GREETING = 4,
-            HANGUP = 5,
-            HUMAN_ASKED = 6,
-            NO = 7,
-            NO_UTILITY = 8,
-            NOT_INTERESTED = 9,
-            NUMBER = 10,
-            RENTER = 11,
-            REPEAT = 12,
-            SILENCE_TICK = 13,
-            SPEECH_DONE = 14,
-            STOP = 15,
-            UNCLEAR = 16,
-            YES = 17,
+            CALL_BACK_LATER = 2,
+            CREDIT_UNDER_650 = 3,
+            DO_NOT_CALL = 4,
+            GREETING = 5,
+            HANGUP = 6,
+            HUMAN_ASKED = 7,
+            NO = 8,
+            NO_UTILITY = 9,
+            NOT_INTERESTED = 10,
+            NUMBER = 11,
+            PURPOSE = 12,
+            RENTER = 13,
+            REPEAT = 14,
+            SILENCE_TICK = 15,
+            SPEECH_DONE = 16,
+            STOP = 17,
+            UNCLEAR = 18,
+            YES = 19,
         }
 
-        public const int EventIdCount = 18;
+        public const int EventIdCount = 20;
 
         public enum StateId
         {
             ROOT = 0,
             BILLSBEHIND = 1,
             BILLTOOLOW = 2,
-            COULDNOTCONFIRM = 3,
-            CREDITTOOLOW = 4,
-            HUMANASKED = 5,
-            HUNGUP = 6,
-            NOANSWER = 7,
-            NOTHOMEOWNER = 8,
-            NOTINTERESTED = 9,
-            NOUTILITY = 10,
-            OPENING = 11,
-            ASKING = 12,
-            ASKINGHOMEOWNER = 13,
-            ASKINGUTILITY = 14,
-            CONFIRMINGNAME = 15,
-            INTRODUCING = 16,
-            OPENINGDONE = 17,
-            STOPREQUESTED = 18,
-            WRONGPERSON = 19,
+            CALLBACKLATER = 3,
+            COULDNOTCONFIRM = 4,
+            CREDITTOOLOW = 5,
+            HUMANASKED = 6,
+            HUNGUP = 7,
+            NOANSWER = 8,
+            NOTHOMEOWNER = 9,
+            NOTINTERESTED = 10,
+            NOUTILITY = 11,
+            OPENING = 12,
+            ASKING = 13,
+            ASKINGFORLEAD = 14,
+            ASKINGHOMEOWNER = 15,
+            ASKINGUTILITY = 16,
+            CONFIRMINGNAME = 17,
+            INTRODUCING = 18,
+            OPENINGDONE = 19,
+            STOPREQUESTED = 20,
+            WRONGPERSON = 21,
         }
 
-        public const int StateIdCount = 20;
+        public const int StateIdCount = 22;
 
         // Subtree meta data generation can be disabled in settings.
         // Details: https://github.com/StateSmith/StateSmith/issues/538
-        public const int ROOT_SubtreeEndId = 19;  // State 'OpeningSm' subtree extends from itself (id: 0) to state 'WrongPerson' (id: 19)
+        public const int ROOT_SubtreeEndId = 21;  // State 'OpeningSm' subtree extends from itself (id: 0) to state 'WrongPerson' (id: 21)
         public const int BILLSBEHIND_SubtreeEndId = 1;  // State 'BillsBehind' subtree extends from itself (id: 1) to state 'BillsBehind' (id: 1)
         public const int BILLTOOLOW_SubtreeEndId = 2;  // State 'BillTooLow' subtree extends from itself (id: 2) to state 'BillTooLow' (id: 2)
-        public const int COULDNOTCONFIRM_SubtreeEndId = 3;  // State 'CouldNotConfirm' subtree extends from itself (id: 3) to state 'CouldNotConfirm' (id: 3)
-        public const int CREDITTOOLOW_SubtreeEndId = 4;  // State 'CreditTooLow' subtree extends from itself (id: 4) to state 'CreditTooLow' (id: 4)
-        public const int HUMANASKED_SubtreeEndId = 5;  // State 'HumanAsked' subtree extends from itself (id: 5) to state 'HumanAsked' (id: 5)
-        public const int HUNGUP_SubtreeEndId = 6;  // State 'HungUp' subtree extends from itself (id: 6) to state 'HungUp' (id: 6)
-        public const int NOANSWER_SubtreeEndId = 7;  // State 'NoAnswer' subtree extends from itself (id: 7) to state 'NoAnswer' (id: 7)
-        public const int NOTHOMEOWNER_SubtreeEndId = 8;  // State 'NotHomeowner' subtree extends from itself (id: 8) to state 'NotHomeowner' (id: 8)
-        public const int NOTINTERESTED_SubtreeEndId = 9;  // State 'NotInterested' subtree extends from itself (id: 9) to state 'NotInterested' (id: 9)
-        public const int NOUTILITY_SubtreeEndId = 10;  // State 'NoUtility' subtree extends from itself (id: 10) to state 'NoUtility' (id: 10)
-        public const int OPENING_SubtreeEndId = 16;  // State 'Opening' subtree extends from itself (id: 11) to state 'Introducing' (id: 16)
-        public const int ASKING_SubtreeEndId = 15;  // State 'Asking' subtree extends from itself (id: 12) to state 'ConfirmingName' (id: 15)
-        public const int ASKINGHOMEOWNER_SubtreeEndId = 13;  // State 'AskingHomeowner' subtree extends from itself (id: 13) to state 'AskingHomeowner' (id: 13)
-        public const int ASKINGUTILITY_SubtreeEndId = 14;  // State 'AskingUtility' subtree extends from itself (id: 14) to state 'AskingUtility' (id: 14)
-        public const int CONFIRMINGNAME_SubtreeEndId = 15;  // State 'ConfirmingName' subtree extends from itself (id: 15) to state 'ConfirmingName' (id: 15)
-        public const int INTRODUCING_SubtreeEndId = 16;  // State 'Introducing' subtree extends from itself (id: 16) to state 'Introducing' (id: 16)
-        public const int OPENINGDONE_SubtreeEndId = 17;  // State 'OpeningDone' subtree extends from itself (id: 17) to state 'OpeningDone' (id: 17)
-        public const int STOPREQUESTED_SubtreeEndId = 18;  // State 'StopRequested' subtree extends from itself (id: 18) to state 'StopRequested' (id: 18)
-        public const int WRONGPERSON_SubtreeEndId = 19;  // State 'WrongPerson' subtree extends from itself (id: 19) to state 'WrongPerson' (id: 19)
+        public const int CALLBACKLATER_SubtreeEndId = 3;  // State 'CallBackLater' subtree extends from itself (id: 3) to state 'CallBackLater' (id: 3)
+        public const int COULDNOTCONFIRM_SubtreeEndId = 4;  // State 'CouldNotConfirm' subtree extends from itself (id: 4) to state 'CouldNotConfirm' (id: 4)
+        public const int CREDITTOOLOW_SubtreeEndId = 5;  // State 'CreditTooLow' subtree extends from itself (id: 5) to state 'CreditTooLow' (id: 5)
+        public const int HUMANASKED_SubtreeEndId = 6;  // State 'HumanAsked' subtree extends from itself (id: 6) to state 'HumanAsked' (id: 6)
+        public const int HUNGUP_SubtreeEndId = 7;  // State 'HungUp' subtree extends from itself (id: 7) to state 'HungUp' (id: 7)
+        public const int NOANSWER_SubtreeEndId = 8;  // State 'NoAnswer' subtree extends from itself (id: 8) to state 'NoAnswer' (id: 8)
+        public const int NOTHOMEOWNER_SubtreeEndId = 9;  // State 'NotHomeowner' subtree extends from itself (id: 9) to state 'NotHomeowner' (id: 9)
+        public const int NOTINTERESTED_SubtreeEndId = 10;  // State 'NotInterested' subtree extends from itself (id: 10) to state 'NotInterested' (id: 10)
+        public const int NOUTILITY_SubtreeEndId = 11;  // State 'NoUtility' subtree extends from itself (id: 11) to state 'NoUtility' (id: 11)
+        public const int OPENING_SubtreeEndId = 18;  // State 'Opening' subtree extends from itself (id: 12) to state 'Introducing' (id: 18)
+        public const int ASKING_SubtreeEndId = 17;  // State 'Asking' subtree extends from itself (id: 13) to state 'ConfirmingName' (id: 17)
+        public const int ASKINGFORLEAD_SubtreeEndId = 14;  // State 'AskingForLead' subtree extends from itself (id: 14) to state 'AskingForLead' (id: 14)
+        public const int ASKINGHOMEOWNER_SubtreeEndId = 15;  // State 'AskingHomeowner' subtree extends from itself (id: 15) to state 'AskingHomeowner' (id: 15)
+        public const int ASKINGUTILITY_SubtreeEndId = 16;  // State 'AskingUtility' subtree extends from itself (id: 16) to state 'AskingUtility' (id: 16)
+        public const int CONFIRMINGNAME_SubtreeEndId = 17;  // State 'ConfirmingName' subtree extends from itself (id: 17) to state 'ConfirmingName' (id: 17)
+        public const int INTRODUCING_SubtreeEndId = 18;  // State 'Introducing' subtree extends from itself (id: 18) to state 'Introducing' (id: 18)
+        public const int OPENINGDONE_SubtreeEndId = 19;  // State 'OpeningDone' subtree extends from itself (id: 19) to state 'OpeningDone' (id: 19)
+        public const int STOPREQUESTED_SubtreeEndId = 20;  // State 'StopRequested' subtree extends from itself (id: 20) to state 'StopRequested' (id: 20)
+        public const int WRONGPERSON_SubtreeEndId = 21;  // State 'WrongPerson' subtree extends from itself (id: 21) to state 'WrongPerson' (id: 21)
 
         // Used internally by state machine. Feel free to inspect, but don't modify.
         public StateId stateId;
@@ -103,9 +109,14 @@ namespace Machines
             public int maxRepeats;
             public int silences;
             public int maxSilences;
+            // purpose questions answered in this stage ("what is this call about?")
+            public int purposes;
+            public int maxPurposes;
             public bool heardGreeting;
             // what we learned
             public bool nameConfirmed;
+            // someone else picked up and was asked once whether the lead can come to the phone
+            public bool askedForLead;
             public bool homeowner;
             public bool withUtility;
             public bool openingComplete;
@@ -115,6 +126,8 @@ namespace Machines
             public bool notInterested;
             public bool humanAsked;
             public bool callBack;
+            // the caller asked to be called back later
+            public bool callBackAsked;
             // 1 not the homeowner, 2 not with the utility, 3 credit under 650, 4 bill under $100, 5 behind on utility bills
             public int notSuitable;
             // the question still unclear after the re-ask
@@ -197,6 +210,11 @@ namespace Machines
                     // No events handled by this state (or its ancestors).
                     break;
 
+                // STATE: CallBackLater
+                case StateId.CALLBACKLATER:
+                    // No events handled by this state (or its ancestors).
+                    break;
+
                 // STATE: CouldNotConfirm
                 case StateId.COULDNOTCONFIRM:
                     // No events handled by this state (or its ancestors).
@@ -245,11 +263,13 @@ namespace Machines
                         case EventId.GREETING: OPENING_greeting(); break;
                         case EventId.NUMBER: OPENING_number(); break;
                         case EventId.REPEAT: OPENING_repeat(); break;
+                        case EventId.PURPOSE: OPENING_purpose(); break;
                         case EventId.SILENCE_TICK: OPENING_silence_tick(); break;
                         case EventId.STOP: OPENING_stop(); break;
                         case EventId.DO_NOT_CALL: OPENING_do_not_call(); break;
                         case EventId.NOT_INTERESTED: OPENING_not_interested(); break;
                         case EventId.HUMAN_ASKED: OPENING_human_asked(); break;
+                        case EventId.CALL_BACK_LATER: OPENING_call_back_later(); break;
                         case EventId.HANGUP: OPENING_hangup(); break;
                         case EventId.RENTER: OPENING_renter(); break;
                         case EventId.NO_UTILITY: OPENING_no_utility(); break;
@@ -268,17 +288,46 @@ namespace Machines
                         case EventId.UNCLEAR: ASKING_unclear(); break;
                         case EventId.NUMBER: ASKING_number(); break;
                         case EventId.REPEAT: ASKING_repeat(); break;
+                        case EventId.PURPOSE: ASKING_purpose(); break;
                         case EventId.SILENCE_TICK: ASKING_silence_tick(); break;
                         case EventId.STOP: OPENING_stop(); break; // First ancestor handler for this event
                         case EventId.DO_NOT_CALL: OPENING_do_not_call(); break; // First ancestor handler for this event
                         case EventId.NOT_INTERESTED: OPENING_not_interested(); break; // First ancestor handler for this event
                         case EventId.HUMAN_ASKED: OPENING_human_asked(); break; // First ancestor handler for this event
+                        case EventId.CALL_BACK_LATER: OPENING_call_back_later(); break; // First ancestor handler for this event
                         case EventId.HANGUP: OPENING_hangup(); break; // First ancestor handler for this event
                         case EventId.RENTER: OPENING_renter(); break; // First ancestor handler for this event
                         case EventId.NO_UTILITY: OPENING_no_utility(); break; // First ancestor handler for this event
                         case EventId.CREDIT_UNDER_650: OPENING_credit_under_650(); break; // First ancestor handler for this event
                         case EventId.BILL_UNDER_100: OPENING_bill_under_100(); break; // First ancestor handler for this event
                         case EventId.BILLS_BEHIND: OPENING_bills_behind(); break; // First ancestor handler for this event
+                    }
+                    break;
+
+                // STATE: AskingForLead
+                case StateId.ASKINGFORLEAD:
+                    switch (eventId)
+                    {
+                        case EventId.YES: ASKINGFORLEAD_yes(); break;
+                        case EventId.NO: ASKINGFORLEAD_no(); break;
+                        case EventId.UNCLEAR: ASKING_unclear(); break; // First ancestor handler for this event
+                        case EventId.GREETING: ASKING_greeting(); break; // First ancestor handler for this event
+                        case EventId.NUMBER: ASKING_number(); break; // First ancestor handler for this event
+                        case EventId.REPEAT: ASKING_repeat(); break; // First ancestor handler for this event
+                        case EventId.PURPOSE: ASKING_purpose(); break; // First ancestor handler for this event
+                        case EventId.SILENCE_TICK: ASKING_silence_tick(); break; // First ancestor handler for this event
+                        case EventId.STOP: OPENING_stop(); break; // First ancestor handler for this event
+                        case EventId.DO_NOT_CALL: OPENING_do_not_call(); break; // First ancestor handler for this event
+                        case EventId.NOT_INTERESTED: OPENING_not_interested(); break; // First ancestor handler for this event
+                        case EventId.HUMAN_ASKED: OPENING_human_asked(); break; // First ancestor handler for this event
+                        case EventId.CALL_BACK_LATER: OPENING_call_back_later(); break; // First ancestor handler for this event
+                        case EventId.HANGUP: OPENING_hangup(); break; // First ancestor handler for this event
+                        case EventId.RENTER: OPENING_renter(); break; // First ancestor handler for this event
+                        case EventId.NO_UTILITY: OPENING_no_utility(); break; // First ancestor handler for this event
+                        case EventId.CREDIT_UNDER_650: OPENING_credit_under_650(); break; // First ancestor handler for this event
+                        case EventId.BILL_UNDER_100: OPENING_bill_under_100(); break; // First ancestor handler for this event
+                        case EventId.BILLS_BEHIND: OPENING_bills_behind(); break; // First ancestor handler for this event
+                        case EventId.SPEECH_DONE: ASKING_speech_done(); break; // First ancestor handler for this event
                     }
                     break;
 
@@ -292,11 +341,13 @@ namespace Machines
                         case EventId.GREETING: ASKING_greeting(); break; // First ancestor handler for this event
                         case EventId.NUMBER: ASKING_number(); break; // First ancestor handler for this event
                         case EventId.REPEAT: ASKING_repeat(); break; // First ancestor handler for this event
+                        case EventId.PURPOSE: ASKING_purpose(); break; // First ancestor handler for this event
                         case EventId.SILENCE_TICK: ASKING_silence_tick(); break; // First ancestor handler for this event
                         case EventId.STOP: OPENING_stop(); break; // First ancestor handler for this event
                         case EventId.DO_NOT_CALL: OPENING_do_not_call(); break; // First ancestor handler for this event
                         case EventId.NOT_INTERESTED: OPENING_not_interested(); break; // First ancestor handler for this event
                         case EventId.HUMAN_ASKED: OPENING_human_asked(); break; // First ancestor handler for this event
+                        case EventId.CALL_BACK_LATER: OPENING_call_back_later(); break; // First ancestor handler for this event
                         case EventId.HANGUP: OPENING_hangup(); break; // First ancestor handler for this event
                         case EventId.RENTER: OPENING_renter(); break; // First ancestor handler for this event
                         case EventId.NO_UTILITY: OPENING_no_utility(); break; // First ancestor handler for this event
@@ -317,11 +368,13 @@ namespace Machines
                         case EventId.GREETING: ASKING_greeting(); break; // First ancestor handler for this event
                         case EventId.NUMBER: ASKING_number(); break; // First ancestor handler for this event
                         case EventId.REPEAT: ASKING_repeat(); break; // First ancestor handler for this event
+                        case EventId.PURPOSE: ASKING_purpose(); break; // First ancestor handler for this event
                         case EventId.SILENCE_TICK: ASKING_silence_tick(); break; // First ancestor handler for this event
                         case EventId.STOP: OPENING_stop(); break; // First ancestor handler for this event
                         case EventId.DO_NOT_CALL: OPENING_do_not_call(); break; // First ancestor handler for this event
                         case EventId.NOT_INTERESTED: OPENING_not_interested(); break; // First ancestor handler for this event
                         case EventId.HUMAN_ASKED: OPENING_human_asked(); break; // First ancestor handler for this event
+                        case EventId.CALL_BACK_LATER: OPENING_call_back_later(); break; // First ancestor handler for this event
                         case EventId.HANGUP: OPENING_hangup(); break; // First ancestor handler for this event
                         case EventId.RENTER: OPENING_renter(); break; // First ancestor handler for this event
                         case EventId.NO_UTILITY: OPENING_no_utility(); break; // First ancestor handler for this event
@@ -342,11 +395,13 @@ namespace Machines
                         case EventId.GREETING: ASKING_greeting(); break; // First ancestor handler for this event
                         case EventId.NUMBER: ASKING_number(); break; // First ancestor handler for this event
                         case EventId.REPEAT: ASKING_repeat(); break; // First ancestor handler for this event
+                        case EventId.PURPOSE: ASKING_purpose(); break; // First ancestor handler for this event
                         case EventId.SILENCE_TICK: ASKING_silence_tick(); break; // First ancestor handler for this event
                         case EventId.STOP: OPENING_stop(); break; // First ancestor handler for this event
                         case EventId.DO_NOT_CALL: OPENING_do_not_call(); break; // First ancestor handler for this event
                         case EventId.NOT_INTERESTED: OPENING_not_interested(); break; // First ancestor handler for this event
                         case EventId.HUMAN_ASKED: OPENING_human_asked(); break; // First ancestor handler for this event
+                        case EventId.CALL_BACK_LATER: OPENING_call_back_later(); break; // First ancestor handler for this event
                         case EventId.HANGUP: OPENING_hangup(); break; // First ancestor handler for this event
                         case EventId.RENTER: OPENING_renter(); break; // First ancestor handler for this event
                         case EventId.NO_UTILITY: OPENING_no_utility(); break; // First ancestor handler for this event
@@ -369,10 +424,12 @@ namespace Machines
                         case EventId.NUMBER: INTRODUCING_number(); break;
                         case EventId.SILENCE_TICK: INTRODUCING_silence_tick(); break;
                         case EventId.SPEECH_DONE: INTRODUCING_speech_done(); break;
+                        case EventId.PURPOSE: OPENING_purpose(); break; // First ancestor handler for this event
                         case EventId.STOP: OPENING_stop(); break; // First ancestor handler for this event
                         case EventId.DO_NOT_CALL: OPENING_do_not_call(); break; // First ancestor handler for this event
                         case EventId.NOT_INTERESTED: OPENING_not_interested(); break; // First ancestor handler for this event
                         case EventId.HUMAN_ASKED: OPENING_human_asked(); break; // First ancestor handler for this event
+                        case EventId.CALL_BACK_LATER: OPENING_call_back_later(); break; // First ancestor handler for this event
                         case EventId.HANGUP: OPENING_hangup(); break; // First ancestor handler for this event
                         case EventId.RENTER: OPENING_renter(); break; // First ancestor handler for this event
                         case EventId.NO_UTILITY: OPENING_no_utility(); break; // First ancestor handler for this event
@@ -412,6 +469,8 @@ namespace Machines
 
                     case StateId.BILLTOOLOW: BILLTOOLOW_exit(); break;
 
+                    case StateId.CALLBACKLATER: CALLBACKLATER_exit(); break;
+
                     case StateId.COULDNOTCONFIRM: COULDNOTCONFIRM_exit(); break;
 
                     case StateId.CREDITTOOLOW: CREDITTOOLOW_exit(); break;
@@ -431,6 +490,8 @@ namespace Machines
                     case StateId.OPENING: OPENING_exit(); break;
 
                     case StateId.ASKING: ASKING_exit(); break;
+
+                    case StateId.ASKINGFORLEAD: ASKINGFORLEAD_exit(); break;
 
                     case StateId.ASKINGHOMEOWNER: ASKINGHOMEOWNER_exit(); break;
 
@@ -501,6 +562,28 @@ namespace Machines
         }
 
         private void BILLTOOLOW_exit()
+        {
+            this.stateId = StateId.ROOT;
+        }
+
+
+        ////////////////////////////////////////////////////////////////////////////////
+        // event handlers for state CALLBACKLATER
+        ////////////////////////////////////////////////////////////////////////////////
+
+        private void CALLBACKLATER_enter()
+        {
+            this.stateId = StateId.CALLBACKLATER;
+
+            // CallBackLater behavior
+            // uml: enter / { callBackAsked = true; callBack = true; }
+            {
+                // Step 1: execute action `callBackAsked = true; callBack = true;`
+                this.vars.callBackAsked = true; this.vars.callBack = true;
+            } // end of behavior for CallBackLater
+        }
+
+        private void CALLBACKLATER_exit()
         {
             this.stateId = StateId.ROOT;
         }
@@ -691,10 +774,10 @@ namespace Machines
             this.stateId = StateId.OPENING;
 
             // Opening behavior
-            // uml: enter / { line = 0; maxReasks = 1; maxRepeats = 2; maxSilences = 1; question = 0; answerWaitMs = relayMode ? 13500 : 4500; }
+            // uml: enter / { line = 0; askedForLead = false; maxReasks = 1; maxRepeats = 2; maxSilences = 1; maxPurposes = 2; purposes = 0; question = 0; answerWaitMs = relayMode ? 13500 : 4500; }
             {
-                // Step 1: execute action `line = 0; maxReasks = 1; maxRepeats = 2; maxSilences = 1; question = 0; answerWaitMs = relayMode ? 13500 : 4500;`
-                this.vars.line = 0; this.vars.maxReasks = 1; this.vars.maxRepeats = 2; this.vars.maxSilences = 1; this.vars.question = 0; this.vars.answerWaitMs = this.vars.relayMode ? 13500 : 4500;
+                // Step 1: execute action `line = 0; askedForLead = false; maxReasks = 1; maxRepeats = 2; maxSilences = 1; maxPurposes = 2; purposes = 0; question = 0; answerWaitMs = relayMode ? 13500 : 4500;`
+                this.vars.line = 0; this.vars.askedForLead = false; this.vars.maxReasks = 1; this.vars.maxRepeats = 2; this.vars.maxSilences = 1; this.vars.maxPurposes = 2; this.vars.purposes = 0; this.vars.question = 0; this.vars.answerWaitMs = this.vars.relayMode ? 13500 : 4500;
             } // end of behavior for Opening
         }
 
@@ -735,6 +818,26 @@ namespace Machines
 
                 // Step 3: Enter/move towards transition target `BillsBehind`.
                 BILLSBEHIND_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Opening
+
+            // No ancestor handles this event.
+        }
+
+        private void OPENING_call_back_later()
+        {
+            // Opening behavior
+            // uml: CALL_BACK_LATER TransitionTo(CallBackLater)
+            {
+                // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.ROOT);
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `CallBackLater`.
+                CALLBACKLATER_enter();
 
                 // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
                 return;
@@ -787,7 +890,7 @@ namespace Machines
         private void OPENING_greeting()
         {
             // Opening behavior
-            // uml: (UNCLEAR, GREETING, NUMBER, REPEAT) TransitionTo(CouldNotConfirm)
+            // uml: (UNCLEAR, GREETING, NUMBER, REPEAT, PURPOSE) TransitionTo(CouldNotConfirm)
             {
                 // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
                 ExitUpToStateHandler(StateId.ROOT);
@@ -887,7 +990,27 @@ namespace Machines
         private void OPENING_number()
         {
             // Opening behavior
-            // uml: (UNCLEAR, GREETING, NUMBER, REPEAT) TransitionTo(CouldNotConfirm)
+            // uml: (UNCLEAR, GREETING, NUMBER, REPEAT, PURPOSE) TransitionTo(CouldNotConfirm)
+            {
+                // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.ROOT);
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `CouldNotConfirm`.
+                COULDNOTCONFIRM_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Opening
+
+            // No ancestor handles this event.
+        }
+
+        private void OPENING_purpose()
+        {
+            // Opening behavior
+            // uml: (UNCLEAR, GREETING, NUMBER, REPEAT, PURPOSE) TransitionTo(CouldNotConfirm)
             {
                 // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
                 ExitUpToStateHandler(StateId.ROOT);
@@ -927,7 +1050,7 @@ namespace Machines
         private void OPENING_repeat()
         {
             // Opening behavior
-            // uml: (UNCLEAR, GREETING, NUMBER, REPEAT) TransitionTo(CouldNotConfirm)
+            // uml: (UNCLEAR, GREETING, NUMBER, REPEAT, PURPOSE) TransitionTo(CouldNotConfirm)
             {
                 // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
                 ExitUpToStateHandler(StateId.ROOT);
@@ -988,7 +1111,7 @@ namespace Machines
         private void OPENING_unclear()
         {
             // Opening behavior
-            // uml: (UNCLEAR, GREETING, NUMBER, REPEAT) TransitionTo(CouldNotConfirm)
+            // uml: (UNCLEAR, GREETING, NUMBER, REPEAT, PURPOSE) TransitionTo(CouldNotConfirm)
             {
                 // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
                 ExitUpToStateHandler(StateId.ROOT);
@@ -1059,6 +1182,27 @@ namespace Machines
             if (!consume_event)
             {
                 OPENING_number();
+            }
+        }
+
+        private void ASKING_purpose()
+        {
+            bool consume_event = false;
+
+            // Asking behavior
+            // uml: PURPOSE [purposes < maxPurposes] / { purposes += 1; waitMs = 0; line += 1; }
+            if (this.vars.purposes < this.vars.maxPurposes)
+            {
+                // Consume event `purpose`.
+                consume_event = true;
+                // Step 1: execute action `purposes += 1; waitMs = 0; line += 1;`
+                this.vars.purposes += 1; this.vars.waitMs = 0; this.vars.line += 1;
+            } // end of behavior for Asking
+
+            // Check if event has been consumed before calling ancestor handler.
+            if (!consume_event)
+            {
+                OPENING_purpose();
             }
         }
 
@@ -1135,6 +1279,68 @@ namespace Machines
             {
                 OPENING_unclear();
             }
+        }
+
+
+        ////////////////////////////////////////////////////////////////////////////////
+        // event handlers for state ASKINGFORLEAD
+        ////////////////////////////////////////////////////////////////////////////////
+
+        private void ASKINGFORLEAD_enter()
+        {
+            this.stateId = StateId.ASKINGFORLEAD;
+
+            // AskingForLead behavior
+            // uml: enter / { question = 18; reasks = 0; repeats = 0; silences = 0; waitMs = 0; line += 1; }
+            {
+                // Step 1: execute action `question = 18; reasks = 0; repeats = 0; silences = 0; waitMs = 0; line += 1;`
+                this.vars.question = 18; this.vars.reasks = 0; this.vars.repeats = 0; this.vars.silences = 0; this.vars.waitMs = 0; this.vars.line += 1;
+            } // end of behavior for AskingForLead
+        }
+
+        private void ASKINGFORLEAD_exit()
+        {
+            this.stateId = StateId.ASKING;
+        }
+
+        private void ASKINGFORLEAD_no()
+        {
+            // AskingForLead behavior
+            // uml: NO TransitionTo(WrongPerson)
+            {
+                // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.ROOT);
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `WrongPerson`.
+                WRONGPERSON_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for AskingForLead
+
+            // No ancestor handles this event.
+        }
+
+        private void ASKINGFORLEAD_yes()
+        {
+            // AskingForLead behavior
+            // uml: YES TransitionTo(ConfirmingName)
+            {
+                // Step 1: Exit states until we reach `Asking` state (Least Common Ancestor for transition).
+                ASKINGFORLEAD_exit();
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `ConfirmingName`.
+                CONFIRMINGNAME_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for AskingForLead
+
+            // No ancestor handles this event.
         }
 
 
@@ -1288,7 +1494,25 @@ namespace Machines
         private void CONFIRMINGNAME_no()
         {
             // ConfirmingName behavior
-            // uml: NO TransitionTo(WrongPerson)
+            // uml: NO [!askedForLead] / { askedForLead = true; } TransitionTo(AskingForLead)
+            if (!this.vars.askedForLead)
+            {
+                // Step 1: Exit states until we reach `Asking` state (Least Common Ancestor for transition).
+                CONFIRMINGNAME_exit();
+
+                // Step 2: Transition action: `askedForLead = true;`.
+                this.vars.askedForLead = true;
+
+                // Step 3: Enter/move towards transition target `AskingForLead`.
+                ASKINGFORLEAD_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for ConfirmingName
+
+            // ConfirmingName behavior
+            // uml: NO [askedForLead] TransitionTo(WrongPerson)
+            if (this.vars.askedForLead)
             {
                 // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
                 ExitUpToStateHandler(StateId.ROOT);
@@ -1562,6 +1786,7 @@ namespace Machines
                 case StateId.ROOT: return "ROOT";
                 case StateId.BILLSBEHIND: return "BILLSBEHIND";
                 case StateId.BILLTOOLOW: return "BILLTOOLOW";
+                case StateId.CALLBACKLATER: return "CALLBACKLATER";
                 case StateId.COULDNOTCONFIRM: return "COULDNOTCONFIRM";
                 case StateId.CREDITTOOLOW: return "CREDITTOOLOW";
                 case StateId.HUMANASKED: return "HUMANASKED";
@@ -1572,6 +1797,7 @@ namespace Machines
                 case StateId.NOUTILITY: return "NOUTILITY";
                 case StateId.OPENING: return "OPENING";
                 case StateId.ASKING: return "ASKING";
+                case StateId.ASKINGFORLEAD: return "ASKINGFORLEAD";
                 case StateId.ASKINGHOMEOWNER: return "ASKINGHOMEOWNER";
                 case StateId.ASKINGUTILITY: return "ASKINGUTILITY";
                 case StateId.CONFIRMINGNAME: return "CONFIRMINGNAME";
@@ -1590,6 +1816,7 @@ namespace Machines
             {
                 case EventId.BILL_UNDER_100: return "BILL_UNDER_100";
                 case EventId.BILLS_BEHIND: return "BILLS_BEHIND";
+                case EventId.CALL_BACK_LATER: return "CALL_BACK_LATER";
                 case EventId.CREDIT_UNDER_650: return "CREDIT_UNDER_650";
                 case EventId.DO_NOT_CALL: return "DO_NOT_CALL";
                 case EventId.GREETING: return "GREETING";
@@ -1599,6 +1826,7 @@ namespace Machines
                 case EventId.NO_UTILITY: return "NO_UTILITY";
                 case EventId.NOT_INTERESTED: return "NOT_INTERESTED";
                 case EventId.NUMBER: return "NUMBER";
+                case EventId.PURPOSE: return "PURPOSE";
                 case EventId.RENTER: return "RENTER";
                 case EventId.REPEAT: return "REPEAT";
                 case EventId.SILENCE_TICK: return "SILENCE_TICK";
@@ -1619,6 +1847,7 @@ namespace Machines
                 case StateId.ROOT: return StateId.ROOT;
                 case StateId.BILLSBEHIND: return StateId.ROOT;
                 case StateId.BILLTOOLOW: return StateId.ROOT;
+                case StateId.CALLBACKLATER: return StateId.ROOT;
                 case StateId.COULDNOTCONFIRM: return StateId.ROOT;
                 case StateId.CREDITTOOLOW: return StateId.ROOT;
                 case StateId.HUMANASKED: return StateId.ROOT;
@@ -1629,6 +1858,7 @@ namespace Machines
                 case StateId.NOUTILITY: return StateId.ROOT;
                 case StateId.OPENING: return StateId.ROOT;
                 case StateId.ASKING: return StateId.OPENING;
+                case StateId.ASKINGFORLEAD: return StateId.ASKING;
                 case StateId.ASKINGHOMEOWNER: return StateId.ASKING;
                 case StateId.ASKINGUTILITY: return StateId.ASKING;
                 case StateId.CONFIRMINGNAME: return StateId.ASKING;

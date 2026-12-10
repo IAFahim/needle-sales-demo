@@ -4,7 +4,16 @@ using System.Linq;
 namespace SalesVoice.Experiment
 {
     // One question the machines ask. Its Needle labels live in a design file (designs/*.json), so label sets can be compared.
-    public sealed record QuestionSpec(string Id, string Line, AnswerSlot Slot);
+    public sealed record QuestionSpec(string Id, string Line, AnswerSlot Slot)
+    {
+        // PR 10's own topic for this question, which its answer reader uses (cb132b7 and later).
+        public AnswerTopic Topic => Id switch
+        {
+            "name" => AnswerTopic.Identity, "homeowner" => AnswerTopic.Homeowner, "utility" => AnswerTopic.Utility, "solar" => AnswerTopic.Solar,
+            "ownership" => AnswerTopic.Ownership, "bill" => AnswerTopic.Bill, "roof_type" => AnswerTopic.RoofType, "roof_condition" => AnswerTopic.RoofCondition,
+            "shade" => AnswerTopic.Shade, "bills_current" => AnswerTopic.BillsCurrent, "credit" => AnswerTopic.Credit, _ => AnswerTopic.None,
+        };
+    }
 
     public static class QuestionSets
     {

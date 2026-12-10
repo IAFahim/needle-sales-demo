@@ -322,7 +322,7 @@ internal static class Checks
         Is(VoiceEvent.No, "answer", Ask("They're leased.", AnswerSlot.PanelOwnership, Answers("unclear")));
         Is(VoiceEvent.Unclear, "ambiguous_context", Ask("No, I don't own them.", AnswerSlot.YesNo, Answers("no")));
         Is(VoiceEvent.Renter, "answer", Ask("No, I don't own it, I rent.", AnswerSlot.YesNo, Answers("no")));
-        Is(VoiceEvent.No, "answer", Ask("No, we're a couple months behind.", AnswerSlot.YesNo, Answers("no")));
+        Is(VoiceEvent.Disqualified, "bills_behind", Ask("No, we're a couple months behind.", AnswerSlot.YesNo, Answers("no")));
         var binding = new AnswerBinding();
         int solar = binding.Ask(4, AnswerSlot.YesNo);
         if (binding.Read(solar, Ask("Not yet.", AnswerSlot.YesNo, Answers("no"))) != AnswerSignal.No) throw new Exception("not yet was not read as no");

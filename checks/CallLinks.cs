@@ -90,6 +90,7 @@ namespace Machines
                 case OpeningSm.StateId.HUMANASKED: c.vars.humanAsked = true; c.vars.transferAvailable = transferAvailable; break;
                 case OpeningSm.StateId.NOANSWER: c.vars.justHangUp = true; break;
                 case OpeningSm.StateId.WRONGPERSON:
+                case OpeningSm.StateId.CALLBACKLATER:
                 case OpeningSm.StateId.COULDNOTCONFIRM: break;
                 default: return false;
             }
@@ -114,7 +115,8 @@ namespace Machines
                 case QualifySm.StateId.BILLSBEHIND: c.vars.notInterested = true; break;
                 case QualifySm.StateId.HUMANASKED: c.vars.humanAsked = true; c.vars.transferAvailable = transferAvailable; break;
                 case QualifySm.StateId.NOANSWER: c.vars.justHangUp = true; break;
-                case QualifySm.StateId.COULDNOTCONFIRM: break;
+                case QualifySm.StateId.COULDNOTCONFIRM:
+                case QualifySm.StateId.CALLBACKLATER: break;
                 default: return false;
             }
             c.Start();

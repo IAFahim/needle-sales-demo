@@ -18,6 +18,7 @@ state CreditTooLow
 state BillTooLow
 state BillsBehind
 state WrongPerson
+state CallBackLater
 state CouldNotConfirm
 state NoAnswer
 
@@ -29,7 +30,15 @@ state Opening {
         state ConfirmingName
         ConfirmingName : enter / question = 1; reasks = 0; repeats = 0; silences = 0; waitMs = 0; line += 1;
         ConfirmingName --> Introducing : YES / nameConfirmed = true;
-        ConfirmingName --> WrongPerson : NO
+        ConfirmingName --> AskingForLead : NO [!askedForLead] / askedForLead = true;
+        ConfirmingName --> WrongPerson : NO [askedForLead]
+
+        ' 18: someone else picked up ("it's her dad"): "Is Sam around to come to the phone?" Asked once.
+        ' Yes: Sam comes on and the name is checked again. No: the polite wrong-person close, which keeps the call back.
+        state AskingForLead
+        AskingForLead : enter / question = 18; reasks = 0; repeats = 0; silences = 0; waitMs = 0; line += 1;
+        AskingForLead --> ConfirmingName : YES
+        AskingForLead --> WrongPerson : NO
 
         ' 2: "You're the homeowner, correct?" Asked alone: one yes answers one question.
         state AskingHomeowner
@@ -50,6 +59,8 @@ state Opening {
     Asking : UNCLEAR [reasks < maxReasks] / reasks += 1; waitMs = 0; line += 1;
     Asking : NUMBER [reasks < maxReasks] / reasks += 1; waitMs = 0; line += 1;
     Asking : REPEAT [repeats < maxRepeats] / repeats += 1; waitMs = 0; line += 1;
+    ' "What is this call about?" or "how did you get my number?": the agent answers, then asks the same question again.
+    Asking : PURPOSE [purposes < maxPurposes] / purposes += 1; waitMs = 0; line += 1;
     Asking : SILENCE_TICK [waitMs > 0 && silences < maxSilences] / silences += 1; waitMs = 0; line += 1;
 
     ' Who we are and why we call. Not a question: talk over it moves nothing.
@@ -61,10 +72,10 @@ state Opening {
     [*] --> Asking
 }
 ' The answer wait is the Closing wait: 4.5 s, or 13.5 s on a relay call.
-Opening : enter / line = 0; maxReasks = 1; maxRepeats = 2; maxSilences = 1; question = 0; answerWaitMs = relayMode ? 13500 : 4500;
+Opening : enter / line = 0; askedForLead = false; maxReasks = 1; maxRepeats = 2; maxSilences = 1; maxPurposes = 2; purposes = 0; question = 0; answerWaitMs = relayMode ? 13500 : 4500;
 
 ' ---- still unclear after the one re-ask, or no answer at all
-Opening --> CouldNotConfirm : (UNCLEAR, GREETING, NUMBER, REPEAT)
+Opening --> CouldNotConfirm : (UNCLEAR, GREETING, NUMBER, REPEAT, PURPOSE)
 Opening --> NoAnswer : SILENCE_TICK [waitMs > 0]
 
 ' ---- global exits, from any point in the opening
@@ -73,6 +84,8 @@ Opening --> StopRequested : STOP
 Opening --> StopRequested : DO_NOT_CALL / dncAsked = true;
 Opening --> NotInterested : NOT_INTERESTED
 Opening --> HumanAsked : HUMAN_ASKED
+' "Can you call me later?": a polite close that keeps the call back.
+Opening --> CallBackLater : CALL_BACK_LATER
 Opening --> HungUp : HANGUP
 Opening --> NotHomeowner : RENTER
 Opening --> NoUtility : NO_UTILITY
@@ -91,6 +104,7 @@ CreditTooLow : enter / notSuitable = 3; callBack = false;
 BillTooLow : enter / notSuitable = 4; callBack = false;
 BillsBehind : enter / notSuitable = 5; callBack = false;
 WrongPerson : enter / callBack = true;
+CallBackLater : enter / callBackAsked = true; callBack = true;
 CouldNotConfirm : enter / unconfirmed = question; callBack = true;
 NoAnswer : enter / callBack = true;
 
@@ -112,9 +126,14 @@ AutoExpandedVars = """
     public int maxRepeats;
     public int silences;
     public int maxSilences;
+    // purpose questions answered in this stage ("what is this call about?")
+    public int purposes;
+    public int maxPurposes;
     public bool heardGreeting;
     // what we learned
     public bool nameConfirmed;
+    // someone else picked up and was asked once whether the lead can come to the phone
+    public bool askedForLead;
     public bool homeowner;
     public bool withUtility;
     public bool openingComplete;
@@ -124,6 +143,8 @@ AutoExpandedVars = """
     public bool notInterested;
     public bool humanAsked;
     public bool callBack;
+    // the caller asked to be called back later
+    public bool callBackAsked;
     // 1 not the homeowner, 2 not with the utility, 3 credit under 650, 4 bill under $100, 5 behind on utility bills
     public int notSuitable;
     // the question still unclear after the re-ask

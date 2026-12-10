@@ -131,14 +131,14 @@ namespace SalesVoice.Experiment
             else if (arm == "R") d = new("unclear", "rules_none");   // rules alone, no Needle: what the words layer reaches by itself
             else if (arm == "Bref")
             {
-                d = Boundary.Outcome(models.Text(text, true, 1, q.Slot));
+                d = Boundary.Outcome(models.Text(text, true, 1, q.Slot, q.Topic));
                 calls = models.GlobalCalls + models.LocalCalls;
             }
             else if (arm is "A0" or "A" or "B")
             {
                 var slot = arm == "A0" ? AnswerSlot.None : q.Slot;
                 var v = Boundary.Classify(text, true, 1, (t, pass) => Use(pass == VoicePass.Global ? global : pass == VoicePass.Answer ? answer : local, null, t, pass.ToString().ToLowerInvariant()),
-                    slot, wordRules: arm == "B", floor: floor, scan: scan);
+                    slot, arm == "A0" ? AnswerTopic.None : q.Topic, wordRules: arm == "B", floor: floor, scan: scan);
                 d = Boundary.Outcome(v);
             }
             else

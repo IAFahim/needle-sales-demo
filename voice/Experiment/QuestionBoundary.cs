@@ -59,7 +59,7 @@ namespace SalesVoice
             if (guarded.HasValue) return Outcome(guarded.Value);
             if (wordRules)
             {
-                VoiceDecision? worded = WordAnswer(words, modelText, number, question.Slot);
+                VoiceDecision? worded = WordAnswer(words, modelText, number, question.Slot, false);
                 if (worded.HasValue) return Outcome(worded.Value);
             }
             if (split)
