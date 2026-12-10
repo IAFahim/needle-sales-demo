@@ -75,8 +75,8 @@ namespace Machines
             {
                 var f = AtSolar();
                 var heard = Say(f, "Not yet.", "decline");
-                check("RP8 if Needle calls 'Not yet' a decline, the words do not back it: asked once more, the call goes on",
-                    heard + " " + f.State + " line=" + f.Qualify.vars.line, "Unclear Qualify.ASKINGSOLAR line=2");
+                check("RP8 the words decide a plain answer: 'Not yet' is a no even if Needle would call it a decline",
+                    heard + " " + f.State + " line=" + f.Qualify.vars.line, "No Qualify.ASKINGBILL line=2");
             }
             {
                 var f = AtSolar();
@@ -221,6 +221,31 @@ namespace Machines
                 f = AtSolar();
                 f.SalespersonReports(CallerSaid.BillsBehind);
                 check("RP31 behind on bills said early", f.State, "Closing.POLITECLOSE");
+            }
+            {
+                // The second role-play's lines, each with the question it answered. On Dec 10 the real Needle model refused or
+                // mislabelled every one of them (no_global never reached 0.55), so this stand-in refuses every pass, as it did.
+                // The words alone must carry the plain answers; everything else is asked again.
+                Func<string, VoicePass, VoiceProposal> refuses = (text, pass) => default;
+                (string id, string what, string line, AnswerSlot slot, string expected)[] lines = {
+                    ("RP32", "a wife with permission at the name question is not a yes", "Uh, I'm his wife, but I have permission to take action. Go ahead.", AnswerSlot.YesNo, "Unclear"),
+                    ("RP33", "'Yeah, you go on' is a yes", "Yeah, you go on. Uh, what's the call about?", AnswerSlot.YesNo, "Yes"),
+                    ("RP34", "'Yeah, I am a co-owner' is a yes", "Yeah, I am a co-owner.", AnswerSlot.YesNo, "Yes"),
+                    ("RP35", "nonsense is asked again", "Uh, uh, gobbledygook, gobbledygook.", AnswerSlot.YesNo, "Unclear"),
+                    ("RP36", "asking someone else in the room is not an answer", "Honey, is PG&E our electric company? Can you check and tell me? Uh, there is a lady on the phone.", AnswerSlot.YesNo, "Unclear"),
+                    ("RP37", "'Uh, yeah, yeah, we are that' is a yes", "Uh, yeah, yeah. So, uh, yeah, we are that. We are that.", AnswerSlot.YesNo, "Yes"),
+                    ("RP38", "'not hundred percent sure' is asked again", "Not sure which part, but I think it is like, I'm not hundred percent sure, but I'm quite certain.", AnswerSlot.YesNo, "Unclear"),
+                    ("RP39", "'Yeah, but no' about solar is asked again", "Yeah, but no, we don't have solar panel. I think there is a small little one, like a solar deck, something. It's really small. Why are you asking?", AnswerSlot.YesNo, "Unclear"),
+                    ("RP40", "'more than three digit' is not an amount", "Uh, it's like more than three digit.", AnswerSlot.Dollars, "Unclear"),
+                    ("RP41", "'sometimes shade' is asked again", "Uh, there on front lawn there are lots of space. Sometimes at certain part of the day there are shade. It's not always.", AnswerSlot.YesNo, "Unclear"),
+                    ("RP42", "a plain 'No.' is a no without Needle", "No.", AnswerSlot.YesNo, "No"),
+                    ("RP43", "'About 150 dollars' is read by code without Needle", "About 150 dollars.", AnswerSlot.Dollars, "Number 150"),
+                };
+                foreach (var l in lines)
+                {
+                    var d = Boundary.Classify(l.line, true, 1, refuses, l.slot);
+                    check(l.id + " " + l.what, d.Event + (d.Number is int n ? " " + n : ""), l.expected);
+                }
             }
         }
     }

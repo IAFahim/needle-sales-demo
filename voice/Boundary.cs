@@ -120,8 +120,13 @@ namespace SalesVoice
                 number = read;
                 modelText = masked;
             }
-            if (number == null && (text.Contains('@') || Array.Exists(text.ToCharArray(), char.IsDigit))) return new(VoiceEvent.Unclear, "private_or_numeric_turn");
+            if (text.Contains('@') || number == null && Array.Exists(text.ToCharArray(), char.IsDigit)) return new(VoiceEvent.Unclear, "private_or_numeric_turn");
             if (words.Length < 3) return new(VoiceEvent.Unclear, "no_words");
+            if (slot != AnswerSlot.None)
+            {
+                VoiceDecision? worded = WordAnswer(words, modelText, number, slot);
+                if (worded.HasValue) return worded.Value;
+            }
             foreach (VoicePass pass in slot == AnswerSlot.None ? LocalPasses : AnswerPasses)
             {
                 var proposal = infer(modelText, pass);
@@ -162,6 +167,28 @@ namespace SalesVoice
                 return new(label.Value, pass == VoicePass.Global ? "global" : "local");
             }
             return new(VoiceEvent.Unclear, "no_label");
+        }
+
+        // An answer to the question just asked, read from its words before any Needle pass. On Dec 10 the real model refused
+        // plain "Yes." and "No." in its global pass (no_global never reached 0.55), so the answer pass never ran on them.
+        // A turn that may be a global event, a withdrawal, a repeat or a decline still goes to Needle. Null means "ask Needle".
+        static VoiceDecision? WordAnswer(string words, string modelText, int? number, AnswerSlot slot)
+        {
+            foreach (var item in Labels.Values)
+                if (item.Value != VoiceEvent.Acknowledge && Matches(words, item.Words)) return null;
+            if (WithdrawalCue(words)) return null;
+            if (slot == AnswerSlot.PanelOwnership && AnswerReading.Leased(words)) return new(VoiceEvent.No, "answer");
+            if (AnswerReading.NotOwner(words)) return new(VoiceEvent.Renter, "answer");
+            if (Masked.IsMatch(words) || Marked(modelText)) return new(VoiceEvent.Unclear, "ambiguous_context");
+            if (number != null) return new(VoiceEvent.Number, "answer", number.Value);
+            if (AnswerReading.GreetingOnly(words)) return new(VoiceEvent.Unclear, "greeting_only");
+            if (AnswerReading.Hedged(words)) return new(VoiceEvent.Unclear, "hedged_answer");
+            bool yes = AnswerReading.LeadsYes(words), no = AnswerReading.LeadsNo(words);
+            if (yes && Matches(words, AnswerReading.NoWords) || no && AnswerReading.HasStrongYes(AnswerReading.Without(words, AnswerReading.NoWords)))
+                return new(VoiceEvent.Unclear, "mixed_answer");
+            if (yes) return new(VoiceEvent.Yes, "answer");
+            if (no) return new(VoiceEvent.No, "answer");
+            return null;
         }
 
         static readonly VoicePass[] LocalPasses = { VoicePass.Global, VoicePass.Local };
@@ -754,6 +781,30 @@ namespace SalesVoice
                 while (left.Contains(spaced, StringComparison.Ordinal)) left = left.Replace(spaced, " ", StringComparison.Ordinal);
             }
             return left;
+        }
+
+        // Only a yes or no that opens the reply counts as the answer ("Yeah, I am a co-owner", "No, we're behind").
+        // "I am", "we have" and the like open many replies that are not answers ("I'm his wife, but I have permission"),
+        // so they count only as the whole reply ("I do."). The same goes for "isn't" or "it's not", which can open a question.
+        static readonly string[] WeakYes = { "i am", "we are", "i do", "we do", "i have", "we have", "i own", "we own", "it is", "still am", "still are" };
+        static readonly string[] WeakNo = { "isn't", "aren't", "nobody", "it isn't", "it's not", "it is not" };
+        static readonly string[] StrongYes = Array.FindAll(YesLongest, p => Array.IndexOf(WeakYes, p) < 0);
+        static readonly string[] StrongNo = Array.FindAll(NoLongest, p => Array.IndexOf(WeakNo, p) < 0);
+        static readonly HashSet<string> Openers = new HashSet<string>(StringComparer.Ordinal)
+            { "oh", "ah", "well", "so", "okay", "ok", "hi", "hello", "hey", "there", "hmm" };
+
+        public static bool LeadsYes(string words) => Leads(words, StrongYes, WeakYes);
+        public static bool LeadsNo(string words) => Leads(words, StrongNo, WeakNo);
+        public static bool HasStrongYes(string words) => HasAny(words, StrongYes);
+
+        static bool Leads(string words, string[] strong, string[] weak)
+        {
+            string rest = words;
+            for (int end = rest.IndexOf(' ', 1); end > 0 && Openers.Contains(rest.Substring(1, end - 1)); end = rest.IndexOf(' ', 1))
+                rest = rest.Substring(end);
+            foreach (string phrase in strong) if (rest.StartsWith(" " + phrase + " ", StringComparison.Ordinal)) return true;
+            foreach (string phrase in weak) if (rest == " " + phrase + " ") return true;
+            return false;
         }
 
         public static bool IsYes(string text) => HasAny(Without(Boundary.Words(text), NoWords), YesWords);

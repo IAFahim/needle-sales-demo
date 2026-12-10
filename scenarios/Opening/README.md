@@ -2,7 +2,7 @@
 
 The first turns after Pickup hands over a live person: is this the lead, who we are and why we call, is the caller the homeowner, and are they still with the utility. It replaces the disclosures in the linked call, because the call is now a synthetic simulation: an LLM salesperson says the lines from its prompt, Needle labels the homeowner's turns, and this machine picks the next step.
 
-Not generated yet: there is no `OpeningSm.cs`, `.sim.html` or picture in this folder. Run `ess r` here first (see [the open items](../../docs/handoff/09-open-items.md)).
+Made by `ess r` (StateSmith 0.22.2): `OpeningSm.cs`, `OpeningSm.md` and the simulator `OpeningSm.sim.html`. No picture yet.
 
 ## The questions
 

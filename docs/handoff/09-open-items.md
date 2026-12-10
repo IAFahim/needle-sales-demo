@@ -6,7 +6,7 @@ What is left, as of 2026-12-10.
 
 The call is now a synthetic simulation: an LLM salesperson says the lines from its prompt, Needle labels the homeowner's turns, and the machines pick the next step. No AI disclosure is needed in that setting, so the linked call no longer plays the disclosures. Seven gaps found in the role-play review were fixed:
 
-1. Needle's labels for an answer were only repeat, acknowledge, decline and unclear. A third Needle pass, used only when a question is open, adds `yes` and `no` (an answer, not a refusal of the call), plus repeat, decline and unclear (`voice/Models.cs`). Each pick must still be backed by the words, as the other labels are (`Boundary.Answer`).
+1. Needle's labels for an answer were only repeat, acknowledge, decline and unclear. A third Needle pass, used only when a question is open, adds `yes` and `no` (an answer, not a refusal of the call), plus repeat, decline and unclear (`voice/Models.cs`). Each pick must still be backed by the words, as the other labels are (`Boundary.Answer`). The real model then refused plain "Yes." and "No." in its global pass (see the table below), so a reply to an open question is now read from its words before any Needle pass (`Boundary.WordAnswer`): a yes or no that opens the reply, one amount or time, a renter or leased phrase, a greeting or a hedge. "I am", "we have" and the like count only as the whole reply, so "I'm his wife, but I have permission" is not a yes. A reply that may be a global event, a withdrawal, a repeat or a decline, or that has no plain answer, still goes to Needle.
 2. "Not yet" to "do you have solar?" was read as a decline. Turns are now read against the question just asked (`voice/AnswerBinding.cs`): a late answer to an older question is ignored, while stop, a person, not interested and renter always count.
 3. "You're the homeowner and still with PG&E, correct?" was two questions answered by one yes. They are asked one at a time (`scenarios/Opening`).
 4. The prompt branched on solar but never asked. Qualify asks it first (`scenarios/Qualify`, question 4).
@@ -14,20 +14,32 @@ The call is now a synthetic simulation: an LLM salesperson says the lines from i
 6. "Hello, uh, hi" is a greeting, not a yes to "is this Sam?": the name is asked once more. A yes with a misheard name ("it's similar") counts as yes.
 7. The privacy guard held back every turn with a digit. On a money question one amount now gets through, read by code and never by Needle; phone numbers, emails, account numbers, addresses and turns with more than one number are still held back (`AnswerReading.TryNumber`). Times of day are read the same way for a booking stage.
 
-Checks: `voice/Checks.cs` (answers and numbers, through `Boundary.Classify` with a stand-in for Needle) and `checks/RolePlayChecks.cs` (`RP1` to `RP31`, each role-play line through Boundary, the binding and the machines). Test profile is made up: Sam Rivera on Maple Court, with PG&E, Tuesday and Wednesday open.
+Checks: `voice/Checks.cs` (answers and numbers, through `Boundary.Classify` with a stand-in for Needle) and `checks/RolePlayChecks.cs` (`RP1` to `RP43`, each role-play line through Boundary, the binding and the machines; `RP32` to `RP43` replay the second role-play's lines with Needle refusing every pass, as the real model did). Test profile is made up: Sam Rivera on Maple Court, with PG&E, Tuesday and Wednesday open.
 
-**Not built or run.** .NET could not be installed in the session that wrote this, so nothing was compiled, `ess r` was not run, and `OpeningSm.cs`, `QualifySm.cs` and their simulators do not exist yet. The machines were checked with `docs/handoff/tools/clash.py` (no clashes) and a rough Python stand-in for StateSmith; the C# was checked by reading only. To build and check, in this order:
+**Built and run on 2026-12-10.** .NET 10 (SDK 10.0.115) came from Ubuntu's `dotnet-sdk-10.0` package, ess was built from source, and `ess r` made `OpeningSm` and `QualifySm` (`.cs`, `.md`, `.sim.html`; no `.png` yet). Regenerating Pickup gave a byte-identical `PickupSm.cs`. `checks` prints only `ok` lines, `SalesVoice selftest` passes 393 cases, and `qa/gates.sh` results are under "Needle on the second role-play" below.
 
-```
-cd scenarios/Opening && ess r && cd ../..
-cd scenarios/Qualify && ess r && cd ../..
-cd checks && dotnet run -c Release && cd ..
-qa/gates.sh <needle-cs dir>
-```
+## Needle on the second role-play (2026-12-10)
+
+Needle 3 (`needle3.cact`, SHA-256 matching needle-cs `tools/ref.lock`) with the session settings in `voice/Models.cs`, on needle-cs `fb51f0bf` and `30eea85` (same results). Each pass was run on its own so every label shows; in the real flow the second pass runs only after a clean `no_global` of at least 0.55. "Before" is `Boundary` before `WordAnswer`, "now" is this branch.
+
+| Line (question) | Global | Local | Before | Now |
+|---|---|---|---|---|
+| "I'm his wife, but I have permission… Go ahead." (name) | caller_identity 0.53, refused | decline 0.71 | unclear | unclear |
+| "Yeah, you go on. What's the call about?" | caller_identity 0.67, ungrounded | repeat 0.75 | unclear | yes |
+| "Yeah, I am a co-owner." (homeowner) | caller_identity 0.36, refused | none | unclear | yes |
+| "Gobbledygook, gobbledygook." (PG&E) | service_issue 0.32, refused | none | unclear | unclear |
+| "Honey, is PG&E our electric company?…" | caller_identity 0.34, refused | repeat 0.30 | unclear | unclear |
+| "Yeah, yeah. So, yeah, we are that." | stop_contact 0.63, ungrounded | acknowledge 0.48 | unclear | yes |
+| "Not sure which part… quite certain." (solar) | none 0.09 | decline 0.47 | unclear | unclear |
+| "Yeah, but no, we don't have solar panel…" | no_global 0.24, refused | repeat 0.39 | unclear | unclear |
+| "It's like more than three digit." (bill) | no_global 0.09, refused | repeat 0.26 | unclear | unclear |
+| "Lots of space. Sometimes… shade." (roof) | no_global 0.14, refused | unclear 0.36 | unclear | unclear |
+
+Short controls: "Yes." (caller_identity 0.36), "No." (caller_identity 0.26; the answer pass said yes 0.38), "Okay." (stop_contact 0.55) and "I'm not interested." (cancel_agreement 0.27) were all refused by the global pass. Only "Can you say that again?" (no_global 0.66, then repeat 0.73) and "Who is this?" (caller_identity 0.63) were accepted. Each pass took about 0.1 s.
 
 Still open from this work:
 
-- **Needle's accuracy on the new labels is untested.** The weights were not retrained; `yes` and `no` are new tool descriptions only. The model gates in `qa/gates.sh` are the first real measure.
+- **Needle does not read short answers.** Its global pass refuses most of them (table above), so plain answers now come from the words. A decline to an open question ("I'm not interested") still waits on Needle and is asked again when Needle refuses it. Retraining, or another classifier for answers, is the next step if Needle is to read them.
 - **`CallFlow` and the timed runtime (`CallRuntime`) still play the disclosures.** About a hundred runtime checks lean on disclosure receipts, so moving them to Opening was left for a session that can build and run them. The linked call in `checks/ConversationFlow.cs` goes Pickup, Opening, Qualify, middle stub, Closing.
 
 Settled from the salesperson prompt (2026-12-10, checks `RP23` to `RP31`):

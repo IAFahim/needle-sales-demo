@@ -292,9 +292,9 @@ internal static class Checks
         Is(VoiceEvent.Yes, "answer", Ask("Hi there, yes, it's me.", AnswerSlot.YesNo, Answers("yes")));
         Is(VoiceEvent.No, "answer", Ask("No.", AnswerSlot.YesNo, Answers("no")));
         Is(VoiceEvent.No, "answer", Ask("Not yet.", AnswerSlot.YesNo, Answers("no")));
-        Is(VoiceEvent.Unclear, "ungrounded", Ask("Not yet.", AnswerSlot.YesNo, Answers("decline")));
+        Is(VoiceEvent.No, "answer", Ask("Not yet.", AnswerSlot.YesNo, Fail));
         Is(VoiceEvent.No, "answer", Ask("I am not.", AnswerSlot.YesNo, Answers("no")));
-        Is(VoiceEvent.Unclear, "ungrounded", Ask("I am not.", AnswerSlot.YesNo, Answers("yes")));
+        Is(VoiceEvent.No, "answer", Ask("I am not.", AnswerSlot.YesNo, Fail));
         Is(VoiceEvent.Unclear, "mixed_answer", Ask("Yes and no.", AnswerSlot.YesNo, Answers("yes")));
         Is(VoiceEvent.Unclear, "decline_or_answer", Ask("No thanks.", AnswerSlot.YesNo, Answers("no")));
         Is(VoiceEvent.Decline, "answer", Ask("No thanks.", AnswerSlot.YesNo, Answers("decline")));
@@ -314,7 +314,7 @@ internal static class Checks
         Is(VoiceEvent.Number, "answer", Ask("Noon is fine.", AnswerSlot.TimeOfDay, Answers("yes")), 12 * 60);
         Is(VoiceEvent.Unclear, "private_or_numeric_turn", Ask("It's 415 555 0199.", AnswerSlot.Dollars, Answers("yes")));
         Is(VoiceEvent.Unclear, "private_or_numeric_turn", Ask("My account number is 12345.", AnswerSlot.Dollars, Answers("yes")));
-        Is(VoiceEvent.Unclear, "private_or_numeric_turn", Ask("It's 150, write to sam@example.com", AnswerSlot.Dollars, Answers("yes")));
+        Eq(VoiceEvent.Unclear, Ask("It's 150, write to sam@example.com", AnswerSlot.Dollars, Fail));
         Is(VoiceEvent.Unclear, "private_or_numeric_turn", Ask("It's $150.", AnswerSlot.YesNo, Answers("yes")));
         Is(VoiceEvent.Unclear, "private_or_numeric_turn", Ask("It's $150.", AnswerSlot.None, Local));
         Is(VoiceEvent.Unclear, "private_or_numeric_turn", Ask("Three kids and 2 dogs.", AnswerSlot.Dollars, Answers("yes")));

@@ -2,7 +2,7 @@
 
 The questions after the opening, from the salesperson prompt's qualifying section: solar first, then one of three paths. Needle labels each answer as yes, no, a number (money questions only), unclear or a greeting, read against the question just asked; this machine picks the next question.
 
-Not generated yet: there is no `QualifySm.cs`, `.sim.html` or picture in this folder. Run `ess r` here first (see [the open items](../../docs/handoff/09-open-items.md)).
+Made by `ess r` (StateSmith 0.22.2): `QualifySm.cs`, `QualifySm.md` and the simulator `QualifySm.sim.html`. No picture yet.
 
 ## The questions
 

@@ -52,7 +52,7 @@ public sealed class Models : IDisposable
                 ("unclear", "None of these labels fits, or the utterance is ambiguous.")
             });
             // Read only when the machine has just asked a question (AnswerSlot is not None). New labels, untrained weights:
-            // how well Needle picks between them is untested until the checks are run against the real model.
+            // how well Needle picks between them: on Dec 10 the global pass refused most short answers first, so Boundary.WordAnswer reads plain answers.
             if (needle != null) answer = Create(new[] {
                 ("yes", "Caller answers yes to the question just asked, or agrees that it is right."),
                 ("no", "Caller answers no to the question just asked. This is an answer, not a refusal of the call."),
