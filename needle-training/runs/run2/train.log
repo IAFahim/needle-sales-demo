@@ -1,0 +1,60 @@
+  backend   cpu  float32
+  depth     20 layers
+  data      800 examples  seq_len 800  cap 800
+  numerics  CQ W4 STE + A8 (matches export)
+  lora      rank 16  alpha 32  5 weight groups
+  schedule  100 steps  warmup 5  cosine decay  clip 1.0  (compiling...)
+  step      2/100  loss 0.9973
+  step      4/100  loss 1.0030
+  step      6/100  loss 0.9075
+  step      8/100  loss 0.8740
+  step      10/100  loss 0.9715
+  step      12/100  loss 0.9669
+  step      14/100  loss 0.9422
+  step      16/100  loss 0.9688
+  step      18/100  loss 1.0624
+  step      20/100  loss 0.8736
+  step      22/100  loss 0.9120
+  step      24/100  loss 0.8580
+  step      26/100  loss 1.0440
+  step      28/100  loss 0.8923
+  step      30/100  loss 0.9389
+  step      32/100  loss 0.9714
+  step      34/100  loss 0.8534
+  step      36/100  loss 0.9935
+  step      38/100  loss 0.8920
+  step      40/100  loss 0.9949
+  step      42/100  loss 0.9169
+  step      44/100  loss 0.9861
+  step      46/100  loss 0.9120
+  step      48/100  loss 0.9692
+  step      50/100  loss 0.8732
+  step      52/100  loss 0.8818
+  step      54/100  loss 0.9762
+  step      56/100  loss 0.9040
+  step      58/100  loss 0.9507
+  step      60/100  loss 0.9331
+  step      62/100  loss 0.9536
+  step      64/100  loss 0.9188
+  step      66/100  loss 0.9245
+  step      68/100  loss 0.8775
+  step      70/100  loss 0.8900
+  step      72/100  loss 0.8613
+  step      74/100  loss 0.7788
+  step      76/100  loss 0.9155
+  step      78/100  loss 0.8461
+  step      80/100  loss 0.9595
+  step      82/100  loss 0.9184
+  step      84/100  loss 0.9116
+  step      86/100  loss 0.9134
+  step      88/100  loss 0.9541
+  step      90/100  loss 0.8722
+  step      92/100  loss 0.8616
+  step      94/100  loss 1.0363
+  step      96/100  loss 0.9165
+  step      98/100  loss 0.9235
+  step      100/100  loss 0.9769
+  epoch     1/1  loss 0.9769
+  adapter   /home/user/run2-lora.safetensors
+  next      needle build /home/user/models/needle3-from-cact.safetensors --lora /home/user/run2-lora.safetensors
+  note      local tuning leaves the confidence head untrained; needle build drops it and confidence reports None
