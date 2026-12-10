@@ -19,7 +19,23 @@ Vertex: Asking
 
     REPEAT [repeats < maxRepeats] / { repeats += 1; waitMs = 0; line += 1; }
 
+    PURPOSE [purposes < maxPurposes] / { purposes += 1; waitMs = 0; line += 1; }
+
     SILENCE_TICK [waitMs > 0 && silences < maxSilences] / { silences += 1; waitMs = 0; line += 1; }
+
+
+Vertex: AskingForLead
+-----------------------------------------
+- Parent: Asking
+- Type: State
+- Diagram Id: AskingForLead
+
+### Behaviors
+    enter / { question = 18; reasks = 0; repeats = 0; silences = 0; waitMs = 0; line += 1; }
+
+    YES TransitionTo(ConfirmingName)
+
+    NO TransitionTo(WrongPerson)
 
 
 Vertex: AskingHomeowner
@@ -70,6 +86,16 @@ Vertex: BillTooLow
     enter / { notSuitable = 4; callBack = false; }
 
 
+Vertex: CallBackLater
+-----------------------------------------
+- Parent: ROOT
+- Type: State
+- Diagram Id: CallBackLater
+
+### Behaviors
+    enter / { callBackAsked = true; callBack = true; }
+
+
 Vertex: ConfirmingName
 -----------------------------------------
 - Parent: Asking
@@ -81,7 +107,9 @@ Vertex: ConfirmingName
 
     YES / { nameConfirmed = true; } TransitionTo(Introducing)
 
-    NO TransitionTo(WrongPerson)
+    NO [!askedForLead] / { askedForLead = true; } TransitionTo(AskingForLead)
+
+    NO [askedForLead] TransitionTo(WrongPerson)
 
 
 Vertex: CouldNotConfirm
@@ -144,7 +172,7 @@ Vertex: Asking.\<InitialState>
 -----------------------------------------
 - Parent: Asking
 - Type: InitialState
-- Diagram Id: line_46_column_8
+- Diagram Id: line_55_column_8
 
 ### Behaviors
     TransitionTo(ConfirmingName)
@@ -154,7 +182,7 @@ Vertex: Opening.\<InitialState>
 -----------------------------------------
 - Parent: Opening
 - Type: InitialState
-- Diagram Id: line_61_column_4
+- Diagram Id: line_72_column_4
 
 ### Behaviors
     TransitionTo(Asking)
@@ -218,9 +246,9 @@ Vertex: Opening
 - Initial State: Opening.\<InitialState>
 
 ### Behaviors
-    enter / { line = 0; maxReasks = 1; maxRepeats = 2; maxSilences = 1; question = 0; answerWaitMs = relayMode ? 13500 : 4500; }
+    enter / { line = 0; askedForLead = false; maxReasks = 1; maxRepeats = 2; maxSilences = 1; maxPurposes = 2; purposes = 0; question = 0; answerWaitMs = relayMode ? 13500 : 4500; }
 
-    (UNCLEAR, GREETING, NUMBER, REPEAT) TransitionTo(CouldNotConfirm)
+    (UNCLEAR, GREETING, NUMBER, REPEAT, PURPOSE) TransitionTo(CouldNotConfirm)
 
     SILENCE_TICK [waitMs > 0] TransitionTo(NoAnswer)
 
@@ -231,6 +259,8 @@ Vertex: Opening
     NOT_INTERESTED TransitionTo(NotInterested)
 
     HUMAN_ASKED TransitionTo(HumanAsked)
+
+    CALL_BACK_LATER TransitionTo(CallBackLater)
 
     HANGUP TransitionTo(HungUp)
 

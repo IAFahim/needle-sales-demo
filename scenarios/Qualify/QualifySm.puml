@@ -18,6 +18,7 @@ state NoUtility
 state CreditTooLow
 state BillTooLow
 state BillsBehind
+state CallBackLater
 state CouldNotConfirm
 state NoAnswer
 
@@ -126,15 +127,17 @@ state Qualify {
     Asking : UNCLEAR [reasks < maxReasks] / reasks += 1; waitMs = 0; line += 1;
     Asking : NUMBER [reasks < maxReasks] / reasks += 1; waitMs = 0; line += 1;
     Asking : REPEAT [repeats < maxRepeats] / repeats += 1; waitMs = 0; line += 1;
+    ' "What is this call about?" or "how did you get my number?": the agent answers, then asks the same question again.
+    Asking : PURPOSE [purposes < maxPurposes] / purposes += 1; waitMs = 0; line += 1;
     Asking : SILENCE_TICK [waitMs > 0 && silences < maxSilences] / silences += 1; waitMs = 0; line += 1;
 
     [*] --> Asking
 }
 ' The answer wait is the Closing wait: 4.5 s, or 13.5 s on a relay call.
-Qualify : enter / line = 0; maxReasks = 1; maxRepeats = 2; maxSilences = 1; question = 0; path = 0; answerWaitMs = relayMode ? 13500 : 4500;
+Qualify : enter / line = 0; maxReasks = 1; maxRepeats = 2; maxSilences = 1; maxPurposes = 2; purposes = 0; question = 0; path = 0; answerWaitMs = relayMode ? 13500 : 4500;
 
 ' ---- still unclear after the one re-ask, or no answer at all
-Qualify --> CouldNotConfirm : (UNCLEAR, GREETING, NUMBER, REPEAT)
+Qualify --> CouldNotConfirm : (UNCLEAR, GREETING, NUMBER, REPEAT, PURPOSE)
 Qualify --> NoAnswer : SILENCE_TICK [waitMs > 0]
 
 ' ---- global exits, from any point in qualifying
@@ -143,6 +146,8 @@ Qualify --> StopRequested : STOP
 Qualify --> StopRequested : DO_NOT_CALL / dncAsked = true;
 Qualify --> NotInterested : NOT_INTERESTED
 Qualify --> HumanAsked : HUMAN_ASKED
+' "Can you call me later?": a polite close that keeps the call back.
+Qualify --> CallBackLater : CALL_BACK_LATER
 Qualify --> HungUp : HANGUP
 Qualify --> NotHomeowner : RENTER
 Qualify --> NoUtility : NO_UTILITY
@@ -161,6 +166,7 @@ NoUtility : enter / notSuitable = 2; callBack = false;
 CreditTooLow : enter / notSuitable = 3; callBack = false;
 BillTooLow : enter / notSuitable = 4; callBack = false;
 BillsBehind : enter / billsBehind = true; notSuitable = 5; callBack = false;
+CallBackLater : enter / callBackAsked = true; callBack = true;
 CouldNotConfirm : enter / unconfirmed = question; callBack = true;
 NoAnswer : enter / callBack = true;
 
@@ -184,6 +190,9 @@ AutoExpandedVars = """
     public int maxRepeats;
     public int silences;
     public int maxSilences;
+    // purpose questions answered in this stage ("what is this call about?")
+    public int purposes;
+    public int maxPurposes;
     // 1 path A (no solar), 2 path B1 (owns panels, True-Up), 3 path B2 (battery)
     public int path;
     public bool hasSolar;
@@ -218,6 +227,8 @@ AutoExpandedVars = """
     public bool notInterested;
     public bool humanAsked;
     public bool callBack;
+    // the caller asked to be called back later
+    public bool callBackAsked;
     // 1 not the homeowner, 2 not with the utility, 3 credit under 650, 4 bill under $100, 5 behind on utility bills
     public int notSuitable;
     // the question still unclear after the re-ask

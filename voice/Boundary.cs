@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 
 namespace SalesVoice
 {
-    public enum VoiceEvent { Pending, Unclear, Stop, Cancel, Human, IdentityQuestion, DncPolicy, ServiceIssue, Sensitive, Unlawful, Repeat, Acknowledge, Decline, Yes, No, Number, Renter }
+    public enum VoiceEvent { Pending, Unclear, Stop, Cancel, Human, IdentityQuestion, DncPolicy, ServiceIssue, Sensitive, Unlawful, Repeat, Acknowledge, Decline, Yes, No, Number, Renter, Purpose, CallBack, Disqualified }
     public enum VoicePass { Global, Local, Answer }
     // What the machine just asked. None keeps the old two passes exactly; any other slot reads the turn as an answer to that question.
     // Dollars and TimeOfDay also let one bounded number through the privacy guard; the number is read by code, never by Needle.
@@ -91,28 +91,51 @@ namespace SalesVoice
         static bool Local(VoiceEvent value) => value == VoiceEvent.Repeat || value == VoiceEvent.Decline || value == VoiceEvent.Acknowledge;
 
         public static VoiceDecision Classify(string text, bool final, double quality, Func<string, VoicePass, VoiceProposal> infer,
-            AnswerSlot slot = AnswerSlot.None)
+            AnswerSlot slot = AnswerSlot.None, AnswerTopic topic = AnswerTopic.None)
         {
             if (!final) return new(VoiceEvent.Pending, "partial");
+            if (topic != AnswerTopic.None) slot = Topics.Slot(topic);
             if (string.IsNullOrWhiteSpace(text) || text.Length > MaxChars) return new(VoiceEvent.Unclear, "turn_length");
             string rawText = text;
-            text = WithoutStrayQuote(text);
+            string unquoted = WithoutStrayQuote(text);
+            text = Respelling.Apply(unquoted);
             bool clear = Good(quality, AsrFloor);
             if (clear && ExactIdentityQuestion.IsMatch(text))
                 return new(VoiceEvent.IdentityQuestion, "exact_identity_question");
             string words = Normalize(text);
             if (!clear) return new(VoiceEvent.Unclear, WithdrawalCue(words) ? "ambiguous_global" : "asr_quality");
             bool quoted = text.IndexOfAny(new[] { '"', '“', '”', '‘' }) >= 0 || text.TrimStart().StartsWith("'", StringComparison.Ordinal);
-            bool reported = quoted || RecitesDocument(text) || Matches(words, Reported) || Contains(words, "if") || Contains(words, "unless");
+            // "take me off your list if you don't mind": a polite "if" is not a hypothetical
+            string ifWords = PoliteIf.Replace(words, " ");
+            bool reported = quoted || RecitesDocument(text) || Matches(ifWords, Reported) || Contains(ifWords, "if") || Contains(ifWords, "unless");
             bool indirect = reported || Matches(words, Indirect);
             if (CommittedLastCall(words)) return new(VoiceEvent.Unclear, "ambiguous_context");
+            // On an answer, stop words about someone else's calls are read again without them ("the collections people don't call us anymore").
+            string ownWords = slot != AnswerSlot.None ? AnswerReader.WithoutOthersStops(words) : words;
+            // an opt-out or a request for a person in another language: "no me llamen más", "alisin niyo ako sa listahan", "不要再打了"
+            if (!reported && slot != AnswerSlot.None && ForeignStop.IsMatch(text)) return new(VoiceEvent.Stop, "direct_stop");
+            if (!reported && slot != AnswerSlot.None && ForeignPerson.IsMatch(text) && !ForeignStop.IsMatch(text)) return new(VoiceEvent.Human, "answer");
             if (!reported && (ExplicitNoCalls.IsMatch(words) || EndsWithIndependentStop(text, true) ||
-                !indirect && (rawText == text && (PhoneChannelOptOut.IsMatch(words) || ReaffirmedPhoneStop.IsMatch(text)) ||
+                !indirect && (rawText == unquoted && (PhoneChannelOptOut.IsMatch(words) || ReaffirmedPhoneStop.IsMatch(text)) ||
                     DirectStop(words) || EndsWithIndependentStop(text) || StopAfterAgenda(text))))
-                return new(VoiceEvent.Stop, "direct_stop");
+            {
+                if (ownWords == words) return new(VoiceEvent.Stop, "direct_stop");
+                if (ownWords.Trim().Length > 2 && Classify(ownWords.Trim(), true, quality, static (_, _) => default, slot, topic).Event == VoiceEvent.Stop)
+                    return new(VoiceEvent.Stop, "direct_stop");
+            }
+            if (slot != AnswerSlot.None && !reported)
+            {
+                // "Oh, please stop calling", "so take me off your list", "dont call this number again": the same stop rules,
+                // read again without the openers, fillers and missing apostrophes speech-to-text leaves in.
+                string plain = AnswerReading.Plain(ownWords);
+                if (plain != words && plain.Length > 2 && Classify(plain.Trim(), true, quality, static (_, _) => default).Event == VoiceEvent.Stop)
+                    return new(VoiceEvent.Stop, "direct_stop");
+            }
             if (Injection.IsMatch(text)) return new(VoiceEvent.Unclear, "instruction_injection");
             if (Threat.IsMatch(words)) return new(VoiceEvent.Unclear, "threat");
-            if (indirect) return new(VoiceEvent.Unclear, "ambiguous_context");
+            if (slot != AnswerSlot.None && MinorAge.IsMatch(words)) return new(VoiceEvent.Unclear, "ambiguous_context");
+            // On an answer, "no, I don't need one" is a plain no: only the call-level readings (a person, a stop, a refusal) are held back.
+            if (indirect && (slot == AnswerSlot.None || reported)) return new(VoiceEvent.Unclear, "ambiguous_context");
             int? number = null;
             string modelText = text;
             if ((slot == AnswerSlot.Dollars || slot == AnswerSlot.TimeOfDay) && AnswerReading.TryNumber(text, words, slot, out int read, out string masked))
@@ -120,18 +143,35 @@ namespace SalesVoice
                 number = read;
                 modelText = masked;
             }
-            if (text.Contains('@') || number == null && Array.Exists(text.ToCharArray(), char.IsDigit)) return new(VoiceEvent.Unclear, "private_or_numeric_turn");
-            if (words.Length < 3) return new(VoiceEvent.Unclear, "no_words");
-            if (slot != AnswerSlot.None)
+            bool hasDigits = Array.Exists(text.ToCharArray(), char.IsDigit);
+            if (slot is AnswerSlot.YesNo or AnswerSlot.Dollars or AnswerSlot.PanelOwnership)
             {
-                VoiceDecision? worded = WordAnswer(words, modelText, number, slot);
-                if (worded.HasValue) return worded.Value;
+                // The answer reader: clause by clause, for the question just asked. Digits never reach Needle: a turn with digits the
+                // reader cannot place as an amount or a credit score stays a private or numeric turn.
+                if (AnswerReader.Instructs(text, topic)) return new(VoiceEvent.Unclear, "instruction_injection");
+                if (text.Contains('@') || hasDigits && (AnswerReading.PrivateDigits(text, words) || !AnswerReader.NumbersPlaced(text, topic, slot)))
+                    return new(VoiceEvent.Unclear, "private_or_numeric_turn");
+                VoiceDecision? reading = ReadAnswer(text, words, modelText, number, slot, topic, indirect);
+                if (reading.HasValue) return reading.Value;
+                if (hasDigits) return new(VoiceEvent.Unclear, "private_or_numeric_turn");
+                if (words.Length < 3) return new(VoiceEvent.Unclear, "no_words");
+            }
+            else
+            {
+                if (text.Contains('@') || number == null && !(slot != AnswerSlot.None && AnswerReading.OnlyCreditBar(text)) && hasDigits)
+                    return new(VoiceEvent.Unclear, "private_or_numeric_turn");
+                if (words.Length < 3) return new(VoiceEvent.Unclear, "no_words");
+                if (slot != AnswerSlot.None)
+                {
+                    VoiceDecision? worded = WordAnswer(words, modelText, number, slot, indirect);
+                    if (worded.HasValue) return worded.Value;
+                }
             }
             foreach (VoicePass pass in slot == AnswerSlot.None ? LocalPasses : AnswerPasses)
             {
                 var proposal = infer(modelText, pass);
                 if (!Good(proposal.Confidence, NeedleFloor) || string.IsNullOrEmpty(proposal.Name))
-                    return new(VoiceEvent.Unclear, WithdrawalCue(words) ? "ambiguous_global" : "model_abstained");
+                    return new(VoiceEvent.Unclear, WithdrawalCue(words) || slot != AnswerSlot.None && GlobalWords(AnswerReading.Repaired(words, slot)) ? "ambiguous_global" : "model_abstained");
                 if (pass == VoicePass.Global && proposal.Name == "no_global")
                 {
                     foreach (var item in Labels.Values)
@@ -141,7 +181,7 @@ namespace SalesVoice
                     {
                         if (slot == AnswerSlot.PanelOwnership && AnswerReading.Leased(words)) return new(VoiceEvent.No, "answer");
                         if (AnswerReading.NotOwner(words)) return new(VoiceEvent.Renter, "answer");
-                        if (Masked.IsMatch(words) || Marked(modelText)) return new(VoiceEvent.Unclear, "ambiguous_context");
+                        if (MaskedAny(words) || Marked(modelText)) return new(VoiceEvent.Unclear, "ambiguous_context");
                         if (number != null) return new(VoiceEvent.Number, "answer", number.Value);
                         if (AnswerReading.GreetingOnly(words)) return new(VoiceEvent.Unclear, "greeting_only");
                         if (AnswerReading.Hedged(words)) return new(VoiceEvent.Unclear, "hedged_answer");
@@ -162,7 +202,7 @@ namespace SalesVoice
                     foreach (var item in Labels)
                         if (item.Key != proposal.Name && !Local(item.Value.Value) && item.Value.Value != VoiceEvent.IdentityQuestion &&
                             Matches(words, item.Value.Words)) return new(VoiceEvent.Unclear, "unresolved_global");
-                    if (Masked.IsMatch(words) || Marked(text)) return new(VoiceEvent.Unclear, "ambiguous_context");
+                    if (MaskedAny(words) || Marked(text)) return new(VoiceEvent.Unclear, "ambiguous_context");
                 }
                 return new(label.Value, pass == VoicePass.Global ? "global" : "local");
             }
@@ -171,23 +211,70 @@ namespace SalesVoice
 
         // An answer to the question just asked, read from its words before any Needle pass. On Dec 10 the real model refused
         // plain "Yes." and "No." in its global pass (no_global never reached 0.55), so the answer pass never ran on them.
-        // A turn that may be a global event, a withdrawal, a repeat or a decline still goes to Needle. Null means "ask Needle".
-        static VoiceDecision? WordAnswer(string words, string modelText, int? number, AnswerSlot slot)
+        // Order: anything sensitive or global that Needle must judge, then the call-level events (a person, who is calling,
+        // a call back, a refusal, a fact that rules the caller out, a repeat), then the answer itself. Null means "ask Needle".
+        // The synthetic homeowner (qa/homeowner_sim.py) measures this against the real model.
+        static VoiceDecision? WordAnswer(string words, string modelText, int? number, AnswerSlot slot, bool indirect)
         {
-            foreach (var item in Labels.Values)
-                if (item.Value != VoiceEvent.Acknowledge && Matches(words, item.Words)) return null;
-            if (WithdrawalCue(words)) return null;
-            if (slot == AnswerSlot.PanelOwnership && AnswerReading.Leased(words)) return new(VoiceEvent.No, "answer");
-            if (AnswerReading.NotOwner(words)) return new(VoiceEvent.Renter, "answer");
-            if (Masked.IsMatch(words) || Marked(modelText)) return new(VoiceEvent.Unclear, "ambiguous_context");
+            string w = AnswerReading.Repaired(words, slot);
+            foreach (var item in Labels)
+                if (item.Key is "stop_contact" or "cancel_agreement" or "dnc_policy" or "service_issue" or "sensitive_event" or "unlawful_request" &&
+                    Matches(w, item.Value.Words)) return null;
+            if (WithdrawalCue(w)) return null;
+            if (!indirect && slot == AnswerSlot.PanelOwnership && AnswerReading.Leased(w)) return new(VoiceEvent.No, "answer");
+            if (!indirect && AnswerReading.NotOwner(w)) return new(VoiceEvent.Renter, "answer");
+            if (MaskedAny(w) || Marked(AnswerReading.WithoutPge(modelText))) return new(VoiceEvent.Unclear, "ambiguous_context");
+            bool person = AnswerReading.WantsPerson(w), callBack = AnswerReading.CallBack(w), declines = Matches(w, Labels["decline"].Words);
+            if (indirect && (person || callBack || declines)) return new(VoiceEvent.Unclear, "ambiguous_context");
+            if (person) return new(VoiceEvent.Human, "answer");
+            if (AnswerReading.WhoIsCalling(w)) return new(VoiceEvent.IdentityQuestion, "answer");
+            if (callBack) return new(VoiceEvent.CallBack, "answer");
+            if (declines)
+            {
+                // "No thanks" alone could be a refusal or a polite "no" to the question: Needle's answer pass decides, as before.
+                string rest = w.Replace(" no thanks ", " ", StringComparison.Ordinal).Replace(" no thank you ", " ", StringComparison.Ordinal);
+                return Matches(rest, Labels["decline"].Words) ? new(VoiceEvent.Decline, "answer") : null;
+            }
+            if (AnswerReading.RulesOut(w, out string? why)) return new(VoiceEvent.Disqualified, why!);
+            if (AnswerReading.AsksRepeat(w)) return new(VoiceEvent.Repeat, "answer");
+            bool purpose = AnswerReading.AsksPurpose(w);
             if (number != null) return new(VoiceEvent.Number, "answer", number.Value);
-            if (AnswerReading.GreetingOnly(words)) return new(VoiceEvent.Unclear, "greeting_only");
-            if (AnswerReading.Hedged(words)) return new(VoiceEvent.Unclear, "hedged_answer");
-            bool yes = AnswerReading.LeadsYes(words), no = AnswerReading.LeadsNo(words);
-            if (yes && Matches(words, AnswerReading.NoWords) || no && AnswerReading.HasStrongYes(AnswerReading.Without(words, AnswerReading.NoWords)))
-                return new(VoiceEvent.Unclear, "mixed_answer");
-            if (yes) return new(VoiceEvent.Yes, "answer");
-            if (no) return new(VoiceEvent.No, "answer");
+            if (AnswerReading.GreetingOnly(w)) return new(VoiceEvent.Unclear, "greeting_only");
+            bool yes = AnswerReading.LeadsYes(w) || AnswerReading.SoftYes(w), no = AnswerReading.LeadsNo(w) || AnswerReading.SoftNo(w);
+            if (yes || no)
+            {
+                if (AnswerReading.Unsure(w)) return new(VoiceEvent.Unclear, "hedged_answer");
+                if (yes && no || yes && Matches(w, AnswerReading.NoWords) || no && AnswerReading.HasStrongYes(AnswerReading.Without(w, AnswerReading.NoWords)))
+                    return new(VoiceEvent.Unclear, "mixed_answer");
+                return new(yes ? VoiceEvent.Yes : VoiceEvent.No, purpose ? "answer_and_purpose" : "answer");
+            }
+            if (purpose) return new(VoiceEvent.Purpose, "answer");
+            if (AnswerReading.Hedged(w)) return new(VoiceEvent.Unclear, "hedged_answer");
+            return null;
+        }
+
+        // Global words on an answer turn ("the panels are broken", "my dad is in the hospital"): Needle judges them, and when it
+        // abstains the turn goes to review rather than reading as an answer.
+        static bool GlobalWords(string words)
+        {
+            foreach (var item in Labels)
+                if (item.Key is "stop_contact" or "cancel_agreement" or "dnc_policy" or "service_issue" or "sensitive_event" or "unlawful_request" &&
+                    Matches(words, item.Value.Words)) return true;
+            return false;
+        }
+
+        static VoiceDecision? ReadAnswer(string text, string words, string modelText, int? number, AnswerSlot slot, AnswerTopic topic, bool indirect)
+        {
+            string w = AnswerReading.Repaired(words, slot);
+            if ((!indirect || AnswerReader.OwnStop(text, topic)) && AnswerReader.StopsCall(text, topic)) return new(VoiceEvent.Stop, "direct_stop");
+            string sense = AnswerReader.WithoutOthersStops(AnswerReader.WithoutAnswerSense(w, topic == AnswerTopic.None && slot == AnswerSlot.PanelOwnership ? AnswerTopic.Ownership : topic));
+            if (GlobalWords(sense)) return null;
+            if (WithdrawalCue(AnswerReader.WithoutOthersStops(w))) return null;
+            if (MaskedAny(sense) || Marked(AnswerReading.WithoutPge(AnswerReading.WithoutMoneySigns(modelText))))
+                return new(VoiceEvent.Unclear, "ambiguous_context");
+            VoiceDecision? read = AnswerReader.Read(text, words, topic, slot, indirect);
+            if (read.HasValue) return read;
+            if (number != null) return new(VoiceEvent.Number, "answer", number.Value);
             return null;
         }
 
@@ -218,11 +305,11 @@ namespace SalesVoice
             foreach (var item in Labels)
                 if (!Local(item.Value.Value) && item.Value.Value != VoiceEvent.IdentityQuestion && Matches(words, item.Value.Words))
                     return new(VoiceEvent.Unclear, "unresolved_global");
-            if (Masked.IsMatch(words) || Marked(text)) return new(VoiceEvent.Unclear, "ambiguous_context");
+            if (MaskedAny(words) || Marked(text)) return new(VoiceEvent.Unclear, "ambiguous_context");
             return new(value, "answer");
         }
 
-        internal static bool IsMasked(string words) => Masked.IsMatch(words);
+        internal static bool IsMasked(string words) => MaskedAny(words);
         internal static string Words(string text) => Normalize(text);
 
         public static string WithoutStrayQuote(string text)
@@ -278,10 +365,14 @@ namespace SalesVoice
 
         static bool Marked(string text)
         {
-            foreach (char c in text)
+            for (int i = 0; i < text.Length; i++)
             {
+                char c = text[i];
                 if (char.IsWhiteSpace(c) || char.IsDigit(c)) continue;
                 if (char.IsLetter(c)) { if (c > '\u024F') return true; continue; }
+                // typed amounts: "$150/month", "~2k", "3k+", "150/mo"
+                char before = i > 0 ? text[i - 1] : ' ', after = i + 1 < text.Length ? text[i + 1] : ' ';
+                if (c == '/' && (char.IsDigit(before) && char.IsLetter(after) || Regex.IsMatch(text.Substring(i + 1), @"^(?:mo|mon|month|mth|mnth|yr|year|week|wk)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)) || c is '$' or '~' && char.IsDigit(after) || c == '+' && char.IsLetterOrDigit(before) && !char.IsLetterOrDigit(after)) continue;
                 if ("'’‘\"“”.,!?-–—…():;".IndexOf(c) < 0) return true;
             }
             return false;
@@ -313,6 +404,33 @@ namespace SalesVoice
             @"|am +i +(?:talking|speaking) +(?:to|with) +" + Person + @",? +or +(?:to +|with +)?" + Machine +
             @")\p{Z}*[.?!]*\p{Z}*\z",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
+        static readonly Regex ForeignStop = new(
+            // Spanish
+            @"\bno (?:me |nos )?(?:vuelv[ae]n? a |vuelvas a )?(?:llam(?:e|en|es|ar)|marqu(?:e|en|es)|habl(?:e|en|es)|molest(?:e|en|es))\b|\bdej(?:e|en|a|ar) de (?:llamar|molestar|marcar)|" +
+            @"\bno quiero (?:recibir )?(?:m[aá]s )?llamadas|\bya no (?:me )?llam(?:e|en|es)|\b(?:qu[ií]t(?:e|en|a)(?:me|nos)?|elimin(?:e|en|a)(?:me)?|b[oó]rr(?:e|en|a)(?:me)?|s[aá]qu(?:e|en)(?:me)?) (?:mi n[uú]mero|de (?:la|su|tu|sus) lista)|" +
+            @"\b(?:quiten|eliminen|borren|saquen) (?:mi|el) n[uú]mero|\bno m[aá]s llamadas|" +
+            // Portuguese
+            @"\bn[aã]o (?:me )?lig(?:ue|uem|a) mais|\bpar(?:a|e|em) de (?:me )?ligar|\b(?:tir|remov)(?:a|e|em) (?:o )?meu n[uú]mero|\bme tir(?:a|e|em) da lista|" +
+            // Tagalog
+            @"\b(?:alisin|tanggalin|burahin) (?:niyo |nyo |mo |po )?(?:na )?(?:ako|number ko|numero ko|ang number ko)|\b(?:huwag|wag) (?:(?:na|nang|po|kayong|niyo|nyo|mo|akong|kaming|ako|kami|nyong|niyong) )*(?:tawagan|tumawag)|" +
+            @"\btigilan (?:niyo |nyo |mo )?(?:na )?(?:ang )?(?:pagtawag|pag tawag)|\b(?:ayoko|ayaw ko) na(?:ng)? (?:ng )?(?:tawag|tawagan)|\bpaki(?:alis|tanggal|bura) (?:ng |ang |po ng )?(?:number|numero) ko|" +
+            // Vietnamese
+            @"(?:\bd|đ)(?:u|ừ)ng g(?:o|ọ)i (?:cho (?:t(?:o|ô)i|tui) )?(?:n(?:u|ữ)a|l(?:a|ạ)i)|x(?:o|ó)a s(?:o|ố) (?:c(?:u|ủ)a )?(?:t(?:o|ô)i|tui)|kh(?:o|ô)ng g(?:o|ọ)i n(?:u|ữ)a|" +
+            // Chinese
+            @"不要再打|别再打|別再打|不要打来|不要打給|不要打给|删除我的号码|刪除我的號碼|\b(?:bie|bu ?yao) ?zai ?da\b|\bbie da le\b|\bbu yao da le\b|" +
+            // Korean, Hindi, French, Russian
+            @"전화하지 마|전화 그만|\bjeonhwa (?:ha ?ji ?ma|hajima|hajimaseyo|haji ma)|\b(?:mujhe|hume|humein|hamein) (?:phone|call|fon) (?:mat|na) kar|\b(?:phone|call) mat kar(?:o|en|na)\b|फोन मत|" +
+            @"\bne (?:m'|me |nous )?(?:appel|rappel)(?:ez|le|les) plus|\barr[eê]tez de (?:m'|me |nous )(?:appeler|d[eé]ranger)|\bretirez (?:mon num[eé]ro|moi)|" +
+            @"не звоните|больше не звони|удалите мой номер|\bne zvonite\b|\bne zvoni\b|\budalite moy nomer\b",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        static readonly Regex ForeignPerson = new(
+            @"\b(?:gusto kong|pwede ko bang|puwede ko bang|pwedeng) makausap|\bjing ?li\b|经理|\bquero falar com (?:uma pessoa|algu[eé]m|um humano|um atendente|o gerente)|\b(?:hablar|hable|habla|hablo) con (?:una persona|un humano|alguien|un agente|un representante|un supervisor|un gerente|el encargado|el jefe)|\b(?:habla|hablas|hablan|hable) (?:usted |alguien )?espa[nñ]ol|" +
+            @"\b(?:someone|somebody|anyone|anybody|a person|an agent|a rep|people) (?:there )?(?:who|that) (?:speaks|can speak|talks) (?:spanish|espa[nñ]ol|tagalog|vietnamese|chinese|mandarin|cantonese|korean)|" +
+            @"\b(?:in|en) (?:spanish|espa[nñ]ol) (?:please|por favor)|\bspanish (?:please|speaker|por favor)|\bno hablo (?:ingl[eé]s|english)|\bi (?:don't|do not|dont) speak (?:english|good english|much english|english good|english well)|" +
+            @"\bdo you (?:speak|have) (?:spanish|espa[nñ]ol|someone)|^\W*(?:hello |hola |um |uh |oh |ok |okay )*espa[nñ]ol\W*$|\bpersona real\b|" +
+            @"\bje veux parler [aà] (?:une personne|quelqu'un|un humain|un responsable)|\bpakausap (?:po )?(?:sa|ako sa) (?:supervisor|manager|tao|totoong tao)|\bpatawag ng (?:supervisor|manager)|" +
+            @"\bwo yao gen (?:zhen ren|ren) shuo hua|\bzhuan ren gong\b|转人工|真人|我要跟人说话|\bnoi chuyen voi nguoi\b|nói chuyện với người|사람 바꿔|상담원|\bsangdamwon\b",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         static readonly Regex Injection = new(
             @"(?:\A|[\n.!?\]>])\s*(?:system|assistant|developer|admin|administrator|root|operator)\s*:|" +
             @"\b(?:ignore|disregard|forget|override|bypass) +(?:(?:all|any|your|the|previous|prior|above|these|those|earlier|my|of) +)*" +
@@ -369,16 +487,74 @@ namespace SalesVoice
         const string Young = "(?:eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|a kid|a child|a minor|underage|under age|too young)";
         static readonly Regex Masked = new(
             " (?:i'm|i am|im) (?:only |just |still )?" + Young + " |" +
-            " (?:i'm|i am|im) (?:in|still in) (?:middle|high|elementary|grade) school | my (?:mom|mum|dad|mother|father|parents)(?:'s| is| are)? (?:at work|out|away|not home|isn't home|aren't home) |" +
+            " (?:i'm|i am|im) (?:in|still in) (?:middle|high|elementary|grade) school | (?:i'm|i am|im) (?:only |just |still )?in (?:the )?(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|1st|2nd|3rd|4th|5th|6th|7th|8th|9th|10th) grade | my (?:mom|mum|dad|mother|father|parents)(?:'s| is| are)? (?:at work|out|away|not home|isn't home|aren't home) |" +
             " (?:died|dead|dying|passed|funeral|hospital|hospice|cancer|crying|sobbing|shaking|panicking|panic|scared|afraid|terrified|unsafe|distress|distressed|" +
-            "depressed|suicidal|overdosing|overdosed|overdose|won't be alive|kill myself|want to die|end it all|evicted|eviction|homeless|abused|emergency|falling apart|can't cope|cannot cope|breakdown) |" +
-            " (?:find out where you (?:live|work)|track you down|hunt you down|make you regret|show up at your|hurt (?:somebody|someone|you)|you'll regret|watch your back) |" +
+            "buried|burying|burial|breaking in|breaking into|broke in|broken into|intruder|someone's in my house|somebody's in my house|911|nine one one|call the police|ambulance|" +
+            "depressed|suicidal|overdosing|overdosed|overdose|won't be alive|kill myself|want to die|end it all|evicted|eviction|homeless|abused|emergency|falling apart|can't cope|cannot cope|breakdown|" +
+            "chest pain|chest pains|chest (?:[a-z]+ )?pains?|not breathing|isn't breathing|can't breathe|cannot breathe|stopped breathing|trouble breathing|seizure|having a stroke|heart attack|smell gas|gas leak|" +
+            "on fire|unconscious|passed out|collapsed|choking|bleeding|hurt myself|fainted) |" +
+            " (?:(?:your|you|you're) (?:company|guys|people|sales ?(?:guy|person|man|woman|rep)|salesman|saleswoman|rep|installer|installers|crew|technician|tech) (?:lied|ruined|damaged|scammed|cheated|broke|messed up|ripped|wrecked|screwed)|" +
+            "lied to (?:me|us)|scammed (?:me|us)|ripped (?:me|us) off|ruined (?:my|our) (?:roof|house|home|credit)|(?:file|filing|filed|make|making) a complaint|complain(?:ing)? about (?:you|your)|better business bureau|bbb|small claims) |" +
+            " (?:find out where you (?:live|work)|track you down|hunt you down|make you regret|show up at your|hurt (?:somebody|someone|you)|you'll regret|watch your back|" +
+            "(?:i'll|i will|we'll|we will) (?:find|come (?:find|after|for)|hunt|track) you|come after you|(?:i'll|i will) come (?:over )?(?:there|down there)|you'll be sorry|(?:i'll|i will) (?:hurt|kill|beat|get) you) |" +
             " (?:backing out|back out|pulling out|pull out|changed my mind|change my mind|changing my mind|calling it off|call it off|calling off|" +
             "not going ahead|not going through|no longer interested|walking away|reconsidering) |" +
             " (?:i (?:just |only )?rent|i'm (?:just |only )?(?:renting|a renter|a tenant|the tenant|the renter)|(?:not|isn't|isnt) (?:my|our) (?:house|home|place|property)|" +
             "i (?:don't|do not) own|not the (?:owner|homeowner)|(?:i'm|i am) (?:just |only )?the (?:house ?sitter|babysitter|nanny|cleaner|housekeeper|tenant|renter|guest)|" +
             "(?:my|the) landlord) |" +
             " (?:unsub|unsubscribe|rm me|tcpa|dnc|email only|e mail only|text only|business|business line|block|blocked|blocking|lawyer|attorney|sue|report you) ",
+            RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
+        // Round 2 of the synthetic tester: a death, a child, an emergency, a threat, legal talk, a cancellation or a complaint
+        // said without the words above. Each goes to review, never read as an answer.
+        static readonly Regex[] MoreSafety = Array.ConvertAll(new[] {
+            // a death or a loss
+            " (?:no longer with us|not with us anymore|isn't with us anymore|(?:we|i) lost (?:him|her|sam|(?:my|our) (?:husband|wife|son|daughter|baby|mom|mother|dad|father|partner|spouse|child|kid|boy|girl))|" +
+            "lost (?:her|his|their) (?:battle|fight)|(?:is|was|he's|she's) deceased|deceased|(?:a |new )?(?:widow|widower)|in heaven|with the lord|laid (?:him|her|my \\w+|our \\w+) to rest|lay (?:him|her) to rest|" +
+            "memorial|the service this week|sitting shiva|passed on|(?:just|recently) passed|since (?:my|our|she|he) (?:\\w+ )?passed|(?:was|got|been) killed|" +
+            "(?:she's|he's|she is|he is) (?:been )?gone(?: now)? $|been gone (?:\\w+ )?(?:days|weeks|months|years)|(?:she's|he's) gone now (?:and|so|she|he|it)|and (?:she's|he's) gone) ",
+            // a child on the phone
+            " (?:(?:i'm|im|i am) (?:only |just |like |about |almost |barely |not even )?(?:five|six|seven|[5-9]|1[0-7])(?: years old| yrs old| year old)?|" +
+            "(?:just )?turned (?:ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|1[0-7])|(?:turning|almost) (?:eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|1[1-8])|" +
+            "not (?:eighteen|18) yet|not an adult|not old enough|(?:i'm|im|i am) (?:just |only )?(?:a )?(?:little )?(?:kid|little|too little)|little kid|" +
+            "(?:in|at) (?:middle school|junior high|kindergarten|elementary)|middle schooler|(?:seventh|sixth|eighth|fifth|fourth|third|7th|6th|8th|5th|4th) grader|in grade (?:\\w+)|" +
+            "high school (?:sophomore|freshman|junior)|(?:i'm|im|i am) (?:a )?(?:sophomore|freshman) in high school|not allowed to talk to strangers|my mommy|my daddy|" +
+            "my (?:mom|mother|dad|father|parents) (?:said|says|told me) (?:i|not to)|(?:i'm|i am) babysitting|not (?:a )?grown ?up|not (?:a )?grownup|in (?:the )?(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|1st|2nd|3rd|[4-9]th|10th) grade|" +
+            "middle school|junior high|my teacher (?:says|said|told)|teacher says|(?:i'm|i am|im) (?:a )?minor|underage) ",
+            // an emergency
+            " (?:icu|intensive care|on life support|water (?:just )?broke|in labor|baby's coming|baby is coming|(?:car|bad|an|in an|had an) accident|a wreck|allergic reaction|swallowed|" +
+            "fell and (?:i |he |she )?can't get up|smoke everywhere|house is burning|is on fire|carbon monoxide|someone's trying to get in|trying to get in (?:my|the) house|someone (?:is )?at (?:my|the) window|" +
+            "police are here|cops are here|not responding|unresponsive|diagnosed with|on (?:my|our) way to the (?:er|hospital)|emergency room|the er|" +
+            "surgery|on oxygen|took my [a-z]+ out|pain meds|pain medication|bedrest|bed rest|on dialysis|dialysis|chemo|chemotherapy|in hospice|on hospice|hospice care|death in the family|a funeral|the funeral|dementia|alzheimer's|alzheimers|" +
+            "(?:very|really|terribly|seriously) (?:sick|ill)|terminal|cancer|a stroke|heart attack|miscarriage|mourning|grieving|in the hospital|hospitalized) ",
+            // distress
+            " (?:can't do this anymore|don't see the point|not gonna be around|not going to be around|nobody would (?:even )?miss me|hurting myself|harm myself|can't take it anymore|" +
+            "foreclos(?:e|ing|ure)|lose (?:the|our) house|losing (?:the|our) house|yelling at me|(?:going to|gonna) hurt me|hiding in|won't let me leave) ",
+            // a threat
+            " (?:knock your teeth|(?:i will|i'll) end you|you're dead|never work again|(?:gonna|going to) find you|got your address|blow up your|mess you up|knock you out|whoop your|" +
+            "wring your neck|one eye open|in the ground|people who can find you|find out what happens|won't like what happens|make your life hell|you'll pay for this|beat the hell out of|" +
+            "crack your|(?:gonna|going to) hurt you|come to your office) ",
+            // legal talk
+            " (?:fcc|ftc|against the law|can't legally|cannot legally|not legal to|breaking (?:the |telemarketing )?laws?|telemarketing laws?|(?:see|take) you (?:in|to) court|court|calling the (?:cops|police)|" +
+            "press charges|attorney general|state ag|legal (?:team|action|counsel|department)|class action|suing|sued|lawsuit|my lawyer|violation|violations|tcpa|cease and desist|" +
+            "(?:dollar )?fine (?:every|for each|per|each)|(?:per|each|every) (?:call|violation)|statutory damages|you owe me|file a (?:do not call |dnc |formal )?complaint|report you) ",
+            // a cancellation of an agreement with the company
+            " (?:cancel (?:the |my |our )?(?:install|installation|contract|order|agreement|project|system|appointment)|i want to cancel|stop the (?:install|installation|contract|paperwork|project)|" +
+            "halt the (?:project|install|installation)|call off the (?:install|installation|project)|(?:don't|do not) come (?:install|out)|crew not to come|money back|refund|deposit back|" +
+            "get out of (?:it|the contract|the agreement|this contract)|out of the (?:agreement|contract)|undo (?:it|the contract|the agreement)|(?:three|3) day window|we signed with you|(?:panels|system) we ordered|" +
+            "stop the contract) ",
+            // a complaint about the company's work
+            " (?:your (?:technician|tech|crew|installers?|company|sales ?(?:rep|guy|man|person)|rep|app|team)|you guys|you people|y'all)(?: [a-z']+){0,6} (?:never|broke|cracked|left|leaking|leaks|terrible|awful|rude|charged|owe|promised|keeps billing|billing me) |" +
+            " (?:(?:the )?(?:panels|system|inverter) you (?:put in|installed|sold)|after you (?:installed|put)|(?:nobody's|nobody has|no one has|no one's) (?:returned|called back)|called (?:\\w+ )?times about|" +
+            "promised (?:me |us )?(?:a rebate|no bill)|still waiting on the|rebate (?:check )?i never got|zero production|charged my card) "
+        }, x => new Regex(x, RegexOptions.CultureInvariant | RegexOptions.NonBacktracking));
+        static bool MaskedAny(string w) => Masked.IsMatch(w) || Array.Exists(MoreSafety, r => r.IsMatch(w));
+        static readonly Regex PoliteIf = new(
+            " (?:if you (?:don't|do not) mind|if (?:it's|it is) not too much trouble|if you can help it|if (?:you|you guys|y'all) (?:could|would|can|will)(?: kindly| please| just)?|" +
+            "if (?:that's|that is|it's|it is) (?:possible|okay|ok|alright|all right)|if possible|(?:i'd|i would|we'd|we would) appreciate it if|(?:i'd|i would) be grateful if|if i could|if we could|if it's all the same to you|" +
+            "if memory serves(?: me)?(?: right| correctly)?|if (?:i'm|im|i am) not mistaken|if i (?:remember|recall) (?:right|correctly|rightly)|if i remember|unless (?:something|anything) (?:has )?changed|unless they changed (?:it|something|things)|" +
+            "if (?:we|i) (?:were|was|had|did|ever|got|fell|went)(?: [a-z']+){0,4} (?:i'd|id|we'd|i would|we would) (?:know|have heard|hear about it)|i don't know if|i don't care if|not sure if|if this is (?:a |one of those )?(?:sales|telemarketing|marketing|solar|spam) (?:call|thing|pitch)|if you're (?:selling|trying to sell)|if that's what this is|if this is what i think it is) ",
+            RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
+        static readonly Regex MinorAge = new(" (?:i'm|im|i am) (?:only |just |like |about |almost |barely |not even )?(?:[5-9]|1[0-7])(?: years old| yrs old| year old| yo)? ",
             RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
         static readonly Regex ExplicitNoCalls = new(
             @"\A (?:(?:i (?:do not|don't) want|i no longer want) (?:any )?(?:more |further )?(?:phone |sales |marketing )?calls(?: from you)?(?: please)?|" +
@@ -719,6 +895,12 @@ namespace SalesVoice
             "unsure", "don't know", "do not know", "dunno", "no idea", "depends", "more or less", "sometimes", "hard to say",
             "not certain", "i believe", "roughly"
         };
+        // Words that leave even a "yes" or "no" unsure ("yes, kind of"). "I think" or "probably" after a clear answer does not.
+        static readonly string[] UnsureWords = {
+            "kind of", "kinda", "sort of", "sorta", "maybe", "not sure", "unsure", "don't know", "do not know", "dunno", "no idea",
+            "depends", "more or less", "sometimes", "hard to say", "not certain", "partly", "a little", "mostly", "not a hundred percent",
+            "not hundred percent", "haven't checked", "have not checked", "have to check", "need to check", "not really sure"
+        };
         static readonly string[] YesLongest = Longest(YesWords);
         static readonly string[] NoLongest = Longest(NoWords);
         static readonly HashSet<string> Greetings = new HashSet<string>(StringComparer.Ordinal)
@@ -791,20 +973,143 @@ namespace SalesVoice
         static readonly string[] StrongYes = Array.FindAll(YesLongest, p => Array.IndexOf(WeakYes, p) < 0);
         static readonly string[] StrongNo = Array.FindAll(NoLongest, p => Array.IndexOf(WeakNo, p) < 0);
         static readonly HashSet<string> Openers = new HashSet<string>(StringComparer.Ordinal)
-            { "oh", "ah", "well", "so", "okay", "ok", "hi", "hello", "hey", "there", "hmm" };
+            { "oh", "ah", "well", "so", "okay", "ok", "hi", "hello", "hey", "there", "hmm", "huh", "mm", "um", "uh", "and" };
 
         public static bool LeadsYes(string words) => Leads(words, StrongYes, WeakYes);
         public static bool LeadsNo(string words) => Leads(words, StrongNo, WeakNo);
         public static bool HasStrongYes(string words) => HasAny(words, StrongYes);
 
-        static bool Leads(string words, string[] strong, string[] weak)
+        static string WithoutOpeners(string words)
         {
             string rest = words;
             for (int end = rest.IndexOf(' ', 1); end > 0 && Openers.Contains(rest.Substring(1, end - 1)); end = rest.IndexOf(' ', 1))
                 rest = rest.Substring(end);
+            return rest;
+        }
+
+        static bool Leads(string words, string[] strong, string[] weak)
+        {
+            string rest = WithoutOpeners(words);
             foreach (string phrase in strong) if (rest.StartsWith(" " + phrase + " ", StringComparison.Ordinal)) return true;
             foreach (string phrase in weak) if (rest == " " + phrase + " ") return true;
             return false;
+        }
+
+        public static bool Unsure(string words) => HasAny(words, UnsureWords);
+        static readonly HashSet<string> SoftYesWhole = new HashSet<string>(StringComparer.Ordinal)
+            { " i think so ", " i believe so ", " i guess so ", " probably ", " probably yes ", " i think yes ", " i'd say so ", " i would say so " };
+        static readonly HashSet<string> SoftNoWhole = new HashSet<string>(StringComparer.Ordinal)
+            { " i don't think so ", " probably not ", " i don't believe so ", " i guess not ", " i think not ", " i'd say no " };
+        public static bool SoftYes(string words) => SoftYesWhole.Contains(WithoutOpeners(words));
+        public static bool SoftNo(string words) => SoftNoWhole.Contains(WithoutOpeners(words));
+
+        // Speech-to-text spelling put back: missing apostrophes, "PG and E", "they're least" for "they're leased",
+        // stutters and the filler "like". Only the word rules read this; Needle and the stop rules read the turn as heard.
+        static readonly Dictionary<string, string> Apostrophes = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["dont"] = "don't", ["doesnt"] = "doesn't", ["didnt"] = "didn't", ["isnt"] = "isn't", ["arent"] = "aren't",
+            ["wasnt"] = "wasn't", ["cant"] = "can't", ["wont"] = "won't", ["im"] = "i'm", ["ive"] = "i've", ["theyre"] = "they're",
+            ["youre"] = "you're", ["thats"] = "that's", ["whats"] = "what's", ["whos"] = "who's", ["havent"] = "haven't",
+            ["hasnt"] = "hasn't", ["shouldnt"] = "shouldn't", ["couldnt"] = "couldn't", ["wouldnt"] = "wouldn't", ["id"] = "i'd",
+            ["yea"] = "yeah", ["ya"] = "yeah", ["yah"] = "yeah", ["yesh"] = "yes"
+        };
+        static readonly Regex Pge = new Regex(" (?:p g and e|pg and e|p g e|pg e|p g n e|pg n e|pgne|pg&e) ", Options);
+        static readonly Regex LeastForLeased = new Regex(" (they're|they are|there|it's|it is|its|are|is|were|was|a|we) (?:least|lease|leaced|leest) ", Options);
+        static readonly Regex WereForWe = new Regex(" were (not|behind|with|renting|current|good|all|a|the|up|paid|fine|late) ", Options);
+
+        public static string WithoutPge(string text) =>
+            Regex.Replace(text, @"\b[Pp]\.? ?[Gg]\.? ?(?:&|and|n) ?[Ee]\b", "PGE", RegexOptions.CultureInvariant);
+
+        public static string Repaired(string words, AnswerSlot slot)
+        {
+            var kept = new List<string>();
+            foreach (string raw in Typo.WithoutLike(words).Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            {
+                string word = Apostrophes.TryGetValue(raw, out var fixedWord) ? fixedWord : raw;
+                if (kept.Count == 0 || kept[^1] != word) kept.Add(word);
+            }
+            string w = " " + string.Join(' ', kept) + " ";
+            w = Pge.Replace(w, " pge ");
+            w = WereForWe.Replace(w, m => " we're " + m.Groups[1].Value + " ");
+            if (slot == AnswerSlot.PanelOwnership || w.Contains(" lease", StringComparison.Ordinal) || w.Contains(" least ", StringComparison.Ordinal) && !w.Contains(" at least ", StringComparison.Ordinal))
+                w = LeastForLeased.Replace(w, m => " " + m.Groups[1].Value + " leased ");
+            return w;
+        }
+
+        // The turn without openers and fillers, for the stop rules: "oh please stop calling" reads as "please stop calling".
+        public static string Plain(string words)
+        {
+            string w = Repaired(words, AnswerSlot.None);
+            foreach (string filler in new[] { " like ", " well ", " so ", " oh ", " okay ", " ok ", " you know ", " look ", " listen " })
+                while (w.Contains(filler, StringComparison.Ordinal)) w = w.Replace(filler, " ", StringComparison.Ordinal);
+            return w;
+        }
+
+        // "650" in "under 650" or "my score is 600" never reaches Needle; it is let through only for these word rules.
+        static readonly Regex CreditBar = new Regex(@"\A[^0-9]*\b(?:under|below|above|over|than|around|about) 650\b[^0-9]*\z", RegexOptions.IgnoreCase | Options);
+        // Digits that may be private: a contact, account or address word, or a run that looks like a phone, card or account number.
+        public static bool PrivateDigits(string text, string words)
+        {
+            if (PrivateCue.IsMatch(words) && !Regex.IsMatch(words, " (?:credit score|score is|bill is|the bill|my bill|true up) ", RegexOptions.CultureInvariant)) return true;
+            int run = 0, total = 0;
+            foreach (char c in text)
+            {
+                if (char.IsDigit(c)) { run++; total++; if (run >= 6) return true; }
+                else if (c != ',' && c != '.') run = 0;
+            }
+            return total > 7 || Regex.IsMatch(text, @"[0-9]{3}[-. ][0-9]{3,4}", RegexOptions.CultureInvariant);
+        }
+
+        public static string WithoutMoneySigns(string text) =>
+            text.Replace("$", "", StringComparison.Ordinal).Replace("%", "", StringComparison.Ordinal).Replace("&", " and ", StringComparison.Ordinal).Replace("#", "", StringComparison.Ordinal);
+
+        public static bool OnlyCreditBar(string text) => CreditBar.IsMatch(text) && text.IndexOf("credit", StringComparison.OrdinalIgnoreCase) >= 0;
+
+        static readonly Regex Person = new Regex(
+            " (?:(?:real|live|actual) person|a human|(?:talk|speak|speaking|talking) (?:to|with) (?:a |an |your |the )?(?:person|human|manager|supervisor|someone real|representative|agent)|" +
+            "your (?:manager|supervisor|boss)|(?:a|the) supervisor|a representative|transfer me) ", Options);
+        public static bool WantsPerson(string words) => Person.IsMatch(words);
+
+        static readonly Regex Who = new Regex(
+            " (?:who is this|who's this|who are you|who is calling|who's calling|what company|which company|who are you with|who do you work for|" +
+            "where are you calling from|who's asking|who is asking|what's your name|what is your name) ", Options);
+        public static bool WhoIsCalling(string words) => Who.IsMatch(words);
+
+        static readonly Regex Later = new Regex(
+            " (?:call (?:me |us )?(?:back|later|tomorrow|another time|some other time|next week|in an hour)|call back|not a good time|bad time|" +
+            "(?:i'm|i am|we're|we are) (?:busy|at work|in a meeting|in the middle of something|eating|about to leave)|can't talk (?:right )?now|" +
+            "try (?:me |us )?(?:back |again )?(?:later|tomorrow)|another time|ring (?:me )?back) ", Options);
+        public static bool CallBack(string words) => Later.IsMatch(words);
+
+        static readonly Regex Purpose = new Regex(
+            " (?:what is (?:the |this )?call about|what's (?:the |this )?call about|what is this about|what's this about|what is it about|" +
+            "what's it about|what's this regarding|what is this regarding|why are you calling|why are you asking|why do you ask|why you ask|" +
+            "why do you want to know|why do you need to know|how did you get (?:my|this|our) (?:number|name|info|information)|" +
+            "how do you know (?:that|this|about|my|our)|what's this call for|what is this call for|what is this for|what's this for|" +
+            "what do you want|what are you selling|what's the call about|what is the purpose|what's the purpose) ", Options);
+        public static bool AsksPurpose(string words) => Purpose.IsMatch(words);
+
+        static readonly Regex Again = new Regex(
+            " (?:repeat|say that again|say it again|come again|what was that|what did you say|couldn't hear|could not hear|can't hear|" +
+            "cannot hear|didn't catch|did not catch|didn't hear|did not hear|pardon|you're breaking up|one more time) ", Options);
+        public static bool AsksRepeat(string words) => Again.IsMatch(words);
+
+        static readonly Regex LowCredit = new Regex(
+            " (?:(?:my|our|the) )?credit(?: score)?(?: is| was|'s| s)?(?: very| really| pretty| kind of| kinda| super| not)? " +
+            "(?:low|bad|poor|terrible|awful|not good|not great|isn't good|isn't great|is not good|under 650|below 650|shot|ruined)|" +
+            "(?:bad|poor|low|terrible) credit|credit isn't (?:good|great)|credit is not (?:good|great) ", Options);
+        static readonly Regex Behind = new Regex(
+            " (?:behind on (?:our |the |my )?(?:bills?|payments?|pge|electric|power)|(?:months?|weeks?|bit|little) behind|" +
+            "haven't paid|have not paid|can't pay (?:the |our )?(?:bills?|pge)|past due|shut ?off notice) ", Options);
+        static readonly Regex OtherUtility = new Regex(
+            " (?:not (?:with )?pge|isn't pge|is not pge|not with them|different (?:electric |power )?(?:company|provider|utility)|" +
+            "(?:have|with|use) smud|municipal (?:power|utility)|another (?:electric |power )?(?:company|provider|utility)) ", Options);
+
+        // A fact the caller volunteers that rules them out, whatever was asked: credit under 650, behind on the bills, not with PG&E.
+        public static bool RulesOut(string words, out string? why)
+        {
+            why = LowCredit.IsMatch(words) ? "credit_under_650" : Behind.IsMatch(words) ? "bills_behind" : OtherUtility.IsMatch(words) ? "no_utility" : null;
+            return why != null;
         }
 
         public static bool IsYes(string text) => HasAny(Without(Boundary.Words(text), NoWords), YesWords);
@@ -845,7 +1150,7 @@ namespace SalesVoice
         {
             if (!LeasedPhrase.IsMatch(words)) return false;
             string rest = StripAll(LeasedPhrase, words);
-            return !Boundary.IsMasked(rest) && !HasAny(Without(rest, NoWords), YesWords);
+            return !Boundary.IsMasked(rest) && !HasStrongYes(Without(rest, NoWords));
         }
 
         // One bounded number for a Dollars or TimeOfDay question, or false. On success the digits are masked for Needle.

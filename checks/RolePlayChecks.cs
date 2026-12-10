@@ -29,7 +29,7 @@ namespace Machines
         static AnswerSignal Say(ConversationFlow flow, string text, string label = "unclear")
         {
             flow.Spoke();
-            return flow.Hear(Boundary.Classify(text, true, 1, Needle(label), flow.Binding.Slot));
+            return flow.Hear(Boundary.Classify(text, true, 1, Needle(label), flow.Binding.Slot, Questions.TopicFor(flow.Question)));
         }
 
         // Through the opening with plain yeses, to the first Qualify question.
@@ -183,7 +183,7 @@ namespace Machines
                 check("RP23 at the bills question", f.State + " q=" + f.Question, "Qualify.ASKINGBILLSCURRENT q=10");
                 var heard = Say(f, "No, we're a couple months behind.", "no");
                 check("RP24 behind on the utility bills ends the call politely, as credit under 650 does",
-                    heard + " " + f.State + " cb=" + f.Closing.vars.callBack, "No Closing.POLITECLOSE cb=False");
+                    heard + " " + f.State + " cb=" + f.Closing.vars.callBack, "Disqualified Closing.POLITECLOSE cb=False");
             }
             {
                 // "I don't own them" about the panels is a no (leased): on to the battery question, not the renter exit.
@@ -246,6 +246,50 @@ namespace Machines
                     var d = Boundary.Classify(l.line, true, 1, refuses, l.slot);
                     check(l.id + " " + l.what, d.Event + (d.Number is int n ? " " + n : ""), l.expected);
                 }
+            }
+            {
+                // Dec 10, third review: the six live gaps, each at the question it answered, with Needle refusing every pass.
+                Func<string, VoicePass, VoiceProposal> refuses = (text, pass) => default;
+                (string id, string what, string line, int question, string expected)[] lines = {
+                    ("RP44", "'they are least' (leased) at the panel question is a no", "They are least, I think.", Questions.Ownership, "No answer"),
+                    ("RP45", "a hedge after a clear answer does not void it", "They are on uh, they are least, I think.", Questions.Ownership, "No answer"),
+                    ("RP46", "a yes with a question answers both", "uh yeah it's our company how do you know that", Questions.Utility, "Yes answer_and_purpose"),
+                    ("RP47", "'I have to check, can you call me later' is a call back", "uh i have to check uh can you call me later", Questions.Identity, "CallBack answer"),
+                    ("RP48", "low credit volunteered after leased panels ends the call", "They are least, and my credit score is very low currently. I don't think it would work. What should I do?", Questions.Ownership, "Disqualified credit_under_650"),
+                    ("RP49", "'what is the call about' is answered, then the question is asked again", "what is the call about", Questions.Homeowner, "Purpose answer"),
+                    ("RP50", "'Not its her dad' at the name check is a wrong person", "Not its her dad", Questions.Identity, "No answer"),
+                    ("RP51", "stretched letters: 'Its herr dadddd' is still her dad", "Its herr dadddd", Questions.Identity, "No answer"),
+                    ("RP52", "a family member with no question number is still a wrong person", "this is his wife", 0, "No answer"),
+                    ("RP53", "'he's at work' when asked for Sam is a no", "no he's at work right now", Questions.LeadAvailable, "No answer"),
+                    ("RP54", "'hold on, let me get him' is a yes", "hold on let me get him", Questions.LeadAvailable, "Yes answer"),
+                    ("RP55", "'no leaks' about the roof is a yes", "no leaks, it's in good shape", Questions.RoofCondition, "Yes answer"),
+                    ("RP56", "'not quite 150' is under the bar", "not quite 150", Questions.Bill, "No answer"),
+                    ("RP57", "'one fifty?' echoed back is asked again", "one fifty? let me think", Questions.Bill, "Unclear answer_unclear"),
+                };
+                foreach (var l in lines)
+                {
+                    var d = Boundary.Classify(l.line, true, 1, refuses, l.question == 0 ? AnswerSlot.YesNo : Questions.SlotFor(l.question), Questions.TopicFor(l.question));
+                    check(l.id + " " + l.what, d.Event + " " + d.Reason + (d.Number is int n ? " " + n : ""), l.expected);
+                }
+            }
+            {
+                // Dec 10, the simulator: someone else picks up. Ask once whether Sam can come to the phone instead of hanging up.
+                var f = Call();
+                var heard = Say(f, "Not its her dad");
+                check("RP58 'Not its her dad' at the name check: ask whether Sam is around, do not end the call",
+                    heard + " " + O(f), "No Opening.ASKINGFORLEAD q=18 line=2");
+                Say(f, "yeah hold on let me get her");
+                check("RP59 Sam is fetched: the name is checked again", O(f), "Opening.CONFIRMINGNAME q=1 line=3");
+                Say(f, "Yes, this is Sam.", "yes");
+                check("RP60 then the call goes on as usual", f.State, "Opening.INTRODUCING");
+                f = Call();
+                Say(f, "Its herr dadddd");
+                Say(f, "no she's at work, try tomorrow");
+                check("RP61 Sam is out and they ask for tomorrow: a call back, the call is kept", f.State + " cb=" + f.Closing.vars.callBack, "Closing.POLITECLOSE cb=True");
+                f = Call();
+                Say(f, "this is his wife");
+                Say(f, "no he's not here");
+                check("RP62 Sam is not there: the wrong-person close, which keeps the call back", f.State + " cb=" + f.Closing.vars.callBack, "Closing.POLITECLOSE cb=True");
             }
         }
     }

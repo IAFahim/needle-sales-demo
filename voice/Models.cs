@@ -81,10 +81,10 @@ public sealed class Models : IDisposable
         new NeedleOptions { Threads = 1, RetrievalTopK = labels.Length, MaxCallTokens = 64, ReasoningBudget = 32, RefuseBelow = (float)Boundary.NeedleFloor,
             Repair = false, Stateless = true, System = "Label this single caller utterance with exactly one of the supplied functions. Do not answer the caller." });
 
-    public VoiceDecision Text(string text, bool final, double quality, AnswerSlot slot = AnswerSlot.None)
+    public VoiceDecision Text(string text, bool final, double quality, AnswerSlot slot = AnswerSlot.None, AnswerTopic topic = AnswerTopic.None)
     {
         Clear();
-        return Boundary.Classify(text, final, quality, Infer, slot);
+        return Boundary.Classify(text, final, quality, Infer, slot, topic);
     }
 
     void Clear()

@@ -7,7 +7,11 @@ namespace Machines
     public static class Questions
     {
         public const int Identity = 1, Homeowner = 2, Utility = 3, Solar = 4, Bill = 5, BillOver100 = 6, RoofType = 7, RoofCondition = 8,
-            Shade = 9, BillsCurrent = 10, Credit = 11, Ownership = 12, TrueUp = 13, TrueUpAmount = 14, Battery = 15, Ev = 16, PanelsEnough = 17;
+            Shade = 9, BillsCurrent = 10, Credit = 11, Ownership = 12, TrueUp = 13, TrueUpAmount = 14, Battery = 15, Ev = 16, PanelsEnough = 17,
+            LeadAvailable = 18;
+
+        // The question as the answer reader knows it: each question has its own words for yes and no ("leased", "no leaks", "it's her dad").
+        public static AnswerTopic TopicFor(int question) => Topics.ForQuestion(question);
 
         // Only the money questions let a number through Needle's privacy guard. The panel question reads "I don't own them" as a no.
         public static AnswerSlot SlotFor(int question) =>
@@ -84,7 +88,7 @@ namespace Machines
         public AnswerSignal Hear(int turn, VoiceDecision decision)
         {
             AnswerSignal signal = Binding.Read(turn, decision);
-            string name = EventFor(signal);
+            string name = signal == AnswerSignal.Disqualified ? Disqualified(decision.Reason) : EventFor(signal);
             if (name == null) return signal;
             if (signal == AnswerSignal.Number && Stage == ConversationStage.Qualify) qualify.vars.amount = decision.Number.Value;
             Binding.Close();
@@ -119,10 +123,15 @@ namespace Machines
                 case AnswerSignal.Renter: return "RENTER";
                 case AnswerSignal.Stop: return "STOP";
                 case AnswerSignal.Human: return "HUMAN_ASKED";
+                case AnswerSignal.Purpose: return "PURPOSE";
+                case AnswerSignal.CallBack: return "CALL_BACK_LATER";
                 // Ignore: a stale or unasked answer moves nothing. Review: the safety path decides, not the answer reader.
                 default: return null;
             }
         }
+
+        static string Disqualified(string reason) =>
+            reason == "credit_under_650" ? "CREDIT_UNDER_650" : reason == "bills_behind" ? "BILLS_BEHIND" : reason == "no_utility" ? "NO_UTILITY" : null;
 
         void Dispatch(string name)
         {
@@ -138,6 +147,7 @@ namespace Machines
                     else if (name == "HUMAN_ASKED") Middle.PersonAsked();
                     else if (name == "NOT_INTERESTED") Middle.NotInterested();
                     else if (name == "HANGUP") Middle.HangUp();
+                    else if (name == "CALL_BACK_LATER") Middle.Scripted(MiddleOutcome.CallbackAsked);
                     break;
             }
             Advance();
@@ -172,13 +182,13 @@ namespace Machines
             s == OpeningSm.StateId.OPENINGDONE || s == OpeningSm.StateId.STOPREQUESTED || s == OpeningSm.StateId.NOTINTERESTED ||
             s == OpeningSm.StateId.HUMANASKED || s == OpeningSm.StateId.HUNGUP || s == OpeningSm.StateId.NOTHOMEOWNER ||
             s == OpeningSm.StateId.NOUTILITY || s == OpeningSm.StateId.CREDITTOOLOW || s == OpeningSm.StateId.BILLTOOLOW ||
-            s == OpeningSm.StateId.BILLSBEHIND || s == OpeningSm.StateId.WRONGPERSON || s == OpeningSm.StateId.COULDNOTCONFIRM || s == OpeningSm.StateId.NOANSWER;
+            s == OpeningSm.StateId.BILLSBEHIND || s == OpeningSm.StateId.WRONGPERSON || s == OpeningSm.StateId.CALLBACKLATER || s == OpeningSm.StateId.COULDNOTCONFIRM || s == OpeningSm.StateId.NOANSWER;
 
         static bool QualifyEnded(QualifySm.StateId s) =>
             s == QualifySm.StateId.QUALIFIED || s == QualifySm.StateId.NOTHINGTOOFFER || s == QualifySm.StateId.STOPREQUESTED ||
             s == QualifySm.StateId.NOTINTERESTED || s == QualifySm.StateId.HUMANASKED || s == QualifySm.StateId.HUNGUP ||
             s == QualifySm.StateId.NOTHOMEOWNER || s == QualifySm.StateId.NOUTILITY || s == QualifySm.StateId.CREDITTOOLOW ||
-            s == QualifySm.StateId.BILLTOOLOW || s == QualifySm.StateId.BILLSBEHIND || s == QualifySm.StateId.COULDNOTCONFIRM || s == QualifySm.StateId.NOANSWER;
+            s == QualifySm.StateId.BILLTOOLOW || s == QualifySm.StateId.BILLSBEHIND || s == QualifySm.StateId.COULDNOTCONFIRM || s == QualifySm.StateId.CALLBACKLATER || s == QualifySm.StateId.NOANSWER;
 
         static bool ClosingEnded(ClosingSm.StateId s) =>
             s == ClosingSm.StateId.AGENTHUNGUP || s == ClosingSm.StateId.CALLERHUNGUP || s == ClosingSm.StateId.LINEDROPPED ||

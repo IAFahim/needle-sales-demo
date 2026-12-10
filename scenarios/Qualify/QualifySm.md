@@ -19,6 +19,8 @@ Vertex: Asking
 
     REPEAT [repeats < maxRepeats] / { repeats += 1; waitMs = 0; line += 1; }
 
+    PURPOSE [purposes < maxPurposes] / { purposes += 1; waitMs = 0; line += 1; }
+
     SILENCE_TICK [waitMs > 0 && silences < maxSilences] / { silences += 1; waitMs = 0; line += 1; }
 
 
@@ -260,6 +262,16 @@ Vertex: BillTooLow
     enter / { notSuitable = 4; callBack = false; }
 
 
+Vertex: CallBackLater
+-----------------------------------------
+- Parent: ROOT
+- Type: State
+- Diagram Id: CallBackLater
+
+### Behaviors
+    enter / { callBackAsked = true; callBack = true; }
+
+
 Vertex: CouldNotConfirm
 -----------------------------------------
 - Parent: ROOT
@@ -304,7 +316,7 @@ Vertex: Asking.\<InitialState>
 -----------------------------------------
 - Parent: Asking
 - Type: InitialState
-- Diagram Id: line_122_column_8
+- Diagram Id: line_123_column_8
 
 ### Behaviors
     TransitionTo(AskingSolar)
@@ -314,7 +326,7 @@ Vertex: Qualify.\<InitialState>
 -----------------------------------------
 - Parent: Qualify
 - Type: InitialState
-- Diagram Id: line_131_column_4
+- Diagram Id: line_134_column_4
 
 ### Behaviors
     TransitionTo(Asking)
@@ -398,9 +410,9 @@ Vertex: Qualify
 - Initial State: Qualify.\<InitialState>
 
 ### Behaviors
-    enter / { line = 0; maxReasks = 1; maxRepeats = 2; maxSilences = 1; question = 0; path = 0; answerWaitMs = relayMode ? 13500 : 4500; }
+    enter / { line = 0; maxReasks = 1; maxRepeats = 2; maxSilences = 1; maxPurposes = 2; purposes = 0; question = 0; path = 0; answerWaitMs = relayMode ? 13500 : 4500; }
 
-    (UNCLEAR, GREETING, NUMBER, REPEAT) TransitionTo(CouldNotConfirm)
+    (UNCLEAR, GREETING, NUMBER, REPEAT, PURPOSE) TransitionTo(CouldNotConfirm)
 
     SILENCE_TICK [waitMs > 0] TransitionTo(NoAnswer)
 
@@ -411,6 +423,8 @@ Vertex: Qualify
     NOT_INTERESTED TransitionTo(NotInterested)
 
     HUMAN_ASKED TransitionTo(HumanAsked)
+
+    CALL_BACK_LATER TransitionTo(CallBackLater)
 
     HANGUP TransitionTo(HungUp)
 
