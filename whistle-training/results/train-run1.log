@@ -1,0 +1,62 @@
+20:05:32   backend   cpu  float32
+20:05:36   data      7994 train, 200 validation, 50 test clips  425.1 min to train on  6 skipped (empty, or over 10 s)
+20:05:36   vocab     0 tokens  0 new pieces
+20:05:36   numerics  CQ W4 STE + A8 (matches export)
+20:05:38   lora      rank 16  alpha 32  15 weight groups  +0 vocabulary rows
+20:05:38   schedule  1000 steps  warmup 50  cosine decay  clip 1.0  (compiling...)
+20:08:43   step      20/1000  loss 0.9786
+20:12:09   step      40/1000  loss 1.1653
+20:15:24   step      60/1000  loss 1.2258
+20:18:42   step      80/1000  loss 0.6344
+20:21:27   step      100/1000  loss 0.8154
+20:23:48   step      120/1000  loss 1.1521
+20:26:02   step      140/1000  loss 0.6274
+20:28:19   step      160/1000  loss 0.4725
+20:30:36   step      180/1000  loss 0.3834
+20:32:58   step      200/1000  loss 0.6339
+20:35:12   step      220/1000  loss 0.8205
+20:37:23   step      240/1000  loss 0.5783
+20:39:45   step      260/1000  loss 0.6189
+20:42:09   step      280/1000  loss 0.5121
+20:44:31   step      300/1000  loss 0.6366
+20:46:46   step      320/1000  loss 0.3770
+20:49:02   step      340/1000  loss 0.5220
+20:51:18   step      360/1000  loss 0.4742
+20:53:36   step      380/1000  loss 0.4481
+20:55:51   step      400/1000  loss 0.3142
+20:58:10   step      420/1000  loss 0.4498
+21:00:32   step      440/1000  loss 0.3633
+21:02:55   step      460/1000  loss 0.3619
+21:05:08   step      480/1000  loss 0.5216
+21:07:37   step      500/1000  loss 0.5562
+21:08:24   epoch     1/2  loss 0.5562  val 0.4567
+21:10:46   step      520/1000  loss 0.5453
+21:13:05   step      540/1000  loss 0.3857
+21:15:24   step      560/1000  loss 0.2232
+21:17:43   step      580/1000  loss 0.3588
+21:20:05   step      600/1000  loss 0.3029
+21:22:25   step      620/1000  loss 0.5646
+21:24:37   step      640/1000  loss 0.4461
+21:26:54   step      660/1000  loss 0.3856
+21:29:12   step      680/1000  loss 0.4069
+21:31:22   step      700/1000  loss 0.4647
+21:33:35   step      720/1000  loss 0.4809
+21:35:49   step      740/1000  loss 0.4572
+21:37:59   step      760/1000  loss 0.4289
+21:40:14   step      780/1000  loss 0.4626
+21:42:27   step      800/1000  loss 0.3613
+21:44:48   step      820/1000  loss 0.4311
+21:47:03   step      840/1000  loss 0.6249
+21:49:17   step      860/1000  loss 0.2938
+21:51:31   step      880/1000  loss 0.4955
+21:53:47   step      900/1000  loss 0.3074
+21:55:59   step      920/1000  loss 0.4752
+21:58:13   step      940/1000  loss 0.2945
+22:00:25   step      960/1000  loss 0.2418
+22:02:46   step      980/1000  loss 0.4070
+22:05:07   step      1000/1000  loss 0.2619
+22:05:44   epoch     2/2  loss 0.2619  val 0.4205
+22:06:27   wer       9.0% on 50 test clips, greedy decoding on the W4 weights
+22:06:27   note      for real-world numbers, build the .cact and transcribe the test set with it
+22:06:27   adapter   runs/run1-whistle-lora.safetensors
+22:06:27   next      needle whistle build --lora runs/run1-whistle-lora.safetensors

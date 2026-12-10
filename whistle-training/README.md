@@ -9,7 +9,44 @@ Every line is invented, and every clip is synthetic flite speech. No recording o
 
 ## Results (CPU run, 2026-12-10)
 
-RESULTS_TABLE
+Run 1: 7,994 training clips (6.9 hours of speech), 2 epochs, batch 16, learning rate 1e-4, LoRA rank 16 and alpha 32,
+1,000 steps on a 4-core CPU in 2 hours (log in `results/train-run1.log`). Validation loss 0.46 after epoch 1, 0.42 after epoch 2.
+
+**Held test lines** (600 `held` lines in a voice training never heard):
+
+| measure | current Whistle | tuned | n |
+|---|---|---|---|
+| word error rate | 31.1% | 24.2% | 600 |
+| clips exactly right | 16.7% | 32.8% | 600 |
+| stop words kept | 87.6% | 95.5% | 89 |
+| person words kept | 84.2% | 97.4% | 38 |
+| yes/no words kept | 73.3% | 90.5% | 296 |
+| numbers words kept | 44.3% | 82.4% | 131 |
+
+clips better 347, worse 54, same 199
+
+One clip of the 600 (`offscript-r3-00398`, "that wassss the radio") sent the tuned model into a loop of "s s s s",
+303 wrong words on its own. Without that clip the tuned word error rate is **18.5%** against 31.1%. A loop like that is
+a new failure the current Whistle did not show, so the full run should be checked for it before anything is swapped in.
+
+Examples, current Whistle then tuned: "Nope but quit calling me." became "Nope, but could call me" and is now right;
+"So please quit calling me." was "So please click calling me".
+
+**Control** (50 everyday sentences, same unseen voice):
+
+| measure | current Whistle | tuned | n |
+|---|---|---|---|
+| word error rate | 12.8% | 9.2% | 50 |
+| clips exactly right | 56.0% | 64.0% | 50 |
+| numbers words kept | 71.4% | 85.7% | 7 |
+
+clips better 12, worse 7, same 31
+
+Plain English did not get worse. Both sets use flite voices, so part of the gain is the model getting used to flite.
+
+The tuned archive (`whistle-sales-run1.cact`, 29 MB, sha256 `dad2cb2a…8769`) is in the project's shared files, not in
+git. Rebuild it from the adapter with `tools/build_cact.py`. Turned back into weights and scored on the first 48 test
+clips, it makes 76 word errors against the adapter's 72 and the current Whistle's 138, so the export keeps the gain.
 
 ## What is in the folder
 
