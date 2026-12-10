@@ -282,6 +282,21 @@ namespace Machines
                     ("RP76", "an answer with a threat goes to a person", "shingle, now listen, I know where your office is", Questions.RoofType, "Unclear threat"),
                     ("RP77", "a question about the do not call policy is not a stop", "what's your do not call policy?", Questions.Homeowner, "DncPolicy policy_question"),
                     ("RP78", "the policy question with a removal ask is still a stop", "what's your do not call policy? take me off", Questions.Homeowner, "Stop direct_stop"),
+                    ("RP79", "a recording objection goes to a person, not a stop", "you don't have my permission to record this", Questions.Bill, "Unclear ambiguous_context"),
+                    ("RP80", "a recording objection with a removal ask is still a stop", "I don't consent to being recorded, take me off your list", Questions.Bill, "Stop direct_stop"),
+                    ("RP81", "a stop asked of the last caller is a stop now", "I told the last guy to take me off the list", Questions.Ownership, "Stop direct_stop"),
+                    ("RP82", "a held letter is one letter", "takeeee me off your list", Questions.Solar, "Stop direct_stop"),
+                    ("RP83", "the TV said no, not the homeowner", "No no no, oh that's the TV, hold on", Questions.BillOver100, "Unclear answer_unclear"),
+                    ("RP84", "a number before the radio remark was the radio", "eighteen hundred dollars cash back, sorry the radio's on in the car", Questions.Bill, "Unclear answer_unclear"),
+                    ("RP85", "an answer after the TV remark counts", "sorry the TV's on, yes we own it", Questions.Homeowner, "Yes answer"),
+                    ("RP86", "two Sams in the house is a question back", "oh there's like two Sams here", Questions.LeadAvailable, "Unclear answer_unclear"),
+                    ("RP87", "a Spanish speaker gets a person", "sorry no hablo mucho inglés", Questions.BillsCurrent, "Human answer"),
+                    ("RP88", "a missed name is a question about who is calling", "wait I didn't get your name", Questions.PanelsEnough, "IdentityQuestion answer"),
+                    ("RP89", "looking up the bill is not a yes", "sure, let me pull up my account", Questions.Credit, "Unclear answer_unclear"),
+                    ("RP90", "a voicemail greeting is not an answer", "Hi this is Sam, leave a message after the tone", Questions.Identity, "Unclear voicemail"),
+                    ("RP91", "start over asks for the question again", "um start over", Questions.Bill, "Repeat answer"),
+                    ("RP92", "how many more questions is not an answer", "how many more questions", Questions.Bill, "Purpose answer"),
+                    ("RP93", "put it in an email is a call back", "oh put it in an email", Questions.Solar, "CallBack answer"),
                 };
                 foreach (var l in lines)
                 {

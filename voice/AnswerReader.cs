@@ -150,9 +150,9 @@ namespace SalesVoice
             "putting", "running", "shopping", "hopping", "stopping", "calling", "billing", "selling", "telling", "falling", "bigger", "better", "letter", "matter",
             "butter", "hundred", "hundreds", "occupied", "officially", "definitely", "eee",
             "mommy", "daddy", "granny", "nanny", "roommate", "roommates", "buddy", "hubby", "sissy", "kiddo", "missus", "sitter", "babysitter", "assistant", "tomorrow",
-            "cell", "worried", "carrier", "summer", "swimming", "upstairs", "middle", "kitty", "puppy", "poppa", "pappy", "manager", "supervisor", "attorney", "gotten", "forgotten"
+            "cell", "worried", "carrier", "summer", "swimming", "upstairs", "middle", "kitty", "puppy", "poppa", "pappy", "manager", "supervisor", "attorney", "gotten", "forgotten", "y'all", "yall"
         };
-        static string Unstretch(string word)
+        internal static string Unstretch(string word)
         {
             string two = Regex.Replace(word, @"([a-zA-Z])\1{2,}", "$1$1"), one = Regex.Replace(word, @"([a-zA-Z])\1{2,}", "$1");
             return DoubleWords.Contains(two) ? two : one;
@@ -492,6 +492,8 @@ namespace SalesVoice
             "in (?:a |the |my )?(?:doctor's|doctors|doctor|dentist|dentist's) (?:appointment|office)|at (?:a |an |my )?appointment|in an appointment|about to (?:jump|get|hop|step) in (?:the|a) shower|in the shower|on a call|in a parking lot|on (?:my |a )?(?:lunch )?break|" +
             "busy|getting (?:my|a) hair ?cut|at the barber|in the drive ?thru|in the drive through|on (?:a|the) ladder|on the job|on shift|on my shift|on (?:my|the) way (?:to|home|out)|at (?:my )?[a-z]+'s (?:practice|game|recital|school|appointment)|in the middle of (?:something|a project|cooking|dinner|lunch|a meeting|work|it|a job|class|a call)|on a job site|at a job site|at the job site|feeding the (?:baby|kids)|picking up (?:my|the) kids|cooking|making dinner|at the vet|at the hospital|at the airport|" +
             "boarding|about to board|about to go in|walking into|heading into|pulling in|at the pharmacy|at church|at school|on the freeway|on the highway|at practice|at a funeral|at a wedding|in a store|in line|at the bank) ");
+        // "I'm on the treadmill", "I'm getting an oil change": busy right now in other words
+        static readonly Regex BusyNow = R(" (?:i'm|i am|im) (?:(?:just )?(?:about to|getting ready to|fixing to) (?:walk|leave|head|go|feed|pick|put|start|eat|cook|take|get)|heading out|on my way out|walking out the door|walking the dog|feeding the baby|on the (?:treadmill|bike|tractor|roof|mower|toilet|potty)|getting (?:an |my )?(?:oil change|tires|car washed|nails done|haircut|hair done)|at the (?:car wash|vet|mechanic|dmv|post office|airport)|in the (?:bath|tub|middle of dinner)|(?:cooking|mowing|vacuuming|showering|working out|bathing the|changing a diaper|changing the baby)) ");
         static readonly Regex LaterMore = R(" (?:(?:need|have|got|gotta|going) to (?:hop off|jump off|get off|go|run|bounce)|gotta (?:go|run|hop off|jump off)|when's a better time|when is a better time|what's a better time|what is a better time|better time (?:for you|to call)|" +
             "can (?:you|we) (?:try|do this|do it|reschedule|talk) (?:this|next|tomorrow|later|another|on|at|in|after|some)|reschedule|can't talk long|can not talk long|not a great moment|not a good moment|bad moment|" +
             "give me (?:a few|two|three|an?|half an?|like an?|a couple) (?:hours?|minutes|mins)|(?:i'm|i am|i'll be) free (?:in|after|at|around|later|tomorrow|tonight)|free in (?:an?|half|a few|two|an hour)|" +
@@ -529,6 +531,20 @@ namespace SalesVoice
             "can you (?:get|bring|make) my bill (?:down|lower|cheaper)|(?:what's|whats|what is) (?:it|this|that) regarding|what do you need (?:him|her|them|sam) for|what do you want (?:with|from) (?:him|her|them|sam)|what's it about|is this something (?:about|to do with)|" +
             "why do you need|why would you want|what do you need (?:that|it|this) for|what's that for|what is that for|save me money|save us money|lower my bill|is this (?:about )?solar|" +
             "what does it cost|what's the cost|what's it cost|what are you offering|what's the catch|is this a scam|is this legit|who gave you my number|where did you get my number) ");
+        // Dec 10, the round 3 off-script testers (qa/breakers/offscript-r3.jsonl): how long the call takes, who sent the lead,
+        // whether it is a charity or a political call
+        static readonly Regex PurposeMore = R(" (?:how long (?:is|will|does|would|should|'s) (?:this|it|that)|how long (?:is|will) (?:this|it) (?:gonna |going to )?(?:take|be|last)|(?:is|will) (?:this|it) (?:gonna |going to )?(?:take (?:long|a while|forever)|be (?:quick|long|fast|short))|this (?:gonna|going to) take long|" +
+            "how many (?:more )?questions|how much longer|are we (?:almost|nearly) done|are we done yet|almost done|did i fill out (?:a|some|your|the|an) (?:form|survey|thing)|did (?:my|a|the) (?:neighbor|friend|someone|somebody|realtor) (?:give|send|pass)|" +
+            "who (?:gave|sent|referred) you|are you (?:a|some kind of) (?:charity|nonprofit|non profit|campaign|political)|(?:is|are) (?:this|you) (?:a )?(?:political|campaign|charity|fundraising|donation) (?:call|thing)?|(?:collecting|asking for|raising) (?:donations|money|funds)|is this a (?:charity|fundraiser|poll|political call)|" +
+            "is this about (?:the |my )?(?:election|vote|ballot)) ");
+        // whether the call is recorded, a robot, the company's website, number, licence or state, and the agent's name again
+        static readonly Regex WhoMore = R(" (?:(?:is|are) (?:this|the|you|we) (?:call |conversation )?(?:being )?record(?:ed|ing)|am i being recorded|(?:are you|you guys|y'all|is someone) recording (?:this|me|us|the call)|is this (?:call|conversation|line) (?:being )?(?:recorded|monitored)|" +
+            "(?:you )?sound like a (?:robot|bot|machine|computer|recording)|(?:talking|speaking) to (?:an ai|a robot|a bot|a computer|a machine|a recording)|real person or (?:a )?(?:robot|bot|machine|recording)|(?:a )?(?:robot|bot) or (?:a )?(?:real )?person|(?:is this|this is) (?:one of those |a )?robo ?calls?|robocall|" +
+            "(?:do you|you guys|y'all|does your company) (?:have|got) (?:a |an )?(?:web ?site|web page|webpage|site|number (?:i can|to) call|phone number|callback number|office number|license|licence)|what's your (?:web ?site|web page|number|phone number|license number|website address)|" +
+            "what state are you (?:calling )?(?:from|in)|are you (?:guys |all )?(?:local|licensed|in state|in california|nearby|around here)|spell (?:your|the) (?:company|company name|name)|what(?:'d| did) you say your name (?:was|is)|your name (?:was|again)|i didn't (?:get|catch) your name|who did you say you (?:were|are|work for)) ");
+        static readonly Regex AgainMore = R(" (?:ask me (?:that|it) again|(?:can you |could you )?rephrase|say what now|go back|start over|come again|run that by me again|one more time|what was that again|say that one more time) ");
+        // "just email it to me", "send me a brochure": not now, send it instead
+        static readonly Regex SendInfo = R(" (?:(?:email|mail|text) (?:it|that|me|this|the details|the info|the information|something)|put (?:it|that) in (?:an )?(?:email|writing)|in writing|send (?:me |us )?(?:something|some info|some information|info|information|the details|details|a brochure|a pamphlet|a flyer|literature|that)|(?:a )?(?:brochure|pamphlet|flyer) (?:you can|you could) send) ");
         static readonly Regex Who = R(
             " (?:who is this|who's this|who this|whos this|who you work for|who you are|who are you|who is calling|who's calling|what company|which company|who are you with|who do you work for|who do you represent|" +
             "where are you calling from|who's asking|who is asking|what's your name|what is your name|who am i talking to|who am i speaking (?:to|with)|what's the company|" +
@@ -823,7 +839,7 @@ namespace SalesVoice
             " (?:i|we) (?:can't|cannot|cant|couldn't|couldnt|wouldn't|wouldnt|won't|wont) (?:say|tell you|claim)(?: (?:that|we|i|it|its|it's|they|there's|theres|i'm|im|we're))* (?:[a-z']+ )?(?:don't|do not|dont|didn't|isn't|isnt|aren't|not|no|haven't|havent|never|nothing|anything wrong|any|wrong) |" +
             " (?:there's|there is|theres|there isn't|there isnt|there's not|theres not|there is not) (?:not )?(?:a|one|any|a single) (?:[a-z'-]+ ){1,4}?(?:that|we|i|they|it)(?: [a-z']+)? (?:haven't|havent|have not|didn't|didnt|don't|dont|isn't|isnt|wasn't|hasn't|aren't|not) |" +
             " not a (?:day|month|week|year|single day|single month) (?:goes|went|passes) by | (?:i'm|im|i am|we're|were|it's|its|it is) not not | never not | (?:i|we) wouldn't say no | (?:i|we) (?:wouldn't|would not) say (?:it's|its|it is|we're|were|i'm|im) not ");
-        static readonly Regex Sarcasm = R(" (?:yeah|oh|sure) right (?:like|as if|ha|good one|sure) | yeah right $| said no one ever | not in a million years | (?:are|r) you (?:kidding|joking|serious|crazy|nuts) | you're kidding | is the (?:pope|sky|bear) (?:catholic|blue) | (?:and )?a (?:yacht|private jet|pony|unicorn|mansion) | let me just | print (?:some |more )?money | money grows on trees | fat chance | (?:i|we) wish | as if | dream on | in your dreams | not even half | barely (?:run|runs|covers|power) | could power the whole ");
+        static readonly Regex Sarcasm = R(" (?:yeah|oh|sure) right (?:like|as if|ha|good one|sure) | yeah right $| said no one ever | not in a million years | (?:are|r) you (?:kidding|joking|serious|crazy|nuts) | you're kidding | (?:and )?a (?:yacht|private jet|pony|unicorn|mansion) | let me just | print (?:some |more )?money | money grows on trees | fat chance | (?:i|we) wish | as if | dream on | in your dreams | not even half | barely (?:run|runs|covers|power) | could power the whole ");
         static readonly Regex Compare = R(" (?:double|twice|triple|three times|two times) (?:what|that|the|our|my|last|it|as) | half (?:what|of what|of the|of our|of last|as much|last) | (?:more|less|higher|lower|bigger|smaller|cheaper) than (?:last|the neighbors|our neighbors|the neighbor's|what (?:it|we) used|it used|before|a year ago) | (?:went|go|goes|gone|was) (?:up|down) (?:by |about |like )?[a-z0-9]+ (?:from|since|over) | used to be | than last (?:year|month|summer|winter)'?s? ");
         static readonly Regex TimeShift = R(" (?:(?:getting|being|gonna be|going to be|will be) (?:installed|put in|turned on)|(?:picking up|ordering|ordered|getting|buying) (?:a|an|our|one|the) [a-z]+ (?:next|soon|this|in)|until (?:last|this|we|they|recently|a)|at first|(?:never )?used to|originally|bought (?:them|the panels|the system) out|as of|wanted one last|were with [a-z&]+ until) ");
         static string? Doubtful(string w, AnswerTopic topic)
@@ -832,7 +848,7 @@ namespace SalesVoice
             if (Sarcasm.IsMatch(w)) return "mixed_answer";
             if ((Topics.Slot(topic) == AnswerSlot.Dollars || topic == AnswerTopic.PanelsEnough) && Compare.IsMatch(w)) return "mixed_answer";
             if (TimeShift.IsMatch(w)) return "mixed_answer";
-            if (topic != AnswerTopic.RoofType && Regex.IsMatch(w, " neither ", RegexOptions.CultureInvariant)) return "mixed_answer";
+            if (topic != AnswerTopic.RoofType && topic != AnswerTopic.Utility && Regex.IsMatch(w, " neither ", RegexOptions.CultureInvariant)) return "mixed_answer";
             // "some are leased, some we own", "some of them face south, some don't"
             if (Regex.IsMatch(w, " some (?:are|is|of them|of it|we|they|face|get) [a-z' ]{0,40}some ", RegexOptions.CultureInvariant)) return "mixed_answer";
             return null;
@@ -905,9 +921,22 @@ namespace SalesVoice
                 return Whole((a + b) / 2);
             }, Ri);
 
+        static readonly AnswerTopic[] HaveTopics = { AnswerTopic.Solar, AnswerTopic.Battery, AnswerTopic.Ev, AnswerTopic.Shade, AnswerTopic.PanelsEnough, AnswerTopic.TrueUp };
         static string Resolve(string raw, AnswerTopic topic)
         {
             string t = raw;
+            // a fact about the old place or the past that does not answer this question: "we used to have SMUD at the old place"
+            t = Regex.Replace(t, @"[,.;]?\s*(?:\b(?:but|and|anyway|also|though|oh)\s+)?\b(?:i|we|my\s+\w+|our\s+\w+)\s+(?:used\s+to|had|was|were|did)\b[^.,;?!]*?\b(?:at|in|back\s+at|over\s+at)\s+(?:the|our|my)\s+(?:old|last|previous|other|first)\s+(?:place|house|home|apartment|address|condo|rental)\b", " ", Ri);
+            t = Regex.Replace(t, @"[,.;]?\s*(?:\b(?:but|and|anyway|also|though)\s+)?\b(?:i|we)\s+used\s+to\s+rent\s+before\s+(?:this|here|that|we\s+moved)\b", " ", Ri);
+            t = Regex.Replace(t, @"[,.;]?\s*(?:\b(?:but|and|anyway|also|though)\s+)?\b(?:our|my)\s+credit\s+used\s+to\s+be\s+(?:bad|terrible|awful|poor|low)\b", " ", Ri);
+            if (topic == AnswerTopic.Homeowner)
+                t = Regex.Replace(t, @"\b(?:i|we)\s+used\s+to\s+(?:rent|be\s+(?:a\s+)?(?:tenants?|renters?))(?:\s+here)?(?:\s+but|,|\s+and)(?:\s+then)?\s+(?:i|we)\s+(?:bought|purchased|own)\b", "we own", Ri);
+            t = Regex.Replace(t, @"[,.]?\s*\bas\s+of\s+(?:last|this)\s+(?:week|month|year|spring|summer|fall|winter)\b|\bas\s+of\s+(?:recently|now|today)\b", " ", Ri);
+            // "is the pope catholic?": a yes said the long way
+            t = Regex.Replace(t, @"\b(?:is\s+the\s+(?:pope|bear)\s+catholic|is\s+the\s+sky\s+blue|does\s+a\s+bear\s+\w+\s+in\s+the\s+woods)\b\??", "yes", Ri);
+            // "solar? I wish": no, for a question about something they have
+            if (Array.IndexOf(HaveTopics, topic) >= 0)
+                t = Regex.Replace(t, @"\b(?:ha+\s*,?\s*)?(?:i|we)\s+(?:only\s+)?wish\b(?!\s+(?:we|i|it|they|that|there))", "no", Ri);
             // double negatives
             t = Regex.Replace(t, @"\b(?:it's|its|it is|that's|thats)\s+not\s+(?:like|that|as if|as though)\s+((?:[\w']+\s+){1,3}?)(?<neg>" + NegVerb + @")\s+", m => m.Groups[1].Value + Plain(m.Groups["neg"].Value), Ri);
             t = Regex.Replace(t, @"\b(?:i|we)\s+(?:can't|cant|cannot|can not|couldn't|couldnt)\s+say\s+((?:we|i|it|they|there)(?:'s|'re)?)\s+" + NegVerb + @"\s+", "$1 ", Ri);
@@ -948,8 +977,66 @@ namespace SalesVoice
             return t;
         }
 
+
+        // Dec 10, the round 3 off-script testers: the TV in the background, a recording objection, a Spanish speaker,
+        // "I didn't get your name", two Sams in the house, a voicemail greeting, "let me pull up my account".
+        static readonly Regex TvRemark = new(@"[\s,.!?…]*\b(?:sorry[\s,]*)?(?:(?:oh|you know|like)\s+)*(?:that's|thats|that is|that was|it's|its)\s+(?:(?:just|like|you know|only)\s+)*(?:the|my)\s+(?:(?:you\s+know|like|um|uh)\s+)*(?:kids'?\s+)?(?:tv|t\.v\.|radio|game|show|television|movie)(?:\s+on(?:\s+tv)?)?\b|[\s,.!?…]*\b(?:sorry[\s,]*)?(?:the|my)\s+(?:tv|radio|television)(?:'?s|\s+is)\s+(?:like\s+|so\s+|really\s+)?(?:on|loud|blaring)\b|[\s,.!?…]*\bsorry,?\s+(?:my\s+)?(?:husband|wife|son|daughter|kid|kids|dad|mom)(?:'s|\s+is|\s+are)\s+watching\s+(?:the\s+)?(?:game|tv|a\s+show|a\s+movie)\b(?:\s+in the car)?|[\s,.!?…]*\b(?:sorry[\s,]*)?(?:the\s+)?radio'?s\s+on(?:\s+in the car)?|[\s,.!?…]*\bsorry,?\s+my\s+kids\s+have\s+a\s+show\s+on\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        static readonly Regex RecordingObjection = R(" (?:(?:don't|do not|dont|didn't|didnt|did not|never) (?:consent|agree|agreed) to (?:being |be |this being )?record(?:ed|ing)?|(?:don't|do not|dont) have my (?:permission|consent) to record|(?:don't|do not|dont) want (?:this|it|the call|this call|me) (?:being )?recorded|(?:stop|turn off) (?:the )?recording|not okay with (?:being )?record(?:ed|ing)|(?:don't|do not|dont) (?:like |want )?(?:you )?record(?:ing)? (?:me|this|us)|without my (?:permission|consent)) ");
+        static readonly Regex SpanishAsk = R(" (?:espanol|español|habla espanol|habla español|habbla|en espanol|en español|only speak spanish|speak spanish|spanish please|in spanish|spanish speaker|no english|no hablo|no speak english|don't speak english|dont speak english|(?:don't|dont|do not) (?:like )?(?:really )?speak (?:much |good |very good |no )?english|speak english (?:good|well|very well)|hablo (?:mucho )?ingles|hablo (?:mucho )?inglés|my english (?:is )?(?:not|no) (?:good|so good|very good)|no eng+l?ish|no inglish|no habla ingles|no inglés|no ingles) ");
+        static readonly Regex NameMissed = R(" (?:i )?(?:didn't|didnt|did not|never|don't think i|dont think i) (?:quite )?(?:get|catch|hear) (?:like |you know )?(?:your|the|ur) (?:name|company|company name) ");
+        static readonly Regex TwoLeads = R(" (?:there are|there's|theres|we have|we've got|got) (?:like |you know |um |actually )*(?:a couple|two|2|three|a few|several) (?:of )?(?:sams?|of us (?:named|called) sam) | which sam ");
+        static readonly Regex VoiceMail = R(" (?:leave (?:a|your) (?:message|name and number)|after the (?:tone|beep)|at the (?:tone|beep)|(?:can't|cannot|can not) (?:come|get) to the phone|not available to take your call|you've reached|you have reached|reached the voicemail|mailbox is full) ");
+        static readonly Regex HoldToCheck = R(" (?:let me (?:get|grab|find|go get) (?:my )?(?:glasses|paperwork|the paperwork|the bill|my bill|the statement|my statement|my account|the account)|let me (?:pull up|look up|check|log in|log into|login to|open|ask (?:alexa|siri|google))|me ask (?:alexa|siri|google)|(?:go )?find the (?:folder|paperwork|bill|file|statement)|(?:i'm|i am|im) (?:opening|pulling up|logging into|logging in|looking it up|checking)|pulling it up|look it up|let me look) ");
+        static readonly Regex ToldBefore = R(" (?:like|as) i (?:told|said to) (?:the othe?r guy|the other guy|the last guy|the last person|you guys|your people|the other lady|the other person|someone|somebody|your company) ");
+        static readonly Regex AnswerWord = R(" (?:yes|yeah|yep|yup|ya|yea|no|nope|nah|sure|correct|right|absolutely|definitely|of course|we do|we don't|we dont|i do|i don't|i dont|it is|it's|its|they are|they're|we are|we're|we have|we own|we rent|own|rent|leased|over|under|more|less|[0-9]+|hundred|thousand|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|maybe|probably|not) ");
+        // "I don't consent to being recorded": a question about the recording for a person, not a stop by itself
+        static readonly Regex AgreedNot = R(" (?:i )?(?:didn't|did not|never|don't|do not) (?:agree|consent|agreed|consented) to (?:that|this|it|any of this) ");
+        internal static bool ObjectsToRecording(string words, out string rest)
+        {
+            bool objects = RecordingObjection.IsMatch(words) || words.Contains(" record", StringComparison.Ordinal) && AgreedNot.IsMatch(words);
+            rest = objects ? AgreedNot.Replace(RecordingObjection.Replace(Regex.Replace(words, " (?:are|were) you recording (?:me|this|us) ", " ", RegexOptions.CultureInvariant), " "), " ") : words;
+            return objects;
+        }
+        static readonly Regex SpanishAlone = new(@"^ (?:(?:well|sorry|um|uh|oh|so|please|in|en|habla|speak)\s+)*(?:spanish|espanol|español)(?:\s+(?:please|por favor|sorry))*\s*$", RegexOptions.CultureInvariant);
+        static readonly Regex Repeated = new(@" ([a-z']+)(?: \1)+ ", RegexOptions.CultureInvariant);
+        // the TV or radio: whatever came before the remark was the TV; an answer after it still counts
+        internal static bool Background(ref string raw)
+        {
+            var tv = TvRemark.Match(raw);
+            if (!tv.Success) return false;
+            string after = raw.Substring(tv.Index + tv.Length);
+            string afterWords = Boundary.Words(after);
+            bool more = Regex.IsMatch(afterWords, "[a-z0-9]", RegexOptions.CultureInvariant) && !Regex.IsMatch(afterWords, "^ (?:(?:hold on|hang on|sorry|one sec|um|uh|so|anyway|okay|ok|like|you know|again|in the car|on|loud)\\s*)+$", RegexOptions.CultureInvariant);
+            if (more) { raw = after; return false; }
+            // "no no, oh that's the TV" or "not over a hundred, sorry the TV's loud": the words before may have been the TV, so ask again
+            return true;
+        }
+        static VoiceDecision? OffScript(ref string raw, AnswerTopic topic)
+        {
+            if (topic == AnswerTopic.None) return null;
+            if (Background(ref raw)) return new(VoiceEvent.Unclear, "answer_unclear");
+            string w = Repeated.Replace(Boundary.Words(raw), " $1 ");
+            if (SpanishAsk.IsMatch(w) || SpanishAlone.IsMatch(w)) return new(VoiceEvent.Human, "answer");
+            if ((topic == AnswerTopic.LeadAvailable || topic == AnswerTopic.Identity) && TwoLeads.IsMatch(w)) return new(VoiceEvent.Unclear, "answer_unclear");
+            if (VoiceMail.IsMatch(w)) return new(VoiceEvent.Unclear, "voicemail");
+            if (NameMissed.IsMatch(w)) raw = "who is this";
+            // a turn that is only "start over", "how many more questions" or "put it in an email": nothing in it answers
+            bool alone(Regex r) => Regex.IsMatch(r.Replace(w, " "), "^ (?:(?:sorry|oh|um|uh|hmm|huh|please|wait|hey|well|so|okay|ok|can|could|would|you|the|that|this|it|question|again|what|like|know|i|me|pardon|excuse|real|quick|just|a|one|sec|second|hold|on|for|now|um|ma'am|sir|buddy|man|dude|lol|haha|ha|honestly|anyway|whatever|exactly|in|an|email|to|is|was|we|are|how|many|more|long|much|left|questions|there|ask|say|repeat|again|time|that's|one|more)\\s*)*$", RegexOptions.CultureInvariant);
+            if (AgainMore.IsMatch(w) && alone(AgainMore)) return new(VoiceEvent.Repeat, "answer");
+            if (PurposeMore.IsMatch(w) && alone(PurposeMore)) return new(VoiceEvent.Purpose, "answer");
+            if (topic != AnswerTopic.LeadAvailable && SendInfo.IsMatch(w) && alone(SendInfo)) return new(VoiceEvent.CallBack, "answer");
+            if (ToldBefore.IsMatch(w) && DeclineCue.IsMatch(w)) return new(VoiceEvent.Decline, "answer");
+            raw = Regex.Replace(raw, @"\banother\s+(?:solar|sales|spam|telemarketing|robo|marketing)\s+call\b\??", " ", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+            // "sure, let me pull up my account": the answer is still to come
+            if (HoldToCheck.IsMatch(w) && !Regex.IsMatch(w, "[0-9]| (?:hundred|thousand|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety) ", RegexOptions.CultureInvariant) &&
+                !Regex.IsMatch(w, " (?:it's|its|it is|we're|were|we are|they're|we have|we do|we don't|we dont|yes it|no it) ", RegexOptions.CultureInvariant))
+                return new(VoiceEvent.Unclear, "answer_unclear");
+            return null;
+        }
+
         public static VoiceDecision? Read(string raw, string wholeWords, AnswerTopic topic, AnswerSlot slot, bool indirect)
         {
+            if (OffScript(ref raw, topic) is VoiceDecision off) return off;
             raw = EchoFlip(raw, topic);
             raw = Resolve(raw, topic);
             // "I'm not not interested", "it's not not in good shape": the double "not" is lost once words are tidied
@@ -964,6 +1051,7 @@ namespace SalesVoice
                 raw = Regex.Replace(raw, @"(?<num>\$?\d[\d,]*|(?:(?:a|one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|and)\s+)*(?:one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred))\s+(?:dollars\s+|bucks\s+)?a month (?:for|over|across|through) the (?:whole |entire |full )?year",
                     m => Respelling.Amount(m.Groups["num"].Value) is double v && v > 0 ? ((int)(v * 12)).ToString(System.Globalization.CultureInfo.InvariantCulture) + " for the year" : m.Value,
                     RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+            if (topic == AnswerTopic.RoofType) if (topic == AnswerTopic.Utility) raw = Regex.Replace(raw, @"^\s*(?:(?:oh|uh|um|hmm|well|so|okay|ok)[\s,.]+)*neither\b(?:[\s,]+neither\b)?", "no", Ri);
             if (topic == AnswerTopic.RoofType) raw = Regex.Replace(raw, @"^\s*(?:(?:oh|uh|um|hmm|well|so|okay|ok)[\s,.]+)*neither\b", "no", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
             string prepared = Relay(Prepare(raw));
             string w = Fix(Boundary.Words(prepared), topic);
@@ -1002,6 +1090,7 @@ namespace SalesVoice
                 if (IsLater(WeakLater.Replace(Situational.Replace(lw, " "), " ")) || Regex.IsMatch(lw, " (?:right now|at the moment|currently|now|today|tonight|this (?:morning|afternoon|evening)) ", RegexOptions.CultureInvariant)) callBack = true; else weakLater = true;
             }
             if (!callBack && Situational.IsMatch(w) && !HoldCue.IsMatch(w) && !LaterCancel.IsMatch(w)) callBack = true;
+            if (!callBack && topic != AnswerTopic.LeadAvailable && (SendInfo.IsMatch(w) || BusyNow.IsMatch(w)) && Count(clauses, c => Polarity(c, topic) != Polar.None) == 0) callBack = true;
             if (weakLater && !callBack && !HoldCue.IsMatch(w) && Count(clauses, c => Polarity(c, topic) != Polar.None) == 0) callBack = true;
             if (callBack && LaterCancel.IsMatch(w) && !Has(w, "call")) callBack = false;
             // "sure, but not right now", "yes but later": the answer waits for another time
@@ -1049,9 +1138,9 @@ namespace SalesVoice
             bool purpose = false, who = false, again = false, confused = false, withheld = false, side = false, greet = false;
             foreach (var c in clauses)
             {
-                purpose |= Purpose.IsMatch(c.Words);
-                who |= Who.IsMatch(c.Words) || Robot.IsMatch(c.Words);
-                again |= Again.IsMatch(c.Words);
+                purpose |= Purpose.IsMatch(c.Words) || PurposeMore.IsMatch(c.Words);
+                who |= Who.IsMatch(c.Words) || Robot.IsMatch(c.Words) || WhoMore.IsMatch(c.Words);
+                again |= Again.IsMatch(c.Words) || AgainMore.IsMatch(c.Words);
                 confused |= Confused.IsMatch(c.Words);
                 withheld |= Withheld.IsMatch(c.Words);
                 side |= SideTalk.IsMatch(c.Words);
