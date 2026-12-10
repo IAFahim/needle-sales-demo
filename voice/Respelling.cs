@@ -160,6 +160,15 @@ namespace SalesVoice
         static readonly (Regex re, string to)[] AmountFixes =
         {
             (R(@"\bnin(?:t|et)een\b"), "nineteen"), (R(@"\beightt?een\b"), "eighteen"), (R(@"\beightteen\b"), "eighteen"), (R(@"\bhunnid\b"), "hundred"),
+            // sound-alikes the speech-to-text writes for numbers: "won fifty", "for hundred", "to hundred", "two hunnerd", "tree tousand"
+            (R(@"\b(?:hunnerd|hunderd|hundert|hundret|hunded|hundered)s?\b"), "hundred"), (R(@"\btousand\b"), "thousand"),
+            (R(@"\bwon (?=(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|ten|eleven|twelve|fifteen)\b)"), "one "),
+            (R(@"(?<!\b(?:close|up|next|due|down|back|go|went|used|similar|compared|talk|talked|speak|listen|come|came|get|got|be|went|refer|referring|added|add) )\bfor (?=(?:hundred|thousand)\b)"), "four "),
+            (R(@"(?<!\b(?:close|up|next|due|down|back|go|went|used|similar|compared|talk|talked|speak|listen|come|came|get|got|be|refer|referring|added|add) )\bto (?=(?:hundred|thousand)\b)"), "two "),
+            (R(@"\btree (?=(?:hundred|thousand|fifty|twenty)\b)"), "three "),
+            // "ion got panels", "ain't nobody here named Sam", "he not there"
+            (R(@"\bion (?=(?:got|have|has|own|know|think|use|need|want|pay|rent|do)\b)"), "i don't "), (R(@"\bain'?t nobody\b"), "nobody"),
+            (R(@"\b(he|she) not (?=(?:there|here|home|in|around|available)\b)"), "$1's not "),
             (R(@"\b(one|two|three|four|five|six|seven|eight|nine)(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|ten|eleven|twelve|fifteen)\b"), "$1 $2"),
             (R(@"\b(" + NumWord + @")-(?=" + NumWord + @"\b|something\b|ish\b)"), "$1 "),
             (R(@"\b(" + NumWord + @")-(" + NumWord + @")\b"), "$1 $2"),
