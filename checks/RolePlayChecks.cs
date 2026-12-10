@@ -297,6 +297,14 @@ namespace Machines
                     ("RP91", "start over asks for the question again", "um start over", Questions.Bill, "Repeat answer"),
                     ("RP92", "how many more questions is not an answer", "how many more questions", Questions.Bill, "Purpose answer"),
                     ("RP93", "put it in an email is a call back", "oh put it in an email", Questions.Solar, "CallBack answer"),
+                    ("RP94", "a Tagalog stop is a stop even where na reads as nah", "Huwag na kayong tumawag", Questions.LeadAvailable, "Stop direct_stop"),
+                    ("RP95", "make this the last call is a stop", "Sam, can we make this the last call?", Questions.Identity, "Stop direct_stop"),
+                    ("RP96", "remove, remove is a stop", "oh boy remove remove", Questions.Bill, "Stop direct_stop"),
+                    ("RP97", "quit contacting us after an answer is a stop", "I don't need one. Oh and we've lived here twelve years. Quit contacting us", Questions.Battery, "Stop direct_stop"),
+                    ("RP98", "pass me to a real person asks for a person", "hey pass me to a real person", Questions.Credit, "Human answer"),
+                    ("RP99", "never paid late is not behind", "so yes we're current, we haven't paid late once", Questions.BillsCurrent, "Yes answer"),
+                    ("RP100", "never had bad credit is not low credit", "yes way over, I've never had bad credit", Questions.Credit, "Yes answer"),
+                    ("RP101", "not paid in three months is behind", "no we haven't paid in three months", Questions.BillsCurrent, "Disqualified bills_behind"),
                 };
                 foreach (var l in lines)
                 {

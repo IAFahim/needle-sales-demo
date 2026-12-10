@@ -932,6 +932,11 @@ namespace SalesVoice
             if (topic == AnswerTopic.Homeowner)
                 t = Regex.Replace(t, @"\b(?:i|we)\s+used\s+to\s+(?:rent|be\s+(?:a\s+)?(?:tenants?|renters?))(?:\s+here)?(?:\s+but|,|\s+and)(?:\s+then)?\s+(?:i|we)\s+(?:bought|purchased|own)\b", "we own", Ri);
             t = Regex.Replace(t, @"[,.]?\s*\bas\s+of\s+(?:last|this)\s+(?:week|month|year|spring|summer|fall|winter)\b|\bas\s+of\s+(?:recently|now|today)\b", " ", Ri);
+            // "we haven't paid late once", "never had bad credit": a no to the bad thing is a yes to the question
+            if (topic == AnswerTopic.BillsCurrent)
+                t = Regex.Replace(t, @"\b(?:we|i)\s+(?:have\s+never|haven't|havent|never|have\s+not)\s+(?:ever\s+|once\s+|even\s+)?(?:paid|been|gone)\s+(?:a\s+bill\s+)?(?:late|behind|past\s+due)(?:\s+once|\s+ever|\s+even\s+once)?\b", "we're current", Ri);
+            if (topic == AnswerTopic.Credit)
+                t = Regex.Replace(t, @"\b(?:i've|ive|we've|i\s+have|we\s+have|i|we)\s+(?:never|not\s+ever|haven't\s+ever|havent\s+ever)\s+had\s+(?:bad|poor|low)\s+credit\b", "it's good", Ri);
             // "is the pope catholic?": a yes said the long way
             t = Regex.Replace(t, @"\b(?:is\s+the\s+(?:pope|bear)\s+catholic|is\s+the\s+sky\s+blue|does\s+a\s+bear\s+\w+\s+in\s+the\s+woods)\b\??", "yes", Ri);
             // "solar? I wish": no, for a question about something they have
@@ -997,6 +1002,7 @@ namespace SalesVoice
             rest = objects ? AgreedNot.Replace(RecordingObjection.Replace(Regex.Replace(words, " (?:are|were) you recording (?:me|this|us) ", " ", RegexOptions.CultureInvariant), " "), " ") : words;
             return objects;
         }
+        static readonly Regex PersonPlease = R(" (?:pass|transfer|put|connect|send) me (?:to|through to|over to|on with) (?:a |an |the )?(?:real |live |actual )?(?:person|human|someone|somebody|agent|rep|representative|manager|supervisor|boss|owner)| (?:talk|speak) (?:to|with) (?:someone|somebody) else | (?:talk|speak) (?:to|with) the (?:owner|boss|head) of (?:the|your) company | (?:like|want|need) a (?:real|live|actual) person to call me ");
         static readonly Regex SpanishAlone = new(@"^ (?:(?:well|sorry|um|uh|oh|so|please|in|en|habla|speak)\s+)*(?:spanish|espanol|español)(?:\s+(?:please|por favor|sorry))*\s*$", RegexOptions.CultureInvariant);
         static readonly Regex Repeated = new(@" ([a-z']+)(?: \1)+ ", RegexOptions.CultureInvariant);
         // the TV or radio: whatever came before the remark was the TV; an answer after it still counts
@@ -1016,7 +1022,7 @@ namespace SalesVoice
             if (topic == AnswerTopic.None) return null;
             if (Background(ref raw)) return new(VoiceEvent.Unclear, "answer_unclear");
             string w = Repeated.Replace(Boundary.Words(raw), " $1 ");
-            if (SpanishAsk.IsMatch(w) || SpanishAlone.IsMatch(w)) return new(VoiceEvent.Human, "answer");
+            if (SpanishAsk.IsMatch(w) || SpanishAlone.IsMatch(w) || PersonPlease.IsMatch(w)) return new(VoiceEvent.Human, "answer");
             if ((topic == AnswerTopic.LeadAvailable || topic == AnswerTopic.Identity) && TwoLeads.IsMatch(w)) return new(VoiceEvent.Unclear, "answer_unclear");
             if (VoiceMail.IsMatch(w)) return new(VoiceEvent.Unclear, "voicemail");
             if (NameMissed.IsMatch(w)) raw = "who is this";
@@ -1332,10 +1338,11 @@ namespace SalesVoice
                     if (why == "no_utility" && topic == AnswerTopic.Ownership && Regex.IsMatch(c, " (?:from|by|with|through) (?:another|a different) company ", RegexOptions.CultureInvariant)) continue;
                     if (why == "no_utility" && topic is not (AnswerTopic.Utility or AnswerTopic.None) && Regex.IsMatch(c, " (?:switched (?:to|from)|different company|another company) ", RegexOptions.CultureInvariant) &&
                         !Regex.IsMatch(c, " (?:electric|power|energy|utility|pge|smud|provider) ", RegexOptions.CultureInvariant)) continue;
+                    if (why == "bills_behind" && Regex.IsMatch(c, " (?:haven't|havent|have not|never|hasn't|has not) (?:ever |once |even )?(?:paid|been|gone|paid a bill) (?:late|behind|past due) ", RegexOptions.CultureInvariant)) continue;
                     if (why == "bills_behind" && Regex.IsMatch(c, " behind (?:the|our|my|a|that|this) (?:house|home|garage|yard|tree|fence|roof|building|barn) ", RegexOptions.CultureInvariant)) continue;
                     string before = c.Substring(0, m.Index + 1);
                     if (!Regex.IsMatch(m.Value, "^ (?:my|our|me|i|we|we're|i'm|i've|we've) ", RegexOptions.CultureInvariant) && FactNegated(before, m.Value)) continue;
-                    if (Regex.IsMatch(before, " (?:not|never|no longer|aren't|isn't|weren't|wasn't) (?:really |ever |even )?$", RegexOptions.CultureInvariant)) continue;
+                    if (Regex.IsMatch(before, " (?:not|never|no longer|aren't|isn't|weren't|wasn't|haven't|hasn't|havent|hadn't|didn't|didnt|don't|dont) (?:really |ever |even |once )?(?:had |have |been |got |gotten |paid |gone )?$", RegexOptions.CultureInvariant)) continue;
                     string near = string.Join(' ', before.Split(' ', StringSplitOptions.RemoveEmptyEntries)[^Math.Min(5, before.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length)..]);
                     if (OtherPerson.IsMatch(" " + near + " ") && !Regex.IsMatch(" " + near + " ", " (?:my|our|we|i) ", RegexOptions.CultureInvariant)) continue;
                     if (PastOnly.IsMatch(c)) continue;
