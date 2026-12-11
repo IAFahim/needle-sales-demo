@@ -1,0 +1,52 @@
+name: Voice M2 exact keyless check
+on:
+  push:
+    branches: [dot/voice-m2-keyless-proof]
+    paths: [.github/workflows/voice-m2-keyless-proof.yml]
+permissions:
+  contents: read
+jobs:
+  keyless:
+    if: github.repository == 'IAFahim/needle-sales-demo' && github.ref == 'refs/heads/dot/voice-m2-keyless-proof'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+    steps:
+      - name: Check out the exact candidate
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 85cffada4e6944c781d1e491cacb87c84a9558a9
+          path: voice
+          persist-credentials: false
+      - name: Check out the public Needle dependency
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: IAFahim/needle-cs
+          ref: 163b3fa1190a4179b21980bee353352a4e168155
+          path: needle
+          persist-credentials: false
+      - name: Select .NET SDK 10.0.404
+        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: 10.0.404
+      - name: Run the unchanged keyless check
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s\n' '{"sdk":{"version":"10.0.404","rollForward":"disable"}}' > global.json
+          test "$(git -C voice rev-parse HEAD)" = 85cffada4e6944c781d1e491cacb87c84a9558a9
+          test "$(git -C needle rev-parse HEAD)" = 163b3fa1190a4179b21980bee353352a4e168155
+          test "$(dotnet --version)" = 10.0.404
+          test ! -e "$HOME/.config/needle-voice/keys.env"
+          cd voice
+          env -u GEMINI_API_KEY bash web/check.sh ../needle | tee "$RUNNER_TEMP/voice-m2-keyless.log"
+      - name: Upload the check output
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: voice-m2-keyless-${{ github.sha }}
+          path: ${{ runner.temp }}/voice-m2-keyless.log
+          if-no-files-found: warn
+          retention-days: 7
