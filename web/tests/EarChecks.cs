@@ -97,6 +97,8 @@ static class EarChecks
         Loss();
         Retries();
         Rotation();
+        RotationMissingFinal();
+        RotationLoss();
         Unsolicited();
         Quality();
         Uplink();
@@ -252,12 +254,22 @@ static class EarChecks
         x.Event(EarEventKind.Interim, "so what");
         x.Frames(15, false);
         x.Event(EarEventKind.Closed, code: 1011, session: 1);
-        x.Wait(300);
+        x.Frames(15, false);
         x.Event(EarEventKind.Ready, session: 2);
-        x.Wait(1699);
+        x.Frames(84, false);
+        x.Wait(19);
         Check.That("E.7f no verdict before 2 s", x.Turns.Count.ToString(), "0");
         x.Wait(1);
         Check.That("E.7g no final 2 s after the loss: the turn is unclear", x.Turns.Count + " " + x.Turns[0].Decision.Reason, "1 ear_lost");
+        Check.That("E.7h the failed replay generation is retired", string.Join(",", x.Of(EarCommandKind.Close).Select(c => c.Session)), "2");
+        x.Event(EarEventKind.Ready, session: 3);
+        x.Frames(50, true);
+        x.Frames(15, false);
+        x.Event(EarEventKind.Final, "Yes, book that.", session: 2);
+        x.Event(EarEventKind.Final, "Stop calling me.", session: 3);
+        x.Frames(20, false);
+        Check.That("E.7i the failed replay cannot contaminate the fresh Stop",
+            string.Join(",", x.Turns.Select(t => t.Decision.Event)), "Unclear,Stop");
     }
 
     static void Retries()
@@ -328,6 +340,76 @@ static class EarChecks
         Check.That("E.9h goAway moves the deadline to a second before the end", g.Of(EarCommandKind.Open).Count().ToString(), "1");
         g.Wait(1);
         Check.That("E.9i and the new session opens then", g.Of(EarCommandKind.Open).Count().ToString(), "2");
+    }
+
+    static void RotationMissingFinal()
+    {
+        var r = new EarRig();
+        r.Frames(50, true);
+        r.Event(EarEventKind.Interim, "Call me tomorrow.");
+        r.Frames(15, false);
+        r.Event(EarEventKind.GoAway, ms: 1000);
+        r.Wake();
+        r.Event(EarEventKind.Ready, session: 2);
+        Check.That("E.9j forced rotation ends the replayed stream", r.Of(EarCommandKind.StreamEnd).Last().Session.ToString(), "2");
+        r.Event(EarEventKind.Final, "Call me tomorrow. Yes, book that.", session: 1);
+        r.Frames(74, false);
+        r.Wait(19);
+        Check.That("E.9k old final is fenced and replay still has time", r.Turns.Count.ToString(), "0");
+        r.Wait(1);
+        Check.That("E.9l missing replay final fences the new socket and commits unclear",
+            r.LastTurn + " close=" + string.Join(",", r.Of(EarCommandKind.Close).Select(c => c.Session)),
+            "late_final q=0 [late_final] \"\" close=1,2");
+        r.Event(EarEventKind.Ready, session: 3);
+        r.Event(EarEventKind.Final, "Call me tomorrow. Yes, book that.", session: 2);
+        r.Frames(50, true);
+        r.Frames(15, false);
+        r.Event(EarEventKind.Final, "Stop calling me.", session: 3);
+        r.Frames(20, false);
+        Check.That("E.9m only fresh speech gets through after the timeout",
+            string.Join(",", r.Turns.Select(t => t.Decision.Event)), "Unclear,Stop");
+    }
+
+    static void RotationLoss()
+    {
+        foreach (var readyFirst in new[] { true, false })
+        {
+            var r = new EarRig();
+            r.Frames(50, true);
+            r.Frames(15, false);
+            r.Event(EarEventKind.GoAway);
+            r.Wake();
+            if (readyFirst) r.Event(EarEventKind.Ready, session: 2);
+            r.Event(EarEventKind.Closed, session: 1, code: 1011);
+            r.Wait(250);
+            if (!readyFirst) r.Event(EarEventKind.Ready, session: 2);
+            Check.That($"E.9n one replacement with ready first={readyFirst}",
+                string.Join(",", r.Of(EarCommandKind.Open).Select(c => c.Session)), "1,2");
+            Check.That($"E.9o replacement replays with ready first={readyFirst}",
+                r.Of(EarCommandKind.StreamEnd).Last().Session.ToString(), "2");
+            r.Event(EarEventKind.Final, "Yes, book that.", session: 1);
+            r.Event(EarEventKind.Final, "Stop calling me.", session: 2);
+            r.Frames(20, false);
+            Check.That($"E.9p only the replacement final commits with ready first={readyFirst}",
+                string.Join(",", r.Turns.Select(t => t.Decision.Event)), "Stop");
+        }
+
+        var pending = new EarRig();
+        pending.Frames(50, true);
+        pending.Event(EarEventKind.Interim, "Some words.");
+        pending.Frames(15, false);
+        pending.Event(EarEventKind.GoAway);
+        pending.Wake();
+        pending.Frames(75, false);
+        Check.That("E.9q timed-out current generation adopts its pending replacement",
+            string.Join(",", pending.Of(EarCommandKind.Open).Select(c => c.Session)), "1,2");
+        pending.Event(EarEventKind.Ready, session: 2);
+        pending.Frames(50, true);
+        pending.Frames(15, false);
+        pending.Event(EarEventKind.Final, "Stop calling me.", session: 2);
+        pending.Frames(20, false);
+        Check.That("E.9r the adopted replacement accepts the next turn",
+            string.Join(",", pending.Turns.Select(t => t.Decision.Event)), "Unclear,Stop");
     }
 
     static void Unsolicited()

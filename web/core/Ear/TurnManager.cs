@@ -54,7 +54,7 @@ public sealed class TurnManager
         public int Number;
         public readonly List<AudioFrame> Frames = new();
         public int Voiced, Silence;
-        public bool StreamEndSent, StreamEndPending, AwaitingFinal, InterimWords, Talking, Replayed;
+        public bool StreamEndSent, StreamEndPending, AwaitingFinal, InterimWords, Talking;
         public long StreamEndAt = Never, FinalAt = Never, BargeDeadline = Never, BargeToken, ReplayDeadline = Never;
         public readonly List<string> Finals = new();
         public readonly HashSet<string> Echo = new(StringComparer.Ordinal);
@@ -88,6 +88,8 @@ public sealed class TurnManager
     }
 
     public int Session => current;
+    public int FrameBytes => o.FrameBytes;
+    internal int MaxPendingSends => Math.Max(256, maxTurnFrames / o.GroupFrames + 2);
     public bool Dead => dead;
     public bool InTurn => turn != null;
 
@@ -98,7 +100,7 @@ public sealed class TurnManager
             long next = retryAt;
             if (turn != null)
             {
-                if (turn.AwaitingFinal && !turn.Replayed) next = Math.Min(next, turn.StreamEndAt + o.LateFinalMs);
+                if (turn.AwaitingFinal && turn.ReplayDeadline == Never) next = Math.Min(next, turn.StreamEndAt + o.LateFinalMs);
                 next = Math.Min(next, Math.Min(turn.BargeDeadline, turn.ReplayDeadline));
             }
             if (ready && rotating == 0 && turn == null) next = Math.Min(next, Math.Max(openedAt + o.RotateFromMs, rotateAfter));
@@ -202,12 +204,8 @@ public sealed class TurnManager
                 turn.BargeDeadline = Never;
                 if (!turn.Talking) commands.Add(new(EarCommandKind.Resume, Token: turn.BargeToken));
             }
-            if (turn.AwaitingFinal && !turn.Replayed && turn.StreamEndAt + o.LateFinalMs <= now) LateFinal(now);
-            if (turn != null && turn.ReplayDeadline <= now)
-            {
-                turn.ReplayDeadline = Never;
-                Commit(now, MindReading.Unusable("ear_lost"), "ear_lost");
-            }
+            if (turn.AwaitingFinal && turn.ReplayDeadline == Never && turn.StreamEndAt + o.LateFinalMs <= now) LateFinal(now);
+            if (turn != null && turn.ReplayDeadline <= now) RejectFinal(now, "ear_lost");
         }
         if (ready && rotating == 0 && now >= rotateAfter && (turn == null && now >= openedAt + o.RotateFromMs || now >= forcedAt)) Rotate(now);
         Pump(now);
@@ -334,14 +332,17 @@ public sealed class TurnManager
     {
         if (turn == null) return;
         turn.AwaitingFinal = false;
-        if (turn.InterimWords || turn.Finals.Count > 0)
-        {
-            turn.Reasons.Add("late_final");
-            int retired = current;
-            Commit(now, MindReading.Unusable("late_final"), "late_final");
-            Retire(retired, now);
-        }
+        if (turn.InterimWords || turn.Finals.Count > 0) RejectFinal(now, "late_final");
         else Commit(now, MindReading.Silent, "no_words");
+    }
+
+    void RejectFinal(long now, string reason)
+    {
+        if (turn == null) return;
+        turn.Reasons.Add(reason);
+        outq.Clear();
+        Commit(now, MindReading.Unusable(reason), reason, quality: 0);
+        Retire(current, now);
     }
 
     void TryCommit(long now)
@@ -500,6 +501,7 @@ public sealed class TurnManager
             current = 0;
             if (lossAt == Never) lossAt = now;
             if (turn != null) Lose(now);
+            if (AdoptRotation()) return;
         }
         opening = 0;
         if (wasOpening) attempt++;
@@ -521,7 +523,6 @@ public sealed class TurnManager
     void Replay(long now)
     {
         if (turn == null) return;
-        turn.Replayed = true;
         turn.Finals.Clear();
         bool ended = turn.StreamEndSent || turn.StreamEndPending;
         turn.StreamEndSent = false;
@@ -540,7 +541,16 @@ public sealed class TurnManager
         ready = false;
         current = 0;
         attempt = 0;
-        OpenNext(now);
+        if (!AdoptRotation()) OpenNext(now);
+    }
+
+    bool AdoptRotation()
+    {
+        if (rotating == 0) return false;
+        opening = rotating;
+        rotating = 0;
+        retryAt = Never;
+        return true;
     }
 
     void Rotate(long now)
