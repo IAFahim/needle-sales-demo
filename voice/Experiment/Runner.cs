@@ -27,16 +27,18 @@ namespace SalesVoice.Experiment
         readonly Dictionary<string, (NeedleSession Session, ToolSetSpec Spec)> merged = new(), localSets = new();
         readonly (NeedleSession Session, ToolSetSpec Spec)? safety;
         readonly Fallback? fallback;
+        readonly HeadDump? headDump;
         // One line's Needle results, by session and text, so every arm and floor reuses the same pick and is timed with its first run.
         readonly Dictionary<(object, string), (VoiceProposal Proposal, object Raw, double Ms)> cache = new();
         readonly Dictionary<string, (VoiceProposal Proposal, double Ms)> fallbackCache = new();
 
-        public Runner(string needlePath, DesignSpec design, Fallback? fallback)
+        public Runner(string needlePath, DesignSpec design, Fallback? fallback, string? headDumpPrefix = null, int headRows = 0)
         {
             this.design = design;
             this.fallback = fallback;
             models = new Models(needlePath);
             needle = Model.Open(needlePath);
+            if (headDumpPrefix != null) headDump = new HeadDump(headDumpPrefix, headRows, needle.Info.HiddenSize);
             global = new NeedleSession(needle, Models.ToolsJson(Models.GlobalLabels), Models.Options(Models.GlobalLabels.Length, 0));
             local = new NeedleSession(needle, Models.ToolsJson(Models.LocalLabels), Models.Options(Models.LocalLabels.Length, 0));
             answer = new NeedleSession(needle, Models.ToolsJson(Models.AnswerLabels), Models.Options(Models.AnswerLabels.Length, 0));
@@ -76,6 +78,7 @@ namespace SalesVoice.Experiment
                 }
                 if (label == null) status = spec != null ? "unmapped" : "unexpected_arguments";
             }
+            if (headDump != null && status == "candidate") headDump.Write(session, currentId, pass, name, args, label, r);
             var result = (status == "candidate" ? new VoiceProposal(label!, score.GetValueOrDefault()) : default,
                 (object)new { pass, name, args, label, conf = score, status, ms = Math.Round(ms, 1) }, ms);
             cache[(session, text)] = result;
@@ -83,6 +86,7 @@ namespace SalesVoice.Experiment
         }
 
         string currentQuestion = "";
+        string currentId = "";
 
         public IEnumerable<object> RunLine(string[] arms, double[]? floors, QuestionSpec q, string text)
         {
@@ -171,9 +175,9 @@ namespace SalesVoice.Experiment
                 ms = Math.Round(total, 1), raw = used.ToArray() };
         }
 
-        public static int RunAll(string needlePath, string[] arms, string designPath, string? llama, double[]? floors)
+        public static int RunAll(string needlePath, string[] arms, string designPath, string? llama, double[]? floors, string? headDumpPrefix = null, int headRows = 0)
         {
-            using var runner = new Runner(needlePath, DesignSpec.Load(designPath), llama == null ? null : new Fallback(llama));
+            using var runner = new Runner(needlePath, DesignSpec.Load(designPath), llama == null ? null : new Fallback(llama), headDumpPrefix, headRows);
             string? line;
             while ((line = Console.ReadLine()) != null)
             {
@@ -183,6 +187,7 @@ namespace SalesVoice.Experiment
                 string id = row.GetProperty("id").GetString() ?? "";
                 var q = QuestionSets.Get(row.GetProperty("q").GetString() ?? "");
                 string text = row.GetProperty("text").GetString() ?? "";
+                runner.currentId = id;
                 foreach (var result in runner.RunLine(arms, floors, q, text))
                     Console.WriteLine(JsonSerializer.Serialize(new { id, result }));
                 Console.Out.Flush();
@@ -198,6 +203,7 @@ namespace SalesVoice.Experiment
             global.Dispose();
             local.Dispose();
             answer.Dispose();
+            headDump?.Dispose();
             needle.Dispose();
             models.Dispose();
         }

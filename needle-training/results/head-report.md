@@ -40,3 +40,17 @@ Why the rule is stricter than the gate: on dev, 1,838 lines are decided by the w
 
 The test lines (4,412) are scored once more, with the fixed config only and a single floor, and that score is labelled
 the second look. Nothing is tuned after it.
+
+## Amendment after round 1 (written before the new head type was scored)
+
+Round 1 scored the four heads above on dev (`head-dev-table-round1.md`). The leader under the strict rule is step 1500
+with the `post` head at floor 0.8: 1,879 correct (75.6%), 35 wrong (1.4%), safety 443/469.
+
+One more head type is added after seeing round 1, so dev now chooses among more candidates; the test lines are still
+untouched:
+
+- `probe`: the 4 shipped probes per layer row plus 4 new ones, each learned in JAX to put its attention on one kind of token
+  of the fine-tuned model's own sequence (the `<tool_call>` token, the call, `</think>`, the caller's words), then
+  everything after the pooling refitted on the C# runtime's pooled vectors, exactly as for `post`.
+
+It competes under the same rule. In the tie order it comes after `post`.

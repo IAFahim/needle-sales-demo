@@ -25,7 +25,8 @@ try
         // experiment NEEDLE ARMS DESIGN [--llama URL] [--floors 0.3,0.55]: see voice/Experiment/README.md
         string? Flag(string name) { int at = Array.IndexOf(args, name); return at > 0 && at + 1 < args.Length ? args[at + 1] : null; }
         var floors = Flag("--floors")?.Split(',').Select(f => double.Parse(f, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
-        return SalesVoice.Experiment.Runner.RunAll(args[1], args[2] == "-" ? SalesVoice.Experiment.Runner.AllArms : args[2].Split(','), args[3], Flag("--llama"), floors);
+        var headRows = Flag("--head-rows") is string rows ? int.Parse(rows, System.Globalization.CultureInfo.InvariantCulture) : 0;
+        return SalesVoice.Experiment.Runner.RunAll(args[1], args[2] == "-" ? SalesVoice.Experiment.Runner.AllArms : args[2].Split(','), args[3], Flag("--llama"), floors, Flag("--head-dump"), headRows);
     }
     if (args is not (["text", _] or ["batch", _] or ["wav", _, _, _] or ["wav-batch", _, _]))
     {
