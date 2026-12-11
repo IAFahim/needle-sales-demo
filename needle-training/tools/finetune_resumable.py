@@ -19,7 +19,7 @@ import sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OPTIONS = argparse.Namespace(save_every=400, resume=False, stop_after=0, mode="w4")
+OPTIONS = argparse.Namespace(save_every=400, resume=False, stop_after=0, mode="w4", skip_val=False)
 
 
 def sha256_of(path):
@@ -199,7 +199,19 @@ def finetune_resumable(args, progress=None):
             if step_i == OPTIONS.stop_after:
                 emit(f"  {'stopped':<9} after step {step_i}; --resume continues from here")
                 return
-        if n_val > 0:
+        if epoch == args.epochs - 1:
+            os.makedirs(args.checkpoint_dir, exist_ok=True)
+            out = args.out or os.path.join(args.checkpoint_dir, "needle_lora.safetensors")
+            write_adapter(out, {
+                "lora": {"/".join(p): {"A": np.asarray(v["A"]), "B": np.asarray(v["B"])}
+                         for p, v in lora.items()},
+                "scale": float(scale),
+                "base": base_path,
+                "rank": args.lora_rank,
+                "seed": seed,
+            })
+            emit(f"  {'wrote':<9} {out}")
+        if n_val > 0 and not OPTIONS.skip_val:
             val = np.mean([float(eval_step(lora, jnp.asarray(val_seqs[i:i + batch]),
                                            jnp.asarray(val_masks[i:i + batch])))
                            for i in range(0, n_val, batch)])
@@ -207,18 +219,7 @@ def finetune_resumable(args, progress=None):
         else:
             emit(f"  {'epoch':<9} {epoch + 1}/{args.epochs}  loss {last:.4f}")
 
-    os.makedirs(args.checkpoint_dir, exist_ok=True)
-    out = args.out or os.path.join(args.checkpoint_dir, "needle_lora.safetensors")
-    write_adapter(out, {
-        "lora": {"/".join(p): {"A": np.asarray(v["A"]), "B": np.asarray(v["B"])}
-                 for p, v in lora.items()},
-        "scale": float(scale),
-        "base": base_path,
-        "rank": args.lora_rank,
-        "seed": seed,
-    })
-
-    if n_val > 0 and getattr(args, "score", True):
+    if n_val > 0 and not OPTIONS.skip_val and getattr(args, "score", True):
         correct, total = _score_quantised(model, params, lora, scale, tokenizer,
                                           data_path, n_val, rng_seed=seed)
         if total:
@@ -236,8 +237,10 @@ def main():
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--stop-after", type=int, default=0)
     ap.add_argument("--shipped-bits", action="store_true")
+    ap.add_argument("--skip-val", action="store_true")
     known, rest = ap.parse_known_args()
     OPTIONS.save_every, OPTIONS.resume, OPTIONS.stop_after = known.save_every, known.resume, known.stop_after
+    OPTIONS.skip_val = known.skip_val
     OPTIONS.mode = "2bit" if known.shipped_bits else "w4"
     if known.shipped_bits:
         sys.path.insert(0, HERE)
