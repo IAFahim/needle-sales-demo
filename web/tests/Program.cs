@@ -5,6 +5,7 @@ var suites = new (string Name, Func<Task> Run)[]
 {
     ("mind", () => { MindChecks.Run(); return Task.CompletedTask; }),
     ("loop", () => { LoopChecks.Run(); return Task.CompletedTask; }),
+    ("ear", () => { EarChecks.Run(); return Task.CompletedTask; }),
     ("clock", LoopChecks.RealClock),
 };
 foreach (var (name, run) in suites)

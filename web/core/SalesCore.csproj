@@ -15,6 +15,6 @@
     <Compile Include="../../scenario/Seams.cs;../../scenario/CaseInput.cs;../../scenario/CandidateMind.cs" />
     <Compile Include="../../scenario/CalendarProbe.cs;../../scenario/CalendarProbeSpoken.cs;../../scenario/InquiryProbe.cs" />
     <Compile Include="../../voice/WavInput.cs" />
-    <Compile Include="Live/*.cs" />
+    <Compile Include="Live/*.cs;Ear/*.cs" />
   </ItemGroup>
 </Project>

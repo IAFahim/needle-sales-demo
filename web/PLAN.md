@@ -167,7 +167,8 @@ Every prompt has a watchdog: no receipt by the clip length plus 2 s, and the lin
 
 **Talking over a prompt (barge-in).**
 - The playback worklet fades out within 10 ms when the local VAD hears speech. It doesn't wait for the server.
-- The machine gets `BARGE_IN` only when real words arrive within 800 ms: an interim with at least one word that isn't an echo of the prompt.
+- The machine gets `BARGE_IN` only when real words arrive within 1.3 s: an interim with at least one word that isn't an echo of the prompt.
+  - The first plan said 800 ms. In the API test the first interim came 0.5 to 1.25 s after speech began, a median of 0.8 s, so 800 ms would miss about half of real interruptions.
 - If no words come, playback resumes where it paused and the machine never hears of it.
 - This matters in the disclosures: the third interruption ends the call, so noise and echo must not count as interruptions.
 - The stop acknowledgement and the line after it are marked `bargeIn: false` in the catalog. They always play to the end. A question asked over them is still heard and answered afterwards, as the machines already do.
