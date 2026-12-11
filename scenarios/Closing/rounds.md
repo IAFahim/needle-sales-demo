@@ -164,3 +164,16 @@ Then one session played breaker and judge again, one after the other, as in roun
 Mutations, each made in the `.puml` or the glue and reverted: letting "bye" cut the acknowledgement, and sending a question after a stop to `AnsweringLastQuestion`, are each caught by `C.X1` and `RT.X1`; dropping `relayMode` in either hand-off is caught by `RT.X1`.
 
 The picture `ClosingSm.png` is stale. The simulator is current.
+
+## Round 10 (Dec 11): "hold on" at the question
+
+The odd-call simulator found that "hold on" at the read-back was dropped, so the agent asked "are you still there?" twice and hung up on someone who was coming back. `CallerHolding` was added. `C.X2` then found four real holes in the first versions, each fixed before the next run:
+
+| # | Sequence `C.X2` found | Hole | Fix |
+|---|---|---|---|
+| H1 | `HUMAN_ASKED CALLEE_YES HUMAN_ASKED HOLD_ASKED NOT_INTERESTED` | "not interested" on hold fell to the Closing-wide handler and stayed on hold with everything cleared | `CallerHolding` answers "not interested" as the question would |
+| H2 | `OTHER_TIME HOLD_ASKED CALLEE_NO` | a no on hold asked again, so a no to the only callback still called back | a no on hold answers the question |
+| H3 | `OTHER_TIME CALLEE_YES HUMAN_ASKED HOLD_ASKED CALLEE_YES CALLEE_NO` | a yes on hold only asked again, and the check counted it as agreeing to the specialist | a yes on hold answers the question |
+| H4 | `HUMAN_ASKED CALLEE_NO OTHER_TIME HOLD_ASKED QUESTION BYE TRANSFER_CONNECTED CALLEE_NO` | a question on hold left through the Closing-wide question rule and turned the callback into a specialist one | a question on hold is answered and the question asked again, as at the question |
+
+`C.X2` now treats `CallerHolding` at a callback question as answering it. 1,319,717 sequences passed before H4 was found; all pass now.

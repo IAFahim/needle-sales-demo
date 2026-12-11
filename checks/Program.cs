@@ -451,4 +451,5 @@ OfflineSalesPathChecks.Run(Check);
 VoiceFlowChecks.Run(Check);
 CallRuntimeChecks.Run(Check, rtSeeds, rtSteps, showTime);
 MachineRound2Checks.Run(Check);
+OddCallChecks.Run(Check);
 return failed == 0 ? 0 : 1;

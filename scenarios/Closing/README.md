@@ -138,6 +138,10 @@ Three real calls in the `v0.0.1` release (timed from the two audio channels, no 
 
 Nine rounds: a breaker looked for real calls where this machine does the wrong thing, a judge ruled on each, and 31 real holes were fixed and given a check (23 in rounds 1 to 5, the 3 known gaps, 4 in rounds 6 to 8 and 1 in round 9). Round 9 followed the round 2 fixes: the stop line, relay waits and a booked visit with a person asked for. A second search, `C.X2`, carries a record of what was agreed and fails if an agreement is lost or something they turned down is created. The last check, `C.X1`, plays every order of events up to 8 deep from each of 50 hand-offs (10 reasons, each plain, with a transfer line, with `callBack`, with both, or on a relay call: 640,031 sequences, 2.2 to 2.9 s) and fails if any dialer rule breaks: a stop with anything still on, any line but `AcknowledgingStop` or `AnsweringAfterStop` after a stop, either of those two cut off before it ends, a transfer with a callback, a visit both confirmed and unconfirmed, a callback agreed but `callBack` off, the timer running while the agent talks, or a hold left ringing. Run both deeper with `dotnet run -c Release -- --depth 10` in `checks/`. [rounds.md](rounds.md) has every attack and ruling.
 
+## "Hold on" at a question (round 3)
+
+At the read-back or the callback question, "hold on" (`HOLD_ASKED`) moves to `CallerHolding`: the agent waits on the clock, 15 s ticks, up to eight (2 minutes). "I'm back" or any other speech asks the question again (the ask is not counted twice). A yes, a no, "not interested" or "bye" on hold answer the question, as they would at the question itself. Nobody back in 2 minutes: the agent hangs up and what was agreed stays (a booked visit stays unconfirmed, with its confirm call). Checks `K8a` to `K8f` in `checks/OddCallChecks.cs`.
+
 ## From Pickup into Closing
 
 One machine per stage. `checks/Stages.cs` is all the glue: it reads where Pickup ended and starts Closing.
@@ -150,6 +154,8 @@ One machine per stage. `checks/Stages.cs` is all the glue: it reads where Pickup
 | `NotInterested` | `notInterested`: a polite close, no callback |
 | `HumanAsked` | `humanAsked`, with `transferAvailable` from the call setup: a transfer, or a specialist callback offer |
 | `LeftMessage`, `CallBackLater`, `DoNotCallBack` | `justHangUp`: Pickup already said what it needed |
+
+From the disclosures (round 3): `CallLater` gives `callbackAsked`, `WrongPerson` and `Upset` give `notInterested`, `LeadAway` and `CallerAway` give `justHangUp` with `callBack` on, and `LineDropped` ends the call with no Closing.
 
 Pickup's `callBack` and `relayMode` carry over. The disclosures hand over the same way: a stop gives `stopAsked`, "not interested" gives `notInterested`, a person asked for gives `humanAsked`, and an opening that could not finish gives `justHangUp` (`checks/CallLinks.cs`).
 
