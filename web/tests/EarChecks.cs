@@ -65,8 +65,8 @@ sealed class EarRig
         Now = until;
     }
 
-    public void Event(EarEventKind kind, string? text = null, int session = 1, int code = 0, long ms = 0, bool fatal = false) =>
-        Take(Ear.Heard(new EarEvent(session, kind, text, code, ms, fatal), Now));
+    public void Event(EarEventKind kind, string? text = null, int session = 1, int code = 0, long ms = 0, bool fatal = false, long token = 0) =>
+        Take(Ear.Heard(new EarEvent(session, kind, text, code, ms, fatal, token), Now));
 
     public IEnumerable<EarCommand> Of(EarCommandKind kind) => Log.Where(c => c.Kind == kind);
 
@@ -92,6 +92,9 @@ static class EarChecks
         Pauses();
         LateFinal();
         Noise();
+        SameSocketLateFinal();
+        DeferredEndpoint();
+        HeldSpeechChecks.Run();
         BargeIn();
         Echo();
         Loss();
@@ -177,9 +180,101 @@ static class EarChecks
         r.Frames(35, false);
         Check.That("E.4a noise with no words commits as silence at 700 ms", r.Turns.Count + " " + r.Turns[0].HasWords + " " + r.LastTurn, "1 False no_words q=0 [] \"\"");
         r.Wait(3000);
-        Check.That("E.4b and keeps the session", r.Of(EarCommandKind.Close).Count().ToString(), "0");
+        Check.That("E.4b closes the old session after the Stop-only window", string.Join(",", r.Of(EarCommandKind.Close).Select(c => c.Session)), "1");
         r.Event(EarEventKind.Final, "");
         Check.That("E.4c an empty late final changes nothing", r.Turns.Count.ToString(), "1");
+    }
+
+    static void SameSocketLateFinal()
+    {
+        const string delayed = "Call me tomorrow.";
+        const string genuine = "Hello.";
+
+        static EarRig StartB()
+        {
+            var r = new EarRig();
+            r.Frames(8, true);
+            r.Frames(35, false);
+            Check.True("E.X A committed silent with its old session draining for Stop",
+                r.Turns.Count == 1 && !r.Turns[0].HasWords &&
+                r.Of(EarCommandKind.StreamEnd).Single().Session == 1 && !r.Of(EarCommandKind.Close).Any());
+            r.Event(EarEventKind.Ready, session: 2);
+            r.Frames(30, true);
+            r.Frames(15, false);
+            Check.That("E.X B is awaiting its own final", r.Turns.Count + " commits, ends " +
+                string.Join(",", r.Of(EarCommandKind.StreamEnd).Select(c => c.Session)), "1 commits, ends 1,2");
+            return r;
+        }
+
+        var r = StartB();
+        r.Event(EarEventKind.StreamEndSent, session: 2, token: r.Of(EarCommandKind.StreamEnd).Last().Token);
+        r.Event(EarEventKind.Final, delayed);
+        Check.True("E.X A's delayed text must not appear in B's caption",
+            !r.Of(EarCommandKind.Caption).Any(c => c.Text == delayed));
+        r.Frames(20, false);
+        Check.True("E.X A's delayed text must not commit as B",
+            r.Turns.Count == 2 && !r.Turns[1].HasWords, r.LastTurn);
+
+        var b = StartB();
+        b.Event(EarEventKind.Final, genuine, session: 2);
+        b.Frames(20, false);
+        Check.That("E.X genuine B remains accepted once", b.Turns.Count + " " + b.LastTurn, "2 heard q=1 [] \"Hello.\"");
+
+        var both = StartB();
+        both.Event(EarEventKind.Final, delayed);
+        both.Event(EarEventKind.Final, genuine, session: 2);
+        both.Frames(20, false);
+        Check.That("E.X delayed A must not glue to genuine B", both.Turns.Count + " " + both.LastTurn, "2 heard q=1 [] \"Hello.\"");
+
+        var stop = StartB();
+        stop.Event(EarEventKind.Final, delayed);
+        Check.That("E.X late ordinary A while B waits is not committed", stop.Turns.Count.ToString(), "1");
+        stop.Event(EarEventKind.Final, "Stop calling me.");
+        Check.That("E.X late direct Stop while B waits is not lost",
+            stop.Turns.Count + " " + stop.Turns.Last().Decision.Event, "2 Stop");
+        stop.Event(EarEventKind.Final, "Stop calling me.");
+        Check.That("E.X direct Stop on the retired session is emitted once", stop.Turns.Count.ToString(), "2");
+    }
+
+    static void DeferredEndpoint()
+    {
+        var r = new EarRig();
+        r.Frames(8, true);
+        r.Frames(35, false);
+        r.Frames(30, true);
+        r.Frames(35, false);
+        r.Event(EarEventKind.Ready, session: 2);
+        r.Wait(420);
+        Check.That("E.X a queued endpoint cannot start the final window", r.Turns.Count.ToString(), "1");
+        r.Event(EarEventKind.StreamEndSent, session: 2, token: r.Of(EarCommandKind.StreamEnd).Last().Token);
+        r.Wait(399);
+        Check.That("E.X deferred endpoint leaves its full response window", r.Turns.Count.ToString(), "1");
+        r.Event(EarEventKind.Final, "Hello.", session: 2);
+        Check.That("E.X genuine B can arrive after a slow ordered send", r.LastTurn, "heard q=1 [] \"Hello.\"");
+
+        var empty = new EarRig();
+        empty.Frames(8, true);
+        empty.Frames(35, false);
+        empty.Frames(30, true);
+        empty.Frames(35, false);
+        empty.Event(EarEventKind.Ready, session: 2);
+        empty.Event(EarEventKind.StreamEndSent, session: 2, token: empty.Of(EarCommandKind.StreamEnd).Last().Token);
+        empty.Wait(400);
+        Check.That("E.X missing deferred final commits silence without another frame", empty.LastTurn, "no_words q=0 [] \"\"");
+
+        var blocked = new EarRig();
+        blocked.Frames(8, true);
+        blocked.Frames(35, false);
+        blocked.Event(EarEventKind.Ready, session: 2);
+        blocked.Frames(30, true);
+        blocked.Frames(15, false);
+        blocked.Event(EarEventKind.StreamEndSent, session: 2, token: blocked.Of(EarCommandKind.StreamEnd).Last().Token - 1);
+        blocked.Wait(1499);
+        Check.That("E.X a stale send receipt cannot start the final timer", blocked.Turns.Count.ToString(), "1");
+        blocked.Wait(1);
+        Check.True("E.X a missing endpoint write retires the socket without accepting words",
+            blocked.Turns.Count == 2 && blocked.Turns.Last().Decision.Reason == "ear_lost" &&
+            blocked.Of(EarCommandKind.Close).Any(c => c.Session == 2));
     }
 
     static void BargeIn()

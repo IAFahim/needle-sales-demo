@@ -127,12 +127,13 @@ public sealed class GeminiLiveClient : ILiveEarSession
         await sending.WaitAsync(token);
         try
         {
-            if (socket.State == WebSocketState.Open)
-                await socket.SendAsync(packet.AsMemory(), WebSocketMessageType.Text, true, token);
+            if (socket.State != WebSocketState.Open) throw new WebSocketException(WebSocketError.InvalidState);
+            await socket.SendAsync(packet.AsMemory(), WebSocketMessageType.Text, true, token);
         }
         catch (Exception ex) when (ex is WebSocketException or IOException or InvalidOperationException)
         {
             if (Volatile.Read(ref disposed) == 0 && socket.State != WebSocketState.CloseReceived) socket.Abort();
+            throw;
         }
         finally { sending.Release(); }
     }

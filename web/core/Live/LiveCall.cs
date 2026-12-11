@@ -82,6 +82,21 @@ public sealed class LiveCall
 
     public LiveOutcome Outcome => new(runtime.Outcome(), ReviewHold, holdReasons.ToArray(), outage, watchdogFired);
 
+    internal void HoldFollowUp(string reason)
+    {
+        runtime.HoldFollowUp();
+        if (!holdReasons.Contains(reason)) holdReasons.Add(reason);
+    }
+
+    internal IReadOnlyList<LiveOutput> AbortForReview(string reason, long atMs)
+    {
+        HoldFollowUp(reason);
+        Sync(atMs);
+        if (lineToken != 0) StopLine();
+        runtime.Line(LineSignal.LineDropped);
+        return Drain();
+    }
+
     public IReadOnlyList<LiveOutput> Start() => Drain();
 
     public IReadOnlyList<LiveOutput> Apply(LiveInput input, long atMs)

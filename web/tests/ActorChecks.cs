@@ -21,6 +21,7 @@ static class ActorChecks
         public readonly TaskCompletionSource Retired = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         public void Heard(EarEventKind kind, string? words = null) => emit(new(id, kind, words));
+        public void FatalClose() => emit(new(id, EarEventKind.Closed, Fatal: true));
         public Task RunAsync(CancellationToken cancel)
         {
             Heard(EarEventKind.Ready);
@@ -42,6 +43,7 @@ static class ActorChecks
     {
         public readonly Clock Time = new();
         public readonly VoiceCallActor Actor;
+        public readonly LiveCall Call;
         public readonly Channel<EarCommand> Ear = Channel.CreateUnbounded<EarCommand>();
         public readonly Channel<LiveOutput> Live = Channel.CreateUnbounded<LiveOutput>();
         public Session Wire = null!;
@@ -49,16 +51,25 @@ static class ActorChecks
         public readonly Task<LiveOutcome> Run;
         uint seq, sample;
 
-        public Rig(bool inbound)
+        public Rig(bool inbound, Func<EarCommand, ValueTask>? tap = null, Func<LiveOutput, ValueTask>? liveTap = null, EarOptions? earOptions = null)
         {
-            Actor = new(new LiveCall(new CallSetup { Inbound = inbound }, new FakePrompts()),
-                new TurnManager(new EarOptions(), new ExtractorMind()), Time, (id, emit) =>
+            Call = new LiveCall(new CallSetup { Inbound = inbound }, new FakePrompts());
+            Actor = new(Call,
+                new TurnManager(earOptions ?? new(), new ExtractorMind()), Time, (id, emit) =>
                 {
                     Wire = new(id, emit);
                     Opened.Writer.TryWrite(Wire);
                     return Wire;
                 },
-                o => Live.Writer.WriteAsync(o), c => Ear.Writer.WriteAsync(c));
+                async o =>
+                {
+                    if (liveTap != null) await liveTap(o);
+                    await Live.Writer.WriteAsync(o);
+                }, async c =>
+                {
+                    if (tap != null) await tap(c);
+                    await Ear.Writer.WriteAsync(c);
+                });
             Run = Actor.RunAsync(CancellationToken.None);
         }
 
@@ -176,5 +187,224 @@ static class ActorChecks
                 received.ToArray().AsSpan().SequenceEqual(original.ToArray()) && !replay.Run.IsCompleted);
         }
         finally { await replay.Finish(); }
+
+        await HeldSpeechLost();
+        await QueuedStop(true);
+        await QueuedStop(false);
+        foreach (string mode in new[] { "queued", "unknown", "latched", "complete", "where", "ended", "outage" }) await Overload(mode);
+        await SenderLimit(false);
+        await SenderLimit(true);
+        foreach (string kind in new[] { "final", "interim", "audio", "receipt" }) await PendingAtEnd(kind);
+    }
+
+    static async Task PendingAtEnd(string kind)
+    {
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var r = new Rig(false, liveTap: async o =>
+        {
+            if (o.Kind != OutputKind.Where || o.Text != "Ended") return;
+            entered.TrySetResult();
+            await release.Task;
+        });
+        try
+        {
+            var lane = await Until(r.Opened, _ => true);
+            r.Actor.Post(LiveInput.Closed(LineSignal.LineDropped));
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            if (kind == "audio") r.Frames(1, true);
+            else if (kind == "receipt") r.Actor.Post(LiveInput.Played(-1));
+            else lane.Heard(kind == "final" ? EarEventKind.Final : EarEventKind.Interim, "Stop calling me.");
+            release.SetResult();
+            var outcome = await r.Run.WaitAsync(TimeSpan.FromSeconds(5));
+            var ended = await Until(r.Live, o => o.Kind == OutputKind.Ended);
+            bool held = kind != "receipt";
+            bool Safe(LiveOutcome o) => o.ReviewHold == held && !o.Call.StopRequested && o.Call.CallBack != held &&
+                o.Call.Answer == (held ? DialerAnswer.NoCallBack : DialerAnswer.CallBack) &&
+                o.HoldReasons.Contains("unconsumed_speech") == held;
+            Check.True("A.P.unconsumed at terminal: " + kind, Safe(outcome) && Safe(ended.Outcome!) &&
+                r.Call.Runtime.Outcome().CallBack != held);
+        }
+        finally
+        {
+            release.TrySetResult();
+            await r.Finish();
+        }
+    }
+
+    static async Task SenderLimit(bool draining)
+    {
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var r = new Rig(false, async c =>
+        {
+            if (c.Kind != EarCommandKind.Caption || c.Text != "meter") return;
+            entered.TrySetResult();
+            await release.Task;
+        }, earOptions: new EarOptions { GroupFrames = 1, MaxTurnMs = 1000 });
+        try
+        {
+            var lane = await Until(r.Opened, _ => true);
+            lane.Hold = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            r.Frames(1, true);
+            await Until(lane.Sent, c => c.Kind == EarCommandKind.Audio);
+            r.Frames(244, true);
+            lane.Heard(EarEventKind.Interim, "meter");
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            r.Frames(12, true);
+            if (draining) r.Actor.Complete();
+            release.SetResult();
+            var outcome = await r.Run.WaitAsync(TimeSpan.FromSeconds(5));
+            var ended = await Until(r.Live, o => o.Kind == OutputKind.Ended);
+            bool Held(LiveOutcome o) => !o.Call.StopRequested && !o.Call.CallBack && o.Call.Answer == DialerAnswer.NoCallBack &&
+                o.ReviewHold && o.HoldReasons.SequenceEqual(new[] { "actor_overflow" });
+            Check.True("A.O.sender cap, including while draining " + draining,
+                Held(outcome) && Held(ended.Outcome!) && !r.Call.Runtime.Outcome().CallBack);
+        }
+        finally
+        {
+            release.TrySetResult();
+            await r.Finish();
+        }
+    }
+
+    static async Task Overload(string mode)
+    {
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var r = new Rig(false, async c =>
+        {
+            if (mode is "where" or "ended" or "outage" || c.Turn is not { Outcome: "dropped" }) return;
+            entered.TrySetResult();
+            await release.Task;
+        }, async o =>
+        {
+            if (!(mode == "where" && o.Kind == OutputKind.Where && o.Text == "Ended" ||
+                  mode == "ended" && o.Kind == OutputKind.Ended ||
+                  mode == "outage" && o.Kind == OutputKind.Play && o.Prompt == LiveCall.OutageLine)) return;
+            entered.TrySetResult();
+            await release.Task;
+        });
+        try
+        {
+            var lane = await Until(r.Opened, _ => true);
+            if (mode == "latched")
+            {
+                lane.Heard(EarEventKind.Final, "Stop calling me.");
+                await Until(r.Live, o => o.Kind == OutputKind.Heard && o.Text == "Stop stop");
+            }
+            if (mode is "where" or "ended") r.Actor.Post(LiveInput.Closed(LineSignal.LineDropped));
+            else if (mode == "outage") lane.FatalClose();
+            else lane.Heard(EarEventKind.Final, "Ordinary.");
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            if (mode == "queued") lane.Heard(EarEventKind.Final, "Stop calling me.");
+            if (mode == "complete") r.Actor.Complete();
+            int accepted = 0;
+            while (accepted < 258 && r.Actor.Post(LiveInput.Played(-1))) accepted++;
+            release.SetResult();
+            var outcome = await r.Run.WaitAsync(TimeSpan.FromSeconds(5));
+            var emitted = new List<LiveOutcome>();
+            while (r.Live.Reader.TryRead(out var output))
+                if (output.Kind == OutputKind.Ended) emitted.Add(output.Outcome!);
+            bool held = mode is not ("complete" or "ended");
+            bool recorded = mode == "latched";
+            bool Safe(CallOutcome o) => o.StopRequested == recorded && o.Answer ==
+                (recorded ? DialerAnswer.StopCalling : held ? DialerAnswer.NoCallBack : DialerAnswer.CallBack) &&
+                o.CallBack == !held && !o.AppointmentConfirmed && !o.AppointmentTentative && !o.CallbackConfirmed && !o.HumanCallback;
+            bool Matches(LiveOutcome o) => Safe(o.Call) && o.ReviewHold == held &&
+                o.HoldReasons.Count(reason => reason == "actor_overflow") == (held ? 1 : 0);
+            Check.That("A.O." + mode + " exact admission cutoff", accepted.ToString(),
+                (mode is "complete" or "ended" ? 0 : mode == "queued" ? 255 : 256).ToString());
+            Check.True("A.O." + mode + " native, returned and emitted decisions agree",
+                Safe(r.Call.Runtime.Outcome()) && Matches(outcome) && emitted.Count == 1 && Matches(emitted[0]),
+                outcome.Call + " held=" + outcome.ReviewHold + " ended=" + emitted.Count);
+        }
+        finally
+        {
+            release.TrySetResult();
+            await r.Finish();
+        }
+    }
+
+    static async Task HeldSpeechLost()
+    {
+        var r = new Rig(true);
+        try
+        {
+            var first = await Until(r.Opened, _ => true);
+            await Until(r.Live, o => o.Kind == OutputKind.Play);
+            r.Frames(30, true);
+            r.Frames(15, false);
+            await Until(first.Sent, c => c.Kind == EarCommandKind.StreamEnd);
+            r.Frames(50, true);
+            r.Frames(25, false);
+            first.Heard(EarEventKind.Interim, "Welcome");
+            await Until(r.Ear, c => c.Kind == EarCommandKind.Caption && c.Text == "Welcome");
+            Interlocked.Exchange(ref r.Time.Ms, 1501);
+            r.Actor.Post(LiveInput.Played(-1));
+            var second = await Until(r.Opened, _ => true);
+            await Until(second.Sent, c => c.Kind == EarCommandKind.StreamEnd);
+            second.Heard(EarEventKind.Closed);
+            var outcome = await r.Run.WaitAsync(TimeSpan.FromSeconds(5));
+            var emitted = (await Until(r.Live, o => o.Kind == OutputKind.Ended)).Outcome!;
+            static bool Held(LiveOutcome o) => o.ReviewHold && o.HoldReasons.Contains("held_speech_lost") &&
+                !o.Call.StopRequested && !o.Call.CallBack && !o.Call.CallbackConfirmed && !o.Call.HumanCallback &&
+                !o.Call.AppointmentConfirmed && !o.Call.AppointmentTentative && !o.Call.ScriptedBooking;
+            Check.True("A.H a failed held-speech replay blocks follow-up in both the emitted and returned outcomes",
+                Held(outcome) && Held(emitted) && !r.Call.Runtime.Outcome().CallBack);
+        }
+        finally { await r.Finish(); }
+    }
+
+    static async Task QueuedStop(bool beforeDeadline)
+    {
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var r = new Rig(false, async c =>
+        {
+            if (c.Kind != EarCommandKind.Caption || c.Text != "Hello.") return;
+            entered.TrySetResult();
+            await release.Task;
+        });
+        try
+        {
+            var a = await Until(r.Opened, _ => true);
+            r.Frames(8, true);
+            r.Frames(15, false);
+            await Until(a.Sent, c => c.Kind == EarCommandKind.StreamEnd);
+            r.Frames(20, false);
+            var silent = (await Until(r.Ear, c => c.Kind == EarCommandKind.Turn)).Turn!;
+            Check.True("A.S1 unresolved A commits silent", silent is { Session: 1, Outcome: "no_words" });
+            var b = await Until(r.Opened, _ => true);
+            Interlocked.Exchange(ref r.Time.Ms, 1498);
+            r.Frames(8, true);
+            b.Heard(EarEventKind.Interim, "Hello.");
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            Interlocked.Exchange(ref r.Time.Ms, beforeDeadline ? 1499 : 1500);
+            a.Heard(EarEventKind.Final, "Call me tomorrow.");
+            a.Heard(EarEventKind.Final, "Stop calling me.");
+            a.Heard(EarEventKind.Final, "Stop calling me.");
+            Interlocked.Exchange(ref r.Time.Ms, 1502);
+            release.SetResult();
+            r.Frames(15, false);
+            await Until(b.Sent, c => c.Kind == EarCommandKind.StreamEnd);
+            b.Heard(EarEventKind.Final, "Hello.");
+            r.Frames(20, false);
+            var seen = new List<EarCommand>();
+            var next = await Until(r.Ear, c =>
+            {
+                seen.Add(c);
+                return c.Kind == EarCommandKind.Turn && c.Turn!.Session == 2;
+            });
+            Check.True("A.S2 old words cannot appear in B", next.Turn!.Text == "Hello." &&
+                seen.All(c => c.Text != "Call me tomorrow."));
+            Check.That("A.S3 Stop eligibility uses admission time, not dequeue time",
+                seen.Count(c => c.Turn is { Session: 1, Outcome: "stop" }).ToString(), beforeDeadline ? "1" : "0");
+        }
+        finally
+        {
+            release.TrySetResult();
+            await r.Finish();
+        }
     }
 }

@@ -13,7 +13,8 @@ public interface ILiveEarSession : IDisposable
 public sealed class VoiceCallActor(LiveCall call, TurnManager ear, TimeProvider clock,
     Func<int, Action<EarEvent>, ILiveEarSession> open, Func<LiveOutput, ValueTask> liveSink, Func<EarCommand, ValueTask> earSink)
 {
-    readonly record struct Sent(int Session);
+    readonly record struct Sent(int Session, long EndToken);
+    readonly record struct Admitted(object Value, long At);
     sealed class Lane(int id, ILiveEarSession client)
     {
         public readonly int Id = id;
@@ -24,34 +25,53 @@ public sealed class VoiceCallActor(LiveCall call, TurnManager ear, TimeProvider 
         public long ReportedAge = -1;
     }
 
-    readonly Channel<object> inbox = Channel.CreateBounded<object>(new BoundedChannelOptions(256) { SingleReader = true });
+    readonly object ingress = new();
+    readonly Channel<Admitted> inbox = Channel.CreateBounded<Admitted>(new BoundedChannelOptions(256) { SingleReader = true });
     readonly Dictionary<int, Lane> lanes = new();
     long origin, playing;
-    int running, finished;
+    bool running;
+    int finished;
+    object? inFlight;
+
+    static bool MayContainSpeech(object? item) => item is AudioFrame ||
+        item is EarEvent { Kind: EarEventKind.Final or EarEventKind.Interim, Text: { } words } && !string.IsNullOrWhiteSpace(words);
 
     public bool Post(AudioFrame frame) => frame.Pcm?.Length == ear.FrameBytes &&
         Enqueue(frame with { Pcm = (byte[])frame.Pcm.Clone() });
     public bool Post(LiveInput input) => input.Kind is InputKind.Receipt or InputKind.Line && Enqueue(input);
-    public void Complete() => Finish(1);
-
-    void Finish(int state)
+    public void Complete()
     {
-        if (Interlocked.CompareExchange(ref finished, state, 0) == 0) inbox.Writer.TryComplete();
+        lock (ingress) if (finished == 0) Seal(1);
+    }
+
+    void Seal(int state)
+    {
+        Volatile.Write(ref finished, state);
+        inbox.Writer.TryComplete();
     }
 
     bool Enqueue(object value)
     {
-        if (inbox.Writer.TryWrite(value)) return true;
-        Finish(2);
-        return false;
+        lock (ingress)
+        {
+            if (finished != 0) return false;
+            if (inbox.Writer.TryWrite(new Admitted(value, running ? Now : 0))) return true;
+            Seal(2);
+            return false;
+        }
     }
 
     long Now => (long)clock.GetElapsedTime(origin).TotalMilliseconds;
 
     public async Task<LiveOutcome> RunAsync(CancellationToken cancel)
     {
-        if (Interlocked.Exchange(ref running, 1) != 0) throw new InvalidOperationException("Actor already started");
-        origin = clock.GetTimestamp();
+        lock (ingress)
+        {
+            if (running) throw new InvalidOperationException("Actor already started");
+            origin = clock.GetTimestamp();
+            running = true;
+        }
+        ear.ObserveEndpointWrites();
         using var timer = clock.CreateTimer(_ => Enqueue(LiveInput.Tick), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
         try
         {
@@ -66,12 +86,15 @@ public sealed class VoiceCallActor(LiveCall call, TurnManager ear, TimeProvider 
                     deadline = Math.Min(deadline, now + 50);
                 timer.Change(deadline == long.MaxValue ? Timeout.InfiniteTimeSpan : TimeSpan.FromMilliseconds(Math.Max(1, deadline - now)), Timeout.InfiniteTimeSpan);
                 if (!await inbox.Reader.WaitToReadAsync(cancel) || !inbox.Reader.TryRead(out var item)) break;
-                now = Now;
+                inFlight = item.Value;
+                now = item.At;
                 await Age(now);
                 if (call.NextWakeMs <= now) await Output(call.Apply(LiveInput.Tick, now), now);
                 if (call.Ended || Volatile.Read(ref finished) == 2) break;
                 if (ear.NextWakeMs <= now) await Dispatch(ear.Tick(now), now);
-                switch (item)
+                if (call.Ended || Volatile.Read(ref finished) == 2) break;
+                inFlight = null;
+                switch (item.Value)
                 {
                     case AudioFrame f:
                         await Dispatch(ear.Frame(f, now), now);
@@ -88,10 +111,13 @@ public sealed class VoiceCallActor(LiveCall call, TurnManager ear, TimeProvider 
                         lane.Queue.Dequeue();
                         SendNext(lane);
                         await Age(now);
+                        if (sent.EndToken != 0)
+                            await Dispatch(ear.Heard(new EarEvent(sent.Session, EarEventKind.StreamEndSent, Token: sent.EndToken), now), now);
                         break;
                 }
             }
-            if (!call.Ended) await Output(call.Apply(LiveInput.Closed(LineSignal.LineDropped), Now), Now);
+            if (Volatile.Read(ref finished) == 2) await Output(call.AbortForReview("actor_overflow", Now), Now);
+            else if (!call.Ended) await Output(call.Apply(LiveInput.Closed(LineSignal.LineDropped), Now), Now);
             return call.Outcome;
         }
         finally
@@ -128,7 +154,20 @@ public sealed class VoiceCallActor(LiveCall call, TurnManager ear, TimeProvider 
                 ear.Playback(new PlayingPrompt(o.Token, o.Prompt!, o.BargeIn, o.Text!), now);
             }
             else if (o.Kind == OutputKind.Stop && playing == o.Token || o.Kind == OutputKind.Ended) ClearPlayback(now);
-            await liveSink(o);
+            if (o.Kind == OutputKind.Ended)
+            {
+                lock (ingress)
+                {
+                    bool overflow = finished == 2;
+                    Seal(3);
+                    bool pending = MayContainSpeech(inFlight);
+                    while (inbox.Reader.TryRead(out var queued)) pending |= MayContainSpeech(queued.Value);
+                    if (overflow) call.HoldFollowUp("actor_overflow");
+                    else if (pending) call.HoldFollowUp("unconsumed_speech");
+                }
+                await liveSink(o with { Outcome = call.Outcome });
+            }
+            else await liveSink(o);
         }
     }
 
@@ -151,12 +190,15 @@ public sealed class VoiceCallActor(LiveCall call, TurnManager ear, TimeProvider 
                     if (!lanes.TryGetValue(c.Session, out var lane)) break;
                     if (lane.Queue.Count >= ear.MaxPendingSends)
                     {
-                        Finish(2);
+                        lock (ingress) if (finished != 3) Seal(2);
                         return;
                     }
                     lane.Queue.Enqueue((c, now));
                     if (lane.Queue.Count == 1) SendNext(lane);
                     break;
+                case EarCommandKind.AbortForReview:
+                    await Output(call.AbortForReview(c.Text!, now), now);
+                    return;
                 case EarCommandKind.Call:
                     await Output(call.Apply(c.Input!, now), now);
                     break;
@@ -186,7 +228,7 @@ public sealed class VoiceCallActor(LiveCall call, TurnManager ear, TimeProvider 
         try
         {
             await lane.Client.SendAsync(command, lane.Stop.Token);
-            if (!lane.Stop.IsCancellationRequested) Enqueue(new Sent(lane.Id));
+            if (!lane.Stop.IsCancellationRequested) Enqueue(new Sent(lane.Id, command.Token));
         }
         catch (Exception)
         {

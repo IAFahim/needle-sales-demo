@@ -149,7 +149,18 @@ static class FakeLiveChecks
         await RotatedReplay();
         foreach (var code in new[] { 1008, 1011 }) await Closed(code);
         await GoAway();
+        await UnwrittenEndpointCannotAcknowledge();
         foreach (var code in new[] { 400, 401, 403 }) await Refused(code);
+    }
+
+    static async Task UnwrittenEndpointCannotAcknowledge()
+    {
+        await using var server = await FakeLiveServer.Start();
+        using var client = new GeminiLiveClient(server.Endpoint, 1, 16000, _ => { }, () => null);
+        bool rejected = false;
+        try { await client.SendAsync(new(EarCommandKind.StreamEnd, 1), CancellationToken.None); }
+        catch (WebSocketException) { rejected = true; }
+        Check.True("W.an endpoint on an unopened socket cannot acknowledge a write", rejected);
     }
 
     static bool ToWire(EarCommand c) => c.Kind is EarCommandKind.Audio or EarCommandKind.StreamEnd;

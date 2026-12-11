@@ -141,6 +141,7 @@ Every prompt has a watchdog: no receipt by the clip length plus 2 s, and the lin
    - Over 250 ms on either uplink, the page shows "connection is slow".
    - Over 500 ms, the current turn becomes invalid: it is never classified, and the caller is asked to repeat.
    - Audio is never dropped inside a turn, because a lost "don't" changes the meaning. Dropping is allowed only in silence.
+   - If a queue loses input or a call ends with unhandled speech, the result blocks automated follow-up and requires review. A confirmed Stop remains a Stop.
 6. **Phone mode.** One switch per call. The page band-passes 300 to 3,400 Hz and sends 8 kHz. Replies are played band-passed at 8 kHz too, so the whole call sounds like a phone line.
 7. **No direct browser-to-Google path.** Ephemeral tokens exist, but the server has to stay the trust boundary:
    - a transcript the browser relays could be forged before the stop rules see it;
@@ -161,8 +162,9 @@ Every prompt has a watchdog: no receipt by the clip length plus 2 s, and the lin
 **Late finals.**
 - In every complete test session, one clip's final never arrived after `audioStreamEnd`. It was the same clip each time. Its text turned up glued to the next clip's final, which lost its own last words.
 - Live finals carry no timestamps, so text can't be split back into turns afterwards.
-- Rule: if a turn's final hasn't arrived 1.5 s after `audioStreamEnd` and words were seen, the turn is unclear and the caller is asked again. With no words, the silence does not trigger the late-final recovery rule.
-- The Gemini session is then retired (section 7). Anything it sends later is dropped.
+- Rule: if a turn's final hasn't arrived 1.5 s after `audioStreamEnd` and words were seen, the turn is unclear and the caller is asked again. With no words, the turn commits as silence, without asking again. If its final is still outstanding, subsequent audio uses a new session. The old session accepts only a direct Stop received during the next 1.5 s, even if the actor processes it later. The response window starts when the actor writes the endpoint. If that write itself times out, the ear marks the turn unclear.
+- If the caller resumed while a missing final held their audio and no interim words were seen, replay the complete turn once on the replacement. Do not use an ordinary final from before the replacement endpoint was written. An incomplete or ambiguous replay blocks automated follow-up and requires review.
+- After the retirement window, anything sent by the retired session is dropped.
 - Each final is fenced by its session generation and assigned to the active local turn. With no active turn, only a direct Stop is acted on.
 
 **Talking over a prompt (barge-in).**
