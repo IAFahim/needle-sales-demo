@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.WebSockets;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Channels;
@@ -74,10 +75,15 @@ sealed class FakeLiveLink : IAsyncDisposable
     readonly Task pump;
     WebSocket socket = null!;
 
-    public FakeLiveLink(FakeLiveServer server, int generation, int rate)
+    [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "sending")]
+    static extern ref SemaphoreSlim SendGate(GeminiLiveClient client);
+
+    public SemaphoreSlim Writer => SendGate(client);
+
+    public FakeLiveLink(FakeLiveServer server, int generation, int rate, TimeProvider? clock = null)
     {
         client = new GeminiLiveClient(server.Endpoint, generation, rate, e => inbox.Writer.TryWrite(e), () => null);
-        pump = client.RunAsync(timeout.Token);
+        pump = clock == null ? client.RunAsync(timeout.Token) : client.RunAsync(timeout.Token, clock);
     }
 
     public long ActivityReports => client.ActivityReports;
@@ -101,21 +107,26 @@ sealed class FakeLiveLink : IAsyncDisposable
         return json.RootElement.Clone();
     }
 
-    public async Task Write(string json)
+    public async Task Write(string json, WebSocketMessageType type = WebSocketMessageType.Text)
     {
         var bytes = Encoding.UTF8.GetBytes(json);
         int cut = bytes.Length / 2;
-        await socket.SendAsync(bytes.AsMemory(0, cut), WebSocketMessageType.Text, false, timeout.Token);
-        await socket.SendAsync(bytes.AsMemory(cut), WebSocketMessageType.Text, true, timeout.Token);
+        await socket.SendAsync(bytes.AsMemory(0, cut), type, false, timeout.Token);
+        await socket.SendAsync(bytes.AsMemory(cut), type, true, timeout.Token);
     }
 
-    public async Task Ready(FakeLiveServer server, EarRig r, int session)
+    public async Task Setup(FakeLiveServer server)
     {
         socket = await server.Accept(timeout.Token);
         var setup = (await Read()).GetProperty("setup");
         Check.True("W.setup transcription model with English TEXT output", setup.GetProperty("model").GetString() == "models/gemini-transcribe-live-1"
             && setup.GetProperty("generationConfig").GetProperty("responseModalities").EnumerateArray().Select(x => x.GetString()).SequenceEqual(["TEXT"])
             && setup.GetProperty("inputAudioTranscription").GetProperty("languageCodes").EnumerateArray().Select(x => x.GetString()).SequenceEqual(["en-US"]));
+    }
+
+    public async Task Ready(FakeLiveServer server, EarRig r, int session)
+    {
+        await Setup(server);
         await Write("""{"setupComplete":{}}""");
         await Hear(r, EarEventKind.Ready, session);
     }
@@ -150,7 +161,84 @@ static class FakeLiveChecks
         foreach (var code in new[] { 1008, 1011 }) await Closed(code);
         await GoAway();
         await UnwrittenEndpointCannotAcknowledge();
+        await SetupTimeout();
+        await CloseDuringSend();
         foreach (var code in new[] { 400, 401, 403 }) await Refused(code);
+    }
+
+    sealed class DeadlineClock : TimeProvider, ITimer
+    {
+        Action? fire;
+        public TimeSpan Due { get; private set; }
+        public readonly TaskCompletionSource Closing = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+        {
+            fire = () => callback(state);
+            Change(dueTime, period);
+            return this;
+        }
+
+        public bool Change(TimeSpan dueTime, TimeSpan period)
+        {
+            Due = dueTime;
+            if (dueTime == TimeSpan.FromSeconds(1)) Closing.TrySetResult();
+            return true;
+        }
+
+        public void Expire()
+        {
+            if (Due != Timeout.InfiniteTimeSpan) fire?.Invoke();
+        }
+
+        public void Dispose() => fire = null;
+        public ValueTask DisposeAsync() { Dispose(); return ValueTask.CompletedTask; }
+    }
+
+    static async Task SetupTimeout()
+    {
+        var r = new EarRig(ready: false);
+        var clock = new DeadlineClock();
+        await using var server = await FakeLiveServer.Start();
+        await using var link = new FakeLiveLink(server, 1, 16000, clock);
+        await link.Setup(server);
+        Check.True("W.no setup response keeps the twenty-second deadline armed", clock.Due == TimeSpan.FromSeconds(20));
+        clock.Expire();
+        var e = await link.Hear(r, EarEventKind.Closed, 1);
+        r.Wait(500);
+        Check.True("W.missing setup retries without a spurious Ready", !e.Fatal && e.Code == 1006
+            && r.Of(EarCommandKind.Open).Select(c => c.Session).SequenceEqual([1, 2]));
+    }
+
+    static async Task CloseDuringSend()
+    {
+        var r = new EarRig(ready: false);
+        var clock = new DeadlineClock();
+        await using var server = await FakeLiveServer.Start();
+        await using var link = new FakeLiveLink(server, 1, 16000, clock);
+        await link.Ready(server, r, 1);
+        await link.Write("""{"serverContent":{"interimInputTranscription":{"text":"Café"}}}""", WebSocketMessageType.Binary);
+        var interim = await link.Hear(r, EarEventKind.Interim, 1);
+        Check.True("W.fragmented binary UTF-8 gives an intact caption after setup", interim.Text == "Café" && r.Turns.Count == 0);
+        Check.True("W.setup deadline is disarmed after Ready", clock.Due == Timeout.InfiniteTimeSpan);
+        clock.Expire();
+
+        Task write;
+        if (!await link.Writer.WaitAsync(TimeSpan.FromSeconds(3))) throw new TimeoutException();
+        try
+        {
+            write = link.Send(new(EarCommandKind.StreamEnd, 1));
+            await link.Close(1011);
+            await clock.Closing.Task.WaitAsync(TimeSpan.FromSeconds(3));
+            Check.True("W.pending endpoint stays behind the writer during peer close", !write.IsCompleted);
+        }
+        finally { link.Writer.Release(); }
+
+        bool refused = false;
+        try { await write; }
+        catch (WebSocketException) { refused = true; }
+        var e = await link.Hear(r, EarEventKind.Closed, 1);
+        Check.True("W.close wins without acknowledging an unwritten endpoint", refused && e.Code == 1011 && !e.Fatal);
     }
 
     static async Task UnwrittenEndpointCannotAcknowledge()

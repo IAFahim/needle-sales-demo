@@ -28,22 +28,25 @@ public sealed class VoiceCallActor(LiveCall call, TurnManager ear, TimeProvider 
     readonly object ingress = new();
     readonly Channel<Admitted> inbox = Channel.CreateBounded<Admitted>(new BoundedChannelOptions(256) { SingleReader = true });
     readonly Dictionary<int, Lane> lanes = new();
-    long origin, playing;
+    long origin, playing, completedAt;
     bool running;
     int finished;
     object? inFlight;
 
-    static bool MayContainSpeech(object? item) => item is AudioFrame ||
+    static bool MayContainSpeech(object? item) => item is AudioFrame { Voiced: true } ||
         item is EarEvent { Kind: EarEventKind.Final or EarEventKind.Interim, Text: { } words } && !string.IsNullOrWhiteSpace(words);
-
-    bool Unconsumed(object? item) => ear.Dead && item is AudioFrame f ? f.Voiced : MayContainSpeech(item);
 
     public bool Post(AudioFrame frame) => frame.Pcm?.Length == ear.FrameBytes &&
         Enqueue(frame with { Pcm = (byte[])frame.Pcm.Clone() });
     public bool Post(LiveInput input) => input.Kind is InputKind.Receipt or InputKind.Line && Enqueue(input);
     public void Complete()
     {
-        lock (ingress) if (finished == 0) Seal(1);
+        lock (ingress)
+        {
+            if (finished != 0) return;
+            completedAt = running ? Now : 0;
+            Seal(1);
+        }
     }
 
     void Seal(int state)
@@ -95,7 +98,7 @@ public sealed class VoiceCallActor(LiveCall call, TurnManager ear, TimeProvider 
                 if (call.Ended || Volatile.Read(ref finished) == 2) break;
                 if (ear.NextWakeMs <= now) await Dispatch(ear.Tick(now), now);
                 if (call.Ended || Volatile.Read(ref finished) == 2) break;
-                if (ear.Dead && Unconsumed(inFlight)) call.HoldFollowUp("unconsumed_speech");
+                if (ear.Dead && MayContainSpeech(inFlight)) call.HoldFollowUp("unconsumed_speech");
                 inFlight = null;
                 switch (item.Value)
                 {
@@ -120,7 +123,11 @@ public sealed class VoiceCallActor(LiveCall call, TurnManager ear, TimeProvider 
                 }
             }
             if (Volatile.Read(ref finished) == 2) await Output(call.AbortForReview("actor_overflow", Now), Now);
-            else if (!call.Ended) await Output(call.Apply(LiveInput.Closed(LineSignal.LineDropped), Now), Now);
+            else if (!call.Ended)
+            {
+                long at = Volatile.Read(ref finished) == 1 ? completedAt : Now;
+                await Output(call.Apply(LiveInput.Closed(LineSignal.LineDropped), at), at);
+            }
             return call.Outcome;
         }
         finally
@@ -163,8 +170,8 @@ public sealed class VoiceCallActor(LiveCall call, TurnManager ear, TimeProvider 
                 {
                     bool overflow = finished == 2;
                     Seal(3);
-                    bool pending = ear.InTurn || Unconsumed(inFlight);
-                    while (inbox.Reader.TryRead(out var queued)) pending |= Unconsumed(queued.Value);
+                    bool pending = ear.InTurn || ear.StopWindowOpen(now) || MayContainSpeech(inFlight);
+                    while (inbox.Reader.TryRead(out var queued)) pending |= MayContainSpeech(queued.Value);
                     if (overflow) call.HoldFollowUp("actor_overflow");
                     else if (pending) call.HoldFollowUp("unconsumed_speech");
                 }

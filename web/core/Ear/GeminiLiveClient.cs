@@ -50,15 +50,17 @@ public sealed class GeminiLiveClient : ILiveEarSession
     public long ActivityReports => Interlocked.Read(ref activityReports);
     public long CompletedGenerations => Interlocked.Read(ref completedGenerations);
 
-    public async Task RunAsync(CancellationToken token)
+    public Task RunAsync(CancellationToken token) => RunAsync(token, TimeProvider.System);
+
+    public async Task RunAsync(CancellationToken token, TimeProvider clock)
     {
         if (Interlocked.Exchange(ref started, 1) != 0) throw new InvalidOperationException("Session already started.");
         int code = 1006;
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(20), clock);
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token, deadline.Token);
         using var http = new HttpMessageInvoker(new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false, UseProxy = !endpoint.IsLoopback });
         try
         {
-            timeout.CancelAfter(TimeSpan.FromSeconds(20));
             string? secret;
             try { secret = key(); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { code = 401; return; }
@@ -79,7 +81,7 @@ public sealed class GeminiLiveClient : ILiveEarSession
                 if (part.MessageType == WebSocketMessageType.Close)
                 {
                     code = (int?)socket.CloseStatus ?? 1005;
-                    timeout.CancelAfter(TimeSpan.FromSeconds(1));
+                    deadline.CancelAfter(TimeSpan.FromSeconds(1));
                     await sending.WaitAsync(timeout.Token);
                     try { await socket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, null, timeout.Token); }
                     finally { sending.Release(); }
@@ -89,9 +91,10 @@ public sealed class GeminiLiveClient : ILiveEarSession
                 message.Write(buffer, 0, part.Count);
                 if (!part.EndOfMessage) continue;
                 using var json = JsonDocument.Parse(message.GetBuffer().AsMemory(0, (int)message.Length));
+                bool wasReady = ready;
                 int? terminal = Read(json.RootElement);
                 if (terminal.HasValue) { code = terminal.Value; return; }
-                if (ready) timeout.CancelAfter(Timeout.InfiniteTimeSpan);
+                if (!wasReady && ready) deadline.CancelAfter(Timeout.InfiniteTimeSpan);
                 message.SetLength(0);
             }
         }

@@ -76,7 +76,7 @@ public sealed class TurnManager
     int current, opening, rotating, nextSession, turns, attempt;
     bool ready, dead, slow, observeEndpointWrites;
     long openedAt, forcedAt = Never, retryAt = Never, rotateAfter, lossAt = Never, uplinkBase = Never, uplinkLate, sendLate;
-    long endToken;
+    long endToken, interruptedStopBy;
     int isolatedSession;
     uint lastSeq;
     bool anyFrame;
@@ -96,6 +96,14 @@ public sealed class TurnManager
     internal int MaxPendingSends => Math.Max(256, maxTurnFrames / o.GroupFrames + 2);
     public bool Dead => dead;
     public bool InTurn => turn != null;
+
+    internal bool StopWindowOpen(long now)
+    {
+        if (now < interruptedStopBy) return true;
+        foreach (long deadline in stopOnly.Values)
+            if (now < deadline) return true;
+        return false;
+    }
 
     internal void ObserveEndpointWrites() => observeEndpointWrites = true;
 
@@ -511,7 +519,11 @@ public sealed class TurnManager
 
     void Pump(long now, bool flush = false)
     {
-        if (!ready || current == 0 || dead) return;
+        if (!ready || current == 0 || dead)
+        {
+            if (turn == null && outq.Count > prerollFrames) outq.RemoveRange(0, outq.Count - prerollFrames);
+            return;
+        }
         if (turn != null && turn.AwaitingFinal)
         {
             if (outq.Count > maxTurnFrames)
@@ -588,12 +600,16 @@ public sealed class TurnManager
 
     void OnClosed(EarEvent e, long now)
     {
-        if (stopOnly.Remove(e.Session)) return;
+        if (stopOnly.Remove(e.Session, out long stopBy))
+        {
+            interruptedStopBy = Math.Max(interruptedStopBy, stopBy);
+            return;
+        }
         if (e.Session == rotating)
         {
             rotating = 0;
             rotateAfter = now + o.RotateRetryMs;
-            if (e.Fatal) Outage();
+            if (e.Fatal) Outage(now);
             return;
         }
         if (e.Session != current && e.Session != opening) return;
@@ -604,7 +620,7 @@ public sealed class TurnManager
         }
         if (e.Fatal)
         {
-            Outage();
+            Outage(now);
             return;
         }
         bool wasOpening = e.Session == opening;
@@ -620,7 +636,7 @@ public sealed class TurnManager
         if (wasOpening) attempt++;
         if (attempt >= o.RetryMs.Length)
         {
-            Outage();
+            Outage(now);
             return;
         }
         retryAt = now + o.RetryMs[attempt];
@@ -681,7 +697,7 @@ public sealed class TurnManager
 
     void FailHeld() => Shutdown(new(EarCommandKind.AbortForReview, Text: "held_speech_lost"));
 
-    void Outage() => Shutdown(new(EarCommandKind.Call, Input: LiveInput.Lost, Flag: turn != null));
+    void Outage(long now) => Shutdown(new(EarCommandKind.Call, Input: LiveInput.Lost, Flag: turn != null || StopWindowOpen(now)));
 
     void Shutdown(EarCommand terminal)
     {

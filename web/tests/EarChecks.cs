@@ -95,6 +95,8 @@ static class EarChecks
         SameSocketLateFinal();
         DeferredEndpoint();
         HeldSpeechChecks.Run();
+        QuietWhileReconnecting();
+        TurnBoundaryChecks.Run();
         BargeIn();
         Echo();
         Loss();
@@ -105,6 +107,22 @@ static class EarChecks
         Unsolicited();
         Quality();
         Uplink();
+    }
+
+    static void QuietWhileReconnecting()
+    {
+        var options = new EarOptions();
+        var r = new EarRig(options);
+        r.Event(EarEventKind.Closed);
+        r.Frames(1600, false);
+        r.Event(EarEventKind.Ready, session: 2);
+        r.Frames(options.GroupFrames, true);
+        int expected = options.PrerollMs / options.FrameMs + options.GroupFrames;
+        var audio = r.Of(EarCommandKind.Audio).Where(c => c.Session == 2).SelectMany(c => c.Pcm!).ToArray();
+        int quietBytes = (expected - options.GroupFrames) * options.FrameBytes;
+        Check.True("E.15 reconnect sends only recent quiet preroll and keeps the new voice",
+            audio.Length == expected * options.FrameBytes && audio.Take(quietBytes).All(b => b == 0) &&
+            audio.Skip(quietBytes).Any(b => b != 0), $"frames={audio.Length / options.FrameBytes}, expected={expected}");
     }
 
     static void Endpointing()

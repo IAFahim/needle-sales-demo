@@ -9,6 +9,8 @@ var suites = new (string Name, Func<Task> Run)[]
     ("wire", FakeLiveChecks.Run),
     ("actor", ActorChecks.Run),
     ("review", ActorChecks.Review),
+    ("review-edges", ActorChecks.ReviewEdges),
+    ("review-complete", ActorChecks.DelayedComplete),
     ("clock", LoopChecks.RealClock),
 };
 foreach (var (name, run) in suites)
