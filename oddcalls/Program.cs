@@ -98,6 +98,17 @@ for (int i = 0; i < scripts.Length; i++)
 }
 timing["total"] = clock.Elapsed.TotalSeconds;
 Report();
+// --strict 1: for the gate. Every plain call must pass, and every odd call with a perfect ear,
+// except in situations named in --allow (for example hold-in-middle, which needs the unbuilt middle).
+if (opts.GetValueOrDefault("strict") == "1")
+{
+    var allow = (opts.GetValueOrDefault("allow") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
+    int twinBad = twins.Count(r => !r.Pass);
+    var idealBad = ideal.Where(r => !r.Pass && !allow.Contains(r.Script.Situation.Id)).ToList();
+    Console.WriteLine($"strict: plain calls failed {twinBad}, odd calls with a perfect ear failed {idealBad.Count} (outside {string.Join(",", allow)})");
+    foreach (var r in idealBad.Take(5)) Console.WriteLine($"  id {r.Script.Id} {r.Script.Situation.Id}: {string.Join("; ", r.Problems)}");
+    if (twinBad > 0 || idealBad.Count > 0) return 3;
+}
 return 0;
 
 int Ms(Clip c) => audio.TryGet(c, out var h) ? h.DurationMs : throw new MissingInput(c, null);

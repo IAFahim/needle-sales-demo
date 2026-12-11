@@ -29,6 +29,8 @@ if [ -f "$needle" ] && [ -f "$whistle" ]; then
   step scenario-check python3 qa/scenario_check.py "$cli" --needle "$needle" --whistle "$whistle"
   step plan-integration python3 qa/plan_integration_check.py "$cli" --needle "$needle" --whistle "$whistle"
   step calendar-fuzz python3 qa/scenario_calendar_fuzz.py --cli "$cli" --needle "$needle"
+  step build-oddcalls dotnet build oddcalls/OddCalls.csproj -c Release -p:NeedleRoot="$needle_cs" -warnaserror
+  step oddcalls dotnet oddcalls/bin/Release/net10.0/OddCalls.dll run --n 3000 --mode turn --needle "$needle" --whistle "$whistle" --out "$out/oddcalls" --audio "${ODDCALLS_AUDIO:-$out/oddcalls-audio}" --threads 4 --strict 1 --allow hold-in-middle
   python3 qa/scenario_language.py "$cli" --needle "$needle" --whistle "$whistle" --audio > "$out/scenario-language.txt" 2>&1
   printf '%-18s %s\n' scenario-language "$(python3 -c 'import json,sys;d=json.load(open(sys.argv[1]));print(d["counts"])' "$out/scenario-language.txt" 2>&1 | cut -c1-100)"
 else

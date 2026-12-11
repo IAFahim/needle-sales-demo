@@ -20,7 +20,7 @@ No real hole was found in this machine. Full detail, with the exact replays, in 
 
 ## Round 3 (Dec 11): odd callers
 
-The odd-call simulator (`oddcalls/`, see `docs/handoff/11-odd-calls.md`) ran 50,000 calls through text to speech, Whistle, Needle and these machines. With a perfect ear (the right meaning for every turn), 31% of odd calls still went wrong, and most of it was this machine: it only listened for a stop, a person asked for and "not interested".
+The odd-call simulator (`oddcalls/`, see `docs/handoff/12-odd-calls.md`) ran 50,000 calls through text to speech, Whistle, Needle and these machines. With a perfect ear (the right meaning for every turn), 31% of odd calls still went wrong, and most of it was this machine: it only listened for a stop, a person asked for and "not interested".
 
 | Found by the simulator | Change | Checks |
 |---|---|---|

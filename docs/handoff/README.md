@@ -2,7 +2,7 @@
 
 This folder is written so that someone new to the project, a person or another AI with none of the earlier conversations, can pick up the work. Read this page first, then the files in the order below.
 
-Written 2026-12-06 at `fd8aba0`. Brought up to date on 2026-12-07 at `main` `5c99cc4`: 795 `ok` lines in `checks/`, every gate in `qa/gates.sh` passing.
+Written 2026-12-06 at `fd8aba0`. Brought up to date on 2026-12-07 at `main` `5c99cc4`: 795 `ok` lines in `checks/`, every gate in `qa/gates.sh` passing. On 2026-12-11, branch `claude/odd-calls` added the odd-call simulator ([12-odd-calls.md](12-odd-calls.md)): 865 `ok` lines in `checks/`, every gate passing.
 
 ## What the project is
 
@@ -30,6 +30,7 @@ The reasoning behind that split is a 400-round adversarial debate, in the `needl
 | 9 | [09-open-items.md](09-open-items.md) | what is left, open questions, and the next stages to build |
 | 10 | [10-working-with-fahim.md](10-working-with-fahim.md) | how Fahim likes the work done |
 | 11 | [11-runtime.md](11-runtime.md) | the offline call runtime: virtual clock, the linked call, the middle stub, outcomes, the seeded search |
+| 12 | [12-odd-calls.md](12-odd-calls.md) | 50,000 odd and awkward callers through flite, Whistle, Needle and the machines: how to run it, the rounds, what is left |
 
 ## Raw material in this folder
 

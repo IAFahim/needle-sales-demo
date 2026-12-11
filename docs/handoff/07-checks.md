@@ -28,6 +28,8 @@ How it grew:
 
 653 and 795 are from runs on 2026-12-07.
 
+On branch `claude/odd-calls` (2026-12-11) the run prints 865 `ok` lines and 0 `FAIL`. 26 of the new lines are `K7a` to `K7t` and `K8a` to `K8f` in `OddCallChecks.cs`, for the machine changes the odd-call simulator led to ([12-odd-calls.md](12-odd-calls.md)); the rest came with the `K2` to `K5` machine rounds merged to `main` after this table was written. The gate script also has a new step, `oddcalls`, which runs 3,000 odd calls and fails if any plain call or any perfect-ear odd call goes wrong (except `hold-in-middle`).
+
 ## Run every gate
 
 `qa/gates.sh` builds everything with `-warnaserror` and runs every gate. From the repo root:

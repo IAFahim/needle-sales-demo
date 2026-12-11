@@ -23,6 +23,16 @@ Relay calls: the two extra waits in Closing (13.5 s for an answer, 6 s for the b
 
 Closing's 20 s transfer wait is a guess.
 
+## Odd calls (2026-12-11)
+
+See [12-odd-calls.md](12-odd-calls.md). Open:
+
+1. Most pipeline misses are Whistle on the flite voice: about 40% of clips score under the boundary's 0.50 floor. A run with real human voices, or a better synthetic voice, is needed before the pipeline number means much. Whether to change the floor is Fahim's call.
+2. Five expectations were loosened as policy choices (a business answering may get a callback, an AI assistant may be marked do not call, and three more). Fahim may want them stricter.
+3. Side talk in the same voice cannot be told apart from the caller.
+4. `hold-in-middle` waits for the middle stage: the stub cannot hold.
+5. `DisclosuresPlayingSm.png` and `ClosingSm.png` are staler still: they lack holds, fetching and the new exits.
+
 ## The next stages to build
 
 The 96-state list in the learning repo (`states/`) and the plan's "StateSmith call structure" section are the map. In call order, still to build:
