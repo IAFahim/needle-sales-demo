@@ -156,7 +156,15 @@ def ceiling(index, summary):
     return best
 
 
-def train(args, variant, shipped, train_rows, train_y, train_w, val_rows, val_y, ckpt_dir):
+def device_rows(variant, shipped, unit_rows):
+    import jax.numpy as jnp
+
+    if variant == "proj":
+        return jnp.asarray(pooled_features(shipped, unit_rows))
+    return jnp.asarray(unit_rows)
+
+
+def train(args, variant, shipped, rows_on_gpu, train_idx, train_y, train_w, val_idx, val_y, ckpt_dir):
     import jax
     import jax.numpy as jnp
     import optax
@@ -164,16 +172,12 @@ def train(args, variant, shipped, train_rows, train_y, train_w, val_rows, val_y,
 
     dim = 768
     if variant == "proj":
-        train_x = pooled_features(shipped, train_rows)
-        val_x = pooled_features(shipped, val_rows)
         init = {"proj": shipped["proj"].astype(np.float32), "bias": shipped["bias"].astype(np.float32)}
 
         def logits_fn(params, x):
             proj = cq_ste(params["proj"].reshape(1, -1), head_cact.HEAD_BITS, head_cact.GROUP).reshape(-1)
             return params["bias"][0] + x @ proj
     else:
-        train_x = train_rows
-        val_x = val_rows
         init = {name: shipped[name].astype(np.float32) for name in ("gain", "query", "row_bias", "proj", "bias")}
 
         def logits_fn(params, x):
@@ -204,11 +208,11 @@ def train(args, variant, shipped, train_rows, train_y, train_w, val_rows, val_y,
     def eval_logits(params, x):
         return logits_fn(params, x)
 
-    def all_logits(params, x):
-        return np.concatenate([np.asarray(eval_logits(params, jnp.asarray(x[s:s + 1024]))) for s in range(0, len(x), 1024)])
+    def all_logits(params, idx):
+        return np.concatenate([np.asarray(eval_logits(params, rows_on_gpu[jnp.asarray(idx[s:s + 1024])])) for s in range(0, len(idx), 1024)])
 
     def val_loss(params):
-        z = all_logits(params, val_x)
+        z = all_logits(params, val_idx)
         y = val_y.astype(np.float64)
         return float(np.mean(np.maximum(z, 0) - z * y + np.log1p(np.exp(-np.abs(z))))), z
 
@@ -240,7 +244,7 @@ def train(args, variant, shipped, train_rows, train_y, train_w, val_rows, val_y,
     rng = np.random.default_rng(args.seed)
     for _ in range(start_epoch):
         rng.permutation(len(train_y))
-    train_x_dev = jnp.asarray(train_x)
+    train_idx_dev = jnp.asarray(train_idx)
     train_y_dev = jnp.asarray(train_y.astype(np.float32))
     train_w_dev = jnp.asarray(train_w.astype(np.float32))
     history = []
@@ -251,8 +255,8 @@ def train(args, variant, shipped, train_rows, train_y, train_w, val_rows, val_y,
         order = rng.permutation(len(train_y))
         losses = []
         for s in range(0, len(order), args.batch):
-            idx = jnp.asarray(order[s:s + args.batch])
-            params, opt_state, loss = step_fn(params, opt_state, train_x_dev[idx], train_y_dev[idx], train_w_dev[idx])
+            pos = jnp.asarray(order[s:s + args.batch])
+            params, opt_state, loss = step_fn(params, opt_state, rows_on_gpu[train_idx_dev[pos]], train_y_dev[pos], train_w_dev[pos])
             losses.append(float(loss))
         vl, vz = val_loss(params)
         va = auc(vz, val_y)
@@ -319,19 +323,21 @@ def main():
     labelled = values != 0
     labels = np.where(labelled, values > 0, pick_ok).astype(np.int32)
     val_mask = labelled & is_val
+    rows_on_gpu = device_rows(args.variant, shipped, unit_rows)
+    del unit_rows
     fits = []
     for neutral_weight in NEUTRAL_WEIGHTS:
         weights = np.where(labelled, 1.0, neutral_weight)
         train_mask = ~is_val & (weights > 0)
         tag = f"neutral-{neutral_weight:g}"
-        fitted, best, history = train(args, args.variant, shipped, unit_rows[train_mask], labels[train_mask], weights[train_mask],
-                                      unit_rows[val_mask], labels[val_mask], out / "ckpt" / tag)
+        fitted, best, history = train(args, args.variant, shipped, rows_on_gpu, np.flatnonzero(train_mask), labels[train_mask],
+                                      weights[train_mask], np.flatnonzero(val_mask), labels[val_mask], out / "ckpt" / tag)
         fits.append({"neutral_weight": neutral_weight, "fit_lines": int(train_mask.sum()), "best_epoch": best["epoch"],
                      "best_val_loss": best["val_loss"], "best_val_auc": best.get("val_auc"), "epochs_run": len(history),
                      "fitted": fitted, "history": history})
         save_npz_atomic(out / f"head-{tag}.npz", fitted)
     chosen = max(fits, key=lambda f: (f["best_val_auc"] or 0.0, -f["neutral_weight"]))
-    del unit_rows
+    del rows_on_gpu
 
     fitted = chosen["fitted"]
     save_npz_atomic(out / "head.npz", fitted)
