@@ -102,12 +102,23 @@ colab stop -s needle-w4
 ```
 
 `colab usage` signs in the first time: open the link it prints and paste back the code Google shows. `start.sh SESSION
-NAME MODE DATA` takes an A100 (set `GPU` for another), uploads the base checkpoint, the rendered data and
-`tools/finetune_shipped_bits.py`, installs `colab/requirements.txt` (the RTX 3060 venv, pinned) under Python 3.11, checks
-the SHA-256 of every input and of the tokenizer, checks that JAX sees the GPU, and starts `colab/train.sh` with the same
-flags as above. Mode `2bit` runs `finetune_shipped_bits.py`, mode `w4` plain `needle finetune`. The run's log and
-`chain.log` are in `/content/run`. Once `chain.log` has `NAME end rc=0`, `fetch.sh` downloads the adapter and the logs
-and checks the adapter's hash. Colab may refuse a second premium GPU while one is running.
+NAME MODE DATA` takes an A100 (set `GPU` for another), uploads the base checkpoint, the rendered data and the two
+training tools, installs `colab/requirements.txt` (the RTX 3060 venv, pinned) under Python 3.11, checks the SHA-256 of
+every input and of the tokenizer, checks that JAX sees the GPU, and starts `colab/train.sh` with the same flags as above.
+Both modes run `tools/finetune_resumable.py`, which is `needle finetune` with checkpoints; mode `2bit` adds
+`--shipped-bits`. The run's log and `chain.log` are in `/content/run`. Once `chain.log` has `NAME end rc=0`, `fetch.sh`
+downloads the adapter and the logs, checks the adapter's hash and saves the checked hash next to it. Colab may refuse a
+second premium GPU while one is running.
+
+Colab takes a runtime back when its notebook kernel looks idle, and a run driven over SSH looks idle: that lost a
+4-bit run on 11 Dec. So `start.sh` also starts two helpers on this PC. `colab/keep.py` runs in the kernel and prints the
+run's progress every 30 seconds until the adapter is fetched. `colab/sync.sh` copies every checkpoint to
+`~/train/colab/ckpt/NAME/` as soon as it is written, checks its SHA-256, adds it to `SHA256SUMS` there, and also copies
+the run's log; it deletes nothing on either side. `finetune_resumable.py` saves a checkpoint every 400 steps
+(`SAVE_EVERY`) and after the last step: the LoRA, the full optimizer state and the step. If a runtime is lost, run the
+same `start.sh` command again: it uploads the newest local checkpoint, and the run picks up from that step, with the
+data order rebuilt from the seed. A checkpoint from another run (other data, base, mode, rank or step count) is refused.
+Outside Colab, pass `--checkpoint-dir DIR --save-every 400 --resume` to `finetune_resumable.py` to get the same.
 
 ## Score it
 
