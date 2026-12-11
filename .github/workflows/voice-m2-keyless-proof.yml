@@ -17,7 +17,7 @@ jobs:
       - name: Check out the exact candidate
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 85cffada4e6944c781d1e491cacb87c84a9558a9
+          ref: 80dae3dd1a9b6613bd260154ed5b90014aed0e6b
           path: voice
           persist-credentials: false
       - name: Check out the public Needle dependency
@@ -36,7 +36,7 @@ jobs:
         run: |
           set -euo pipefail
           printf '%s\n' '{"sdk":{"version":"10.0.404","rollForward":"disable"}}' > global.json
-          test "$(git -C voice rev-parse HEAD)" = 85cffada4e6944c781d1e491cacb87c84a9558a9
+          test "$(git -C voice rev-parse HEAD)" = 80dae3dd1a9b6613bd260154ed5b90014aed0e6b
           test "$(git -C needle rev-parse HEAD)" = 163b3fa1190a4179b21980bee353352a4e168155
           test "$(dotnet --version)" = 10.0.404
           test ! -e "$HOME/.config/needle-voice/keys.env"
