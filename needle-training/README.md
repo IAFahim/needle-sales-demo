@@ -69,11 +69,17 @@ python3 needle-training/tools/splice_head.py /path/to/needle3.cact /tmp/needle3-
 
 The voice app checks Needle's SHA-256. Set `SALESVOICE_NEEDLE_SHA256` to the tuned file's hash to run it.
 
+For a 4-bit file, train with plain `needle finetune` and the same flags, then run the same two steps with `--w4-ls` in
+place of `--match-bits` (every quantized matrix at 4 bits, least-squares scale per group).
+
 Why it's done this way:
 
-- **4-bit files fail in needle-cs.** A W4 file (what `needle build` and plain `needle finetune` produce) gives no single
-  call on any line in needle-cs, even with no training. Python, running the same W4 weights, answers properly, and every
-  CPU tier gives the same failure, so the cause is in needle-cs and is not yet found.
+- **4-bit files need IAFahim/needle-cs#136.** A W4 file (what `needle build` and plain `needle finetune` produce) used
+  to give no single call on any line in needle-cs, on every CPU tier. The cause: needle-cs prepared projection
+  activations in a hard-coded 2-bit layout, so every 4-bit projection read them wrong. #136 prepares them at the
+  model's projection width. Until it merges, build the voice app with `NeedleRoot` pointing at its branch
+  `claude/w4-projection-layout`. A W4 file costs about 18% more time per Needle call than the 2-bit file on the
+  training PC.
 - **4-bit training is lost at 2-bit.** An adapter trained under W4 almost entirely rounds away when saved at 2-bit, which
   is why training runs at the shipped widths.
 - **The export is exact.** `--match-bits` uses a least-squares scale per group. With no adapter, the two steps above

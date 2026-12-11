@@ -35,17 +35,19 @@ CPU, at 2-bit numerics.
   fit in one night. The RTX 3060 recipe in the main README runs the whole set.
 - **2-bit leaves an adapter little room.** At 2-bit a small weight change mostly rounds back to the same codes. The
   model only shifts where a whole group's scale moves or a code flips. The run1 attempt trained under W4 and its loss fell
-  faster (0.99 to 0.69 in 32 steps), but a W4 file doesn't run in needle-cs (below), and a W4 adapter rounds away at
-  2-bit.
+  faster (0.99 to 0.69 in 32 steps), but a W4 file didn't run in needle-cs then (fixed since, below), and a W4 adapter
+  rounds away at 2-bit.
 - **Needle alone mostly re-asks.** With the shipped confidence head, most of its answers fall under the 0.4 floor (78%
   re-ask on the held-back lines). Teaching it which labels to choose doesn't lift that unless the confidence head is
   retrained too, and only the platform fine-tune (cactuscompute.com) does that.
 
-## Open: W4 files in needle-cs
+## W4 files in needle-cs: found and fixed
 
-A W4 export of the untouched base gives "not_one_call" on every line in needle-cs, on the AVX-512, AVX2 and no-VNNI
-tiers alike, with or without the confidence head. Python running the same W4 weights answers with one proper call. So
-something in needle-cs's handling of 4-bit projection matrices is off; the 4-bit embedding and mHC matrices in the
-shipped file work. Test file: `python3 tools/build_cact.py base.safetensors none needle3.cact w4.cact --w4-ls`, then
-`tools/splice_head.py`. Fixing this would let a W4-trained adapter (the trainer's default) run, which should learn far
-more than 2-bit does.
+A W4 export of the untouched base gave "not_one_call" on every line in needle-cs, on the AVX-512, AVX2 and no-VNNI
+tiers alike, with or without the confidence head, while Python running the same W4 weights answered with one proper
+call. The cause: needle-cs prepared projection activations in a hard-coded 2-bit layout, so every 4-bit projection
+matrix read them wrong. The shipped file's 4-bit embedding and mHC matrices were not affected: their paths did not use
+that 2-bit preparation. IAFahim/needle-cs#136 prepares the activations at the model's projection width. With it, the
+untrained W4 file scores within half a point of needle3.cact (11 Dec results above), at about 18% more time per Needle
+call on the training PC. Test file: `python3 tools/build_cact.py base.safetensors none needle3.cact w4.cact --w4-ls`,
+then `tools/splice_head.py`.
