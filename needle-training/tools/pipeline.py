@@ -454,7 +454,14 @@ def run_sweep(args, out_root):
     ]
     sweep_md.parent.mkdir(parents=True, exist_ok=True)
     sweep_md.write_text("\n".join(md_lines), encoding="utf-8")
-    mark_stage_done(done_path, "sweep", {"sweep_steps": args.sweep_steps, "part_b_count": len(part_b)}, [summary_json, sweep_md])
+    sweep_summary_repo = repo / "needle-training" / "results" / "rebuild-sweep-summary.json"
+    write_json_atomic(sweep_summary_repo, summary)
+    mark_stage_done(
+        done_path,
+        "sweep",
+        {"sweep_steps": args.sweep_steps, "part_b_count": len(part_b)},
+        [summary_json, sweep_summary_repo, sweep_md],
+    )
     return summary
 
 

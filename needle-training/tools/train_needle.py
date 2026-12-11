@@ -558,7 +558,7 @@ def main():
             last_loss = float(loss_arr)
             dt = time.monotonic() - t0
             steps_since_start += 1
-            if steps_since_start > 1 or step_i > 0:
+            if steps_since_start > 1:
                 step_times.append(dt)
             step_i += 1
             next_offset = start + batch
@@ -574,7 +574,7 @@ def main():
                     flush=True,
                 )
 
-            need_eval = bool(args.dev_jsonl) and args.eval_every > 0 and (step_i % args.eval_every == 0)
+            need_eval = bool(args.dev_jsonl) and args.eval_every > 0 and (step_i % args.eval_every == 0) and (step_i < total_steps)
             need_time_ckpt = (time.monotonic() - last_save_wall) >= args.save_seconds
             need_end_ckpt = (step_i == total_steps) or (args.stop_after > 0 and step_i == args.stop_after)
 
@@ -586,8 +586,11 @@ def main():
                 last_ckpt_sha = ckpt_sha
                 last_save_wall = time.monotonic()
                 print(f"  {'saved':<9} {ckpt_p.name} ({ckpt_sha[:12]})", flush=True)
-                if args.publish_tag and not need_eval:
-                    publish_files(args, [ckpt_p, ckpt_sha_p], best_step=best_step, prune=True)
+                if args.publish_tag and not need_eval and step_i < total_steps:
+                    try:
+                        publish_files(args, [ckpt_p, ckpt_sha_p], best_step=best_step, prune=True)
+                    except Exception as exc:
+                        print(f"  {'pubwarn':<9} {exc}", flush=True)
 
             if need_eval and step_i not in eval_history:
                 step_adapter = adapters_dir / f"adapter-step-{step_i:06d}.safetensors"
@@ -612,7 +615,10 @@ def main():
                 if args.publish_tag:
                     ckpt_p = ckpt_dir / f"step-{step_i:06d}.npz"
                     ckpt_sha_p = ckpt_dir / f"step-{step_i:06d}.npz.sha256"
-                    publish_files(args, [ckpt_p, ckpt_sha_p], best_step=best_step, prune=True)
+                    try:
+                        publish_files(args, [ckpt_p, ckpt_sha_p], best_step=best_step, prune=True)
+                    except Exception as exc:
+                        print(f"  {'pubwarn':<9} {exc}", flush=True)
                 if not args.no_early_stop and no_improve_evals >= args.patience:
                     early_stopped = True
                     print(f"  {'earlystop':<9} step={step_i} after {no_improve_evals} evals without improvement", flush=True)
@@ -682,6 +688,13 @@ def main():
             best_dst,
             Path(str(best_dst) + ".sha256"),
         ]
+        if best_step is not None:
+            best_cact = run_dir / "cact" / f"step-{best_step:06d}.cact"
+            best_cact_sha = run_dir / "cact" / f"step-{best_step:06d}.cact.sha256"
+            if best_cact.exists():
+                to_upload.append(best_cact)
+            if best_cact_sha.exists():
+                to_upload.append(best_cact_sha)
         publish_files(args, to_upload, best_step=best_step, prune=True)
 
     avg_dt = float(np.mean(step_times[-50:])) if step_times else None
