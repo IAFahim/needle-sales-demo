@@ -152,7 +152,7 @@ Every prompt has a watchdog: no receipt by the clip length plus 2 s, and the lin
 - After 300 ms of local silence the server sends `audioStreamEnd`. Gemini then finalizes quickly: a median of 0.2 s in the test, at most 0.5 s.
 - The Mind runs on that final straight away, as a guess.
 - The turn is committed only after 700 ms of silence.
-- If the caller starts again before then, the guess is dropped and the new words join the same turn.
+- If the caller starts again before then, the guess is dropped and the new words join the same turn. While a final is due, later audio is held on the server rather than sent into the still-pending turn.
 - So a pause in the middle of a sentence doesn't split it, and the reply still starts quickly.
 - The test showed the Gemini session keeps transcribing after `audioStreamEnd`, so one session serves many turns.
 
@@ -161,9 +161,9 @@ Every prompt has a watchdog: no receipt by the clip length plus 2 s, and the lin
 **Late finals.**
 - In every complete test session, one clip's final never arrived after `audioStreamEnd`. It was the same clip each time. Its text turned up glued to the next clip's final, which lost its own last words.
 - Live finals carry no timestamps, so text can't be split back into turns afterwards.
-- Rule: if a turn's final hasn't arrived 1.5 s after `audioStreamEnd`, the turn is unclear and the caller is asked again.
+- Rule: if a turn's final hasn't arrived 1.5 s after `audioStreamEnd` and words were seen, the turn is unclear and the caller is asked again. With no words, the silence does not trigger the late-final recovery rule.
 - The Gemini session is then retired (section 7). Anything it sends later is dropped.
-- Every final is tagged with its session generation and turn number.
+- Each final is fenced by its session generation and assigned to the active local turn. With no active turn, only a direct Stop is acted on.
 
 **Talking over a prompt (barge-in).**
 - The playback worklet fades out within 10 ms when the local VAD hears speech. It doesn't wait for the server.
@@ -217,7 +217,7 @@ From the caller's last voiced sample to the first sound of the reply:
 - It opens session B and waits for `setupComplete`, which is fast.
 - It moves new audio to B at one frame boundary.
 - It sends `audioStreamEnd` to A, waits up to 1.5 s for A's last final, then closes A.
-- Audio is never sent to both sessions, so no words are doubled.
+- New audio is sent to only one session at a time. If a forced rotation interrupts a turn, the replacement replays it under the final deadline and the old generation's replies are ignored.
 - A `goAway` message moves the deadline forward to what it allows.
 
 **Losing a session in the middle of a turn** (drop, 1011 "high demand", 5xx):
