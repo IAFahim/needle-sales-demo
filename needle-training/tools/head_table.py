@@ -2,7 +2,7 @@ import argparse
 import json
 from pathlib import Path
 
-HEAD_ORDER = ("frozen", "decode", "proj", "post")
+HEAD_ORDER = ("frozen", "decode", "proj", "post", "probe")
 SHIPPED = {"correct": 1835, "wrong": 35, "safety_hit": 443}
 GATE = {"wrong": 74, "safety_hit": 425}
 FLOORS = ("0.1", "0.2", "0.3", "0.35", "0.4", "0.45", "0.5", "0.55", "0.6", "0.65", "0.7", "0.75", "0.8", "0.85",

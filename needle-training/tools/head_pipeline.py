@@ -11,7 +11,7 @@ STEPS = (500, 1000, 1500, 2000, 2500)
 FLOORS = "0.1,0.2,0.3,0.35,0.4,0.45,0.5,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.88,0.9,0.92,0.94,0.95,0.96,0.97,0.98,0.99"
 ACCEPT = "0"
 REJECT = "1.01"
-HEADS = ("frozen", "decode", "proj", "post")
+HEADS = ("frozen", "decode", "proj", "post", "probe")
 
 
 def run(cmd, env=None):
@@ -88,9 +88,43 @@ def stage_score(args):
                  "--dump", "--shards", str(args.shards)])
 
 
+def stage_probe(args):
+    env = dict(os.environ)
+    env["XLA_PYTHON_CLIENT_PREALLOCATE"] = "false"
+    dev = Path(args.rebuild_out) / "data" / "rows-dev.jsonl"
+    train = Path(args.out_root) / "data" / "train-unseen.jsonl"
+    for step in args.steps:
+        probes_cact = Path(args.out_root) / "cact" / f"step-{step:06d}-probes.cact"
+        features = Path(args.out_root) / "features" / f"step-{step:06d}-probes"
+        if not Path(str(probes_cact) + ".design.json").exists():
+            run([sys.executable, HERE / "head_probes.py",
+                 "--adapter", Path(args.rebuild_out) / "runs" / "long" / "adapters" / f"adapter-step-{step:06d}.safetensors",
+                 "--features", Path(args.out_root) / "features" / f"step-{step:06d}",
+                 "--cact", cact_of(args, step, "frozen"),
+                 "--out-cact", probes_cact], env=env)
+        run([sys.executable, HERE / "head_features.py", "--cact", probes_cact, "--rows", dev,
+             "--out-dir", features / "dev",
+             "--floors", f"{ACCEPT},{FLOORS},{REJECT}", "--accept-floor", ACCEPT, "--reject-floor", REJECT,
+             "--dump", "--shards", str(args.shards)])
+        run([sys.executable, HERE / "head_features.py", "--cact", probes_cact, "--rows", train,
+             "--out-dir", features / "train",
+             "--floors", f"{ACCEPT},{REJECT}", "--accept-floor", ACCEPT, "--reject-floor", REJECT,
+             "--dump", "--shards", str(args.shards)])
+        fit_dir = Path(args.out_root) / "fits" / f"step-{step:06d}-probe"
+        run([sys.executable, HERE / "head_fit.py", "--features", features, "--cact", probes_cact,
+             "--variant", "post", "--out-dir", fit_dir, "--resume"], env=env)
+        out = cact_of(args, step, "probe")
+        if not (out.exists() and Path(str(out) + ".sha256").exists()):
+            run([sys.executable, HERE / "head_cact.py", "write", probes_cact, fit_dir / "head.npz", out])
+        run([sys.executable, HERE / "head_features.py", "--cact", out, "--rows", dev,
+             "--out-dir", Path(args.out_root) / "scores" / f"step-{step:06d}-probe" / "dev",
+             "--floors", f"{ACCEPT},{FLOORS},{REJECT}", "--accept-floor", ACCEPT, "--reject-floor", REJECT,
+             "--dump", "--shards", str(args.shards)])
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--stage", choices=["data", "features", "fit", "build", "score", "all"], default="all")
+    ap.add_argument("--stage", choices=["data", "features", "fit", "build", "score", "probe", "all"], default="all")
     ap.add_argument("--rebuild-out", default="/home/os/train/needle-rebuild-out")
     ap.add_argument("--out-root", default="/home/os/train/needle-head-out")
     ap.add_argument("--steps", default=",".join(str(s) for s in STEPS))
