@@ -420,31 +420,59 @@ stateDiagram
 %% See https://github.com/StateSmith/StateSmith/issues/404
 state "." as ROOT.(InitialState)
 
-state "<span class='syntax-vertex-name'>Preamble</span>" as Preamble {
+state "<span class='syntax-vertex-name'>Opening</span>" as Opening {
 
         %% Initial state name as "." so that it fits in black circle shape.
         %% See https://github.com/StateSmith/StateSmith/issues/404
-        state "." as Preamble.(InitialState)
+        state "." as Opening.(InitialState)
 
-        state Preamble.(ChoicePoint)(CountSegments) <<choice>>
+        state "<span class='syntax-vertex-name'>Preamble</span>" as Preamble {
 
-        PlayingSegment
+                %% Initial state name as "." so that it fits in black circle shape.
+                %% See https://github.com/StateSmith/StateSmith/issues/404
+                state "." as Preamble.(InitialState)
 
-        PlayingSegment : <span class='syntax-vertex-name'>PlayingSegment</span>
+                state Preamble.(ChoicePoint)(CountSegments) <<choice>>
 
-        PlayingSegment : <span class='syntax-trigger-name'>enter</span> <span class='syntax-action-start-end'>/ { </span><span class='syntax-action-code'>playing = true;</span><span class='syntax-action-start-end'> }</span>
+                PlayingSegment
 
-        PlayingSegment : <span class='syntax-trigger-name'>exit</span> <span class='syntax-action-start-end'>/ { </span><span class='syntax-action-code'>playing = false;</span><span class='syntax-action-start-end'> }</span>
+                PlayingSegment : <span class='syntax-vertex-name'>PlayingSegment</span>
 
-        state Preamble.(ChoicePoint)(NextSegment) <<choice>>
+                PlayingSegment : <span class='syntax-trigger-name'>enter</span> <span class='syntax-action-start-end'>/ { </span><span class='syntax-action-code'>playing = true;</span><span class='syntax-action-start-end'> }</span>
 
-        CallerTalking
+                PlayingSegment : <span class='syntax-trigger-name'>exit</span> <span class='syntax-action-start-end'>/ { </span><span class='syntax-action-code'>playing = false;</span><span class='syntax-action-start-end'> }</span>
 
-        CallerTalking : <span class='syntax-vertex-name'>CallerTalking</span>
+                state Preamble.(ChoicePoint)(NextSegment) <<choice>>
 
-        CallerTalking : <span class='syntax-trigger-name'>TALK_TIMEOUT</span> <span class='syntax-guard-bracket'>[</span><span class='syntax-guard-code'>relayMode</span><span class='syntax-guard-bracket'>]</span> <span class='syntax-action-start-end'>/ { </span><span class='syntax-action-code'>relayWaits += 1;</span><span class='syntax-action-start-end'> }</span>
+                CallerTalking
 
-        state Preamble.(ChoicePoint)(AfterBargeIn) <<choice>>
+                CallerTalking : <span class='syntax-vertex-name'>CallerTalking</span>
+
+                CallerTalking : <span class='syntax-trigger-name'>TALK_TIMEOUT</span> <span class='syntax-guard-bracket'>[</span><span class='syntax-guard-code'>relayMode</span><span class='syntax-guard-bracket'>]</span> <span class='syntax-action-start-end'>/ { </span><span class='syntax-action-code'>relayWaits += 1;</span><span class='syntax-action-start-end'> }</span>
+
+                OnHold
+
+                OnHold : <span class='syntax-vertex-name'>OnHold</span>
+
+                OnHold : <span class='syntax-trigger-name'>enter</span> <span class='syntax-action-start-end'>/ { </span><span class='syntax-action-code'>waitMs = holdWaitMs; holds += 1;</span><span class='syntax-action-start-end'> }</span>
+
+                OnHold : <span class='syntax-trigger-name'>exit</span> <span class='syntax-action-start-end'>/ { </span><span class='syntax-action-code'>waitMs = 0;</span><span class='syntax-action-start-end'> }</span>
+
+                state Preamble.(ChoicePoint)(AfterBargeIn) <<choice>>
+
+                state Preamble.(ChoicePoint)(HoldTick) <<choice>>
+
+        }
+
+        WaitingForLead
+
+        WaitingForLead : <span class='syntax-vertex-name'>WaitingForLead</span>
+
+        WaitingForLead : <span class='syntax-trigger-name'>enter</span> <span class='syntax-action-start-end'>/ { </span><span class='syntax-action-code'>waitMs = holdWaitMs;</span><span class='syntax-action-start-end'> }</span>
+
+        WaitingForLead : <span class='syntax-trigger-name'>exit</span> <span class='syntax-action-start-end'>/ { </span><span class='syntax-action-code'>waitMs = 0;</span><span class='syntax-action-start-end'> }</span>
+
+        state Opening.(ChoicePoint)(LeadTick) <<choice>>
 
 }
 
@@ -470,6 +498,12 @@ HungUp
 
 HungUp : <span class='syntax-vertex-name'>HungUp</span>
 
+LineDropped
+
+LineDropped : <span class='syntax-vertex-name'>LineDropped</span>
+
+LineDropped : <span class='syntax-trigger-name'>enter</span> <span class='syntax-action-start-end'>/ { </span><span class='syntax-action-code'>callBack = true;</span><span class='syntax-action-start-end'> }</span>
+
 HumanAsked
 
 HumanAsked : <span class='syntax-vertex-name'>HumanAsked</span>
@@ -482,15 +516,59 @@ NotInterested : <span class='syntax-vertex-name'>NotInterested</span>
 
 NotInterested : <span class='syntax-trigger-name'>enter</span> <span class='syntax-action-start-end'>/ { </span><span class='syntax-action-code'>notInterested = true;</span><span class='syntax-action-start-end'> }</span>
 
-ROOT.(InitialState) --> Preamble
+CallLater
 
-Preamble --> StopRequested : <span class='syntax-trigger-name'>STOP</span>
+CallLater : <span class='syntax-vertex-name'>CallLater</span>
 
-Preamble --> HungUp : <span class='syntax-trigger-name'>HANGUP</span>
+CallLater : <span class='syntax-trigger-name'>enter</span> <span class='syntax-action-start-end'>/ { </span><span class='syntax-action-code'>callbackAsked = true;</span><span class='syntax-action-start-end'> }</span>
 
-Preamble --> HumanAsked : <span class='syntax-trigger-name'>HUMAN_ASKED</span>
+WrongPerson
 
-Preamble --> NotInterested : <span class='syntax-trigger-name'>NOT_INTERESTED</span>
+WrongPerson : <span class='syntax-vertex-name'>WrongPerson</span>
+
+WrongPerson : <span class='syntax-trigger-name'>enter</span> <span class='syntax-action-start-end'>/ { </span><span class='syntax-action-code'>wrongPerson = true;</span><span class='syntax-action-start-end'> }</span>
+
+LeadAway
+
+LeadAway : <span class='syntax-vertex-name'>LeadAway</span>
+
+LeadAway : <span class='syntax-trigger-name'>enter</span> <span class='syntax-action-start-end'>/ { </span><span class='syntax-action-code'>callBack = true;</span><span class='syntax-action-start-end'> }</span>
+
+Upset
+
+Upset : <span class='syntax-vertex-name'>Upset</span>
+
+Upset : <span class='syntax-trigger-name'>enter</span> <span class='syntax-action-start-end'>/ { </span><span class='syntax-action-code'>upset = true;</span><span class='syntax-action-start-end'> }</span>
+
+CallerAway
+
+CallerAway : <span class='syntax-vertex-name'>CallerAway</span>
+
+CallerAway : <span class='syntax-trigger-name'>enter</span> <span class='syntax-action-start-end'>/ { </span><span class='syntax-action-code'>callBack = true;</span><span class='syntax-action-start-end'> }</span>
+
+ROOT.(InitialState) --> Opening
+
+Opening --> StopRequested : <span class='syntax-trigger-name'>STOP</span>
+
+Opening --> HungUp : <span class='syntax-trigger-name'>HANGUP</span>
+
+Opening --> LineDropped : <span class='syntax-trigger-name'>LINE_DROPPED</span>
+
+Opening --> HumanAsked : <span class='syntax-trigger-name'>HUMAN_ASKED</span>
+
+Opening --> NotInterested : <span class='syntax-trigger-name'>NOT_INTERESTED</span>
+
+Opening --> CallLater : <span class='syntax-trigger-name'>OTHER_TIME</span>
+
+Opening --> WrongPerson : <span class='syntax-trigger-name'>WRONG_NUMBER</span>
+
+Opening --> LeadAway : <span class='syntax-trigger-name'>LEAD_UNAVAILABLE</span>
+
+Opening --> Upset : <span class='syntax-trigger-name'>DISTRESS</span>
+
+Opening.(InitialState) --> Preamble
+
+Preamble --> WaitingForLead : <span class='syntax-trigger-name'>LEAD_FETCHING</span> <span class='syntax-action-start-end'>/ { </span><span class='syntax-action-code'>holdTicks = 0;</span><span class='syntax-action-start-end'> }</span>
 
 Preamble.(InitialState) --> Preamble.(ChoicePoint)(CountSegments)
 
@@ -502,6 +580,8 @@ PlayingSegment --> Preamble.(ChoicePoint)(NextSegment) : <span class='syntax-tri
 
 PlayingSegment --> CallerTalking : <span class='syntax-trigger-name'>BARGE_IN</span> <span class='syntax-action-start-end'>/ { </span><span class='syntax-action-code'>bargeInCount += 1;</span><span class='syntax-action-start-end'> }</span>
 
+PlayingSegment --> OnHold : <span class='syntax-trigger-name'>HOLD_ASKED</span> <span class='syntax-action-start-end'>/ { </span><span class='syntax-action-code'>holdTicks = 0;</span><span class='syntax-action-start-end'> }</span>
+
 Preamble.(ChoicePoint)(NextSegment) --> PlayingSegment :  <span class='syntax-guard-bracket'>[</span><span class='syntax-guard-code'>segmentIndex #60; segmentCount</span><span class='syntax-guard-bracket'>]</span>
 
 Preamble.(ChoicePoint)(NextSegment) --> Complete : <span class='syntax-trigger-name'>else</span>
@@ -510,9 +590,29 @@ CallerTalking --> Preamble.(ChoicePoint)(AfterBargeIn) : <span class='syntax-tri
 
 CallerTalking --> Preamble.(ChoicePoint)(AfterBargeIn) : <span class='syntax-trigger-name'>TALK_TIMEOUT</span> <span class='syntax-guard-bracket'>[</span><span class='syntax-guard-code'>!relayMode || relayWaits #62; maxRelayWaits</span><span class='syntax-guard-bracket'>]</span>
 
+CallerTalking --> OnHold : <span class='syntax-trigger-name'>HOLD_ASKED</span> <span class='syntax-action-start-end'>/ { </span><span class='syntax-action-code'>holdTicks = 0;</span><span class='syntax-action-start-end'> }</span>
+
+OnHold --> PlayingSegment : <span class='syntax-trigger-name'>CALLER_BACK</span>
+
+OnHold --> Preamble.(ChoicePoint)(HoldTick) : <span class='syntax-trigger-name'>SILENCE_TICK</span> <span class='syntax-action-start-end'>/ { </span><span class='syntax-action-code'>holdTicks += 1;</span><span class='syntax-action-start-end'> }</span>
+
 Preamble.(ChoicePoint)(AfterBargeIn) --> PlayingSegment :  <span class='syntax-guard-bracket'>[</span><span class='syntax-guard-code'>bargeInCount #60;= maxBargeIns</span><span class='syntax-guard-bracket'>]</span>
 
 Preamble.(ChoicePoint)(AfterBargeIn) --> CouldNotFinish : <span class='syntax-trigger-name'>else</span>
+
+Preamble.(ChoicePoint)(HoldTick) --> OnHold :  <span class='syntax-guard-bracket'>[</span><span class='syntax-guard-code'>holdTicks #60; maxHoldTicks</span><span class='syntax-guard-bracket'>]</span>
+
+Preamble.(ChoicePoint)(HoldTick) --> CallerAway : <span class='syntax-trigger-name'>else</span>
+
+WaitingForLead --> Preamble : <span class='syntax-trigger-name'>LEAD_CONFIRMED</span> <span class='syntax-action-start-end'>/ { </span><span class='syntax-action-code'>leadRestarts += 1;</span><span class='syntax-action-start-end'> }</span>
+
+WaitingForLead --> Preamble : <span class='syntax-trigger-name'>CALLER_BACK</span> <span class='syntax-action-start-end'>/ { </span><span class='syntax-action-code'>leadRestarts += 1;</span><span class='syntax-action-start-end'> }</span>
+
+WaitingForLead --> Opening.(ChoicePoint)(LeadTick) : <span class='syntax-trigger-name'>SILENCE_TICK</span> <span class='syntax-action-start-end'>/ { </span><span class='syntax-action-code'>holdTicks += 1;</span><span class='syntax-action-start-end'> }</span>
+
+Opening.(ChoicePoint)(LeadTick) --> WaitingForLead :  <span class='syntax-guard-bracket'>[</span><span class='syntax-guard-code'>holdTicks #60; maxHoldTicks</span><span class='syntax-guard-bracket'>]</span>
+
+Opening.(ChoicePoint)(LeadTick) --> CallerAway : <span class='syntax-trigger-name'>else</span>
 
 
 
@@ -661,59 +761,96 @@ evaluateGuard = null;
     static EventId = 
     {
         BARGE_IN : 0,
-        CALLER_DONE : 1,
-        HANGUP : 2,
-        HUMAN_ASKED : 3,
-        NOT_INTERESTED : 4,
-        SEGMENT_DONE : 5,
-        STOP : 6,
-        TALK_TIMEOUT : 7,
+        CALLER_BACK : 1,
+        CALLER_DONE : 2,
+        DISTRESS : 3,
+        HANGUP : 4,
+        HOLD_ASKED : 5,
+        HUMAN_ASKED : 6,
+        LEAD_CONFIRMED : 7,
+        LEAD_FETCHING : 8,
+        LEAD_UNAVAILABLE : 9,
+        LINE_DROPPED : 10,
+        NOT_INTERESTED : 11,
+        OTHER_TIME : 12,
+        SEGMENT_DONE : 13,
+        SILENCE_TICK : 14,
+        STOP : 15,
+        TALK_TIMEOUT : 16,
+        WRONG_NUMBER : 17,
     }
     static { Object.freeze(this.EventId); }
     
-    static EventIdCount = 8;
+    static EventIdCount = 18;
     static { Object.freeze(this.EventIdCount); }
     
     static StateId = 
     {
         ROOT : 0,
-        COMPLETE : 1,
-        COULDNOTFINISH : 2,
-        HUMANASKED : 3,
-        HUNGUP : 4,
-        NOTINTERESTED : 5,
-        PREAMBLE : 6,
-        CALLERTALKING : 7,
-        PLAYINGSEGMENT : 8,
-        STOPREQUESTED : 9,
+        CALLERAWAY : 1,
+        CALLLATER : 2,
+        COMPLETE : 3,
+        COULDNOTFINISH : 4,
+        HUMANASKED : 5,
+        HUNGUP : 6,
+        LEADAWAY : 7,
+        LINEDROPPED : 8,
+        NOTINTERESTED : 9,
+        OPENING : 10,
+        PREAMBLE : 11,
+        CALLERTALKING : 12,
+        ONHOLD : 13,
+        PLAYINGSEGMENT : 14,
+        WAITINGFORLEAD : 15,
+        STOPREQUESTED : 16,
+        UPSET : 17,
+        WRONGPERSON : 18,
     }
     static { Object.freeze(this.StateId); }
     
-    static StateIdCount = 10;
+    static StateIdCount = 19;
     static { Object.freeze(this.StateIdCount); }
     
     // Subtree meta data generation can be disabled in settings.
     // Details: https://github.com/StateSmith/StateSmith/issues/538
-    static ROOT_SubtreeEndId = 9;  // State 'DisclosuresPlayingSm' subtree extends from itself (id: 0) to state 'StopRequested' (id: 9)
+    static ROOT_SubtreeEndId = 18;  // State 'DisclosuresPlayingSm' subtree extends from itself (id: 0) to state 'WrongPerson' (id: 18)
     static { Object.freeze(this.ROOT_SubtreeEndId); }
-    static COMPLETE_SubtreeEndId = 1;  // State 'Complete' subtree extends from itself (id: 1) to state 'Complete' (id: 1)
+    static CALLERAWAY_SubtreeEndId = 1;  // State 'CallerAway' subtree extends from itself (id: 1) to state 'CallerAway' (id: 1)
+    static { Object.freeze(this.CALLERAWAY_SubtreeEndId); }
+    static CALLLATER_SubtreeEndId = 2;  // State 'CallLater' subtree extends from itself (id: 2) to state 'CallLater' (id: 2)
+    static { Object.freeze(this.CALLLATER_SubtreeEndId); }
+    static COMPLETE_SubtreeEndId = 3;  // State 'Complete' subtree extends from itself (id: 3) to state 'Complete' (id: 3)
     static { Object.freeze(this.COMPLETE_SubtreeEndId); }
-    static COULDNOTFINISH_SubtreeEndId = 2;  // State 'CouldNotFinish' subtree extends from itself (id: 2) to state 'CouldNotFinish' (id: 2)
+    static COULDNOTFINISH_SubtreeEndId = 4;  // State 'CouldNotFinish' subtree extends from itself (id: 4) to state 'CouldNotFinish' (id: 4)
     static { Object.freeze(this.COULDNOTFINISH_SubtreeEndId); }
-    static HUMANASKED_SubtreeEndId = 3;  // State 'HumanAsked' subtree extends from itself (id: 3) to state 'HumanAsked' (id: 3)
+    static HUMANASKED_SubtreeEndId = 5;  // State 'HumanAsked' subtree extends from itself (id: 5) to state 'HumanAsked' (id: 5)
     static { Object.freeze(this.HUMANASKED_SubtreeEndId); }
-    static HUNGUP_SubtreeEndId = 4;  // State 'HungUp' subtree extends from itself (id: 4) to state 'HungUp' (id: 4)
+    static HUNGUP_SubtreeEndId = 6;  // State 'HungUp' subtree extends from itself (id: 6) to state 'HungUp' (id: 6)
     static { Object.freeze(this.HUNGUP_SubtreeEndId); }
-    static NOTINTERESTED_SubtreeEndId = 5;  // State 'NotInterested' subtree extends from itself (id: 5) to state 'NotInterested' (id: 5)
+    static LEADAWAY_SubtreeEndId = 7;  // State 'LeadAway' subtree extends from itself (id: 7) to state 'LeadAway' (id: 7)
+    static { Object.freeze(this.LEADAWAY_SubtreeEndId); }
+    static LINEDROPPED_SubtreeEndId = 8;  // State 'LineDropped' subtree extends from itself (id: 8) to state 'LineDropped' (id: 8)
+    static { Object.freeze(this.LINEDROPPED_SubtreeEndId); }
+    static NOTINTERESTED_SubtreeEndId = 9;  // State 'NotInterested' subtree extends from itself (id: 9) to state 'NotInterested' (id: 9)
     static { Object.freeze(this.NOTINTERESTED_SubtreeEndId); }
-    static PREAMBLE_SubtreeEndId = 8;  // State 'Preamble' subtree extends from itself (id: 6) to state 'PlayingSegment' (id: 8)
+    static OPENING_SubtreeEndId = 15;  // State 'Opening' subtree extends from itself (id: 10) to state 'WaitingForLead' (id: 15)
+    static { Object.freeze(this.OPENING_SubtreeEndId); }
+    static PREAMBLE_SubtreeEndId = 14;  // State 'Preamble' subtree extends from itself (id: 11) to state 'PlayingSegment' (id: 14)
     static { Object.freeze(this.PREAMBLE_SubtreeEndId); }
-    static CALLERTALKING_SubtreeEndId = 7;  // State 'CallerTalking' subtree extends from itself (id: 7) to state 'CallerTalking' (id: 7)
+    static CALLERTALKING_SubtreeEndId = 12;  // State 'CallerTalking' subtree extends from itself (id: 12) to state 'CallerTalking' (id: 12)
     static { Object.freeze(this.CALLERTALKING_SubtreeEndId); }
-    static PLAYINGSEGMENT_SubtreeEndId = 8;  // State 'PlayingSegment' subtree extends from itself (id: 8) to state 'PlayingSegment' (id: 8)
+    static ONHOLD_SubtreeEndId = 13;  // State 'OnHold' subtree extends from itself (id: 13) to state 'OnHold' (id: 13)
+    static { Object.freeze(this.ONHOLD_SubtreeEndId); }
+    static PLAYINGSEGMENT_SubtreeEndId = 14;  // State 'PlayingSegment' subtree extends from itself (id: 14) to state 'PlayingSegment' (id: 14)
     static { Object.freeze(this.PLAYINGSEGMENT_SubtreeEndId); }
-    static STOPREQUESTED_SubtreeEndId = 9;  // State 'StopRequested' subtree extends from itself (id: 9) to state 'StopRequested' (id: 9)
+    static WAITINGFORLEAD_SubtreeEndId = 15;  // State 'WaitingForLead' subtree extends from itself (id: 15) to state 'WaitingForLead' (id: 15)
+    static { Object.freeze(this.WAITINGFORLEAD_SubtreeEndId); }
+    static STOPREQUESTED_SubtreeEndId = 16;  // State 'StopRequested' subtree extends from itself (id: 16) to state 'StopRequested' (id: 16)
     static { Object.freeze(this.STOPREQUESTED_SubtreeEndId); }
+    static UPSET_SubtreeEndId = 17;  // State 'Upset' subtree extends from itself (id: 17) to state 'Upset' (id: 17)
+    static { Object.freeze(this.UPSET_SubtreeEndId); }
+    static WRONGPERSON_SubtreeEndId = 18;  // State 'WrongPerson' subtree extends from itself (id: 18) to state 'WrongPerson' (id: 18)
+    static { Object.freeze(this.WRONGPERSON_SubtreeEndId); }
     
     // Used internally by state machine. Feel free to inspect, but don't modify.
     stateId;
@@ -733,58 +870,31 @@ evaluateGuard = null;
             // ROOT.<InitialState> is a pseudo state and cannot have an `enter` trigger.
             
             // ROOT.<InitialState> behavior
-            // uml: / { this.tracer?.edgeTransition('edge0'); } TransitionTo(Preamble)
+            // uml: / { this.tracer?.edgeTransition('edge0'); } TransitionTo(Opening)
             {
                 // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition). Already at LCA, no exiting required.
                 
                 // Step 2: Transition action: `this.tracer?.edgeTransition('edge0');`.
                 this.tracer?.edgeTransition('edge0');
                 
-                // Step 3: Enter/move towards transition target `Preamble`.
-                this._PREAMBLE_enter();
+                // Step 3: Enter/move towards transition target `Opening`.
+                this._OPENING_enter();
                 
-                // Preamble.<InitialState> behavior
-                // uml: / { this.tracer?.edgeTransition('edge5'); } TransitionTo(Preamble.<ChoicePoint>(CountSegments))
+                // Opening.<InitialState> behavior
+                // uml: / { this.tracer?.edgeTransition('edge10'); } TransitionTo(Preamble)
                 {
-                    // Step 1: Exit states until we reach `Preamble` state (Least Common Ancestor for transition). Already at LCA, no exiting required.
+                    // Step 1: Exit states until we reach `Opening` state (Least Common Ancestor for transition). Already at LCA, no exiting required.
                     
-                    // Step 2: Transition action: `this.tracer?.edgeTransition('edge5');`.
-                    this.tracer?.edgeTransition('edge5');
+                    // Step 2: Transition action: `this.tracer?.edgeTransition('edge10');`.
+                    this.tracer?.edgeTransition('edge10');
                     
-                    // Step 3: Enter/move towards transition target `Preamble.<ChoicePoint>(CountSegments)`.
-                    // Preamble.<ChoicePoint>(CountSegments) is a pseudo state and cannot have an `enter` trigger.
+                    // Step 3: Enter/move towards transition target `Preamble`.
+                    this._PREAMBLE_enter();
                     
-                    // Preamble.<ChoicePoint>(CountSegments) behavior
-                    // uml: [this.tracer?.logGuardCodeEvaluation("admtRequired") || this.evaluateGuard('Preamble.<ChoicePoint>(CountSegments)', "[admtRequired] / { segmentCount = 7; } TransitionTo(PlayingSegment)")] / { this.tracer?.logActionCode("segmentCount = 7;");this.tracer?.edgeTransition('edge6'); } TransitionTo(PlayingSegment)
-                    if (this.tracer?.logGuardCodeEvaluation("admtRequired") || this.evaluateGuard('Preamble.<ChoicePoint>(CountSegments)', "[admtRequired] / { segmentCount = 7; } TransitionTo(PlayingSegment)"))
-                    {
-                        // Step 1: Exit states until we reach `Preamble` state (Least Common Ancestor for transition). Already at LCA, no exiting required.
-                        
-                        // Step 2: Transition action: `this.tracer?.logActionCode("segmentCount = 7;");this.tracer?.edgeTransition('edge6');`.
-                        this.tracer?.logActionCode("segmentCount = 7;");this.tracer?.edgeTransition('edge6');
-                        
-                        // Step 3: Enter/move towards transition target `PlayingSegment`.
-                        this._PLAYINGSEGMENT_enter();
-                        
-                        // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
-                        return;
-                    } // end of behavior for Preamble.<ChoicePoint>(CountSegments)
-                    
-                    // Preamble.<ChoicePoint>(CountSegments) behavior
-                    // uml: else / { this.tracer?.logActionCode("segmentCount = 6;");this.tracer?.edgeTransition('edge7'); } TransitionTo(PlayingSegment)
-                    {
-                        // Step 1: Exit states until we reach `Preamble` state (Least Common Ancestor for transition). Already at LCA, no exiting required.
-                        
-                        // Step 2: Transition action: `this.tracer?.logActionCode("segmentCount = 6;");this.tracer?.edgeTransition('edge7');`.
-                        this.tracer?.logActionCode("segmentCount = 6;");this.tracer?.edgeTransition('edge7');
-                        
-                        // Step 3: Enter/move towards transition target `PlayingSegment`.
-                        this._PLAYINGSEGMENT_enter();
-                        
-                        // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
-                        return;
-                    } // end of behavior for Preamble.<ChoicePoint>(CountSegments)
-                } // end of behavior for Preamble.<InitialState>
+                    // Finish transition by calling pseudo state transition function.
+                    this._Preamble_InitialState_transition();
+                    return; // event processing immediately stops when a transition finishes. No other behaviors for this state are checked.
+                } // end of behavior for Opening.<InitialState>
             } // end of behavior for ROOT.<InitialState>
         } // end of behavior for ROOT
     }
@@ -797,6 +907,16 @@ evaluateGuard = null;
         {
             // STATE: DisclosuresPlayingSm
             case DisclosuresPlayingSm.StateId.ROOT:
+                // No events handled by this state (or its ancestors).
+                break;
+            
+            // STATE: CallerAway
+            case DisclosuresPlayingSm.StateId.CALLERAWAY:
+                // No events handled by this state (or its ancestors).
+                break;
+            
+            // STATE: CallLater
+            case DisclosuresPlayingSm.StateId.CALLLATER:
                 // No events handled by this state (or its ancestors).
                 break;
             
@@ -820,19 +940,51 @@ evaluateGuard = null;
                 // No events handled by this state (or its ancestors).
                 break;
             
+            // STATE: LeadAway
+            case DisclosuresPlayingSm.StateId.LEADAWAY:
+                // No events handled by this state (or its ancestors).
+                break;
+            
+            // STATE: LineDropped
+            case DisclosuresPlayingSm.StateId.LINEDROPPED:
+                // No events handled by this state (or its ancestors).
+                break;
+            
             // STATE: NotInterested
             case DisclosuresPlayingSm.StateId.NOTINTERESTED:
                 // No events handled by this state (or its ancestors).
+                break;
+            
+            // STATE: Opening
+            case DisclosuresPlayingSm.StateId.OPENING:
+                switch (eventId)
+                {
+                    case DisclosuresPlayingSm.EventId.STOP: this._OPENING_stop(); break;
+                    case DisclosuresPlayingSm.EventId.HANGUP: this._OPENING_hangup(); break;
+                    case DisclosuresPlayingSm.EventId.LINE_DROPPED: this._OPENING_line_dropped(); break;
+                    case DisclosuresPlayingSm.EventId.HUMAN_ASKED: this._OPENING_human_asked(); break;
+                    case DisclosuresPlayingSm.EventId.NOT_INTERESTED: this._OPENING_not_interested(); break;
+                    case DisclosuresPlayingSm.EventId.OTHER_TIME: this._OPENING_other_time(); break;
+                    case DisclosuresPlayingSm.EventId.WRONG_NUMBER: this._OPENING_wrong_number(); break;
+                    case DisclosuresPlayingSm.EventId.LEAD_UNAVAILABLE: this._OPENING_lead_unavailable(); break;
+                    case DisclosuresPlayingSm.EventId.DISTRESS: this._OPENING_distress(); break;
+                }
                 break;
             
             // STATE: Preamble
             case DisclosuresPlayingSm.StateId.PREAMBLE:
                 switch (eventId)
                 {
-                    case DisclosuresPlayingSm.EventId.STOP: this._PREAMBLE_stop(); break;
-                    case DisclosuresPlayingSm.EventId.HANGUP: this._PREAMBLE_hangup(); break;
-                    case DisclosuresPlayingSm.EventId.HUMAN_ASKED: this._PREAMBLE_human_asked(); break;
-                    case DisclosuresPlayingSm.EventId.NOT_INTERESTED: this._PREAMBLE_not_interested(); break;
+                    case DisclosuresPlayingSm.EventId.LEAD_FETCHING: this._PREAMBLE_lead_fetching(); break;
+                    case DisclosuresPlayingSm.EventId.STOP: this._OPENING_stop(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.HANGUP: this._OPENING_hangup(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.LINE_DROPPED: this._OPENING_line_dropped(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.HUMAN_ASKED: this._OPENING_human_asked(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.NOT_INTERESTED: this._OPENING_not_interested(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.OTHER_TIME: this._OPENING_other_time(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.WRONG_NUMBER: this._OPENING_wrong_number(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.LEAD_UNAVAILABLE: this._OPENING_lead_unavailable(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.DISTRESS: this._OPENING_distress(); break; // First ancestor handler for this event
                 }
                 break;
             
@@ -842,10 +994,36 @@ evaluateGuard = null;
                 {
                     case DisclosuresPlayingSm.EventId.TALK_TIMEOUT: this._CALLERTALKING_talk_timeout(); break;
                     case DisclosuresPlayingSm.EventId.CALLER_DONE: this._CALLERTALKING_caller_done(); break;
-                    case DisclosuresPlayingSm.EventId.STOP: this._PREAMBLE_stop(); break; // First ancestor handler for this event
-                    case DisclosuresPlayingSm.EventId.HANGUP: this._PREAMBLE_hangup(); break; // First ancestor handler for this event
-                    case DisclosuresPlayingSm.EventId.HUMAN_ASKED: this._PREAMBLE_human_asked(); break; // First ancestor handler for this event
-                    case DisclosuresPlayingSm.EventId.NOT_INTERESTED: this._PREAMBLE_not_interested(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.HOLD_ASKED: this._CALLERTALKING_hold_asked(); break;
+                    case DisclosuresPlayingSm.EventId.STOP: this._OPENING_stop(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.HANGUP: this._OPENING_hangup(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.LINE_DROPPED: this._OPENING_line_dropped(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.HUMAN_ASKED: this._OPENING_human_asked(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.NOT_INTERESTED: this._OPENING_not_interested(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.OTHER_TIME: this._OPENING_other_time(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.WRONG_NUMBER: this._OPENING_wrong_number(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.LEAD_UNAVAILABLE: this._OPENING_lead_unavailable(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.DISTRESS: this._OPENING_distress(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.LEAD_FETCHING: this._PREAMBLE_lead_fetching(); break; // First ancestor handler for this event
+                }
+                break;
+            
+            // STATE: OnHold
+            case DisclosuresPlayingSm.StateId.ONHOLD:
+                switch (eventId)
+                {
+                    case DisclosuresPlayingSm.EventId.CALLER_BACK: this._ONHOLD_caller_back(); break;
+                    case DisclosuresPlayingSm.EventId.SILENCE_TICK: this._ONHOLD_silence_tick(); break;
+                    case DisclosuresPlayingSm.EventId.STOP: this._OPENING_stop(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.HANGUP: this._OPENING_hangup(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.LINE_DROPPED: this._OPENING_line_dropped(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.HUMAN_ASKED: this._OPENING_human_asked(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.NOT_INTERESTED: this._OPENING_not_interested(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.OTHER_TIME: this._OPENING_other_time(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.WRONG_NUMBER: this._OPENING_wrong_number(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.LEAD_UNAVAILABLE: this._OPENING_lead_unavailable(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.DISTRESS: this._OPENING_distress(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.LEAD_FETCHING: this._PREAMBLE_lead_fetching(); break; // First ancestor handler for this event
                 }
                 break;
             
@@ -855,15 +1033,51 @@ evaluateGuard = null;
                 {
                     case DisclosuresPlayingSm.EventId.SEGMENT_DONE: this._PLAYINGSEGMENT_segment_done(); break;
                     case DisclosuresPlayingSm.EventId.BARGE_IN: this._PLAYINGSEGMENT_barge_in(); break;
-                    case DisclosuresPlayingSm.EventId.STOP: this._PREAMBLE_stop(); break; // First ancestor handler for this event
-                    case DisclosuresPlayingSm.EventId.HANGUP: this._PREAMBLE_hangup(); break; // First ancestor handler for this event
-                    case DisclosuresPlayingSm.EventId.HUMAN_ASKED: this._PREAMBLE_human_asked(); break; // First ancestor handler for this event
-                    case DisclosuresPlayingSm.EventId.NOT_INTERESTED: this._PREAMBLE_not_interested(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.HOLD_ASKED: this._PLAYINGSEGMENT_hold_asked(); break;
+                    case DisclosuresPlayingSm.EventId.STOP: this._OPENING_stop(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.HANGUP: this._OPENING_hangup(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.LINE_DROPPED: this._OPENING_line_dropped(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.HUMAN_ASKED: this._OPENING_human_asked(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.NOT_INTERESTED: this._OPENING_not_interested(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.OTHER_TIME: this._OPENING_other_time(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.WRONG_NUMBER: this._OPENING_wrong_number(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.LEAD_UNAVAILABLE: this._OPENING_lead_unavailable(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.DISTRESS: this._OPENING_distress(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.LEAD_FETCHING: this._PREAMBLE_lead_fetching(); break; // First ancestor handler for this event
+                }
+                break;
+            
+            // STATE: WaitingForLead
+            case DisclosuresPlayingSm.StateId.WAITINGFORLEAD:
+                switch (eventId)
+                {
+                    case DisclosuresPlayingSm.EventId.LEAD_CONFIRMED: this._WAITINGFORLEAD_lead_confirmed(); break;
+                    case DisclosuresPlayingSm.EventId.CALLER_BACK: this._WAITINGFORLEAD_caller_back(); break;
+                    case DisclosuresPlayingSm.EventId.SILENCE_TICK: this._WAITINGFORLEAD_silence_tick(); break;
+                    case DisclosuresPlayingSm.EventId.STOP: this._OPENING_stop(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.HANGUP: this._OPENING_hangup(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.LINE_DROPPED: this._OPENING_line_dropped(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.HUMAN_ASKED: this._OPENING_human_asked(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.NOT_INTERESTED: this._OPENING_not_interested(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.OTHER_TIME: this._OPENING_other_time(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.WRONG_NUMBER: this._OPENING_wrong_number(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.LEAD_UNAVAILABLE: this._OPENING_lead_unavailable(); break; // First ancestor handler for this event
+                    case DisclosuresPlayingSm.EventId.DISTRESS: this._OPENING_distress(); break; // First ancestor handler for this event
                 }
                 break;
             
             // STATE: StopRequested
             case DisclosuresPlayingSm.StateId.STOPREQUESTED:
+                // No events handled by this state (or its ancestors).
+                break;
+            
+            // STATE: Upset
+            case DisclosuresPlayingSm.StateId.UPSET:
+                // No events handled by this state (or its ancestors).
+                break;
+            
+            // STATE: WrongPerson
+            case DisclosuresPlayingSm.StateId.WRONGPERSON:
                 // No events handled by this state (or its ancestors).
                 break;
         }
@@ -878,6 +1092,10 @@ evaluateGuard = null;
         {
             switch (this.stateId)
             {
+                case DisclosuresPlayingSm.StateId.CALLERAWAY: this._CALLERAWAY_exit(); break;
+                
+                case DisclosuresPlayingSm.StateId.CALLLATER: this._CALLLATER_exit(); break;
+                
                 case DisclosuresPlayingSm.StateId.COMPLETE: this._COMPLETE_exit(); break;
                 
                 case DisclosuresPlayingSm.StateId.COULDNOTFINISH: this._COULDNOTFINISH_exit(); break;
@@ -886,15 +1104,29 @@ evaluateGuard = null;
                 
                 case DisclosuresPlayingSm.StateId.HUNGUP: this._HUNGUP_exit(); break;
                 
+                case DisclosuresPlayingSm.StateId.LEADAWAY: this._LEADAWAY_exit(); break;
+                
+                case DisclosuresPlayingSm.StateId.LINEDROPPED: this._LINEDROPPED_exit(); break;
+                
                 case DisclosuresPlayingSm.StateId.NOTINTERESTED: this._NOTINTERESTED_exit(); break;
+                
+                case DisclosuresPlayingSm.StateId.OPENING: this._OPENING_exit(); break;
                 
                 case DisclosuresPlayingSm.StateId.PREAMBLE: this._PREAMBLE_exit(); break;
                 
                 case DisclosuresPlayingSm.StateId.CALLERTALKING: this._CALLERTALKING_exit(); break;
                 
+                case DisclosuresPlayingSm.StateId.ONHOLD: this._ONHOLD_exit(); break;
+                
                 case DisclosuresPlayingSm.StateId.PLAYINGSEGMENT: this._PLAYINGSEGMENT_exit(); break;
                 
+                case DisclosuresPlayingSm.StateId.WAITINGFORLEAD: this._WAITINGFORLEAD_exit(); break;
+                
                 case DisclosuresPlayingSm.StateId.STOPREQUESTED: this._STOPREQUESTED_exit(); break;
+                
+                case DisclosuresPlayingSm.StateId.UPSET: this._UPSET_exit(); break;
+                
+                case DisclosuresPlayingSm.StateId.WRONGPERSON: this._WRONGPERSON_exit(); break;
                 
                 default: return;  // Just to be safe. Prevents infinite loop if state ID memory is somehow corrupted.
             }
@@ -908,6 +1140,78 @@ evaluateGuard = null;
     
     _ROOT_enter()
     {
+        this.stateId = DisclosuresPlayingSm.StateId.ROOT;
+    }
+    
+    
+    ////////////////////////////////////////////////////////////////////////////////
+    // event handlers for state CALLERAWAY
+    ////////////////////////////////////////////////////////////////////////////////
+    
+    _CALLERAWAY_enter()
+    {
+        this.stateId = DisclosuresPlayingSm.StateId.CALLERAWAY;
+        
+        // CallerAway behavior
+        // uml: enter / { this.tracer?.enterState('CallerAway'); }
+        {
+            // Step 1: execute action `this.tracer?.enterState('CallerAway');`
+            this.tracer?.enterState('CallerAway');
+        } // end of behavior for CallerAway
+        
+        // CallerAway behavior
+        // uml: enter / { this.tracer?.logActionCode("callBack = true;"); }
+        {
+            // Step 1: execute action `this.tracer?.logActionCode("callBack = true;");`
+            this.tracer?.logActionCode("callBack = true;");
+        } // end of behavior for CallerAway
+    }
+    
+    _CALLERAWAY_exit()
+    {
+        // CallerAway behavior
+        // uml: exit / { this.tracer?.exitState('CallerAway'); }
+        {
+            // Step 1: execute action `this.tracer?.exitState('CallerAway');`
+            this.tracer?.exitState('CallerAway');
+        } // end of behavior for CallerAway
+        
+        this.stateId = DisclosuresPlayingSm.StateId.ROOT;
+    }
+    
+    
+    ////////////////////////////////////////////////////////////////////////////////
+    // event handlers for state CALLLATER
+    ////////////////////////////////////////////////////////////////////////////////
+    
+    _CALLLATER_enter()
+    {
+        this.stateId = DisclosuresPlayingSm.StateId.CALLLATER;
+        
+        // CallLater behavior
+        // uml: enter / { this.tracer?.enterState('CallLater'); }
+        {
+            // Step 1: execute action `this.tracer?.enterState('CallLater');`
+            this.tracer?.enterState('CallLater');
+        } // end of behavior for CallLater
+        
+        // CallLater behavior
+        // uml: enter / { this.tracer?.logActionCode("callbackAsked = true;"); }
+        {
+            // Step 1: execute action `this.tracer?.logActionCode("callbackAsked = true;");`
+            this.tracer?.logActionCode("callbackAsked = true;");
+        } // end of behavior for CallLater
+    }
+    
+    _CALLLATER_exit()
+    {
+        // CallLater behavior
+        // uml: exit / { this.tracer?.exitState('CallLater'); }
+        {
+            // Step 1: execute action `this.tracer?.exitState('CallLater');`
+            this.tracer?.exitState('CallLater');
+        } // end of behavior for CallLater
+        
         this.stateId = DisclosuresPlayingSm.StateId.ROOT;
     }
     
@@ -1050,6 +1354,78 @@ evaluateGuard = null;
     
     
     ////////////////////////////////////////////////////////////////////////////////
+    // event handlers for state LEADAWAY
+    ////////////////////////////////////////////////////////////////////////////////
+    
+    _LEADAWAY_enter()
+    {
+        this.stateId = DisclosuresPlayingSm.StateId.LEADAWAY;
+        
+        // LeadAway behavior
+        // uml: enter / { this.tracer?.enterState('LeadAway'); }
+        {
+            // Step 1: execute action `this.tracer?.enterState('LeadAway');`
+            this.tracer?.enterState('LeadAway');
+        } // end of behavior for LeadAway
+        
+        // LeadAway behavior
+        // uml: enter / { this.tracer?.logActionCode("callBack = true;"); }
+        {
+            // Step 1: execute action `this.tracer?.logActionCode("callBack = true;");`
+            this.tracer?.logActionCode("callBack = true;");
+        } // end of behavior for LeadAway
+    }
+    
+    _LEADAWAY_exit()
+    {
+        // LeadAway behavior
+        // uml: exit / { this.tracer?.exitState('LeadAway'); }
+        {
+            // Step 1: execute action `this.tracer?.exitState('LeadAway');`
+            this.tracer?.exitState('LeadAway');
+        } // end of behavior for LeadAway
+        
+        this.stateId = DisclosuresPlayingSm.StateId.ROOT;
+    }
+    
+    
+    ////////////////////////////////////////////////////////////////////////////////
+    // event handlers for state LINEDROPPED
+    ////////////////////////////////////////////////////////////////////////////////
+    
+    _LINEDROPPED_enter()
+    {
+        this.stateId = DisclosuresPlayingSm.StateId.LINEDROPPED;
+        
+        // LineDropped behavior
+        // uml: enter / { this.tracer?.enterState('LineDropped'); }
+        {
+            // Step 1: execute action `this.tracer?.enterState('LineDropped');`
+            this.tracer?.enterState('LineDropped');
+        } // end of behavior for LineDropped
+        
+        // LineDropped behavior
+        // uml: enter / { this.tracer?.logActionCode("callBack = true;"); }
+        {
+            // Step 1: execute action `this.tracer?.logActionCode("callBack = true;");`
+            this.tracer?.logActionCode("callBack = true;");
+        } // end of behavior for LineDropped
+    }
+    
+    _LINEDROPPED_exit()
+    {
+        // LineDropped behavior
+        // uml: exit / { this.tracer?.exitState('LineDropped'); }
+        {
+            // Step 1: execute action `this.tracer?.exitState('LineDropped');`
+            this.tracer?.exitState('LineDropped');
+        } // end of behavior for LineDropped
+        
+        this.stateId = DisclosuresPlayingSm.StateId.ROOT;
+    }
+    
+    
+    ////////////////////////////////////////////////////////////////////////////////
     // event handlers for state NOTINTERESTED
     ////////////////////////////////////////////////////////////////////////////////
     
@@ -1086,6 +1462,231 @@ evaluateGuard = null;
     
     
     ////////////////////////////////////////////////////////////////////////////////
+    // event handlers for state OPENING
+    ////////////////////////////////////////////////////////////////////////////////
+    
+    _OPENING_enter()
+    {
+        this.stateId = DisclosuresPlayingSm.StateId.OPENING;
+        
+        // Opening behavior
+        // uml: enter / { this.tracer?.enterState('Opening'); }
+        {
+            // Step 1: execute action `this.tracer?.enterState('Opening');`
+            this.tracer?.enterState('Opening');
+        } // end of behavior for Opening
+        
+        // Opening behavior
+        // uml: enter / { this.tracer?.logActionCode("holdWaitMs = 15000; maxHoldTicks = 8; waitMs = 0; holds = 0; leadRestarts = 0;"); }
+        {
+            // Step 1: execute action `this.tracer?.logActionCode("holdWaitMs = 15000; maxHoldTicks = 8; waitMs = 0; holds = 0; leadRestarts = 0;");`
+            this.tracer?.logActionCode("holdWaitMs = 15000; maxHoldTicks = 8; waitMs = 0; holds = 0; leadRestarts = 0;");
+        } // end of behavior for Opening
+    }
+    
+    _OPENING_exit()
+    {
+        // Opening behavior
+        // uml: exit / { this.tracer?.exitState('Opening'); }
+        {
+            // Step 1: execute action `this.tracer?.exitState('Opening');`
+            this.tracer?.exitState('Opening');
+        } // end of behavior for Opening
+        
+        this.stateId = DisclosuresPlayingSm.StateId.ROOT;
+    }
+    
+    _OPENING_distress()
+    {
+        // Opening behavior
+        // uml: DISTRESS / { this.tracer?.edgeTransition('edge9'); } TransitionTo(Upset)
+        {
+            // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
+            this._exitUpToStateHandler(DisclosuresPlayingSm.StateId.ROOT);
+            
+            // Step 2: Transition action: `this.tracer?.edgeTransition('edge9');`.
+            this.tracer?.edgeTransition('edge9');
+            
+            // Step 3: Enter/move towards transition target `Upset`.
+            this._UPSET_enter();
+            
+            // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+            return;
+        } // end of behavior for Opening
+        
+        // No ancestor handles this event.
+    }
+    
+    _OPENING_hangup()
+    {
+        // Opening behavior
+        // uml: HANGUP / { this.tracer?.edgeTransition('edge2'); } TransitionTo(HungUp)
+        {
+            // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
+            this._exitUpToStateHandler(DisclosuresPlayingSm.StateId.ROOT);
+            
+            // Step 2: Transition action: `this.tracer?.edgeTransition('edge2');`.
+            this.tracer?.edgeTransition('edge2');
+            
+            // Step 3: Enter/move towards transition target `HungUp`.
+            this._HUNGUP_enter();
+            
+            // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+            return;
+        } // end of behavior for Opening
+        
+        // No ancestor handles this event.
+    }
+    
+    _OPENING_human_asked()
+    {
+        // Opening behavior
+        // uml: HUMAN_ASKED / { this.tracer?.edgeTransition('edge4'); } TransitionTo(HumanAsked)
+        {
+            // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
+            this._exitUpToStateHandler(DisclosuresPlayingSm.StateId.ROOT);
+            
+            // Step 2: Transition action: `this.tracer?.edgeTransition('edge4');`.
+            this.tracer?.edgeTransition('edge4');
+            
+            // Step 3: Enter/move towards transition target `HumanAsked`.
+            this._HUMANASKED_enter();
+            
+            // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+            return;
+        } // end of behavior for Opening
+        
+        // No ancestor handles this event.
+    }
+    
+    _OPENING_lead_unavailable()
+    {
+        // Opening behavior
+        // uml: LEAD_UNAVAILABLE / { this.tracer?.edgeTransition('edge8'); } TransitionTo(LeadAway)
+        {
+            // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
+            this._exitUpToStateHandler(DisclosuresPlayingSm.StateId.ROOT);
+            
+            // Step 2: Transition action: `this.tracer?.edgeTransition('edge8');`.
+            this.tracer?.edgeTransition('edge8');
+            
+            // Step 3: Enter/move towards transition target `LeadAway`.
+            this._LEADAWAY_enter();
+            
+            // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+            return;
+        } // end of behavior for Opening
+        
+        // No ancestor handles this event.
+    }
+    
+    _OPENING_line_dropped()
+    {
+        // Opening behavior
+        // uml: LINE_DROPPED / { this.tracer?.edgeTransition('edge3'); } TransitionTo(LineDropped)
+        {
+            // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
+            this._exitUpToStateHandler(DisclosuresPlayingSm.StateId.ROOT);
+            
+            // Step 2: Transition action: `this.tracer?.edgeTransition('edge3');`.
+            this.tracer?.edgeTransition('edge3');
+            
+            // Step 3: Enter/move towards transition target `LineDropped`.
+            this._LINEDROPPED_enter();
+            
+            // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+            return;
+        } // end of behavior for Opening
+        
+        // No ancestor handles this event.
+    }
+    
+    _OPENING_not_interested()
+    {
+        // Opening behavior
+        // uml: NOT_INTERESTED / { this.tracer?.edgeTransition('edge5'); } TransitionTo(NotInterested)
+        {
+            // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
+            this._exitUpToStateHandler(DisclosuresPlayingSm.StateId.ROOT);
+            
+            // Step 2: Transition action: `this.tracer?.edgeTransition('edge5');`.
+            this.tracer?.edgeTransition('edge5');
+            
+            // Step 3: Enter/move towards transition target `NotInterested`.
+            this._NOTINTERESTED_enter();
+            
+            // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+            return;
+        } // end of behavior for Opening
+        
+        // No ancestor handles this event.
+    }
+    
+    _OPENING_other_time()
+    {
+        // Opening behavior
+        // uml: OTHER_TIME / { this.tracer?.edgeTransition('edge6'); } TransitionTo(CallLater)
+        {
+            // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
+            this._exitUpToStateHandler(DisclosuresPlayingSm.StateId.ROOT);
+            
+            // Step 2: Transition action: `this.tracer?.edgeTransition('edge6');`.
+            this.tracer?.edgeTransition('edge6');
+            
+            // Step 3: Enter/move towards transition target `CallLater`.
+            this._CALLLATER_enter();
+            
+            // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+            return;
+        } // end of behavior for Opening
+        
+        // No ancestor handles this event.
+    }
+    
+    _OPENING_stop()
+    {
+        // Opening behavior
+        // uml: STOP / { this.tracer?.edgeTransition('edge1'); } TransitionTo(StopRequested)
+        {
+            // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
+            this._exitUpToStateHandler(DisclosuresPlayingSm.StateId.ROOT);
+            
+            // Step 2: Transition action: `this.tracer?.edgeTransition('edge1');`.
+            this.tracer?.edgeTransition('edge1');
+            
+            // Step 3: Enter/move towards transition target `StopRequested`.
+            this._STOPREQUESTED_enter();
+            
+            // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+            return;
+        } // end of behavior for Opening
+        
+        // No ancestor handles this event.
+    }
+    
+    _OPENING_wrong_number()
+    {
+        // Opening behavior
+        // uml: WRONG_NUMBER / { this.tracer?.edgeTransition('edge7'); } TransitionTo(WrongPerson)
+        {
+            // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
+            this._exitUpToStateHandler(DisclosuresPlayingSm.StateId.ROOT);
+            
+            // Step 2: Transition action: `this.tracer?.edgeTransition('edge7');`.
+            this.tracer?.edgeTransition('edge7');
+            
+            // Step 3: Enter/move towards transition target `WrongPerson`.
+            this._WRONGPERSON_enter();
+            
+            // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+            return;
+        } // end of behavior for Opening
+        
+        // No ancestor handles this event.
+    }
+    
+    
+    ////////////////////////////////////////////////////////////////////////////////
     // event handlers for state PREAMBLE
     ////////////////////////////////////////////////////////////////////////////////
     
@@ -1117,22 +1718,22 @@ evaluateGuard = null;
             this.tracer?.exitState('Preamble');
         } // end of behavior for Preamble
         
-        this.stateId = DisclosuresPlayingSm.StateId.ROOT;
+        this.stateId = DisclosuresPlayingSm.StateId.OPENING;
     }
     
-    _PREAMBLE_hangup()
+    _PREAMBLE_lead_fetching()
     {
         // Preamble behavior
-        // uml: HANGUP / { this.tracer?.edgeTransition('edge2'); } TransitionTo(HungUp)
+        // uml: LEAD_FETCHING / { this.tracer?.logActionCode("holdTicks = 0;");this.tracer?.edgeTransition('edge11'); } TransitionTo(WaitingForLead)
         {
-            // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
-            this._exitUpToStateHandler(DisclosuresPlayingSm.StateId.ROOT);
+            // Step 1: Exit states until we reach `Opening` state (Least Common Ancestor for transition).
+            this._exitUpToStateHandler(DisclosuresPlayingSm.StateId.OPENING);
             
-            // Step 2: Transition action: `this.tracer?.edgeTransition('edge2');`.
-            this.tracer?.edgeTransition('edge2');
+            // Step 2: Transition action: `this.tracer?.logActionCode("holdTicks = 0;");this.tracer?.edgeTransition('edge11');`.
+            this.tracer?.logActionCode("holdTicks = 0;");this.tracer?.edgeTransition('edge11');
             
-            // Step 3: Enter/move towards transition target `HungUp`.
-            this._HUNGUP_enter();
+            // Step 3: Enter/move towards transition target `WaitingForLead`.
+            this._WAITINGFORLEAD_enter();
             
             // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
             return;
@@ -1141,79 +1742,62 @@ evaluateGuard = null;
         // No ancestor handles this event.
     }
     
-    _PREAMBLE_human_asked()
+    _Preamble_InitialState_transition()
     {
-        // Preamble behavior
-        // uml: HUMAN_ASKED / { this.tracer?.edgeTransition('edge3'); } TransitionTo(HumanAsked)
+        // Preamble.<InitialState> behavior
+        // uml: / { this.tracer?.edgeTransition('edge12'); } TransitionTo(Preamble.<ChoicePoint>(CountSegments))
         {
-            // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
-            this._exitUpToStateHandler(DisclosuresPlayingSm.StateId.ROOT);
+            // Step 1: Exit states until we reach `Preamble` state (Least Common Ancestor for transition). Already at LCA, no exiting required.
             
-            // Step 2: Transition action: `this.tracer?.edgeTransition('edge3');`.
-            this.tracer?.edgeTransition('edge3');
+            // Step 2: Transition action: `this.tracer?.edgeTransition('edge12');`.
+            this.tracer?.edgeTransition('edge12');
             
-            // Step 3: Enter/move towards transition target `HumanAsked`.
-            this._HUMANASKED_enter();
+            // Step 3: Enter/move towards transition target `Preamble.<ChoicePoint>(CountSegments)`.
+            // Preamble.<ChoicePoint>(CountSegments) is a pseudo state and cannot have an `enter` trigger.
             
-            // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
-            return;
-        } // end of behavior for Preamble
-        
-        // No ancestor handles this event.
-    }
-    
-    _PREAMBLE_not_interested()
-    {
-        // Preamble behavior
-        // uml: NOT_INTERESTED / { this.tracer?.edgeTransition('edge4'); } TransitionTo(NotInterested)
-        {
-            // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
-            this._exitUpToStateHandler(DisclosuresPlayingSm.StateId.ROOT);
+            // Preamble.<ChoicePoint>(CountSegments) behavior
+            // uml: [this.tracer?.logGuardCodeEvaluation("admtRequired") || this.evaluateGuard('Preamble.<ChoicePoint>(CountSegments)', "[admtRequired] / { segmentCount = 7; } TransitionTo(PlayingSegment)")] / { this.tracer?.logActionCode("segmentCount = 7;");this.tracer?.edgeTransition('edge13'); } TransitionTo(PlayingSegment)
+            if (this.tracer?.logGuardCodeEvaluation("admtRequired") || this.evaluateGuard('Preamble.<ChoicePoint>(CountSegments)', "[admtRequired] / { segmentCount = 7; } TransitionTo(PlayingSegment)"))
+            {
+                // Step 1: Exit states until we reach `Preamble` state (Least Common Ancestor for transition). Already at LCA, no exiting required.
+                
+                // Step 2: Transition action: `this.tracer?.logActionCode("segmentCount = 7;");this.tracer?.edgeTransition('edge13');`.
+                this.tracer?.logActionCode("segmentCount = 7;");this.tracer?.edgeTransition('edge13');
+                
+                // Step 3: Enter/move towards transition target `PlayingSegment`.
+                this._PLAYINGSEGMENT_enter();
+                
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Preamble.<ChoicePoint>(CountSegments)
             
-            // Step 2: Transition action: `this.tracer?.edgeTransition('edge4');`.
-            this.tracer?.edgeTransition('edge4');
-            
-            // Step 3: Enter/move towards transition target `NotInterested`.
-            this._NOTINTERESTED_enter();
-            
-            // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
-            return;
-        } // end of behavior for Preamble
-        
-        // No ancestor handles this event.
-    }
-    
-    _PREAMBLE_stop()
-    {
-        // Preamble behavior
-        // uml: STOP / { this.tracer?.edgeTransition('edge1'); } TransitionTo(StopRequested)
-        {
-            // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
-            this._exitUpToStateHandler(DisclosuresPlayingSm.StateId.ROOT);
-            
-            // Step 2: Transition action: `this.tracer?.edgeTransition('edge1');`.
-            this.tracer?.edgeTransition('edge1');
-            
-            // Step 3: Enter/move towards transition target `StopRequested`.
-            this._STOPREQUESTED_enter();
-            
-            // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
-            return;
-        } // end of behavior for Preamble
-        
-        // No ancestor handles this event.
+            // Preamble.<ChoicePoint>(CountSegments) behavior
+            // uml: else / { this.tracer?.logActionCode("segmentCount = 6;");this.tracer?.edgeTransition('edge14'); } TransitionTo(PlayingSegment)
+            {
+                // Step 1: Exit states until we reach `Preamble` state (Least Common Ancestor for transition). Already at LCA, no exiting required.
+                
+                // Step 2: Transition action: `this.tracer?.logActionCode("segmentCount = 6;");this.tracer?.edgeTransition('edge14');`.
+                this.tracer?.logActionCode("segmentCount = 6;");this.tracer?.edgeTransition('edge14');
+                
+                // Step 3: Enter/move towards transition target `PlayingSegment`.
+                this._PLAYINGSEGMENT_enter();
+                
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Preamble.<ChoicePoint>(CountSegments)
+        } // end of behavior for Preamble.<InitialState>
     }
     
     _Preamble_ChoicePoint_AfterBargeIn__transition()
     {
         // Preamble.<ChoicePoint>(AfterBargeIn) behavior
-        // uml: [this.tracer?.logGuardCodeEvaluation("bargeInCount <= maxBargeIns") || this.evaluateGuard('Preamble.<ChoicePoint>(AfterBargeIn)', "[bargeInCount <= maxBargeIns] TransitionTo(PlayingSegment)")] / { this.tracer?.edgeTransition('edge14'); } TransitionTo(PlayingSegment)
+        // uml: [this.tracer?.logGuardCodeEvaluation("bargeInCount <= maxBargeIns") || this.evaluateGuard('Preamble.<ChoicePoint>(AfterBargeIn)', "[bargeInCount <= maxBargeIns] TransitionTo(PlayingSegment)")] / { this.tracer?.edgeTransition('edge25'); } TransitionTo(PlayingSegment)
         if (this.tracer?.logGuardCodeEvaluation("bargeInCount <= maxBargeIns") || this.evaluateGuard('Preamble.<ChoicePoint>(AfterBargeIn)', "[bargeInCount <= maxBargeIns] TransitionTo(PlayingSegment)"))
         {
             // Step 1: Exit states until we reach `Preamble` state (Least Common Ancestor for transition). Already at LCA, no exiting required.
             
-            // Step 2: Transition action: `this.tracer?.edgeTransition('edge14');`.
-            this.tracer?.edgeTransition('edge14');
+            // Step 2: Transition action: `this.tracer?.edgeTransition('edge25');`.
+            this.tracer?.edgeTransition('edge25');
             
             // Step 3: Enter/move towards transition target `PlayingSegment`.
             this._PLAYINGSEGMENT_enter();
@@ -1223,13 +1807,13 @@ evaluateGuard = null;
         } // end of behavior for Preamble.<ChoicePoint>(AfterBargeIn)
         
         // Preamble.<ChoicePoint>(AfterBargeIn) behavior
-        // uml: else / { this.tracer?.edgeTransition('edge15'); } TransitionTo(CouldNotFinish)
+        // uml: else / { this.tracer?.edgeTransition('edge26'); } TransitionTo(CouldNotFinish)
         {
             // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
             this._exitUpToStateHandler(DisclosuresPlayingSm.StateId.ROOT);
             
-            // Step 2: Transition action: `this.tracer?.edgeTransition('edge15');`.
-            this.tracer?.edgeTransition('edge15');
+            // Step 2: Transition action: `this.tracer?.edgeTransition('edge26');`.
+            this.tracer?.edgeTransition('edge26');
             
             // Step 3: Enter/move towards transition target `CouldNotFinish`.
             this._COULDNOTFINISH_enter();
@@ -1271,13 +1855,13 @@ evaluateGuard = null;
     _CALLERTALKING_caller_done()
     {
         // CallerTalking behavior
-        // uml: CALLER_DONE / { this.tracer?.edgeTransition('edge12'); } TransitionTo(Preamble.<ChoicePoint>(AfterBargeIn))
+        // uml: CALLER_DONE / { this.tracer?.edgeTransition('edge20'); } TransitionTo(Preamble.<ChoicePoint>(AfterBargeIn))
         {
             // Step 1: Exit states until we reach `Preamble` state (Least Common Ancestor for transition).
             this._CALLERTALKING_exit();
             
-            // Step 2: Transition action: `this.tracer?.edgeTransition('edge12');`.
-            this.tracer?.edgeTransition('edge12');
+            // Step 2: Transition action: `this.tracer?.edgeTransition('edge20');`.
+            this.tracer?.edgeTransition('edge20');
             
             // Step 3: Enter/move towards transition target `Preamble.<ChoicePoint>(AfterBargeIn)`.
             // Preamble.<ChoicePoint>(AfterBargeIn) is a pseudo state and cannot have an `enter` trigger.
@@ -1285,6 +1869,27 @@ evaluateGuard = null;
             // Finish transition by calling pseudo state transition function.
             this._Preamble_ChoicePoint_AfterBargeIn__transition();
             return; // event processing immediately stops when a transition finishes. No other behaviors for this state are checked.
+        } // end of behavior for CallerTalking
+        
+        // No ancestor handles this event.
+    }
+    
+    _CALLERTALKING_hold_asked()
+    {
+        // CallerTalking behavior
+        // uml: HOLD_ASKED / { this.tracer?.logActionCode("holdTicks = 0;");this.tracer?.edgeTransition('edge22'); } TransitionTo(OnHold)
+        {
+            // Step 1: Exit states until we reach `Preamble` state (Least Common Ancestor for transition).
+            this._CALLERTALKING_exit();
+            
+            // Step 2: Transition action: `this.tracer?.logActionCode("holdTicks = 0;");this.tracer?.edgeTransition('edge22');`.
+            this.tracer?.logActionCode("holdTicks = 0;");this.tracer?.edgeTransition('edge22');
+            
+            // Step 3: Enter/move towards transition target `OnHold`.
+            this._ONHOLD_enter();
+            
+            // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+            return;
         } // end of behavior for CallerTalking
         
         // No ancestor handles this event.
@@ -1301,14 +1906,14 @@ evaluateGuard = null;
         } // end of behavior for CallerTalking
         
         // CallerTalking behavior
-        // uml: TALK_TIMEOUT [this.tracer?.logGuardCodeEvaluation("!relayMode || relayWaits > maxRelayWaits") || this.evaluateGuard('CallerTalking', "TALK_TIMEOUT [!relayMode || relayWaits > maxRelayWaits] TransitionTo(Preamble.<ChoicePoint>(AfterBargeIn))")] / { this.tracer?.edgeTransition('edge13'); } TransitionTo(Preamble.<ChoicePoint>(AfterBargeIn))
+        // uml: TALK_TIMEOUT [this.tracer?.logGuardCodeEvaluation("!relayMode || relayWaits > maxRelayWaits") || this.evaluateGuard('CallerTalking', "TALK_TIMEOUT [!relayMode || relayWaits > maxRelayWaits] TransitionTo(Preamble.<ChoicePoint>(AfterBargeIn))")] / { this.tracer?.edgeTransition('edge21'); } TransitionTo(Preamble.<ChoicePoint>(AfterBargeIn))
         if (this.tracer?.logGuardCodeEvaluation("!relayMode || relayWaits > maxRelayWaits") || this.evaluateGuard('CallerTalking', "TALK_TIMEOUT [!relayMode || relayWaits > maxRelayWaits] TransitionTo(Preamble.<ChoicePoint>(AfterBargeIn))"))
         {
             // Step 1: Exit states until we reach `Preamble` state (Least Common Ancestor for transition).
             this._CALLERTALKING_exit();
             
-            // Step 2: Transition action: `this.tracer?.edgeTransition('edge13');`.
-            this.tracer?.edgeTransition('edge13');
+            // Step 2: Transition action: `this.tracer?.edgeTransition('edge21');`.
+            this.tracer?.edgeTransition('edge21');
             
             // Step 3: Enter/move towards transition target `Preamble.<ChoicePoint>(AfterBargeIn)`.
             // Preamble.<ChoicePoint>(AfterBargeIn) is a pseudo state and cannot have an `enter` trigger.
@@ -1317,6 +1922,120 @@ evaluateGuard = null;
             this._Preamble_ChoicePoint_AfterBargeIn__transition();
             return; // event processing immediately stops when a transition finishes. No other behaviors for this state are checked.
         } // end of behavior for CallerTalking
+        
+        // No ancestor handles this event.
+    }
+    
+    
+    ////////////////////////////////////////////////////////////////////////////////
+    // event handlers for state ONHOLD
+    ////////////////////////////////////////////////////////////////////////////////
+    
+    _ONHOLD_enter()
+    {
+        this.stateId = DisclosuresPlayingSm.StateId.ONHOLD;
+        
+        // OnHold behavior
+        // uml: enter / { this.tracer?.enterState('OnHold'); }
+        {
+            // Step 1: execute action `this.tracer?.enterState('OnHold');`
+            this.tracer?.enterState('OnHold');
+        } // end of behavior for OnHold
+        
+        // OnHold behavior
+        // uml: enter / { this.tracer?.logActionCode("waitMs = holdWaitMs; holds += 1;"); }
+        {
+            // Step 1: execute action `this.tracer?.logActionCode("waitMs = holdWaitMs; holds += 1;");`
+            this.tracer?.logActionCode("waitMs = holdWaitMs; holds += 1;");
+        } // end of behavior for OnHold
+    }
+    
+    _ONHOLD_exit()
+    {
+        // OnHold behavior
+        // uml: exit / { this.tracer?.logActionCode("waitMs = 0;"); }
+        {
+            // Step 1: execute action `this.tracer?.logActionCode("waitMs = 0;");`
+            this.tracer?.logActionCode("waitMs = 0;");
+        } // end of behavior for OnHold
+        
+        // OnHold behavior
+        // uml: exit / { this.tracer?.exitState('OnHold'); }
+        {
+            // Step 1: execute action `this.tracer?.exitState('OnHold');`
+            this.tracer?.exitState('OnHold');
+        } // end of behavior for OnHold
+        
+        this.stateId = DisclosuresPlayingSm.StateId.PREAMBLE;
+    }
+    
+    _ONHOLD_caller_back()
+    {
+        // OnHold behavior
+        // uml: CALLER_BACK / { this.tracer?.edgeTransition('edge23'); } TransitionTo(PlayingSegment)
+        {
+            // Step 1: Exit states until we reach `Preamble` state (Least Common Ancestor for transition).
+            this._ONHOLD_exit();
+            
+            // Step 2: Transition action: `this.tracer?.edgeTransition('edge23');`.
+            this.tracer?.edgeTransition('edge23');
+            
+            // Step 3: Enter/move towards transition target `PlayingSegment`.
+            this._PLAYINGSEGMENT_enter();
+            
+            // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+            return;
+        } // end of behavior for OnHold
+        
+        // No ancestor handles this event.
+    }
+    
+    _ONHOLD_silence_tick()
+    {
+        // OnHold behavior
+        // uml: SILENCE_TICK / { this.tracer?.logActionCode("holdTicks += 1;");this.tracer?.edgeTransition('edge24'); } TransitionTo(Preamble.<ChoicePoint>(HoldTick))
+        {
+            // Step 1: Exit states until we reach `Preamble` state (Least Common Ancestor for transition).
+            this._ONHOLD_exit();
+            
+            // Step 2: Transition action: `this.tracer?.logActionCode("holdTicks += 1;");this.tracer?.edgeTransition('edge24');`.
+            this.tracer?.logActionCode("holdTicks += 1;");this.tracer?.edgeTransition('edge24');
+            
+            // Step 3: Enter/move towards transition target `Preamble.<ChoicePoint>(HoldTick)`.
+            // Preamble.<ChoicePoint>(HoldTick) is a pseudo state and cannot have an `enter` trigger.
+            
+            // Preamble.<ChoicePoint>(HoldTick) behavior
+            // uml: [this.tracer?.logGuardCodeEvaluation("holdTicks < maxHoldTicks") || this.evaluateGuard('Preamble.<ChoicePoint>(HoldTick)', "[holdTicks < maxHoldTicks] TransitionTo(OnHold)")] / { this.tracer?.edgeTransition('edge27'); } TransitionTo(OnHold)
+            if (this.tracer?.logGuardCodeEvaluation("holdTicks < maxHoldTicks") || this.evaluateGuard('Preamble.<ChoicePoint>(HoldTick)', "[holdTicks < maxHoldTicks] TransitionTo(OnHold)"))
+            {
+                // Step 1: Exit states until we reach `Preamble` state (Least Common Ancestor for transition). Already at LCA, no exiting required.
+                
+                // Step 2: Transition action: `this.tracer?.edgeTransition('edge27');`.
+                this.tracer?.edgeTransition('edge27');
+                
+                // Step 3: Enter/move towards transition target `OnHold`.
+                this._ONHOLD_enter();
+                
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Preamble.<ChoicePoint>(HoldTick)
+            
+            // Preamble.<ChoicePoint>(HoldTick) behavior
+            // uml: else / { this.tracer?.edgeTransition('edge28'); } TransitionTo(CallerAway)
+            {
+                // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
+                this._exitUpToStateHandler(DisclosuresPlayingSm.StateId.ROOT);
+                
+                // Step 2: Transition action: `this.tracer?.edgeTransition('edge28');`.
+                this.tracer?.edgeTransition('edge28');
+                
+                // Step 3: Enter/move towards transition target `CallerAway`.
+                this._CALLERAWAY_enter();
+                
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Preamble.<ChoicePoint>(HoldTick)
+        } // end of behavior for OnHold
         
         // No ancestor handles this event.
     }
@@ -1367,13 +2086,13 @@ evaluateGuard = null;
     _PLAYINGSEGMENT_barge_in()
     {
         // PlayingSegment behavior
-        // uml: BARGE_IN / { this.tracer?.logActionCode("bargeInCount += 1;");this.tracer?.edgeTransition('edge9'); } TransitionTo(CallerTalking)
+        // uml: BARGE_IN / { this.tracer?.logActionCode("bargeInCount += 1;");this.tracer?.edgeTransition('edge16'); } TransitionTo(CallerTalking)
         {
             // Step 1: Exit states until we reach `Preamble` state (Least Common Ancestor for transition).
             this._PLAYINGSEGMENT_exit();
             
-            // Step 2: Transition action: `this.tracer?.logActionCode("bargeInCount += 1;");this.tracer?.edgeTransition('edge9');`.
-            this.tracer?.logActionCode("bargeInCount += 1;");this.tracer?.edgeTransition('edge9');
+            // Step 2: Transition action: `this.tracer?.logActionCode("bargeInCount += 1;");this.tracer?.edgeTransition('edge16');`.
+            this.tracer?.logActionCode("bargeInCount += 1;");this.tracer?.edgeTransition('edge16');
             
             // Step 3: Enter/move towards transition target `CallerTalking`.
             this._CALLERTALKING_enter();
@@ -1385,28 +2104,49 @@ evaluateGuard = null;
         // No ancestor handles this event.
     }
     
-    _PLAYINGSEGMENT_segment_done()
+    _PLAYINGSEGMENT_hold_asked()
     {
         // PlayingSegment behavior
-        // uml: SEGMENT_DONE / { this.tracer?.logActionCode("segmentIndex += 1;");this.tracer?.edgeTransition('edge8'); } TransitionTo(Preamble.<ChoicePoint>(NextSegment))
+        // uml: HOLD_ASKED / { this.tracer?.logActionCode("holdTicks = 0;");this.tracer?.edgeTransition('edge17'); } TransitionTo(OnHold)
         {
             // Step 1: Exit states until we reach `Preamble` state (Least Common Ancestor for transition).
             this._PLAYINGSEGMENT_exit();
             
-            // Step 2: Transition action: `this.tracer?.logActionCode("segmentIndex += 1;");this.tracer?.edgeTransition('edge8');`.
-            this.tracer?.logActionCode("segmentIndex += 1;");this.tracer?.edgeTransition('edge8');
+            // Step 2: Transition action: `this.tracer?.logActionCode("holdTicks = 0;");this.tracer?.edgeTransition('edge17');`.
+            this.tracer?.logActionCode("holdTicks = 0;");this.tracer?.edgeTransition('edge17');
+            
+            // Step 3: Enter/move towards transition target `OnHold`.
+            this._ONHOLD_enter();
+            
+            // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+            return;
+        } // end of behavior for PlayingSegment
+        
+        // No ancestor handles this event.
+    }
+    
+    _PLAYINGSEGMENT_segment_done()
+    {
+        // PlayingSegment behavior
+        // uml: SEGMENT_DONE / { this.tracer?.logActionCode("segmentIndex += 1;");this.tracer?.edgeTransition('edge15'); } TransitionTo(Preamble.<ChoicePoint>(NextSegment))
+        {
+            // Step 1: Exit states until we reach `Preamble` state (Least Common Ancestor for transition).
+            this._PLAYINGSEGMENT_exit();
+            
+            // Step 2: Transition action: `this.tracer?.logActionCode("segmentIndex += 1;");this.tracer?.edgeTransition('edge15');`.
+            this.tracer?.logActionCode("segmentIndex += 1;");this.tracer?.edgeTransition('edge15');
             
             // Step 3: Enter/move towards transition target `Preamble.<ChoicePoint>(NextSegment)`.
             // Preamble.<ChoicePoint>(NextSegment) is a pseudo state and cannot have an `enter` trigger.
             
             // Preamble.<ChoicePoint>(NextSegment) behavior
-            // uml: [this.tracer?.logGuardCodeEvaluation("segmentIndex < segmentCount") || this.evaluateGuard('Preamble.<ChoicePoint>(NextSegment)', "[segmentIndex < segmentCount] TransitionTo(PlayingSegment)")] / { this.tracer?.edgeTransition('edge10'); } TransitionTo(PlayingSegment)
+            // uml: [this.tracer?.logGuardCodeEvaluation("segmentIndex < segmentCount") || this.evaluateGuard('Preamble.<ChoicePoint>(NextSegment)', "[segmentIndex < segmentCount] TransitionTo(PlayingSegment)")] / { this.tracer?.edgeTransition('edge18'); } TransitionTo(PlayingSegment)
             if (this.tracer?.logGuardCodeEvaluation("segmentIndex < segmentCount") || this.evaluateGuard('Preamble.<ChoicePoint>(NextSegment)', "[segmentIndex < segmentCount] TransitionTo(PlayingSegment)"))
             {
                 // Step 1: Exit states until we reach `Preamble` state (Least Common Ancestor for transition). Already at LCA, no exiting required.
                 
-                // Step 2: Transition action: `this.tracer?.edgeTransition('edge10');`.
-                this.tracer?.edgeTransition('edge10');
+                // Step 2: Transition action: `this.tracer?.edgeTransition('edge18');`.
+                this.tracer?.edgeTransition('edge18');
                 
                 // Step 3: Enter/move towards transition target `PlayingSegment`.
                 this._PLAYINGSEGMENT_enter();
@@ -1416,13 +2156,13 @@ evaluateGuard = null;
             } // end of behavior for Preamble.<ChoicePoint>(NextSegment)
             
             // Preamble.<ChoicePoint>(NextSegment) behavior
-            // uml: else / { this.tracer?.edgeTransition('edge11'); } TransitionTo(Complete)
+            // uml: else / { this.tracer?.edgeTransition('edge19'); } TransitionTo(Complete)
             {
                 // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
                 this._exitUpToStateHandler(DisclosuresPlayingSm.StateId.ROOT);
                 
-                // Step 2: Transition action: `this.tracer?.edgeTransition('edge11');`.
-                this.tracer?.edgeTransition('edge11');
+                // Step 2: Transition action: `this.tracer?.edgeTransition('edge19');`.
+                this.tracer?.edgeTransition('edge19');
                 
                 // Step 3: Enter/move towards transition target `Complete`.
                 this._COMPLETE_enter();
@@ -1431,6 +2171,143 @@ evaluateGuard = null;
                 return;
             } // end of behavior for Preamble.<ChoicePoint>(NextSegment)
         } // end of behavior for PlayingSegment
+        
+        // No ancestor handles this event.
+    }
+    
+    
+    ////////////////////////////////////////////////////////////////////////////////
+    // event handlers for state WAITINGFORLEAD
+    ////////////////////////////////////////////////////////////////////////////////
+    
+    _WAITINGFORLEAD_enter()
+    {
+        this.stateId = DisclosuresPlayingSm.StateId.WAITINGFORLEAD;
+        
+        // WaitingForLead behavior
+        // uml: enter / { this.tracer?.enterState('WaitingForLead'); }
+        {
+            // Step 1: execute action `this.tracer?.enterState('WaitingForLead');`
+            this.tracer?.enterState('WaitingForLead');
+        } // end of behavior for WaitingForLead
+        
+        // WaitingForLead behavior
+        // uml: enter / { this.tracer?.logActionCode("waitMs = holdWaitMs;"); }
+        {
+            // Step 1: execute action `this.tracer?.logActionCode("waitMs = holdWaitMs;");`
+            this.tracer?.logActionCode("waitMs = holdWaitMs;");
+        } // end of behavior for WaitingForLead
+    }
+    
+    _WAITINGFORLEAD_exit()
+    {
+        // WaitingForLead behavior
+        // uml: exit / { this.tracer?.logActionCode("waitMs = 0;"); }
+        {
+            // Step 1: execute action `this.tracer?.logActionCode("waitMs = 0;");`
+            this.tracer?.logActionCode("waitMs = 0;");
+        } // end of behavior for WaitingForLead
+        
+        // WaitingForLead behavior
+        // uml: exit / { this.tracer?.exitState('WaitingForLead'); }
+        {
+            // Step 1: execute action `this.tracer?.exitState('WaitingForLead');`
+            this.tracer?.exitState('WaitingForLead');
+        } // end of behavior for WaitingForLead
+        
+        this.stateId = DisclosuresPlayingSm.StateId.OPENING;
+    }
+    
+    _WAITINGFORLEAD_caller_back()
+    {
+        // WaitingForLead behavior
+        // uml: CALLER_BACK / { this.tracer?.logActionCode("leadRestarts += 1;");this.tracer?.edgeTransition('edge30'); } TransitionTo(Preamble)
+        {
+            // Step 1: Exit states until we reach `Opening` state (Least Common Ancestor for transition).
+            this._WAITINGFORLEAD_exit();
+            
+            // Step 2: Transition action: `this.tracer?.logActionCode("leadRestarts += 1;");this.tracer?.edgeTransition('edge30');`.
+            this.tracer?.logActionCode("leadRestarts += 1;");this.tracer?.edgeTransition('edge30');
+            
+            // Step 3: Enter/move towards transition target `Preamble`.
+            this._PREAMBLE_enter();
+            
+            // Finish transition by calling pseudo state transition function.
+            this._Preamble_InitialState_transition();
+            return; // event processing immediately stops when a transition finishes. No other behaviors for this state are checked.
+        } // end of behavior for WaitingForLead
+        
+        // No ancestor handles this event.
+    }
+    
+    _WAITINGFORLEAD_lead_confirmed()
+    {
+        // WaitingForLead behavior
+        // uml: LEAD_CONFIRMED / { this.tracer?.logActionCode("leadRestarts += 1;");this.tracer?.edgeTransition('edge29'); } TransitionTo(Preamble)
+        {
+            // Step 1: Exit states until we reach `Opening` state (Least Common Ancestor for transition).
+            this._WAITINGFORLEAD_exit();
+            
+            // Step 2: Transition action: `this.tracer?.logActionCode("leadRestarts += 1;");this.tracer?.edgeTransition('edge29');`.
+            this.tracer?.logActionCode("leadRestarts += 1;");this.tracer?.edgeTransition('edge29');
+            
+            // Step 3: Enter/move towards transition target `Preamble`.
+            this._PREAMBLE_enter();
+            
+            // Finish transition by calling pseudo state transition function.
+            this._Preamble_InitialState_transition();
+            return; // event processing immediately stops when a transition finishes. No other behaviors for this state are checked.
+        } // end of behavior for WaitingForLead
+        
+        // No ancestor handles this event.
+    }
+    
+    _WAITINGFORLEAD_silence_tick()
+    {
+        // WaitingForLead behavior
+        // uml: SILENCE_TICK / { this.tracer?.logActionCode("holdTicks += 1;");this.tracer?.edgeTransition('edge31'); } TransitionTo(Opening.<ChoicePoint>(LeadTick))
+        {
+            // Step 1: Exit states until we reach `Opening` state (Least Common Ancestor for transition).
+            this._WAITINGFORLEAD_exit();
+            
+            // Step 2: Transition action: `this.tracer?.logActionCode("holdTicks += 1;");this.tracer?.edgeTransition('edge31');`.
+            this.tracer?.logActionCode("holdTicks += 1;");this.tracer?.edgeTransition('edge31');
+            
+            // Step 3: Enter/move towards transition target `Opening.<ChoicePoint>(LeadTick)`.
+            // Opening.<ChoicePoint>(LeadTick) is a pseudo state and cannot have an `enter` trigger.
+            
+            // Opening.<ChoicePoint>(LeadTick) behavior
+            // uml: [this.tracer?.logGuardCodeEvaluation("holdTicks < maxHoldTicks") || this.evaluateGuard('Opening.<ChoicePoint>(LeadTick)', "[holdTicks < maxHoldTicks] TransitionTo(WaitingForLead)")] / { this.tracer?.edgeTransition('edge32'); } TransitionTo(WaitingForLead)
+            if (this.tracer?.logGuardCodeEvaluation("holdTicks < maxHoldTicks") || this.evaluateGuard('Opening.<ChoicePoint>(LeadTick)', "[holdTicks < maxHoldTicks] TransitionTo(WaitingForLead)"))
+            {
+                // Step 1: Exit states until we reach `Opening` state (Least Common Ancestor for transition). Already at LCA, no exiting required.
+                
+                // Step 2: Transition action: `this.tracer?.edgeTransition('edge32');`.
+                this.tracer?.edgeTransition('edge32');
+                
+                // Step 3: Enter/move towards transition target `WaitingForLead`.
+                this._WAITINGFORLEAD_enter();
+                
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Opening.<ChoicePoint>(LeadTick)
+            
+            // Opening.<ChoicePoint>(LeadTick) behavior
+            // uml: else / { this.tracer?.edgeTransition('edge33'); } TransitionTo(CallerAway)
+            {
+                // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
+                this._exitUpToStateHandler(DisclosuresPlayingSm.StateId.ROOT);
+                
+                // Step 2: Transition action: `this.tracer?.edgeTransition('edge33');`.
+                this.tracer?.edgeTransition('edge33');
+                
+                // Step 3: Enter/move towards transition target `CallerAway`.
+                this._CALLERAWAY_enter();
+                
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Opening.<ChoicePoint>(LeadTick)
+        } // end of behavior for WaitingForLead
         
         // No ancestor handles this event.
     }
@@ -1471,21 +2348,102 @@ evaluateGuard = null;
         this.stateId = DisclosuresPlayingSm.StateId.ROOT;
     }
     
+    
+    ////////////////////////////////////////////////////////////////////////////////
+    // event handlers for state UPSET
+    ////////////////////////////////////////////////////////////////////////////////
+    
+    _UPSET_enter()
+    {
+        this.stateId = DisclosuresPlayingSm.StateId.UPSET;
+        
+        // Upset behavior
+        // uml: enter / { this.tracer?.enterState('Upset'); }
+        {
+            // Step 1: execute action `this.tracer?.enterState('Upset');`
+            this.tracer?.enterState('Upset');
+        } // end of behavior for Upset
+        
+        // Upset behavior
+        // uml: enter / { this.tracer?.logActionCode("upset = true;"); }
+        {
+            // Step 1: execute action `this.tracer?.logActionCode("upset = true;");`
+            this.tracer?.logActionCode("upset = true;");
+        } // end of behavior for Upset
+    }
+    
+    _UPSET_exit()
+    {
+        // Upset behavior
+        // uml: exit / { this.tracer?.exitState('Upset'); }
+        {
+            // Step 1: execute action `this.tracer?.exitState('Upset');`
+            this.tracer?.exitState('Upset');
+        } // end of behavior for Upset
+        
+        this.stateId = DisclosuresPlayingSm.StateId.ROOT;
+    }
+    
+    
+    ////////////////////////////////////////////////////////////////////////////////
+    // event handlers for state WRONGPERSON
+    ////////////////////////////////////////////////////////////////////////////////
+    
+    _WRONGPERSON_enter()
+    {
+        this.stateId = DisclosuresPlayingSm.StateId.WRONGPERSON;
+        
+        // WrongPerson behavior
+        // uml: enter / { this.tracer?.enterState('WrongPerson'); }
+        {
+            // Step 1: execute action `this.tracer?.enterState('WrongPerson');`
+            this.tracer?.enterState('WrongPerson');
+        } // end of behavior for WrongPerson
+        
+        // WrongPerson behavior
+        // uml: enter / { this.tracer?.logActionCode("wrongPerson = true;"); }
+        {
+            // Step 1: execute action `this.tracer?.logActionCode("wrongPerson = true;");`
+            this.tracer?.logActionCode("wrongPerson = true;");
+        } // end of behavior for WrongPerson
+    }
+    
+    _WRONGPERSON_exit()
+    {
+        // WrongPerson behavior
+        // uml: exit / { this.tracer?.exitState('WrongPerson'); }
+        {
+            // Step 1: execute action `this.tracer?.exitState('WrongPerson');`
+            this.tracer?.exitState('WrongPerson');
+        } // end of behavior for WrongPerson
+        
+        this.stateId = DisclosuresPlayingSm.StateId.ROOT;
+    }
+    
     // Thread safe. This function can be disabled with `outputStateIdToStringFunction` setting.
     static stateIdToString(id)
     {
         switch (id)
         {
             case DisclosuresPlayingSm.StateId.ROOT: return "ROOT";
+            case DisclosuresPlayingSm.StateId.CALLERAWAY: return "CALLERAWAY";
+            case DisclosuresPlayingSm.StateId.CALLLATER: return "CALLLATER";
             case DisclosuresPlayingSm.StateId.COMPLETE: return "COMPLETE";
             case DisclosuresPlayingSm.StateId.COULDNOTFINISH: return "COULDNOTFINISH";
             case DisclosuresPlayingSm.StateId.HUMANASKED: return "HUMANASKED";
             case DisclosuresPlayingSm.StateId.HUNGUP: return "HUNGUP";
+            case DisclosuresPlayingSm.StateId.LEADAWAY: return "LEADAWAY";
+            case DisclosuresPlayingSm.StateId.LINEDROPPED: return "LINEDROPPED";
             case DisclosuresPlayingSm.StateId.NOTINTERESTED: return "NOTINTERESTED";
+            case DisclosuresPlayingSm.StateId.OPENING: return "OPENING";
             case DisclosuresPlayingSm.StateId.PREAMBLE: return "PREAMBLE";
             case DisclosuresPlayingSm.StateId.CALLERTALKING: return "CALLERTALKING";
+            case DisclosuresPlayingSm.StateId.ONHOLD: return "ONHOLD";
             case DisclosuresPlayingSm.StateId.PLAYINGSEGMENT: return "PLAYINGSEGMENT";
+            case DisclosuresPlayingSm.StateId.WAITINGFORLEAD: return "WAITINGFORLEAD";
             case DisclosuresPlayingSm.StateId.STOPREQUESTED: return "STOPREQUESTED";
+            case DisclosuresPlayingSm.StateId.UPSET: return "UPSET";
+            case DisclosuresPlayingSm.StateId.WRONGPERSON: return "WRONGPERSON";
             default: return "?";
         }
     }
@@ -1496,13 +2454,23 @@ evaluateGuard = null;
         switch (id)
         {
             case DisclosuresPlayingSm.EventId.BARGE_IN: return "BARGE_IN";
+            case DisclosuresPlayingSm.EventId.CALLER_BACK: return "CALLER_BACK";
             case DisclosuresPlayingSm.EventId.CALLER_DONE: return "CALLER_DONE";
+            case DisclosuresPlayingSm.EventId.DISTRESS: return "DISTRESS";
             case DisclosuresPlayingSm.EventId.HANGUP: return "HANGUP";
+            case DisclosuresPlayingSm.EventId.HOLD_ASKED: return "HOLD_ASKED";
             case DisclosuresPlayingSm.EventId.HUMAN_ASKED: return "HUMAN_ASKED";
+            case DisclosuresPlayingSm.EventId.LEAD_CONFIRMED: return "LEAD_CONFIRMED";
+            case DisclosuresPlayingSm.EventId.LEAD_FETCHING: return "LEAD_FETCHING";
+            case DisclosuresPlayingSm.EventId.LEAD_UNAVAILABLE: return "LEAD_UNAVAILABLE";
+            case DisclosuresPlayingSm.EventId.LINE_DROPPED: return "LINE_DROPPED";
             case DisclosuresPlayingSm.EventId.NOT_INTERESTED: return "NOT_INTERESTED";
+            case DisclosuresPlayingSm.EventId.OTHER_TIME: return "OTHER_TIME";
             case DisclosuresPlayingSm.EventId.SEGMENT_DONE: return "SEGMENT_DONE";
+            case DisclosuresPlayingSm.EventId.SILENCE_TICK: return "SILENCE_TICK";
             case DisclosuresPlayingSm.EventId.STOP: return "STOP";
             case DisclosuresPlayingSm.EventId.TALK_TIMEOUT: return "TALK_TIMEOUT";
+            case DisclosuresPlayingSm.EventId.WRONG_NUMBER: return "WRONG_NUMBER";
             default: return "?";
         }
     }
@@ -1514,15 +2482,24 @@ evaluateGuard = null;
         switch (id)
         {
             case DisclosuresPlayingSm.StateId.ROOT: return DisclosuresPlayingSm.StateId.ROOT;
+            case DisclosuresPlayingSm.StateId.CALLERAWAY: return DisclosuresPlayingSm.StateId.ROOT;
+            case DisclosuresPlayingSm.StateId.CALLLATER: return DisclosuresPlayingSm.StateId.ROOT;
             case DisclosuresPlayingSm.StateId.COMPLETE: return DisclosuresPlayingSm.StateId.ROOT;
             case DisclosuresPlayingSm.StateId.COULDNOTFINISH: return DisclosuresPlayingSm.StateId.ROOT;
             case DisclosuresPlayingSm.StateId.HUMANASKED: return DisclosuresPlayingSm.StateId.ROOT;
             case DisclosuresPlayingSm.StateId.HUNGUP: return DisclosuresPlayingSm.StateId.ROOT;
+            case DisclosuresPlayingSm.StateId.LEADAWAY: return DisclosuresPlayingSm.StateId.ROOT;
+            case DisclosuresPlayingSm.StateId.LINEDROPPED: return DisclosuresPlayingSm.StateId.ROOT;
             case DisclosuresPlayingSm.StateId.NOTINTERESTED: return DisclosuresPlayingSm.StateId.ROOT;
-            case DisclosuresPlayingSm.StateId.PREAMBLE: return DisclosuresPlayingSm.StateId.ROOT;
+            case DisclosuresPlayingSm.StateId.OPENING: return DisclosuresPlayingSm.StateId.ROOT;
+            case DisclosuresPlayingSm.StateId.PREAMBLE: return DisclosuresPlayingSm.StateId.OPENING;
             case DisclosuresPlayingSm.StateId.CALLERTALKING: return DisclosuresPlayingSm.StateId.PREAMBLE;
+            case DisclosuresPlayingSm.StateId.ONHOLD: return DisclosuresPlayingSm.StateId.PREAMBLE;
             case DisclosuresPlayingSm.StateId.PLAYINGSEGMENT: return DisclosuresPlayingSm.StateId.PREAMBLE;
+            case DisclosuresPlayingSm.StateId.WAITINGFORLEAD: return DisclosuresPlayingSm.StateId.OPENING;
             case DisclosuresPlayingSm.StateId.STOPREQUESTED: return DisclosuresPlayingSm.StateId.ROOT;
+            case DisclosuresPlayingSm.StateId.UPSET: return DisclosuresPlayingSm.StateId.ROOT;
+            case DisclosuresPlayingSm.StateId.WRONGPERSON: return DisclosuresPlayingSm.StateId.ROOT;
             default: return DisclosuresPlayingSm.StateId.ROOT;
         }
     }
@@ -1573,84 +2550,223 @@ evaluateGuard = null;
             center: true
         });
 
-        const diagramEventNamesArray = ['BARGE_IN', 'CALLER_DONE', 'HANGUP', 'HUMAN_ASKED', 'NOT_INTERESTED', 'SEGMENT_DONE', 'STOP', 'TALK_TIMEOUT', ];
+        const diagramEventNamesArray = ['BARGE_IN', 'CALLER_BACK', 'CALLER_DONE', 'DISTRESS', 'HANGUP', 'HOLD_ASKED', 'HUMAN_ASKED', 'LEAD_CONFIRMED', 'LEAD_FETCHING', 'LEAD_UNAVAILABLE', 'LINE_DROPPED', 'NOT_INTERESTED', 'OTHER_TIME', 'SEGMENT_DONE', 'SILENCE_TICK', 'STOP', 'TALK_TIMEOUT', 'WRONG_NUMBER', ];
 
         // Mapping from state to available events
         const stateEventsMapping = {
-  "Preamble": [
+  "Opening": [
+    "DISTRESS",
     "HANGUP",
     "HUMAN_ASKED",
+    "LEAD_UNAVAILABLE",
+    "LINE_DROPPED",
     "NOT_INTERESTED",
-    "STOP"
+    "OTHER_TIME",
+    "STOP",
+    "WRONG_NUMBER"
+  ],
+  "Preamble": [
+    "DISTRESS",
+    "HANGUP",
+    "HUMAN_ASKED",
+    "LEAD_FETCHING",
+    "LEAD_UNAVAILABLE",
+    "LINE_DROPPED",
+    "NOT_INTERESTED",
+    "OTHER_TIME",
+    "STOP",
+    "WRONG_NUMBER"
   ],
   "PlayingSegment": [
     "BARGE_IN",
+    "DISTRESS",
     "HANGUP",
+    "HOLD_ASKED",
     "HUMAN_ASKED",
+    "LEAD_FETCHING",
+    "LEAD_UNAVAILABLE",
+    "LINE_DROPPED",
     "NOT_INTERESTED",
+    "OTHER_TIME",
     "SEGMENT_DONE",
-    "STOP"
+    "STOP",
+    "WRONG_NUMBER"
   ],
   "CallerTalking": [
     "CALLER_DONE",
+    "DISTRESS",
+    "HANGUP",
+    "HOLD_ASKED",
+    "HUMAN_ASKED",
+    "LEAD_FETCHING",
+    "LEAD_UNAVAILABLE",
+    "LINE_DROPPED",
+    "NOT_INTERESTED",
+    "OTHER_TIME",
+    "STOP",
+    "TALK_TIMEOUT",
+    "WRONG_NUMBER"
+  ],
+  "OnHold": [
+    "CALLER_BACK",
+    "DISTRESS",
     "HANGUP",
     "HUMAN_ASKED",
+    "LEAD_FETCHING",
+    "LEAD_UNAVAILABLE",
+    "LINE_DROPPED",
     "NOT_INTERESTED",
+    "OTHER_TIME",
+    "SILENCE_TICK",
     "STOP",
-    "TALK_TIMEOUT"
+    "WRONG_NUMBER"
+  ],
+  "WaitingForLead": [
+    "CALLER_BACK",
+    "DISTRESS",
+    "HANGUP",
+    "HUMAN_ASKED",
+    "LEAD_CONFIRMED",
+    "LEAD_UNAVAILABLE",
+    "LINE_DROPPED",
+    "NOT_INTERESTED",
+    "OTHER_TIME",
+    "SILENCE_TICK",
+    "STOP",
+    "WRONG_NUMBER"
   ],
   "Complete": [],
   "CouldNotFinish": [],
   "StopRequested": [],
   "HungUp": [],
+  "LineDropped": [],
   "HumanAsked": [],
-  "NotInterested": []
+  "NotInterested": [],
+  "CallLater": [],
+  "WrongPerson": [],
+  "LeadAway": [],
+  "Upset": [],
+  "CallerAway": []
 };
 
         // https://github.com/StateSmith/StateSmith/issues/522
         const stateEdgeMapping = {
+  "Opening": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
   "Preamble": [
     1,
     2,
     3,
-    4
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    11
   ],
   "PlayingSegment": [
     1,
     2,
     3,
     4,
+    5,
+    6,
+    7,
     8,
-    9
+    9,
+    11,
+    15,
+    16,
+    17
   ],
   "CallerTalking": [
     1,
     2,
     3,
     4,
-    12,
-    13
+    5,
+    6,
+    7,
+    8,
+    9,
+    11,
+    20,
+    21,
+    22
+  ],
+  "OnHold": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    11,
+    23,
+    24
+  ],
+  "WaitingForLead": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    29,
+    30,
+    31
   ],
   "Complete": [],
   "CouldNotFinish": [],
   "StopRequested": [],
   "HungUp": [],
+  "LineDropped": [],
   "HumanAsked": [],
-  "NotInterested": []
+  "NotInterested": [],
+  "CallLater": [],
+  "WrongPerson": [],
+  "LeadAway": [],
+  "Upset": [],
+  "CallerAway": []
 };
 
         // https://github.com/StateSmith/StateSmith/issues/523
         const stateDescriptionMapping = {
-  "DisclosuresPlayingSm": "\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003EVertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EROOT\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EDisclosuresPlayingSm\u003C/span\u003E\u003C/h3\u003E\u003Cspan class=\u0027vertex-meta\u0027\u003EChildren: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EROOT.\u0026lt;InitialState\u0026gt;\u003C/span\u003E, \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EPreamble\u003C/span\u003E, \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EComplete\u003C/span\u003E, \u003Cspan class=\u0027syntax-vertex-name\u0027\u003ECouldNotFinish\u003C/span\u003E, \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EStopRequested\u003C/span\u003E, \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EHungUp\u003C/span\u003E, \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EHumanAsked\u003C/span\u003E, \u003Cspan class=\u0027syntax-vertex-name\u0027\u003ENotInterested\u003C/span\u003E\u003Cbr\u003E\u003C/span\u003E\u003C/td\u003E\u003C/tr\u003E",
-  "Preamble": "\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003EVertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EPreamble\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EPreamble\u003C/span\u003E\u003C/h3\u003E\u003Cspan class=\u0027vertex-meta\u0027\u003EChildren: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EPreamble.\u0026lt;InitialState\u0026gt;\u003C/span\u003E, \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EPreamble.\u0026lt;ChoicePoint\u0026gt;(CountSegments)\u003C/span\u003E, \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EPlayingSegment\u003C/span\u003E, \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EPreamble.\u0026lt;ChoicePoint\u0026gt;(NextSegment)\u003C/span\u003E, \u003Cspan class=\u0027syntax-vertex-name\u0027\u003ECallerTalking\u003C/span\u003E, \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EPreamble.\u0026lt;ChoicePoint\u0026gt;(AfterBargeIn)\u003C/span\u003E\u003Cbr\u003E\u003C/span\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003Eenter\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EsegmentIndex = 0; bargeInCount = 0; maxBargeIns = 2; relayWaits = 0; maxRelayWaits = 2;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ESTOP\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EStopRequested\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EHANGUP\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EHungUp\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EHUMAN_ASKED\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EHumanAsked\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ENOT_INTERESTED\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003ENotInterested\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003C/td\u003E\u003C/tr\u003E\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003E\u21E1 Parent Vertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EROOT\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EDisclosuresPlayingSm\u003C/span\u003E\u003C/h3\u003E\u003C/td\u003E\u003C/tr\u003E",
-  "PlayingSegment": "\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003EVertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EPlayingSegment\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EPlayingSegment\u003C/span\u003E\u003C/h3\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003Eenter\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003Eplaying = true;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003Eexit\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003Eplaying = false;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ESEGMENT_DONE\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EsegmentIndex \u002B= 1;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EPreamble.\u0026lt;ChoicePoint\u0026gt;(NextSegment)\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EBARGE_IN\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EbargeInCount \u002B= 1;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003ECallerTalking\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003C/td\u003E\u003C/tr\u003E\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003E\u21E1 Parent Vertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EPreamble\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EPreamble\u003C/span\u003E\u003C/h3\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003Eenter\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EsegmentIndex = 0; bargeInCount = 0; maxBargeIns = 2; relayWaits = 0; maxRelayWaits = 2;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ESTOP\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EStopRequested\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EHANGUP\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EHungUp\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EHUMAN_ASKED\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EHumanAsked\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ENOT_INTERESTED\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003ENotInterested\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003C/td\u003E\u003C/tr\u003E\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003E\u21E1 Parent Vertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EROOT\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EDisclosuresPlayingSm\u003C/span\u003E\u003C/h3\u003E\u003C/td\u003E\u003C/tr\u003E",
-  "CallerTalking": "\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003EVertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003ECallerTalking\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003ECallerTalking\u003C/span\u003E\u003C/h3\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ETALK_TIMEOUT\u003C/span\u003E \u003Cspan class=\u0027syntax-guard-bracket\u0027\u003E[\u003C/span\u003E\u003Cspan class=\u0027syntax-guard-code\u0027\u003ErelayMode\u003C/span\u003E\u003Cspan class=\u0027syntax-guard-bracket\u0027\u003E]\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003ErelayWaits \u002B= 1;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ECALLER_DONE\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EPreamble.\u0026lt;ChoicePoint\u0026gt;(AfterBargeIn)\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ETALK_TIMEOUT\u003C/span\u003E \u003Cspan class=\u0027syntax-guard-bracket\u0027\u003E[\u003C/span\u003E\u003Cspan class=\u0027syntax-guard-code\u0027\u003E!relayMode || relayWaits \u0026gt; maxRelayWaits\u003C/span\u003E\u003Cspan class=\u0027syntax-guard-bracket\u0027\u003E]\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EPreamble.\u0026lt;ChoicePoint\u0026gt;(AfterBargeIn)\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003C/td\u003E\u003C/tr\u003E\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003E\u21E1 Parent Vertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EPreamble\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EPreamble\u003C/span\u003E\u003C/h3\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003Eenter\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EsegmentIndex = 0; bargeInCount = 0; maxBargeIns = 2; relayWaits = 0; maxRelayWaits = 2;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ESTOP\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EStopRequested\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EHANGUP\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EHungUp\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EHUMAN_ASKED\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EHumanAsked\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ENOT_INTERESTED\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003ENotInterested\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003C/td\u003E\u003C/tr\u003E\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003E\u21E1 Parent Vertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EROOT\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EDisclosuresPlayingSm\u003C/span\u003E\u003C/h3\u003E\u003C/td\u003E\u003C/tr\u003E",
+  "DisclosuresPlayingSm": "\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003EVertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EROOT\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EDisclosuresPlayingSm\u003C/span\u003E\u003C/h3\u003E\u003Cspan class=\u0027vertex-meta\u0027\u003EChildren: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EROOT.\u0026lt;InitialState\u0026gt;\u003C/span\u003E, \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EOpening\u003C/span\u003E, \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EComplete\u003C/span\u003E, \u003Cspan class=\u0027syntax-vertex-name\u0027\u003ECouldNotFinish\u003C/span\u003E, \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EStopRequested\u003C/span\u003E, \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EHungUp\u003C/span\u003E, \u003Cspan class=\u0027syntax-vertex-name\u0027\u003ELineDropped\u003C/span\u003E, \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EHumanAsked\u003C/span\u003E, \u003Cspan class=\u0027syntax-vertex-name\u0027\u003ENotInterested\u003C/span\u003E, \u003Cspan class=\u0027syntax-vertex-name\u0027\u003ECallLater\u003C/span\u003E, \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EWrongPerson\u003C/span\u003E, \u003Cspan class=\u0027syntax-vertex-name\u0027\u003ELeadAway\u003C/span\u003E, \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EUpset\u003C/span\u003E, \u003Cspan class=\u0027syntax-vertex-name\u0027\u003ECallerAway\u003C/span\u003E\u003Cbr\u003E\u003C/span\u003E\u003C/td\u003E\u003C/tr\u003E",
+  "Opening": "\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003EVertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EOpening\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EOpening\u003C/span\u003E\u003C/h3\u003E\u003Cspan class=\u0027vertex-meta\u0027\u003EChildren: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EOpening.\u0026lt;InitialState\u0026gt;\u003C/span\u003E, \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EPreamble\u003C/span\u003E, \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EWaitingForLead\u003C/span\u003E, \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EOpening.\u0026lt;ChoicePoint\u0026gt;(LeadTick)\u003C/span\u003E\u003Cbr\u003E\u003C/span\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003Eenter\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EholdWaitMs = 15000; maxHoldTicks = 8; waitMs = 0; holds = 0; leadRestarts = 0;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ESTOP\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EStopRequested\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EHANGUP\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EHungUp\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ELINE_DROPPED\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003ELineDropped\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EHUMAN_ASKED\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EHumanAsked\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ENOT_INTERESTED\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003ENotInterested\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EOTHER_TIME\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003ECallLater\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EWRONG_NUMBER\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EWrongPerson\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ELEAD_UNAVAILABLE\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003ELeadAway\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EDISTRESS\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EUpset\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003C/td\u003E\u003C/tr\u003E\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003E\u21E1 Parent Vertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EROOT\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EDisclosuresPlayingSm\u003C/span\u003E\u003C/h3\u003E\u003C/td\u003E\u003C/tr\u003E",
+  "Preamble": "\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003EVertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EPreamble\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EPreamble\u003C/span\u003E\u003C/h3\u003E\u003Cspan class=\u0027vertex-meta\u0027\u003EChildren: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EPreamble.\u0026lt;InitialState\u0026gt;\u003C/span\u003E, \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EPreamble.\u0026lt;ChoicePoint\u0026gt;(CountSegments)\u003C/span\u003E, \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EPlayingSegment\u003C/span\u003E, \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EPreamble.\u0026lt;ChoicePoint\u0026gt;(NextSegment)\u003C/span\u003E, \u003Cspan class=\u0027syntax-vertex-name\u0027\u003ECallerTalking\u003C/span\u003E, \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EOnHold\u003C/span\u003E, \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EPreamble.\u0026lt;ChoicePoint\u0026gt;(AfterBargeIn)\u003C/span\u003E, \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EPreamble.\u0026lt;ChoicePoint\u0026gt;(HoldTick)\u003C/span\u003E\u003Cbr\u003E\u003C/span\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003Eenter\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EsegmentIndex = 0; bargeInCount = 0; maxBargeIns = 2; relayWaits = 0; maxRelayWaits = 2;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ELEAD_FETCHING\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EholdTicks = 0;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EWaitingForLead\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003C/td\u003E\u003C/tr\u003E\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003E\u21E1 Parent Vertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EOpening\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EOpening\u003C/span\u003E\u003C/h3\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003Eenter\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EholdWaitMs = 15000; maxHoldTicks = 8; waitMs = 0; holds = 0; leadRestarts = 0;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ESTOP\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EStopRequested\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EHANGUP\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EHungUp\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ELINE_DROPPED\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003ELineDropped\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EHUMAN_ASKED\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EHumanAsked\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ENOT_INTERESTED\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003ENotInterested\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EOTHER_TIME\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003ECallLater\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EWRONG_NUMBER\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EWrongPerson\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ELEAD_UNAVAILABLE\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003ELeadAway\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EDISTRESS\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EUpset\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003C/td\u003E\u003C/tr\u003E\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003E\u21E1 Parent Vertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EROOT\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EDisclosuresPlayingSm\u003C/span\u003E\u003C/h3\u003E\u003C/td\u003E\u003C/tr\u003E",
+  "PlayingSegment": "\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003EVertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EPlayingSegment\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EPlayingSegment\u003C/span\u003E\u003C/h3\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003Eenter\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003Eplaying = true;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003Eexit\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003Eplaying = false;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ESEGMENT_DONE\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EsegmentIndex \u002B= 1;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EPreamble.\u0026lt;ChoicePoint\u0026gt;(NextSegment)\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EBARGE_IN\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EbargeInCount \u002B= 1;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003ECallerTalking\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EHOLD_ASKED\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EholdTicks = 0;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EOnHold\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003C/td\u003E\u003C/tr\u003E\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003E\u21E1 Parent Vertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EPreamble\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EPreamble\u003C/span\u003E\u003C/h3\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003Eenter\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EsegmentIndex = 0; bargeInCount = 0; maxBargeIns = 2; relayWaits = 0; maxRelayWaits = 2;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ELEAD_FETCHING\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EholdTicks = 0;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EWaitingForLead\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003C/td\u003E\u003C/tr\u003E\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003E\u21E1 Parent Vertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EOpening\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EOpening\u003C/span\u003E\u003C/h3\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003Eenter\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EholdWaitMs = 15000; maxHoldTicks = 8; waitMs = 0; holds = 0; leadRestarts = 0;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ESTOP\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EStopRequested\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EHANGUP\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EHungUp\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ELINE_DROPPED\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003ELineDropped\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EHUMAN_ASKED\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EHumanAsked\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ENOT_INTERESTED\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003ENotInterested\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EOTHER_TIME\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003ECallLater\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EWRONG_NUMBER\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EWrongPerson\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ELEAD_UNAVAILABLE\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003ELeadAway\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EDISTRESS\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EUpset\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003C/td\u003E\u003C/tr\u003E\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003E\u21E1 Parent Vertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EROOT\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EDisclosuresPlayingSm\u003C/span\u003E\u003C/h3\u003E\u003C/td\u003E\u003C/tr\u003E",
+  "CallerTalking": "\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003EVertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003ECallerTalking\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003ECallerTalking\u003C/span\u003E\u003C/h3\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ETALK_TIMEOUT\u003C/span\u003E \u003Cspan class=\u0027syntax-guard-bracket\u0027\u003E[\u003C/span\u003E\u003Cspan class=\u0027syntax-guard-code\u0027\u003ErelayMode\u003C/span\u003E\u003Cspan class=\u0027syntax-guard-bracket\u0027\u003E]\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003ErelayWaits \u002B= 1;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ECALLER_DONE\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EPreamble.\u0026lt;ChoicePoint\u0026gt;(AfterBargeIn)\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ETALK_TIMEOUT\u003C/span\u003E \u003Cspan class=\u0027syntax-guard-bracket\u0027\u003E[\u003C/span\u003E\u003Cspan class=\u0027syntax-guard-code\u0027\u003E!relayMode || relayWaits \u0026gt; maxRelayWaits\u003C/span\u003E\u003Cspan class=\u0027syntax-guard-bracket\u0027\u003E]\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EPreamble.\u0026lt;ChoicePoint\u0026gt;(AfterBargeIn)\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EHOLD_ASKED\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EholdTicks = 0;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EOnHold\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003C/td\u003E\u003C/tr\u003E\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003E\u21E1 Parent Vertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EPreamble\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EPreamble\u003C/span\u003E\u003C/h3\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003Eenter\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EsegmentIndex = 0; bargeInCount = 0; maxBargeIns = 2; relayWaits = 0; maxRelayWaits = 2;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ELEAD_FETCHING\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EholdTicks = 0;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EWaitingForLead\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003C/td\u003E\u003C/tr\u003E\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003E\u21E1 Parent Vertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EOpening\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EOpening\u003C/span\u003E\u003C/h3\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003Eenter\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EholdWaitMs = 15000; maxHoldTicks = 8; waitMs = 0; holds = 0; leadRestarts = 0;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ESTOP\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EStopRequested\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EHANGUP\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EHungUp\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ELINE_DROPPED\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003ELineDropped\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EHUMAN_ASKED\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EHumanAsked\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ENOT_INTERESTED\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003ENotInterested\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EOTHER_TIME\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003ECallLater\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EWRONG_NUMBER\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EWrongPerson\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ELEAD_UNAVAILABLE\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003ELeadAway\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EDISTRESS\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EUpset\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003C/td\u003E\u003C/tr\u003E\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003E\u21E1 Parent Vertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EROOT\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EDisclosuresPlayingSm\u003C/span\u003E\u003C/h3\u003E\u003C/td\u003E\u003C/tr\u003E",
+  "OnHold": "\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003EVertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EOnHold\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EOnHold\u003C/span\u003E\u003C/h3\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003Eenter\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EwaitMs = holdWaitMs; holds \u002B= 1;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003Eexit\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EwaitMs = 0;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ECALLER_BACK\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EPlayingSegment\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ESILENCE_TICK\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EholdTicks \u002B= 1;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EPreamble.\u0026lt;ChoicePoint\u0026gt;(HoldTick)\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003C/td\u003E\u003C/tr\u003E\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003E\u21E1 Parent Vertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EPreamble\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EPreamble\u003C/span\u003E\u003C/h3\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003Eenter\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EsegmentIndex = 0; bargeInCount = 0; maxBargeIns = 2; relayWaits = 0; maxRelayWaits = 2;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ELEAD_FETCHING\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EholdTicks = 0;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EWaitingForLead\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003C/td\u003E\u003C/tr\u003E\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003E\u21E1 Parent Vertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EOpening\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EOpening\u003C/span\u003E\u003C/h3\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003Eenter\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EholdWaitMs = 15000; maxHoldTicks = 8; waitMs = 0; holds = 0; leadRestarts = 0;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ESTOP\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EStopRequested\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EHANGUP\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EHungUp\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ELINE_DROPPED\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003ELineDropped\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EHUMAN_ASKED\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EHumanAsked\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ENOT_INTERESTED\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003ENotInterested\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EOTHER_TIME\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003ECallLater\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EWRONG_NUMBER\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EWrongPerson\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ELEAD_UNAVAILABLE\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003ELeadAway\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EDISTRESS\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EUpset\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003C/td\u003E\u003C/tr\u003E\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003E\u21E1 Parent Vertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EROOT\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EDisclosuresPlayingSm\u003C/span\u003E\u003C/h3\u003E\u003C/td\u003E\u003C/tr\u003E",
+  "WaitingForLead": "\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003EVertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EWaitingForLead\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EWaitingForLead\u003C/span\u003E\u003C/h3\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003Eenter\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EwaitMs = holdWaitMs;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003Eexit\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EwaitMs = 0;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ELEAD_CONFIRMED\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EleadRestarts \u002B= 1;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EPreamble\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ECALLER_BACK\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EleadRestarts \u002B= 1;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EPreamble\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ESILENCE_TICK\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EholdTicks \u002B= 1;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EOpening.\u0026lt;ChoicePoint\u0026gt;(LeadTick)\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003C/td\u003E\u003C/tr\u003E\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003E\u21E1 Parent Vertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EOpening\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EOpening\u003C/span\u003E\u003C/h3\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003Eenter\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EholdWaitMs = 15000; maxHoldTicks = 8; waitMs = 0; holds = 0; leadRestarts = 0;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ESTOP\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EStopRequested\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EHANGUP\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EHungUp\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ELINE_DROPPED\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003ELineDropped\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EHUMAN_ASKED\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EHumanAsked\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ENOT_INTERESTED\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003ENotInterested\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EOTHER_TIME\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003ECallLater\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EWRONG_NUMBER\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EWrongPerson\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003ELEAD_UNAVAILABLE\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003ELeadAway\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003EDISTRESS\u003C/span\u003E \u003Cspan class=\u0027syntax-transition-arrow\u0027\u003E--\u003E \u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003ETransitionTo(\u003C/span\u003E\u003Cspan class=\u0027syntax-vertex-name\u0027\u003EUpset\u003C/span\u003E\u003Cspan class=\u0027syntax-transition-to\u0027\u003E)\u003C/span\u003E\u003Cbr\u003E\u003C/td\u003E\u003C/tr\u003E\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003E\u21E1 Parent Vertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EROOT\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EDisclosuresPlayingSm\u003C/span\u003E\u003C/h3\u003E\u003C/td\u003E\u003C/tr\u003E",
   "Complete": "\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003EVertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EComplete\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EComplete\u003C/span\u003E\u003C/h3\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003Eenter\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EpreambleComplete = true;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E\u003Cbr\u003E\u003C/td\u003E\u003C/tr\u003E\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003E\u21E1 Parent Vertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EROOT\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EDisclosuresPlayingSm\u003C/span\u003E\u003C/h3\u003E\u003C/td\u003E\u003C/tr\u003E",
   "CouldNotFinish": "\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003EVertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003ECouldNotFinish\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003ECouldNotFinish\u003C/span\u003E\u003C/h3\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003Eenter\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EpreambleComplete = false;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E\u003Cbr\u003E\u003C/td\u003E\u003C/tr\u003E\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003E\u21E1 Parent Vertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EROOT\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EDisclosuresPlayingSm\u003C/span\u003E\u003C/h3\u003E\u003C/td\u003E\u003C/tr\u003E",
   "StopRequested": "\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003EVertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EStopRequested\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EStopRequested\u003C/span\u003E\u003C/h3\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003Eenter\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EstopRequested = true;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E\u003Cbr\u003E\u003C/td\u003E\u003C/tr\u003E\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003E\u21E1 Parent Vertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EROOT\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EDisclosuresPlayingSm\u003C/span\u003E\u003C/h3\u003E\u003C/td\u003E\u003C/tr\u003E",
   "HungUp": "\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003EVertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EHungUp\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EHungUp\u003C/span\u003E\u003C/h3\u003E\u003C/td\u003E\u003C/tr\u003E\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003E\u21E1 Parent Vertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EROOT\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EDisclosuresPlayingSm\u003C/span\u003E\u003C/h3\u003E\u003C/td\u003E\u003C/tr\u003E",
+  "LineDropped": "\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003EVertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003ELineDropped\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003ELineDropped\u003C/span\u003E\u003C/h3\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003Eenter\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EcallBack = true;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E\u003Cbr\u003E\u003C/td\u003E\u003C/tr\u003E\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003E\u21E1 Parent Vertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EROOT\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EDisclosuresPlayingSm\u003C/span\u003E\u003C/h3\u003E\u003C/td\u003E\u003C/tr\u003E",
   "HumanAsked": "\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003EVertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EHumanAsked\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EHumanAsked\u003C/span\u003E\u003C/h3\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003Eenter\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EhumanAsked = true;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E\u003Cbr\u003E\u003C/td\u003E\u003C/tr\u003E\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003E\u21E1 Parent Vertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EROOT\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EDisclosuresPlayingSm\u003C/span\u003E\u003C/h3\u003E\u003C/td\u003E\u003C/tr\u003E",
-  "NotInterested": "\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003EVertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003ENotInterested\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003ENotInterested\u003C/span\u003E\u003C/h3\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003Eenter\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EnotInterested = true;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E\u003Cbr\u003E\u003C/td\u003E\u003C/tr\u003E\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003E\u21E1 Parent Vertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EROOT\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EDisclosuresPlayingSm\u003C/span\u003E\u003C/h3\u003E\u003C/td\u003E\u003C/tr\u003E"
+  "NotInterested": "\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003EVertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003ENotInterested\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003ENotInterested\u003C/span\u003E\u003C/h3\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003Eenter\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EnotInterested = true;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E\u003Cbr\u003E\u003C/td\u003E\u003C/tr\u003E\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003E\u21E1 Parent Vertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EROOT\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EDisclosuresPlayingSm\u003C/span\u003E\u003C/h3\u003E\u003C/td\u003E\u003C/tr\u003E",
+  "CallLater": "\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003EVertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003ECallLater\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003ECallLater\u003C/span\u003E\u003C/h3\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003Eenter\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EcallbackAsked = true;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E\u003Cbr\u003E\u003C/td\u003E\u003C/tr\u003E\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003E\u21E1 Parent Vertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EROOT\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EDisclosuresPlayingSm\u003C/span\u003E\u003C/h3\u003E\u003C/td\u003E\u003C/tr\u003E",
+  "WrongPerson": "\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003EVertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EWrongPerson\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EWrongPerson\u003C/span\u003E\u003C/h3\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003Eenter\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EwrongPerson = true;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E\u003Cbr\u003E\u003C/td\u003E\u003C/tr\u003E\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003E\u21E1 Parent Vertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EROOT\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EDisclosuresPlayingSm\u003C/span\u003E\u003C/h3\u003E\u003C/td\u003E\u003C/tr\u003E",
+  "LeadAway": "\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003EVertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003ELeadAway\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003ELeadAway\u003C/span\u003E\u003C/h3\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003Eenter\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EcallBack = true;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E\u003Cbr\u003E\u003C/td\u003E\u003C/tr\u003E\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003E\u21E1 Parent Vertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EROOT\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EDisclosuresPlayingSm\u003C/span\u003E\u003C/h3\u003E\u003C/td\u003E\u003C/tr\u003E",
+  "Upset": "\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003EVertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EUpset\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EUpset\u003C/span\u003E\u003C/h3\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003Eenter\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003Eupset = true;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E\u003Cbr\u003E\u003C/td\u003E\u003C/tr\u003E\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003E\u21E1 Parent Vertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EROOT\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EDisclosuresPlayingSm\u003C/span\u003E\u003C/h3\u003E\u003C/td\u003E\u003C/tr\u003E",
+  "CallerAway": "\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003EVertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003ECallerAway\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003ECallerAway\u003C/span\u003E\u003C/h3\u003E\u003Cspan class=\u0027syntax-trigger-name\u0027\u003Eenter\u003C/span\u003E \u003Cspan class=\u0027syntax-action-start-end\u0027\u003E/ { \u003C/span\u003E\u003Cspan class=\u0027syntax-action-code\u0027\u003EcallBack = true;\u003C/span\u003E\u003Cspan class=\u0027syntax-action-start-end\u0027\u003E }\u003C/span\u003E\u003Cbr\u003E\u003C/td\u003E\u003C/tr\u003E\u003Ctr\u003E\u003Ctd\u003E\u003Ch3\u003E\u21E1 Parent Vertex: \u003Cspan class=\u0027syntax-vertex-name\u0027\u003EROOT\u003C/span\u003E, \u003Cb\u003EDiagram Id:\u003C/b\u003E \u003Cspan class=\u0027syntax-vertex-id\u0027\u003EDisclosuresPlayingSm\u003C/span\u003E\u003C/h3\u003E\u003C/td\u003E\u003C/tr\u003E"
 };
 
         // Get page element references

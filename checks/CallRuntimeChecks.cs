@@ -101,11 +101,13 @@ namespace Machines
                         else { armedIndex = i; armedWait = s.Wait; armedAt = s.Id; }
                         break;
                     case StepKind.Tick:
-                        if (armedIndex < 0 || armedIndex < lastBreak) return $"a tick from a stale or missing timer: {s}";
+                        // A Disclosures tick is a hold or lead-wait tick: it runs on the clock, so background talk does not restart it.
+                        bool held = s.Stage == RuntimeStage.Disclosures;
+                        if (armedIndex < 0 || (!held && armedIndex < lastBreak)) return $"a tick from a stale or missing timer: {s}";
                         if (s.Wait != armedWait || s.At - armedAt != armedWait) return $"a tick after the wrong wait: {s} armed {armedWait} at {armedAt}";
                         if (s.Stage == RuntimeStage.Closing && (closingWait <= 0 || closingWait != s.Wait)) return $"a tick for a stale waitMs {s.Wait}, current {closingWait}: {s}";
                         if (s.Stage == RuntimeStage.Pickup && s.Wait != CallRuntime.PickupSilenceMs) return $"a pickup tick after {s.Wait} ms: {s}";
-                        if (talking || playing) return $"a tick while someone talks: {s}";
+                        if (playing || (talking && !held)) return $"a tick while someone talks: {s}";
                         if (i + 1 < t.Count && t[i + 1].Kind == StepKind.Dropped) return $"the runtime dropped its own tick: {s}";
                         lastBreak = i; armedIndex = -1;
                         break;

@@ -12,7 +12,8 @@ namespace Machines
         PersonSpeaks, SpeechAtPickup, HelloRepeated, AgentHeard,
         MachineGreeting, Beep, ScreenerPrompt, ScreenerDeclined, BotDetected, BusinessGreeting, RelayOperator,
         LeadConfirmed, LeadFetching, LeadUnavailable, WrongNumber,
-        Yes, No, OtherTime, Question, Bye, NotInterested, HumanAsked, Stop
+        Yes, No, OtherTime, Question, Bye, NotInterested, HumanAsked, Stop,
+        HoldAsked, Back, Distress
     }
 
     public enum LineSignal { CallerHungUp, LineDropped, CallEnded, NotInService, Unreachable }
@@ -169,15 +170,13 @@ namespace Machines
                     if (PickupLabel(s, out var pe)) ToPickup(pe); else Log(StepKind.Dropped, s.ToString());
                     break;
                 case RuntimeStage.Disclosures:
-                    if (s == CallerSignal.Stop) ToDisclosures(D.STOP);
-                    else if (s == CallerSignal.HumanAsked) ToDisclosures(D.HUMAN_ASKED);
-                    else if (s == CallerSignal.NotInterested) ToDisclosures(D.NOT_INTERESTED);
-                    else Log(StepKind.Dropped, s.ToString());
+                    if (DisclosuresLabel(s, out var de)) ToDisclosures(de); else Log(StepKind.Dropped, s.ToString());
                     break;
                 case RuntimeStage.UnbuiltMiddle:
                     if (s == CallerSignal.Stop) middle.Stop();
                     else if (s == CallerSignal.HumanAsked) middle.PersonAsked();
-                    else if (s == CallerSignal.NotInterested) middle.NotInterested();
+                    else if (s == CallerSignal.NotInterested || s == CallerSignal.Distress) middle.NotInterested();
+                    else if (s == CallerSignal.OtherTime) middle.CallLater();
                     else { Log(StepKind.Dropped, s.ToString()); break; }
                     Log(StepKind.Dispatch, "middle " + middle.Current);
                     break;
@@ -215,8 +214,8 @@ namespace Machines
                 case RuntimeStage.Pickup:
                     ToPickup(s == LineSignal.NotInService ? P.NOT_IN_SERVICE : s == LineSignal.Unreachable ? P.UNREACHABLE : P.HANGUP);
                     break;
-                case RuntimeStage.Disclosures: ToDisclosures(D.HANGUP); break;
-                case RuntimeStage.UnbuiltMiddle: middle.HangUp(); Log(StepKind.Dispatch, "middle " + middle.Current); break;
+                case RuntimeStage.Disclosures: ToDisclosures(s == LineSignal.LineDropped ? D.LINE_DROPPED : D.HANGUP); break;
+                case RuntimeStage.UnbuiltMiddle: if (s == LineSignal.LineDropped) middle.Dropped(); else middle.HangUp(); Log(StepKind.Dispatch, "middle " + middle.Current); break;
                 case RuntimeStage.Closing:
                     ToClosing(s == LineSignal.CallerHungUp ? C.HANGUP : s == LineSignal.LineDropped ? C.LINE_DROPPED : C.CALL_ENDED);
                     break;
@@ -294,6 +293,7 @@ namespace Machines
                 if (current != quietWait || quietInstance != instance) Log(StepKind.Dropped, "stale tick");
                 else if (Stage == RuntimeStage.Pickup) ToPickup(P.SILENCE_TICK);
                 else if (Stage == RuntimeStage.Closing) ToClosing(C.SILENCE_TICK);
+                else if (Stage == RuntimeStage.Disclosures) ToDisclosures(D.SILENCE_TICK);
                 quietReset = true;
             }
             else if (turnDeadline == at)
@@ -349,14 +349,15 @@ namespace Machines
                 o.AppointmentTentative = x.appointmentTentative; o.CallbackConfirmed = x.callbackConfirmed; o.HumanCallback = x.humanCallback;
                 o.Transferred = x.transferred;
             }
-            else if (endedIn == RuntimeStage.UnbuiltMiddle) o.CallBack = middle.CallBack;
+            else if (endedIn == RuntimeStage.UnbuiltMiddle) o.CallBack = middle.CallBack || middle.Current == UnbuiltMiddleStub.State.LineDropped;
+            else if (endedIn == RuntimeStage.Disclosures) o.CallBack = pickup.vars.callBack || disclosures.vars.callBack;
             else o.CallBack = pickup.vars.callBack;
             if (lateStop) o.StopRequested = true;
             if (o.StopRequested)
             {
                 o.CallBack = false; o.AppointmentConfirmed = false; o.AppointmentTentative = false; o.CallbackConfirmed = false; o.HumanCallback = false;
             }
-            bool doNotCall = pickupEnd == PickupSm.StateId.DONOTCALLBACK.ToString();
+            bool doNotCall = pickupEnd == PickupSm.StateId.DONOTCALLBACK.ToString() || disclosures.vars.wrongPerson;
             o.Answer = o.StopRequested ? DialerAnswer.StopCalling
                 : doNotCall ? DialerAnswer.DoNotCallBack
                 : o.Transferred ? DialerAnswer.Transferred
@@ -415,9 +416,35 @@ namespace Machines
                 case CallerSignal.OtherTime: e = C.OTHER_TIME; return true;
                 case CallerSignal.Question: e = C.QUESTION; return true;
                 case CallerSignal.Bye: e = C.BYE; return true;
-                case CallerSignal.NotInterested: e = C.NOT_INTERESTED; return true;
+                case CallerSignal.NotInterested: case CallerSignal.Distress: e = C.NOT_INTERESTED; return true;
+                case CallerSignal.Back: e = C.CALLER_BACK; return true;
+                case CallerSignal.HoldAsked: e = C.HOLD_ASKED; return true;
                 case CallerSignal.HumanAsked: e = C.HUMAN_ASKED; return true;
                 case CallerSignal.Stop: e = C.STOP; return true;
+                default: e = default; return false;
+            }
+        }
+
+        bool DisclosuresLabel(CallerSignal s, out D e)
+        {
+            var at = disclosures.stateId;
+            bool waiting = at == DisclosuresPlayingSm.StateId.ONHOLD || at == DisclosuresPlayingSm.StateId.WAITINGFORLEAD;
+            switch (s)
+            {
+                case CallerSignal.Stop: e = D.STOP; return true;
+                case CallerSignal.HumanAsked: e = D.HUMAN_ASKED; return true;
+                case CallerSignal.NotInterested: e = D.NOT_INTERESTED; return true;
+                case CallerSignal.OtherTime: e = D.OTHER_TIME; return true;
+                case CallerSignal.WrongNumber: e = D.WRONG_NUMBER; return true;
+                case CallerSignal.LeadUnavailable: e = D.LEAD_UNAVAILABLE; return true;
+                case CallerSignal.LeadFetching: e = D.LEAD_FETCHING; return true;
+                case CallerSignal.LeadConfirmed: e = waiting ? D.LEAD_CONFIRMED : default; return waiting;
+                case CallerSignal.HoldAsked: e = D.HOLD_ASKED; return true;
+                case CallerSignal.Distress: e = D.DISTRESS; return true;
+                case CallerSignal.Back:
+                case CallerSignal.PersonSpeaks:
+                case CallerSignal.Yes:
+                    e = D.CALLER_BACK; return waiting;
                 default: e = default; return false;
             }
         }
@@ -516,7 +543,7 @@ namespace Machines
                         if (LineClosed) middle.HangUp();
                     }
                     else if (CallLinks.ClosingAfterDisclosures(disclosures, pickup.vars.callBack, setup.TransferAvailable, out var c)) StartClosing(c);
-                    else if (disclosures.stateId == DisclosuresPlayingSm.StateId.HUNGUP) Finish("Disclosures.HUNGUP");
+                    else if (disclosures.stateId == DisclosuresPlayingSm.StateId.HUNGUP || disclosures.stateId == DisclosuresPlayingSm.StateId.LINEDROPPED) Finish("Disclosures." + disclosures.stateId);
                     return;
                 case RuntimeStage.UnbuiltMiddle:
                     if (!middle.Ended) return;
@@ -634,8 +661,12 @@ namespace Machines
             transport.Add($"{Now} play {token} {key}");
         }
 
+        // A hold or a wait for the lead runs on the clock: talk in the background is not the caller coming back.
+        bool HeldWait => Stage == RuntimeStage.Disclosures && disclosures.vars.waitMs > 0;
+
         int QuietWait()
         {
+            if (HeldWait) return disclosures.vars.waitMs;
             if (callerTalking || token != 0) return 0;
             if (Stage == RuntimeStage.Pickup) return PickupSilenceMs;
             if (Stage == RuntimeStage.Closing && !IsClosingEnd(closing.stateId)) return Math.Max(0, closing.vars.waitMs);
@@ -651,7 +682,7 @@ namespace Machines
                 quietDeadline = Never;
                 quietWait = 0;
             }
-            else if (quietReset || w != quietWait || quietInstance != instance || quietDeadline == Never)
+            else if ((quietReset && !HeldWait) || w != quietWait || quietInstance != instance || quietDeadline == Never)
             {
                 quietWait = w;
                 quietInstance = instance;

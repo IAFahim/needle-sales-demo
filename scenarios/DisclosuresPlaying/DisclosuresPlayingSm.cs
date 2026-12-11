@@ -12,45 +12,73 @@ namespace Machines
         public enum EventId
         {
             BARGE_IN = 0,
-            CALLER_DONE = 1,
-            HANGUP = 2,
-            HUMAN_ASKED = 3,
-            NOT_INTERESTED = 4,
-            SEGMENT_DONE = 5,
-            STOP = 6,
-            TALK_TIMEOUT = 7,
+            CALLER_BACK = 1,
+            CALLER_DONE = 2,
+            DISTRESS = 3,
+            HANGUP = 4,
+            HOLD_ASKED = 5,
+            HUMAN_ASKED = 6,
+            LEAD_CONFIRMED = 7,
+            LEAD_FETCHING = 8,
+            LEAD_UNAVAILABLE = 9,
+            LINE_DROPPED = 10,
+            NOT_INTERESTED = 11,
+            OTHER_TIME = 12,
+            SEGMENT_DONE = 13,
+            SILENCE_TICK = 14,
+            STOP = 15,
+            TALK_TIMEOUT = 16,
+            WRONG_NUMBER = 17,
         }
 
-        public const int EventIdCount = 8;
+        public const int EventIdCount = 18;
 
         public enum StateId
         {
             ROOT = 0,
-            COMPLETE = 1,
-            COULDNOTFINISH = 2,
-            HUMANASKED = 3,
-            HUNGUP = 4,
-            NOTINTERESTED = 5,
-            PREAMBLE = 6,
-            CALLERTALKING = 7,
-            PLAYINGSEGMENT = 8,
-            STOPREQUESTED = 9,
+            CALLERAWAY = 1,
+            CALLLATER = 2,
+            COMPLETE = 3,
+            COULDNOTFINISH = 4,
+            HUMANASKED = 5,
+            HUNGUP = 6,
+            LEADAWAY = 7,
+            LINEDROPPED = 8,
+            NOTINTERESTED = 9,
+            OPENING = 10,
+            PREAMBLE = 11,
+            CALLERTALKING = 12,
+            ONHOLD = 13,
+            PLAYINGSEGMENT = 14,
+            WAITINGFORLEAD = 15,
+            STOPREQUESTED = 16,
+            UPSET = 17,
+            WRONGPERSON = 18,
         }
 
-        public const int StateIdCount = 10;
+        public const int StateIdCount = 19;
 
         // Subtree meta data generation can be disabled in settings.
         // Details: https://github.com/StateSmith/StateSmith/issues/538
-        public const int ROOT_SubtreeEndId = 9;  // State 'DisclosuresPlayingSm' subtree extends from itself (id: 0) to state 'StopRequested' (id: 9)
-        public const int COMPLETE_SubtreeEndId = 1;  // State 'Complete' subtree extends from itself (id: 1) to state 'Complete' (id: 1)
-        public const int COULDNOTFINISH_SubtreeEndId = 2;  // State 'CouldNotFinish' subtree extends from itself (id: 2) to state 'CouldNotFinish' (id: 2)
-        public const int HUMANASKED_SubtreeEndId = 3;  // State 'HumanAsked' subtree extends from itself (id: 3) to state 'HumanAsked' (id: 3)
-        public const int HUNGUP_SubtreeEndId = 4;  // State 'HungUp' subtree extends from itself (id: 4) to state 'HungUp' (id: 4)
-        public const int NOTINTERESTED_SubtreeEndId = 5;  // State 'NotInterested' subtree extends from itself (id: 5) to state 'NotInterested' (id: 5)
-        public const int PREAMBLE_SubtreeEndId = 8;  // State 'Preamble' subtree extends from itself (id: 6) to state 'PlayingSegment' (id: 8)
-        public const int CALLERTALKING_SubtreeEndId = 7;  // State 'CallerTalking' subtree extends from itself (id: 7) to state 'CallerTalking' (id: 7)
-        public const int PLAYINGSEGMENT_SubtreeEndId = 8;  // State 'PlayingSegment' subtree extends from itself (id: 8) to state 'PlayingSegment' (id: 8)
-        public const int STOPREQUESTED_SubtreeEndId = 9;  // State 'StopRequested' subtree extends from itself (id: 9) to state 'StopRequested' (id: 9)
+        public const int ROOT_SubtreeEndId = 18;  // State 'DisclosuresPlayingSm' subtree extends from itself (id: 0) to state 'WrongPerson' (id: 18)
+        public const int CALLERAWAY_SubtreeEndId = 1;  // State 'CallerAway' subtree extends from itself (id: 1) to state 'CallerAway' (id: 1)
+        public const int CALLLATER_SubtreeEndId = 2;  // State 'CallLater' subtree extends from itself (id: 2) to state 'CallLater' (id: 2)
+        public const int COMPLETE_SubtreeEndId = 3;  // State 'Complete' subtree extends from itself (id: 3) to state 'Complete' (id: 3)
+        public const int COULDNOTFINISH_SubtreeEndId = 4;  // State 'CouldNotFinish' subtree extends from itself (id: 4) to state 'CouldNotFinish' (id: 4)
+        public const int HUMANASKED_SubtreeEndId = 5;  // State 'HumanAsked' subtree extends from itself (id: 5) to state 'HumanAsked' (id: 5)
+        public const int HUNGUP_SubtreeEndId = 6;  // State 'HungUp' subtree extends from itself (id: 6) to state 'HungUp' (id: 6)
+        public const int LEADAWAY_SubtreeEndId = 7;  // State 'LeadAway' subtree extends from itself (id: 7) to state 'LeadAway' (id: 7)
+        public const int LINEDROPPED_SubtreeEndId = 8;  // State 'LineDropped' subtree extends from itself (id: 8) to state 'LineDropped' (id: 8)
+        public const int NOTINTERESTED_SubtreeEndId = 9;  // State 'NotInterested' subtree extends from itself (id: 9) to state 'NotInterested' (id: 9)
+        public const int OPENING_SubtreeEndId = 15;  // State 'Opening' subtree extends from itself (id: 10) to state 'WaitingForLead' (id: 15)
+        public const int PREAMBLE_SubtreeEndId = 14;  // State 'Preamble' subtree extends from itself (id: 11) to state 'PlayingSegment' (id: 14)
+        public const int CALLERTALKING_SubtreeEndId = 12;  // State 'CallerTalking' subtree extends from itself (id: 12) to state 'CallerTalking' (id: 12)
+        public const int ONHOLD_SubtreeEndId = 13;  // State 'OnHold' subtree extends from itself (id: 13) to state 'OnHold' (id: 13)
+        public const int PLAYINGSEGMENT_SubtreeEndId = 14;  // State 'PlayingSegment' subtree extends from itself (id: 14) to state 'PlayingSegment' (id: 14)
+        public const int WAITINGFORLEAD_SubtreeEndId = 15;  // State 'WaitingForLead' subtree extends from itself (id: 15) to state 'WaitingForLead' (id: 15)
+        public const int STOPREQUESTED_SubtreeEndId = 16;  // State 'StopRequested' subtree extends from itself (id: 16) to state 'StopRequested' (id: 16)
+        public const int UPSET_SubtreeEndId = 17;  // State 'Upset' subtree extends from itself (id: 17) to state 'Upset' (id: 17)
+        public const int WRONGPERSON_SubtreeEndId = 18;  // State 'WrongPerson' subtree extends from itself (id: 18) to state 'WrongPerson' (id: 18)
 
         // Used internally by state machine. Feel free to inspect, but don't modify.
         public StateId stateId;
@@ -71,6 +99,16 @@ namespace Machines
             public int maxRelayWaits;
             public bool humanAsked;
             public bool notInterested;
+            public int waitMs;
+            public int holdWaitMs;
+            public int holdTicks;
+            public int maxHoldTicks;
+            public int holds;
+            public int leadRestarts;
+            public bool callBack;
+            public bool callbackAsked;
+            public bool wrongPerson;
+            public bool upset;
         }
 
         // Variables. Can be used for inputs, outputs, user variables...
@@ -91,56 +129,29 @@ namespace Machines
                 // ROOT.<InitialState> is a pseudo state and cannot have an `enter` trigger.
 
                 // ROOT.<InitialState> behavior
-                // uml: TransitionTo(Preamble)
+                // uml: TransitionTo(Opening)
                 {
                     // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition). Already at LCA, no exiting required.
 
                     // Step 2: Transition action: ``.
 
-                    // Step 3: Enter/move towards transition target `Preamble`.
-                    PREAMBLE_enter();
+                    // Step 3: Enter/move towards transition target `Opening`.
+                    OPENING_enter();
 
-                    // Preamble.<InitialState> behavior
-                    // uml: TransitionTo(Preamble.<ChoicePoint>(CountSegments))
+                    // Opening.<InitialState> behavior
+                    // uml: TransitionTo(Preamble)
                     {
-                        // Step 1: Exit states until we reach `Preamble` state (Least Common Ancestor for transition). Already at LCA, no exiting required.
+                        // Step 1: Exit states until we reach `Opening` state (Least Common Ancestor for transition). Already at LCA, no exiting required.
 
                         // Step 2: Transition action: ``.
 
-                        // Step 3: Enter/move towards transition target `Preamble.<ChoicePoint>(CountSegments)`.
-                        // Preamble.<ChoicePoint>(CountSegments) is a pseudo state and cannot have an `enter` trigger.
+                        // Step 3: Enter/move towards transition target `Preamble`.
+                        PREAMBLE_enter();
 
-                        // Preamble.<ChoicePoint>(CountSegments) behavior
-                        // uml: [admtRequired] / { segmentCount = 7; } TransitionTo(PlayingSegment)
-                        if (this.vars.admtRequired)
-                        {
-                            // Step 1: Exit states until we reach `Preamble` state (Least Common Ancestor for transition). Already at LCA, no exiting required.
-
-                            // Step 2: Transition action: `segmentCount = 7;`.
-                            this.vars.segmentCount = 7;
-
-                            // Step 3: Enter/move towards transition target `PlayingSegment`.
-                            PLAYINGSEGMENT_enter();
-
-                            // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
-                            return;
-                        } // end of behavior for Preamble.<ChoicePoint>(CountSegments)
-
-                        // Preamble.<ChoicePoint>(CountSegments) behavior
-                        // uml: else / { segmentCount = 6; } TransitionTo(PlayingSegment)
-                        {
-                            // Step 1: Exit states until we reach `Preamble` state (Least Common Ancestor for transition). Already at LCA, no exiting required.
-
-                            // Step 2: Transition action: `segmentCount = 6;`.
-                            this.vars.segmentCount = 6;
-
-                            // Step 3: Enter/move towards transition target `PlayingSegment`.
-                            PLAYINGSEGMENT_enter();
-
-                            // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
-                            return;
-                        } // end of behavior for Preamble.<ChoicePoint>(CountSegments)
-                    } // end of behavior for Preamble.<InitialState>
+                        // Finish transition by calling pseudo state transition function.
+                        Preamble_InitialState_transition();
+                        return; // event processing immediately stops when a transition finishes. No other behaviors for this state are checked.
+                    } // end of behavior for Opening.<InitialState>
                 } // end of behavior for ROOT.<InitialState>
             } // end of behavior for ROOT
         }
@@ -153,6 +164,16 @@ namespace Machines
             {
                 // STATE: DisclosuresPlayingSm
                 case StateId.ROOT:
+                    // No events handled by this state (or its ancestors).
+                    break;
+
+                // STATE: CallerAway
+                case StateId.CALLERAWAY:
+                    // No events handled by this state (or its ancestors).
+                    break;
+
+                // STATE: CallLater
+                case StateId.CALLLATER:
                     // No events handled by this state (or its ancestors).
                     break;
 
@@ -176,19 +197,51 @@ namespace Machines
                     // No events handled by this state (or its ancestors).
                     break;
 
+                // STATE: LeadAway
+                case StateId.LEADAWAY:
+                    // No events handled by this state (or its ancestors).
+                    break;
+
+                // STATE: LineDropped
+                case StateId.LINEDROPPED:
+                    // No events handled by this state (or its ancestors).
+                    break;
+
                 // STATE: NotInterested
                 case StateId.NOTINTERESTED:
                     // No events handled by this state (or its ancestors).
+                    break;
+
+                // STATE: Opening
+                case StateId.OPENING:
+                    switch (eventId)
+                    {
+                        case EventId.STOP: OPENING_stop(); break;
+                        case EventId.HANGUP: OPENING_hangup(); break;
+                        case EventId.LINE_DROPPED: OPENING_line_dropped(); break;
+                        case EventId.HUMAN_ASKED: OPENING_human_asked(); break;
+                        case EventId.NOT_INTERESTED: OPENING_not_interested(); break;
+                        case EventId.OTHER_TIME: OPENING_other_time(); break;
+                        case EventId.WRONG_NUMBER: OPENING_wrong_number(); break;
+                        case EventId.LEAD_UNAVAILABLE: OPENING_lead_unavailable(); break;
+                        case EventId.DISTRESS: OPENING_distress(); break;
+                    }
                     break;
 
                 // STATE: Preamble
                 case StateId.PREAMBLE:
                     switch (eventId)
                     {
-                        case EventId.STOP: PREAMBLE_stop(); break;
-                        case EventId.HANGUP: PREAMBLE_hangup(); break;
-                        case EventId.HUMAN_ASKED: PREAMBLE_human_asked(); break;
-                        case EventId.NOT_INTERESTED: PREAMBLE_not_interested(); break;
+                        case EventId.LEAD_FETCHING: PREAMBLE_lead_fetching(); break;
+                        case EventId.STOP: OPENING_stop(); break; // First ancestor handler for this event
+                        case EventId.HANGUP: OPENING_hangup(); break; // First ancestor handler for this event
+                        case EventId.LINE_DROPPED: OPENING_line_dropped(); break; // First ancestor handler for this event
+                        case EventId.HUMAN_ASKED: OPENING_human_asked(); break; // First ancestor handler for this event
+                        case EventId.NOT_INTERESTED: OPENING_not_interested(); break; // First ancestor handler for this event
+                        case EventId.OTHER_TIME: OPENING_other_time(); break; // First ancestor handler for this event
+                        case EventId.WRONG_NUMBER: OPENING_wrong_number(); break; // First ancestor handler for this event
+                        case EventId.LEAD_UNAVAILABLE: OPENING_lead_unavailable(); break; // First ancestor handler for this event
+                        case EventId.DISTRESS: OPENING_distress(); break; // First ancestor handler for this event
                     }
                     break;
 
@@ -198,10 +251,36 @@ namespace Machines
                     {
                         case EventId.TALK_TIMEOUT: CALLERTALKING_talk_timeout(); break;
                         case EventId.CALLER_DONE: CALLERTALKING_caller_done(); break;
-                        case EventId.STOP: PREAMBLE_stop(); break; // First ancestor handler for this event
-                        case EventId.HANGUP: PREAMBLE_hangup(); break; // First ancestor handler for this event
-                        case EventId.HUMAN_ASKED: PREAMBLE_human_asked(); break; // First ancestor handler for this event
-                        case EventId.NOT_INTERESTED: PREAMBLE_not_interested(); break; // First ancestor handler for this event
+                        case EventId.HOLD_ASKED: CALLERTALKING_hold_asked(); break;
+                        case EventId.STOP: OPENING_stop(); break; // First ancestor handler for this event
+                        case EventId.HANGUP: OPENING_hangup(); break; // First ancestor handler for this event
+                        case EventId.LINE_DROPPED: OPENING_line_dropped(); break; // First ancestor handler for this event
+                        case EventId.HUMAN_ASKED: OPENING_human_asked(); break; // First ancestor handler for this event
+                        case EventId.NOT_INTERESTED: OPENING_not_interested(); break; // First ancestor handler for this event
+                        case EventId.OTHER_TIME: OPENING_other_time(); break; // First ancestor handler for this event
+                        case EventId.WRONG_NUMBER: OPENING_wrong_number(); break; // First ancestor handler for this event
+                        case EventId.LEAD_UNAVAILABLE: OPENING_lead_unavailable(); break; // First ancestor handler for this event
+                        case EventId.DISTRESS: OPENING_distress(); break; // First ancestor handler for this event
+                        case EventId.LEAD_FETCHING: PREAMBLE_lead_fetching(); break; // First ancestor handler for this event
+                    }
+                    break;
+
+                // STATE: OnHold
+                case StateId.ONHOLD:
+                    switch (eventId)
+                    {
+                        case EventId.CALLER_BACK: ONHOLD_caller_back(); break;
+                        case EventId.SILENCE_TICK: ONHOLD_silence_tick(); break;
+                        case EventId.STOP: OPENING_stop(); break; // First ancestor handler for this event
+                        case EventId.HANGUP: OPENING_hangup(); break; // First ancestor handler for this event
+                        case EventId.LINE_DROPPED: OPENING_line_dropped(); break; // First ancestor handler for this event
+                        case EventId.HUMAN_ASKED: OPENING_human_asked(); break; // First ancestor handler for this event
+                        case EventId.NOT_INTERESTED: OPENING_not_interested(); break; // First ancestor handler for this event
+                        case EventId.OTHER_TIME: OPENING_other_time(); break; // First ancestor handler for this event
+                        case EventId.WRONG_NUMBER: OPENING_wrong_number(); break; // First ancestor handler for this event
+                        case EventId.LEAD_UNAVAILABLE: OPENING_lead_unavailable(); break; // First ancestor handler for this event
+                        case EventId.DISTRESS: OPENING_distress(); break; // First ancestor handler for this event
+                        case EventId.LEAD_FETCHING: PREAMBLE_lead_fetching(); break; // First ancestor handler for this event
                     }
                     break;
 
@@ -211,15 +290,51 @@ namespace Machines
                     {
                         case EventId.SEGMENT_DONE: PLAYINGSEGMENT_segment_done(); break;
                         case EventId.BARGE_IN: PLAYINGSEGMENT_barge_in(); break;
-                        case EventId.STOP: PREAMBLE_stop(); break; // First ancestor handler for this event
-                        case EventId.HANGUP: PREAMBLE_hangup(); break; // First ancestor handler for this event
-                        case EventId.HUMAN_ASKED: PREAMBLE_human_asked(); break; // First ancestor handler for this event
-                        case EventId.NOT_INTERESTED: PREAMBLE_not_interested(); break; // First ancestor handler for this event
+                        case EventId.HOLD_ASKED: PLAYINGSEGMENT_hold_asked(); break;
+                        case EventId.STOP: OPENING_stop(); break; // First ancestor handler for this event
+                        case EventId.HANGUP: OPENING_hangup(); break; // First ancestor handler for this event
+                        case EventId.LINE_DROPPED: OPENING_line_dropped(); break; // First ancestor handler for this event
+                        case EventId.HUMAN_ASKED: OPENING_human_asked(); break; // First ancestor handler for this event
+                        case EventId.NOT_INTERESTED: OPENING_not_interested(); break; // First ancestor handler for this event
+                        case EventId.OTHER_TIME: OPENING_other_time(); break; // First ancestor handler for this event
+                        case EventId.WRONG_NUMBER: OPENING_wrong_number(); break; // First ancestor handler for this event
+                        case EventId.LEAD_UNAVAILABLE: OPENING_lead_unavailable(); break; // First ancestor handler for this event
+                        case EventId.DISTRESS: OPENING_distress(); break; // First ancestor handler for this event
+                        case EventId.LEAD_FETCHING: PREAMBLE_lead_fetching(); break; // First ancestor handler for this event
+                    }
+                    break;
+
+                // STATE: WaitingForLead
+                case StateId.WAITINGFORLEAD:
+                    switch (eventId)
+                    {
+                        case EventId.LEAD_CONFIRMED: WAITINGFORLEAD_lead_confirmed(); break;
+                        case EventId.CALLER_BACK: WAITINGFORLEAD_caller_back(); break;
+                        case EventId.SILENCE_TICK: WAITINGFORLEAD_silence_tick(); break;
+                        case EventId.STOP: OPENING_stop(); break; // First ancestor handler for this event
+                        case EventId.HANGUP: OPENING_hangup(); break; // First ancestor handler for this event
+                        case EventId.LINE_DROPPED: OPENING_line_dropped(); break; // First ancestor handler for this event
+                        case EventId.HUMAN_ASKED: OPENING_human_asked(); break; // First ancestor handler for this event
+                        case EventId.NOT_INTERESTED: OPENING_not_interested(); break; // First ancestor handler for this event
+                        case EventId.OTHER_TIME: OPENING_other_time(); break; // First ancestor handler for this event
+                        case EventId.WRONG_NUMBER: OPENING_wrong_number(); break; // First ancestor handler for this event
+                        case EventId.LEAD_UNAVAILABLE: OPENING_lead_unavailable(); break; // First ancestor handler for this event
+                        case EventId.DISTRESS: OPENING_distress(); break; // First ancestor handler for this event
                     }
                     break;
 
                 // STATE: StopRequested
                 case StateId.STOPREQUESTED:
+                    // No events handled by this state (or its ancestors).
+                    break;
+
+                // STATE: Upset
+                case StateId.UPSET:
+                    // No events handled by this state (or its ancestors).
+                    break;
+
+                // STATE: WrongPerson
+                case StateId.WRONGPERSON:
                     // No events handled by this state (or its ancestors).
                     break;
             }
@@ -234,6 +349,10 @@ namespace Machines
             {
                 switch (this.stateId)
                 {
+                    case StateId.CALLERAWAY: CALLERAWAY_exit(); break;
+
+                    case StateId.CALLLATER: CALLLATER_exit(); break;
+
                     case StateId.COMPLETE: COMPLETE_exit(); break;
 
                     case StateId.COULDNOTFINISH: COULDNOTFINISH_exit(); break;
@@ -242,15 +361,29 @@ namespace Machines
 
                     case StateId.HUNGUP: HUNGUP_exit(); break;
 
+                    case StateId.LEADAWAY: LEADAWAY_exit(); break;
+
+                    case StateId.LINEDROPPED: LINEDROPPED_exit(); break;
+
                     case StateId.NOTINTERESTED: NOTINTERESTED_exit(); break;
+
+                    case StateId.OPENING: OPENING_exit(); break;
 
                     case StateId.PREAMBLE: PREAMBLE_exit(); break;
 
                     case StateId.CALLERTALKING: CALLERTALKING_exit(); break;
 
+                    case StateId.ONHOLD: ONHOLD_exit(); break;
+
                     case StateId.PLAYINGSEGMENT: PLAYINGSEGMENT_exit(); break;
 
+                    case StateId.WAITINGFORLEAD: WAITINGFORLEAD_exit(); break;
+
                     case StateId.STOPREQUESTED: STOPREQUESTED_exit(); break;
+
+                    case StateId.UPSET: UPSET_exit(); break;
+
+                    case StateId.WRONGPERSON: WRONGPERSON_exit(); break;
 
                     default: return;  // Just to be safe. Prevents infinite loop if state ID memory is somehow corrupted.
                 }
@@ -263,6 +396,50 @@ namespace Machines
         ////////////////////////////////////////////////////////////////////////////////
 
         private void ROOT_enter()
+        {
+            this.stateId = StateId.ROOT;
+        }
+
+
+        ////////////////////////////////////////////////////////////////////////////////
+        // event handlers for state CALLERAWAY
+        ////////////////////////////////////////////////////////////////////////////////
+
+        private void CALLERAWAY_enter()
+        {
+            this.stateId = StateId.CALLERAWAY;
+
+            // CallerAway behavior
+            // uml: enter / { callBack = true; }
+            {
+                // Step 1: execute action `callBack = true;`
+                this.vars.callBack = true;
+            } // end of behavior for CallerAway
+        }
+
+        private void CALLERAWAY_exit()
+        {
+            this.stateId = StateId.ROOT;
+        }
+
+
+        ////////////////////////////////////////////////////////////////////////////////
+        // event handlers for state CALLLATER
+        ////////////////////////////////////////////////////////////////////////////////
+
+        private void CALLLATER_enter()
+        {
+            this.stateId = StateId.CALLLATER;
+
+            // CallLater behavior
+            // uml: enter / { callbackAsked = true; }
+            {
+                // Step 1: execute action `callbackAsked = true;`
+                this.vars.callbackAsked = true;
+            } // end of behavior for CallLater
+        }
+
+        private void CALLLATER_exit()
         {
             this.stateId = StateId.ROOT;
         }
@@ -350,6 +527,50 @@ namespace Machines
 
 
         ////////////////////////////////////////////////////////////////////////////////
+        // event handlers for state LEADAWAY
+        ////////////////////////////////////////////////////////////////////////////////
+
+        private void LEADAWAY_enter()
+        {
+            this.stateId = StateId.LEADAWAY;
+
+            // LeadAway behavior
+            // uml: enter / { callBack = true; }
+            {
+                // Step 1: execute action `callBack = true;`
+                this.vars.callBack = true;
+            } // end of behavior for LeadAway
+        }
+
+        private void LEADAWAY_exit()
+        {
+            this.stateId = StateId.ROOT;
+        }
+
+
+        ////////////////////////////////////////////////////////////////////////////////
+        // event handlers for state LINEDROPPED
+        ////////////////////////////////////////////////////////////////////////////////
+
+        private void LINEDROPPED_enter()
+        {
+            this.stateId = StateId.LINEDROPPED;
+
+            // LineDropped behavior
+            // uml: enter / { callBack = true; }
+            {
+                // Step 1: execute action `callBack = true;`
+                this.vars.callBack = true;
+            } // end of behavior for LineDropped
+        }
+
+        private void LINEDROPPED_exit()
+        {
+            this.stateId = StateId.ROOT;
+        }
+
+
+        ////////////////////////////////////////////////////////////////////////////////
         // event handlers for state NOTINTERESTED
         ////////////////////////////////////////////////////////////////////////////////
 
@@ -372,6 +593,208 @@ namespace Machines
 
 
         ////////////////////////////////////////////////////////////////////////////////
+        // event handlers for state OPENING
+        ////////////////////////////////////////////////////////////////////////////////
+
+        private void OPENING_enter()
+        {
+            this.stateId = StateId.OPENING;
+
+            // Opening behavior
+            // uml: enter / { holdWaitMs = 15000; maxHoldTicks = 8; waitMs = 0; holds = 0; leadRestarts = 0; }
+            {
+                // Step 1: execute action `holdWaitMs = 15000; maxHoldTicks = 8; waitMs = 0; holds = 0; leadRestarts = 0;`
+                this.vars.holdWaitMs = 15000; this.vars.maxHoldTicks = 8; this.vars.waitMs = 0; this.vars.holds = 0; this.vars.leadRestarts = 0;
+            } // end of behavior for Opening
+        }
+
+        private void OPENING_exit()
+        {
+            this.stateId = StateId.ROOT;
+        }
+
+        private void OPENING_distress()
+        {
+            // Opening behavior
+            // uml: DISTRESS TransitionTo(Upset)
+            {
+                // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.ROOT);
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `Upset`.
+                UPSET_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Opening
+
+            // No ancestor handles this event.
+        }
+
+        private void OPENING_hangup()
+        {
+            // Opening behavior
+            // uml: HANGUP TransitionTo(HungUp)
+            {
+                // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.ROOT);
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `HungUp`.
+                HUNGUP_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Opening
+
+            // No ancestor handles this event.
+        }
+
+        private void OPENING_human_asked()
+        {
+            // Opening behavior
+            // uml: HUMAN_ASKED TransitionTo(HumanAsked)
+            {
+                // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.ROOT);
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `HumanAsked`.
+                HUMANASKED_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Opening
+
+            // No ancestor handles this event.
+        }
+
+        private void OPENING_lead_unavailable()
+        {
+            // Opening behavior
+            // uml: LEAD_UNAVAILABLE TransitionTo(LeadAway)
+            {
+                // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.ROOT);
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `LeadAway`.
+                LEADAWAY_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Opening
+
+            // No ancestor handles this event.
+        }
+
+        private void OPENING_line_dropped()
+        {
+            // Opening behavior
+            // uml: LINE_DROPPED TransitionTo(LineDropped)
+            {
+                // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.ROOT);
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `LineDropped`.
+                LINEDROPPED_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Opening
+
+            // No ancestor handles this event.
+        }
+
+        private void OPENING_not_interested()
+        {
+            // Opening behavior
+            // uml: NOT_INTERESTED TransitionTo(NotInterested)
+            {
+                // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.ROOT);
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `NotInterested`.
+                NOTINTERESTED_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Opening
+
+            // No ancestor handles this event.
+        }
+
+        private void OPENING_other_time()
+        {
+            // Opening behavior
+            // uml: OTHER_TIME TransitionTo(CallLater)
+            {
+                // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.ROOT);
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `CallLater`.
+                CALLLATER_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Opening
+
+            // No ancestor handles this event.
+        }
+
+        private void OPENING_stop()
+        {
+            // Opening behavior
+            // uml: STOP TransitionTo(StopRequested)
+            {
+                // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.ROOT);
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `StopRequested`.
+                STOPREQUESTED_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Opening
+
+            // No ancestor handles this event.
+        }
+
+        private void OPENING_wrong_number()
+        {
+            // Opening behavior
+            // uml: WRONG_NUMBER TransitionTo(WrongPerson)
+            {
+                // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.ROOT);
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `WrongPerson`.
+                WRONGPERSON_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Opening
+
+            // No ancestor handles this event.
+        }
+
+
+        ////////////////////////////////////////////////////////////////////////////////
         // event handlers for state PREAMBLE
         ////////////////////////////////////////////////////////////////////////////////
 
@@ -389,21 +812,22 @@ namespace Machines
 
         private void PREAMBLE_exit()
         {
-            this.stateId = StateId.ROOT;
+            this.stateId = StateId.OPENING;
         }
 
-        private void PREAMBLE_hangup()
+        private void PREAMBLE_lead_fetching()
         {
             // Preamble behavior
-            // uml: HANGUP TransitionTo(HungUp)
+            // uml: LEAD_FETCHING / { holdTicks = 0; } TransitionTo(WaitingForLead)
             {
-                // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
-                ExitUpToStateHandler(StateId.ROOT);
+                // Step 1: Exit states until we reach `Opening` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.OPENING);
 
-                // Step 2: Transition action: ``.
+                // Step 2: Transition action: `holdTicks = 0;`.
+                this.vars.holdTicks = 0;
 
-                // Step 3: Enter/move towards transition target `HungUp`.
-                HUNGUP_enter();
+                // Step 3: Enter/move towards transition target `WaitingForLead`.
+                WAITINGFORLEAD_enter();
 
                 // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
                 return;
@@ -412,64 +836,49 @@ namespace Machines
             // No ancestor handles this event.
         }
 
-        private void PREAMBLE_human_asked()
+        private void Preamble_InitialState_transition()
         {
-            // Preamble behavior
-            // uml: HUMAN_ASKED TransitionTo(HumanAsked)
+            // Preamble.<InitialState> behavior
+            // uml: TransitionTo(Preamble.<ChoicePoint>(CountSegments))
             {
-                // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
-                ExitUpToStateHandler(StateId.ROOT);
+                // Step 1: Exit states until we reach `Preamble` state (Least Common Ancestor for transition). Already at LCA, no exiting required.
 
                 // Step 2: Transition action: ``.
 
-                // Step 3: Enter/move towards transition target `HumanAsked`.
-                HUMANASKED_enter();
+                // Step 3: Enter/move towards transition target `Preamble.<ChoicePoint>(CountSegments)`.
+                // Preamble.<ChoicePoint>(CountSegments) is a pseudo state and cannot have an `enter` trigger.
 
-                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
-                return;
-            } // end of behavior for Preamble
+                // Preamble.<ChoicePoint>(CountSegments) behavior
+                // uml: [admtRequired] / { segmentCount = 7; } TransitionTo(PlayingSegment)
+                if (this.vars.admtRequired)
+                {
+                    // Step 1: Exit states until we reach `Preamble` state (Least Common Ancestor for transition). Already at LCA, no exiting required.
 
-            // No ancestor handles this event.
-        }
+                    // Step 2: Transition action: `segmentCount = 7;`.
+                    this.vars.segmentCount = 7;
 
-        private void PREAMBLE_not_interested()
-        {
-            // Preamble behavior
-            // uml: NOT_INTERESTED TransitionTo(NotInterested)
-            {
-                // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
-                ExitUpToStateHandler(StateId.ROOT);
+                    // Step 3: Enter/move towards transition target `PlayingSegment`.
+                    PLAYINGSEGMENT_enter();
 
-                // Step 2: Transition action: ``.
+                    // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                    return;
+                } // end of behavior for Preamble.<ChoicePoint>(CountSegments)
 
-                // Step 3: Enter/move towards transition target `NotInterested`.
-                NOTINTERESTED_enter();
+                // Preamble.<ChoicePoint>(CountSegments) behavior
+                // uml: else / { segmentCount = 6; } TransitionTo(PlayingSegment)
+                {
+                    // Step 1: Exit states until we reach `Preamble` state (Least Common Ancestor for transition). Already at LCA, no exiting required.
 
-                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
-                return;
-            } // end of behavior for Preamble
+                    // Step 2: Transition action: `segmentCount = 6;`.
+                    this.vars.segmentCount = 6;
 
-            // No ancestor handles this event.
-        }
+                    // Step 3: Enter/move towards transition target `PlayingSegment`.
+                    PLAYINGSEGMENT_enter();
 
-        private void PREAMBLE_stop()
-        {
-            // Preamble behavior
-            // uml: STOP TransitionTo(StopRequested)
-            {
-                // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
-                ExitUpToStateHandler(StateId.ROOT);
-
-                // Step 2: Transition action: ``.
-
-                // Step 3: Enter/move towards transition target `StopRequested`.
-                STOPREQUESTED_enter();
-
-                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
-                return;
-            } // end of behavior for Preamble
-
-            // No ancestor handles this event.
+                    // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                    return;
+                } // end of behavior for Preamble.<ChoicePoint>(CountSegments)
+            } // end of behavior for Preamble.<InitialState>
         }
 
         private void Preamble_ChoicePoint_AfterBargeIn__transition()
@@ -541,6 +950,27 @@ namespace Machines
             // No ancestor handles this event.
         }
 
+        private void CALLERTALKING_hold_asked()
+        {
+            // CallerTalking behavior
+            // uml: HOLD_ASKED / { holdTicks = 0; } TransitionTo(OnHold)
+            {
+                // Step 1: Exit states until we reach `Preamble` state (Least Common Ancestor for transition).
+                CALLERTALKING_exit();
+
+                // Step 2: Transition action: `holdTicks = 0;`.
+                this.vars.holdTicks = 0;
+
+                // Step 3: Enter/move towards transition target `OnHold`.
+                ONHOLD_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for CallerTalking
+
+            // No ancestor handles this event.
+        }
+
         private void CALLERTALKING_talk_timeout()
         {
             // CallerTalking behavior
@@ -567,6 +997,103 @@ namespace Machines
                 Preamble_ChoicePoint_AfterBargeIn__transition();
                 return; // event processing immediately stops when a transition finishes. No other behaviors for this state are checked.
             } // end of behavior for CallerTalking
+
+            // No ancestor handles this event.
+        }
+
+
+        ////////////////////////////////////////////////////////////////////////////////
+        // event handlers for state ONHOLD
+        ////////////////////////////////////////////////////////////////////////////////
+
+        private void ONHOLD_enter()
+        {
+            this.stateId = StateId.ONHOLD;
+
+            // OnHold behavior
+            // uml: enter / { waitMs = holdWaitMs; holds += 1; }
+            {
+                // Step 1: execute action `waitMs = holdWaitMs; holds += 1;`
+                this.vars.waitMs = this.vars.holdWaitMs; this.vars.holds += 1;
+            } // end of behavior for OnHold
+        }
+
+        private void ONHOLD_exit()
+        {
+            // OnHold behavior
+            // uml: exit / { waitMs = 0; }
+            {
+                // Step 1: execute action `waitMs = 0;`
+                this.vars.waitMs = 0;
+            } // end of behavior for OnHold
+
+            this.stateId = StateId.PREAMBLE;
+        }
+
+        private void ONHOLD_caller_back()
+        {
+            // OnHold behavior
+            // uml: CALLER_BACK TransitionTo(PlayingSegment)
+            {
+                // Step 1: Exit states until we reach `Preamble` state (Least Common Ancestor for transition).
+                ONHOLD_exit();
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `PlayingSegment`.
+                PLAYINGSEGMENT_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for OnHold
+
+            // No ancestor handles this event.
+        }
+
+        private void ONHOLD_silence_tick()
+        {
+            // OnHold behavior
+            // uml: SILENCE_TICK / { holdTicks += 1; } TransitionTo(Preamble.<ChoicePoint>(HoldTick))
+            {
+                // Step 1: Exit states until we reach `Preamble` state (Least Common Ancestor for transition).
+                ONHOLD_exit();
+
+                // Step 2: Transition action: `holdTicks += 1;`.
+                this.vars.holdTicks += 1;
+
+                // Step 3: Enter/move towards transition target `Preamble.<ChoicePoint>(HoldTick)`.
+                // Preamble.<ChoicePoint>(HoldTick) is a pseudo state and cannot have an `enter` trigger.
+
+                // Preamble.<ChoicePoint>(HoldTick) behavior
+                // uml: [holdTicks < maxHoldTicks] TransitionTo(OnHold)
+                if (this.vars.holdTicks < this.vars.maxHoldTicks)
+                {
+                    // Step 1: Exit states until we reach `Preamble` state (Least Common Ancestor for transition). Already at LCA, no exiting required.
+
+                    // Step 2: Transition action: ``.
+
+                    // Step 3: Enter/move towards transition target `OnHold`.
+                    ONHOLD_enter();
+
+                    // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                    return;
+                } // end of behavior for Preamble.<ChoicePoint>(HoldTick)
+
+                // Preamble.<ChoicePoint>(HoldTick) behavior
+                // uml: else TransitionTo(CallerAway)
+                {
+                    // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
+                    ExitUpToStateHandler(StateId.ROOT);
+
+                    // Step 2: Transition action: ``.
+
+                    // Step 3: Enter/move towards transition target `CallerAway`.
+                    CALLERAWAY_enter();
+
+                    // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                    return;
+                } // end of behavior for Preamble.<ChoicePoint>(HoldTick)
+            } // end of behavior for OnHold
 
             // No ancestor handles this event.
         }
@@ -613,6 +1140,27 @@ namespace Machines
 
                 // Step 3: Enter/move towards transition target `CallerTalking`.
                 CALLERTALKING_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for PlayingSegment
+
+            // No ancestor handles this event.
+        }
+
+        private void PLAYINGSEGMENT_hold_asked()
+        {
+            // PlayingSegment behavior
+            // uml: HOLD_ASKED / { holdTicks = 0; } TransitionTo(OnHold)
+            {
+                // Step 1: Exit states until we reach `Preamble` state (Least Common Ancestor for transition).
+                PLAYINGSEGMENT_exit();
+
+                // Step 2: Transition action: `holdTicks = 0;`.
+                this.vars.holdTicks = 0;
+
+                // Step 3: Enter/move towards transition target `OnHold`.
+                ONHOLD_enter();
 
                 // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
                 return;
@@ -671,6 +1219,127 @@ namespace Machines
 
 
         ////////////////////////////////////////////////////////////////////////////////
+        // event handlers for state WAITINGFORLEAD
+        ////////////////////////////////////////////////////////////////////////////////
+
+        private void WAITINGFORLEAD_enter()
+        {
+            this.stateId = StateId.WAITINGFORLEAD;
+
+            // WaitingForLead behavior
+            // uml: enter / { waitMs = holdWaitMs; }
+            {
+                // Step 1: execute action `waitMs = holdWaitMs;`
+                this.vars.waitMs = this.vars.holdWaitMs;
+            } // end of behavior for WaitingForLead
+        }
+
+        private void WAITINGFORLEAD_exit()
+        {
+            // WaitingForLead behavior
+            // uml: exit / { waitMs = 0; }
+            {
+                // Step 1: execute action `waitMs = 0;`
+                this.vars.waitMs = 0;
+            } // end of behavior for WaitingForLead
+
+            this.stateId = StateId.OPENING;
+        }
+
+        private void WAITINGFORLEAD_caller_back()
+        {
+            // WaitingForLead behavior
+            // uml: CALLER_BACK / { leadRestarts += 1; } TransitionTo(Preamble)
+            {
+                // Step 1: Exit states until we reach `Opening` state (Least Common Ancestor for transition).
+                WAITINGFORLEAD_exit();
+
+                // Step 2: Transition action: `leadRestarts += 1;`.
+                this.vars.leadRestarts += 1;
+
+                // Step 3: Enter/move towards transition target `Preamble`.
+                PREAMBLE_enter();
+
+                // Finish transition by calling pseudo state transition function.
+                Preamble_InitialState_transition();
+                return; // event processing immediately stops when a transition finishes. No other behaviors for this state are checked.
+            } // end of behavior for WaitingForLead
+
+            // No ancestor handles this event.
+        }
+
+        private void WAITINGFORLEAD_lead_confirmed()
+        {
+            // WaitingForLead behavior
+            // uml: LEAD_CONFIRMED / { leadRestarts += 1; } TransitionTo(Preamble)
+            {
+                // Step 1: Exit states until we reach `Opening` state (Least Common Ancestor for transition).
+                WAITINGFORLEAD_exit();
+
+                // Step 2: Transition action: `leadRestarts += 1;`.
+                this.vars.leadRestarts += 1;
+
+                // Step 3: Enter/move towards transition target `Preamble`.
+                PREAMBLE_enter();
+
+                // Finish transition by calling pseudo state transition function.
+                Preamble_InitialState_transition();
+                return; // event processing immediately stops when a transition finishes. No other behaviors for this state are checked.
+            } // end of behavior for WaitingForLead
+
+            // No ancestor handles this event.
+        }
+
+        private void WAITINGFORLEAD_silence_tick()
+        {
+            // WaitingForLead behavior
+            // uml: SILENCE_TICK / { holdTicks += 1; } TransitionTo(Opening.<ChoicePoint>(LeadTick))
+            {
+                // Step 1: Exit states until we reach `Opening` state (Least Common Ancestor for transition).
+                WAITINGFORLEAD_exit();
+
+                // Step 2: Transition action: `holdTicks += 1;`.
+                this.vars.holdTicks += 1;
+
+                // Step 3: Enter/move towards transition target `Opening.<ChoicePoint>(LeadTick)`.
+                // Opening.<ChoicePoint>(LeadTick) is a pseudo state and cannot have an `enter` trigger.
+
+                // Opening.<ChoicePoint>(LeadTick) behavior
+                // uml: [holdTicks < maxHoldTicks] TransitionTo(WaitingForLead)
+                if (this.vars.holdTicks < this.vars.maxHoldTicks)
+                {
+                    // Step 1: Exit states until we reach `Opening` state (Least Common Ancestor for transition). Already at LCA, no exiting required.
+
+                    // Step 2: Transition action: ``.
+
+                    // Step 3: Enter/move towards transition target `WaitingForLead`.
+                    WAITINGFORLEAD_enter();
+
+                    // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                    return;
+                } // end of behavior for Opening.<ChoicePoint>(LeadTick)
+
+                // Opening.<ChoicePoint>(LeadTick) behavior
+                // uml: else TransitionTo(CallerAway)
+                {
+                    // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
+                    ExitUpToStateHandler(StateId.ROOT);
+
+                    // Step 2: Transition action: ``.
+
+                    // Step 3: Enter/move towards transition target `CallerAway`.
+                    CALLERAWAY_enter();
+
+                    // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                    return;
+                } // end of behavior for Opening.<ChoicePoint>(LeadTick)
+            } // end of behavior for WaitingForLead
+
+            // No ancestor handles this event.
+        }
+
+
+        ////////////////////////////////////////////////////////////////////////////////
         // event handlers for state STOPREQUESTED
         ////////////////////////////////////////////////////////////////////////////////
 
@@ -691,21 +1360,74 @@ namespace Machines
             this.stateId = StateId.ROOT;
         }
 
+
+        ////////////////////////////////////////////////////////////////////////////////
+        // event handlers for state UPSET
+        ////////////////////////////////////////////////////////////////////////////////
+
+        private void UPSET_enter()
+        {
+            this.stateId = StateId.UPSET;
+
+            // Upset behavior
+            // uml: enter / { upset = true; }
+            {
+                // Step 1: execute action `upset = true;`
+                this.vars.upset = true;
+            } // end of behavior for Upset
+        }
+
+        private void UPSET_exit()
+        {
+            this.stateId = StateId.ROOT;
+        }
+
+
+        ////////////////////////////////////////////////////////////////////////////////
+        // event handlers for state WRONGPERSON
+        ////////////////////////////////////////////////////////////////////////////////
+
+        private void WRONGPERSON_enter()
+        {
+            this.stateId = StateId.WRONGPERSON;
+
+            // WrongPerson behavior
+            // uml: enter / { wrongPerson = true; }
+            {
+                // Step 1: execute action `wrongPerson = true;`
+                this.vars.wrongPerson = true;
+            } // end of behavior for WrongPerson
+        }
+
+        private void WRONGPERSON_exit()
+        {
+            this.stateId = StateId.ROOT;
+        }
+
         // Thread safe. This function can be disabled with `outputStateIdToStringFunction` setting.
         public static string StateIdToString(StateId id)
         {
             switch (id)
             {
                 case StateId.ROOT: return "ROOT";
+                case StateId.CALLERAWAY: return "CALLERAWAY";
+                case StateId.CALLLATER: return "CALLLATER";
                 case StateId.COMPLETE: return "COMPLETE";
                 case StateId.COULDNOTFINISH: return "COULDNOTFINISH";
                 case StateId.HUMANASKED: return "HUMANASKED";
                 case StateId.HUNGUP: return "HUNGUP";
+                case StateId.LEADAWAY: return "LEADAWAY";
+                case StateId.LINEDROPPED: return "LINEDROPPED";
                 case StateId.NOTINTERESTED: return "NOTINTERESTED";
+                case StateId.OPENING: return "OPENING";
                 case StateId.PREAMBLE: return "PREAMBLE";
                 case StateId.CALLERTALKING: return "CALLERTALKING";
+                case StateId.ONHOLD: return "ONHOLD";
                 case StateId.PLAYINGSEGMENT: return "PLAYINGSEGMENT";
+                case StateId.WAITINGFORLEAD: return "WAITINGFORLEAD";
                 case StateId.STOPREQUESTED: return "STOPREQUESTED";
+                case StateId.UPSET: return "UPSET";
+                case StateId.WRONGPERSON: return "WRONGPERSON";
                 default: return "?";
             }
         }
@@ -716,13 +1438,23 @@ namespace Machines
             switch (id)
             {
                 case EventId.BARGE_IN: return "BARGE_IN";
+                case EventId.CALLER_BACK: return "CALLER_BACK";
                 case EventId.CALLER_DONE: return "CALLER_DONE";
+                case EventId.DISTRESS: return "DISTRESS";
                 case EventId.HANGUP: return "HANGUP";
+                case EventId.HOLD_ASKED: return "HOLD_ASKED";
                 case EventId.HUMAN_ASKED: return "HUMAN_ASKED";
+                case EventId.LEAD_CONFIRMED: return "LEAD_CONFIRMED";
+                case EventId.LEAD_FETCHING: return "LEAD_FETCHING";
+                case EventId.LEAD_UNAVAILABLE: return "LEAD_UNAVAILABLE";
+                case EventId.LINE_DROPPED: return "LINE_DROPPED";
                 case EventId.NOT_INTERESTED: return "NOT_INTERESTED";
+                case EventId.OTHER_TIME: return "OTHER_TIME";
                 case EventId.SEGMENT_DONE: return "SEGMENT_DONE";
+                case EventId.SILENCE_TICK: return "SILENCE_TICK";
                 case EventId.STOP: return "STOP";
                 case EventId.TALK_TIMEOUT: return "TALK_TIMEOUT";
+                case EventId.WRONG_NUMBER: return "WRONG_NUMBER";
                 default: return "?";
             }
         }
@@ -734,15 +1466,24 @@ namespace Machines
             switch (id)
             {
                 case StateId.ROOT: return StateId.ROOT;
+                case StateId.CALLERAWAY: return StateId.ROOT;
+                case StateId.CALLLATER: return StateId.ROOT;
                 case StateId.COMPLETE: return StateId.ROOT;
                 case StateId.COULDNOTFINISH: return StateId.ROOT;
                 case StateId.HUMANASKED: return StateId.ROOT;
                 case StateId.HUNGUP: return StateId.ROOT;
+                case StateId.LEADAWAY: return StateId.ROOT;
+                case StateId.LINEDROPPED: return StateId.ROOT;
                 case StateId.NOTINTERESTED: return StateId.ROOT;
-                case StateId.PREAMBLE: return StateId.ROOT;
+                case StateId.OPENING: return StateId.ROOT;
+                case StateId.PREAMBLE: return StateId.OPENING;
                 case StateId.CALLERTALKING: return StateId.PREAMBLE;
+                case StateId.ONHOLD: return StateId.PREAMBLE;
                 case StateId.PLAYINGSEGMENT: return StateId.PREAMBLE;
+                case StateId.WAITINGFORLEAD: return StateId.OPENING;
                 case StateId.STOPREQUESTED: return StateId.ROOT;
+                case StateId.UPSET: return StateId.ROOT;
+                case StateId.WRONGPERSON: return StateId.ROOT;
                 default: return StateId.ROOT;
             }
         }

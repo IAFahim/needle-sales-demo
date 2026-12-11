@@ -11,7 +11,7 @@ public sealed class Models : IDisposable
     public const string NeedleSha = "c9d915eca282ed42d1a09b143b592adb4cc6744ffe2d294adf5cfc5548170c38";
     public const string WhistleSha = "b6e02f048568ac5d01a2042556c658061e699acbc0aa2a1439f52f3d461dffeb";
     readonly Model? needle;
-    readonly NeedleSession? global, local;
+    readonly NeedleSession? global, local, turn;
     readonly Model? speech;
     readonly Whistle? whistle;
     public int GlobalCalls { get; private set; }
@@ -51,6 +51,7 @@ public sealed class Models : IDisposable
                 ("decline", "Caller declines or is not interested."),
                 ("unclear", "None of these labels fits, or the utterance is ambiguous.")
             });
+            if (needle != null) turn = Create(CallTurns.Functions.Select(f => (f.Name, f.Description)).ToArray());
             if (whistlePath != null)
             {
                 speech = Model.Open(whistlePath);
@@ -120,6 +121,25 @@ public sealed class Models : IDisposable
         return Boundary.Classify(text, true, quality, Infer);
     }
 
+    // The boundary first, then the call-turn pass for what it leaves open (see CallTurn.cs).
+    public CallTurnDecision Turn(string text, double quality)
+    {
+        GlobalCalls = LocalCalls = 0;
+        GlobalOutcome = LocalOutcome = null;
+        GlobalConfidence = LocalConfidence = null;
+        return CallTurns.Classify(text, true, quality, Infer, InferTurn);
+    }
+
+    VoiceProposal InferTurn(string text)
+    {
+        var session = turn ?? throw new InvalidOperationException("Needle is not loaded.");
+        session.Reset();
+        var r = session.Complete(text);
+        if (!r.Success || r.SuppressedCalls.Count != 0 || r.FunctionCalls.Count != 1 || !r.Validation.IsClean || r.Confidence is not float c || !float.IsFinite(c))
+            return default;
+        return new(r.FunctionCalls[0].Name, c);
+    }
+
     VoiceProposal Infer(string text, VoicePass pass)
     {
         if (pass == VoicePass.Global) GlobalCalls++; else LocalCalls++;
@@ -148,6 +168,7 @@ public sealed class Models : IDisposable
         whistle?.Dispose();
         speech?.Dispose();
         local?.Dispose();
+        turn?.Dispose();
         global?.Dispose();
         needle?.Dispose();
     }

@@ -70,6 +70,36 @@ Vertex: BackToBooking
 ### Behaviors
 
 
+Vertex: CallerHolding
+-----------------------------------------
+- Parent: Closing
+- Type: State
+- Diagram Id: CallerHolding
+
+### Behaviors
+    enter / { waitMs = 15000; holds += 1; }
+
+    exit / { waitMs = 0; }
+
+    (CALLER_BACK, PERSON_SPEAKS, OTHER_TIME) TransitionTo(Closing.<ChoicePoint>(HoldReturn))
+
+    SILENCE_TICK / { holdTicks += 1; } TransitionTo(Closing.<ChoicePoint>(HoldTick))
+
+    NOT_INTERESTED [lastAsked == 2 && humanAsked] / { appointmentTentative = appointmentTentative || appointmentConfirmed; appointmentConfirmed = false; callbackOpen = false; } TransitionTo(Closing.<ChoicePoint>(OfferDeclined))
+
+    NOT_INTERESTED / { offerPending = false; notInterested = true; callBack = false; humanCallback = false; appointmentTentative = false; } TransitionTo(PoliteClose)
+
+    BYE TransitionTo(PoliteClose)
+
+    QUESTION [questions < maxQuestions] / { questions += 1; } TransitionTo(Closing.<ChoicePoint>(HoldReturn))
+
+    QUESTION [lastAsked == 2] TransitionTo(PoliteClose)
+
+    CALLEE_YES TransitionTo(ROOT.<ChoicePoint>(HoldYes))
+
+    CALLEE_NO TransitionTo(ROOT.<ChoicePoint>(HoldNo))
+
+
 Vertex: CallerHungUp
 -----------------------------------------
 - Parent: ROOT
@@ -90,7 +120,7 @@ Vertex: Closing
 
     OTHER_TIME
 
-    enter / { maxConfirmAsks = 2; maxReschedules = 1; maxCallbackAsks = 2; maxStillThere = 2; maxQuestions = 2; maxLastQuestions = 1; maxRelayWaits = 2; stopRequested = stopAsked; }
+    enter / { maxConfirmAsks = 2; maxReschedules = 1; maxCallbackAsks = 2; maxStillThere = 2; maxQuestions = 2; maxLastQuestions = 1; maxRelayWaits = 2; maxHoldTicks = 8; stopRequested = stopAsked; }
 
     QUESTION / { humanCallback = true; } TransitionTo(ConfirmingCallback)
 
@@ -226,11 +256,59 @@ Vertex: HangingUp
     (CALL_ENDED, HANGUP, LINE_DROPPED, SILENCE_TICK) TransitionTo(AgentHungUp)
 
 
+Vertex: ROOT.\<ChoicePoint>(HoldNo)
+-----------------------------------------
+- Parent: ROOT
+- Type: ChoicePoint
+- Diagram Id: HoldNo
+
+### Behaviors
+    [lastAsked == 1] / { notInterested = true; callBack = false; appointmentTentative = false; } TransitionTo(PoliteClose)
+
+    else TransitionTo(Closing.<ChoicePoint>(OfferDeclined))
+
+
+Vertex: Closing.\<ChoicePoint>(HoldReturn)
+-----------------------------------------
+- Parent: Closing
+- Type: ChoicePoint
+- Diagram Id: HoldReturn
+
+### Behaviors
+    [lastAsked == 1] / { confirmAsks -= 1; } TransitionTo(ConfirmingAppointment)
+
+    else / { callbackAsks -= 1; } TransitionTo(ConfirmingCallback)
+
+
+Vertex: Closing.\<ChoicePoint>(HoldTick)
+-----------------------------------------
+- Parent: Closing
+- Type: ChoicePoint
+- Diagram Id: HoldTick
+
+### Behaviors
+    [holdTicks < maxHoldTicks] TransitionTo(CallerHolding)
+
+    else TransitionTo(HangingUp)
+
+
+Vertex: ROOT.\<ChoicePoint>(HoldYes)
+-----------------------------------------
+- Parent: ROOT
+- Type: ChoicePoint
+- Diagram Id: HoldYes
+
+### Behaviors
+    [lastAsked == 1] / { appointmentConfirmed = true; appointmentTentative = false; callBack = false; } TransitionTo(ThankingForBooking)
+
+    else / { offerPending = false; callbackOpen = false; callbackConfirmed = true; callbackForSpecialist = humanCallback; } TransitionTo(PoliteClose)
+
+
 Vertex: Transferring.\<InitialState>
 -----------------------------------------
 - Parent: Transferring
 - Type: InitialState
-- Diagram Id: line_38_column_8
+- Diagram Id: line_51_column_8
 
 ### Behaviors
     TransitionTo(OnHold)
@@ -385,6 +463,8 @@ Vertex: WaitingForAnswer
     QUESTION [questions < maxQuestions] / { questions += 1; waitMs = 0; }
 
     BYE TransitionTo(PoliteClose)
+
+    HOLD_ASKED / { holdTicks = 0; } TransitionTo(CallerHolding)
 
     NOT_INTERESTED / { offerPending = false; notInterested = true; callBack = false; humanCallback = false; appointmentTentative = false; } TransitionTo(PoliteClose)
 

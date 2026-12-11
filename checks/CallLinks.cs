@@ -4,7 +4,7 @@ namespace Machines
 
     public sealed class UnbuiltMiddleStub
     {
-        public enum State { Waiting, RanCourse, ReachedBooking, Declined, CallbackAsked, HumanAsked, StopAsked, NotInterested, CallerHungUp }
+        public enum State { Waiting, RanCourse, ReachedBooking, Declined, CallbackAsked, HumanAsked, StopAsked, NotInterested, CallerHungUp, LineDropped }
 
         public State Current { get; private set; } = State.Waiting;
         public int Reschedules { get; }
@@ -23,6 +23,8 @@ namespace Machines
         public void PersonAsked() => Leave(State.HumanAsked);
         public void NotInterested() => Leave(State.NotInterested);
         public void HangUp() => Leave(State.CallerHungUp);
+        public void Dropped() => Leave(State.LineDropped);
+        public void CallLater() => Leave(State.CallbackAsked);
 
         public void Scripted(MiddleOutcome outcome)
         {
@@ -65,6 +67,11 @@ namespace Machines
                 case DisclosuresPlayingSm.StateId.COULDNOTFINISH: c.vars.justHangUp = true; break;
                 case DisclosuresPlayingSm.StateId.NOTINTERESTED: c.vars.notInterested = true; break;
                 case DisclosuresPlayingSm.StateId.HUMANASKED: c.vars.humanAsked = true; c.vars.transferAvailable = transferAvailable; break;
+                case DisclosuresPlayingSm.StateId.CALLLATER: c.vars.callbackAsked = true; break;
+                case DisclosuresPlayingSm.StateId.WRONGPERSON:
+                case DisclosuresPlayingSm.StateId.UPSET: c.vars.notInterested = true; break;
+                case DisclosuresPlayingSm.StateId.LEADAWAY:
+                case DisclosuresPlayingSm.StateId.CALLERAWAY: c.vars.justHangUp = true; c.vars.callBack = true; break;
                 default: return false;
             }
             c.Start();

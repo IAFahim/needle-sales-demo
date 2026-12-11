@@ -34,6 +34,19 @@ state Closing {
     WaitingForAnswer : SILENCE_TICK [relayMode && relayWaits < maxRelayWaits] / relayWaits += 1;
     WaitingForAnswer : QUESTION [questions < maxQuestions] / questions += 1; waitMs = 0;
 
+    ' "hold on" at a question: wait on the clock (15 s ticks, 8 of them, 2 minutes), then ask again
+    state CallerHolding
+    CallerHolding : enter / waitMs = 15000; holds += 1;
+    CallerHolding : exit / waitMs = 0;
+    CallerHolding --> HoldReturn : (CALLER_BACK, PERSON_SPEAKS, OTHER_TIME)
+    CallerHolding --> HoldTick : SILENCE_TICK / holdTicks += 1;
+    state HoldTick <<choice>>
+    HoldTick --> CallerHolding : [holdTicks < maxHoldTicks]
+    HoldTick --> HangingUp : else
+    state HoldReturn <<choice>>
+    HoldReturn --> ConfirmingAppointment : [lastAsked == 1] / confirmAsks -= 1;
+    HoldReturn --> ConfirmingCallback : else / callbackAsks -= 1;
+
     state Transferring {
         [*] --> OnHold
         state OnHold
@@ -81,7 +94,7 @@ state Closing {
 }
 Closing : NOT_INTERESTED / offerPending = false; notInterested = true; callBack = false; appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; humanCallback = false;
 Closing : OTHER_TIME
-Closing : enter / maxConfirmAsks = 2; maxReschedules = 1; maxCallbackAsks = 2; maxStillThere = 2; maxQuestions = 2; maxLastQuestions = 1; maxRelayWaits = 2; stopRequested = stopAsked;
+Closing : enter / maxConfirmAsks = 2; maxReschedules = 1; maxCallbackAsks = 2; maxStillThere = 2; maxQuestions = 2; maxLastQuestions = 1; maxRelayWaits = 2; maxHoldTicks = 8; stopRequested = stopAsked;
 
 ' ---- answers while confirming
 ConfirmingAppointment --> ThankingForBooking : CALLEE_YES / appointmentConfirmed = true; appointmentTentative = false; callBack = false;
@@ -94,6 +107,22 @@ ConfirmingCallback --> OfferDeclined : CALLEE_NO
 ConfirmingCallback --> OfferDeclined : NOT_INTERESTED [humanAsked] / appointmentTentative = appointmentTentative || appointmentConfirmed; appointmentConfirmed = false; callbackOpen = false;
 ConfirmingCallback --> PoliteClose : (OTHER_TIME, PERSON_SPEAKS)
 WaitingForAnswer --> PoliteClose : BYE
+WaitingForAnswer --> CallerHolding : HOLD_ASKED / holdTicks = 0;
+' while holding, a yes, a no, "not interested" and "bye" answer what was asked, as they would at the question itself;
+' "I'm back" (or any other speech, or another time) asks the question again
+CallerHolding --> OfferDeclined : NOT_INTERESTED [lastAsked == 2 && humanAsked] / appointmentTentative = appointmentTentative || appointmentConfirmed; appointmentConfirmed = false; callbackOpen = false;
+CallerHolding --> PoliteClose : NOT_INTERESTED / offerPending = false; notInterested = true; callBack = false; humanCallback = false; appointmentTentative = false;
+CallerHolding --> PoliteClose : BYE
+CallerHolding --> HoldReturn : QUESTION [questions < maxQuestions] / questions += 1;
+CallerHolding --> PoliteClose : QUESTION [lastAsked == 2]
+CallerHolding --> HoldYes : CALLEE_YES
+state HoldYes <<choice>>
+HoldYes --> ThankingForBooking : [lastAsked == 1] / appointmentConfirmed = true; appointmentTentative = false; callBack = false;
+HoldYes --> PoliteClose : else / offerPending = false; callbackOpen = false; callbackConfirmed = true; callbackForSpecialist = humanCallback;
+CallerHolding --> HoldNo : CALLEE_NO
+state HoldNo <<choice>>
+HoldNo --> PoliteClose : [lastAsked == 1] / notInterested = true; callBack = false; appointmentTentative = false;
+HoldNo --> OfferDeclined : else
 WaitingForAnswer --> PoliteClose : NOT_INTERESTED / offerPending = false; notInterested = true; callBack = false; humanCallback = false; appointmentTentative = false;
 ConfirmingCallback --> PoliteClose : QUESTION [questions >= maxQuestions]
 Closing --> ConfirmingCallback : QUESTION / humanCallback = true;
@@ -196,6 +225,9 @@ AutoExpandedVars = """
     public int callbackAsks;
     public int maxCallbackAsks;
     public int stillThereAsks;
+    public int holds;
+    public int holdTicks;
+    public int maxHoldTicks;
     public int maxStillThere;
     public int questions;
     public int maxQuestions;

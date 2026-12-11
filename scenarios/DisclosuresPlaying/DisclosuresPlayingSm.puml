@@ -1,45 +1,85 @@
 @startuml DisclosuresPlayingSm
 
-[*] --> Preamble
+[*] --> Opening
 
 state Complete
 state CouldNotFinish
 state StopRequested
 state HungUp
+state LineDropped
 state HumanAsked
 state NotInterested
+state CallLater
+state WrongPerson
+state LeadAway
+state Upset
+state CallerAway
 
-state Preamble {
-    [*] --> CountSegments
+state Opening {
+    [*] --> Preamble
 
-    state CountSegments <<choice>>
-    CountSegments --> PlayingSegment : [admtRequired] / segmentCount = 7;
-    CountSegments --> PlayingSegment : else / segmentCount = 6;
+    state Preamble {
+        [*] --> CountSegments
 
-    state PlayingSegment
-    PlayingSegment : enter / playing = true;
-    PlayingSegment : exit / playing = false;
-    PlayingSegment --> NextSegment : SEGMENT_DONE / segmentIndex += 1;
-    PlayingSegment --> CallerTalking : BARGE_IN / bargeInCount += 1;
+        state CountSegments <<choice>>
+        CountSegments --> PlayingSegment : [admtRequired] / segmentCount = 7;
+        CountSegments --> PlayingSegment : else / segmentCount = 6;
 
-    state NextSegment <<choice>>
-    NextSegment --> PlayingSegment : [segmentIndex < segmentCount]
-    NextSegment --> Complete : else
+        state PlayingSegment
+        PlayingSegment : enter / playing = true;
+        PlayingSegment : exit / playing = false;
+        PlayingSegment --> NextSegment : SEGMENT_DONE / segmentIndex += 1;
+        PlayingSegment --> CallerTalking : BARGE_IN / bargeInCount += 1;
+        PlayingSegment --> OnHold : HOLD_ASKED / holdTicks = 0;
 
-    state CallerTalking
-    CallerTalking --> AfterBargeIn : CALLER_DONE
-    CallerTalking : TALK_TIMEOUT [relayMode] / relayWaits += 1;
-    CallerTalking --> AfterBargeIn : TALK_TIMEOUT [!relayMode || relayWaits > maxRelayWaits]
+        state NextSegment <<choice>>
+        NextSegment --> PlayingSegment : [segmentIndex < segmentCount]
+        NextSegment --> Complete : else
 
-    state AfterBargeIn <<choice>>
-    AfterBargeIn --> PlayingSegment : [bargeInCount <= maxBargeIns]
-    AfterBargeIn --> CouldNotFinish : else
+        state CallerTalking
+        CallerTalking --> AfterBargeIn : CALLER_DONE
+        CallerTalking : TALK_TIMEOUT [relayMode] / relayWaits += 1;
+        CallerTalking --> AfterBargeIn : TALK_TIMEOUT [!relayMode || relayWaits > maxRelayWaits]
+        CallerTalking --> OnHold : HOLD_ASKED / holdTicks = 0;
+
+        state AfterBargeIn <<choice>>
+        AfterBargeIn --> PlayingSegment : [bargeInCount <= maxBargeIns]
+        AfterBargeIn --> CouldNotFinish : else
+
+        state OnHold
+        OnHold : enter / waitMs = holdWaitMs; holds += 1;
+        OnHold : exit / waitMs = 0;
+        OnHold --> PlayingSegment : CALLER_BACK
+        OnHold --> HoldTick : SILENCE_TICK / holdTicks += 1;
+
+        state HoldTick <<choice>>
+        HoldTick --> OnHold : [holdTicks < maxHoldTicks]
+        HoldTick --> CallerAway : else
+    }
+    Preamble : enter / segmentIndex = 0; bargeInCount = 0; maxBargeIns = 2; relayWaits = 0; maxRelayWaits = 2;
+    Preamble --> WaitingForLead : LEAD_FETCHING / holdTicks = 0;
+
+    state WaitingForLead
+    WaitingForLead : enter / waitMs = holdWaitMs;
+    WaitingForLead : exit / waitMs = 0;
+    WaitingForLead --> Preamble : LEAD_CONFIRMED / leadRestarts += 1;
+    WaitingForLead --> Preamble : CALLER_BACK / leadRestarts += 1;
+    WaitingForLead --> LeadTick : SILENCE_TICK / holdTicks += 1;
+
+    state LeadTick <<choice>>
+    LeadTick --> WaitingForLead : [holdTicks < maxHoldTicks]
+    LeadTick --> CallerAway : else
 }
-Preamble : enter / segmentIndex = 0; bargeInCount = 0; maxBargeIns = 2; relayWaits = 0; maxRelayWaits = 2;
-Preamble --> StopRequested : STOP
-Preamble --> HungUp : HANGUP
-Preamble --> HumanAsked : HUMAN_ASKED
-Preamble --> NotInterested : NOT_INTERESTED
+Opening : enter / holdWaitMs = 15000; maxHoldTicks = 8; waitMs = 0; holds = 0; leadRestarts = 0;
+Opening --> StopRequested : STOP
+Opening --> HungUp : HANGUP
+Opening --> LineDropped : LINE_DROPPED
+Opening --> HumanAsked : HUMAN_ASKED
+Opening --> NotInterested : NOT_INTERESTED
+Opening --> CallLater : OTHER_TIME
+Opening --> WrongPerson : WRONG_NUMBER
+Opening --> LeadAway : LEAD_UNAVAILABLE
+Opening --> Upset : DISTRESS
 
 Complete : enter / preambleComplete = true;
 
@@ -50,6 +90,18 @@ CouldNotFinish : enter / preambleComplete = false;
 HumanAsked : enter / humanAsked = true;
 
 NotInterested : enter / notInterested = true;
+
+LineDropped : enter / callBack = true;
+
+CallLater : enter / callbackAsked = true;
+
+WrongPerson : enter / wrongPerson = true;
+
+LeadAway : enter / callBack = true;
+
+Upset : enter / upset = true;
+
+CallerAway : enter / callBack = true;
 
 /'! $CONFIG : toml
 [RenderConfig]
@@ -67,6 +119,16 @@ AutoExpandedVars = """
     public int maxRelayWaits;
     public bool humanAsked;
     public bool notInterested;
+    public int waitMs;
+    public int holdWaitMs;
+    public int holdTicks;
+    public int maxHoldTicks;
+    public int holds;
+    public int leadRestarts;
+    public bool callBack;
+    public bool callbackAsked;
+    public bool wrongPerson;
+    public bool upset;
     """
 [RenderConfig.CSharp]
 NameSpace = "Machines"

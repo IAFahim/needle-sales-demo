@@ -13,6 +13,16 @@ Vertex: Preamble.\<ChoicePoint>(AfterBargeIn)
     else TransitionTo(CouldNotFinish)
 
 
+Vertex: CallerAway
+-----------------------------------------
+- Parent: ROOT
+- Type: State
+- Diagram Id: CallerAway
+
+### Behaviors
+    enter / { callBack = true; }
+
+
 Vertex: CallerTalking
 -----------------------------------------
 - Parent: Preamble
@@ -25,6 +35,18 @@ Vertex: CallerTalking
     CALLER_DONE TransitionTo(Preamble.<ChoicePoint>(AfterBargeIn))
 
     TALK_TIMEOUT [!relayMode || relayWaits > maxRelayWaits] TransitionTo(Preamble.<ChoicePoint>(AfterBargeIn))
+
+    HOLD_ASKED / { holdTicks = 0; } TransitionTo(OnHold)
+
+
+Vertex: CallLater
+-----------------------------------------
+- Parent: ROOT
+- Type: State
+- Diagram Id: CallLater
+
+### Behaviors
+    enter / { callbackAsked = true; }
 
 
 Vertex: Complete
@@ -68,6 +90,18 @@ Vertex: ROOT
 ### Behaviors
 
 
+Vertex: Preamble.\<ChoicePoint>(HoldTick)
+-----------------------------------------
+- Parent: Preamble
+- Type: ChoicePoint
+- Diagram Id: HoldTick
+
+### Behaviors
+    [holdTicks < maxHoldTicks] TransitionTo(OnHold)
+
+    else TransitionTo(CallerAway)
+
+
 Vertex: HumanAsked
 -----------------------------------------
 - Parent: ROOT
@@ -87,11 +121,43 @@ Vertex: HungUp
 ### Behaviors
 
 
+Vertex: LeadAway
+-----------------------------------------
+- Parent: ROOT
+- Type: State
+- Diagram Id: LeadAway
+
+### Behaviors
+    enter / { callBack = true; }
+
+
+Vertex: Opening.\<ChoicePoint>(LeadTick)
+-----------------------------------------
+- Parent: Opening
+- Type: ChoicePoint
+- Diagram Id: LeadTick
+
+### Behaviors
+    [holdTicks < maxHoldTicks] TransitionTo(WaitingForLead)
+
+    else TransitionTo(CallerAway)
+
+
+Vertex: Opening.\<InitialState>
+-----------------------------------------
+- Parent: Opening
+- Type: InitialState
+- Diagram Id: line_19_column_4
+
+### Behaviors
+    TransitionTo(Preamble)
+
+
 Vertex: Preamble.\<InitialState>
 -----------------------------------------
 - Parent: Preamble
 - Type: InitialState
-- Diagram Id: line_13_column_4
+- Diagram Id: line_22_column_8
 
 ### Behaviors
     TransitionTo(Preamble.<ChoicePoint>(CountSegments))
@@ -104,7 +170,17 @@ Vertex: ROOT.\<InitialState>
 - Diagram Id: line_3_column_0
 
 ### Behaviors
-    TransitionTo(Preamble)
+    TransitionTo(Opening)
+
+
+Vertex: LineDropped
+-----------------------------------------
+- Parent: ROOT
+- Type: State
+- Diagram Id: LineDropped
+
+### Behaviors
+    enter / { callBack = true; }
 
 
 Vertex: Preamble.\<ChoicePoint>(NextSegment)
@@ -129,6 +205,51 @@ Vertex: NotInterested
     enter / { notInterested = true; }
 
 
+Vertex: OnHold
+-----------------------------------------
+- Parent: Preamble
+- Type: State
+- Diagram Id: OnHold
+
+### Behaviors
+    enter / { waitMs = holdWaitMs; holds += 1; }
+
+    exit / { waitMs = 0; }
+
+    CALLER_BACK TransitionTo(PlayingSegment)
+
+    SILENCE_TICK / { holdTicks += 1; } TransitionTo(Preamble.<ChoicePoint>(HoldTick))
+
+
+Vertex: Opening
+-----------------------------------------
+- Parent: ROOT
+- Type: State
+- Diagram Id: Opening
+- Initial State: Opening.\<InitialState>
+
+### Behaviors
+    enter / { holdWaitMs = 15000; maxHoldTicks = 8; waitMs = 0; holds = 0; leadRestarts = 0; }
+
+    STOP TransitionTo(StopRequested)
+
+    HANGUP TransitionTo(HungUp)
+
+    LINE_DROPPED TransitionTo(LineDropped)
+
+    HUMAN_ASKED TransitionTo(HumanAsked)
+
+    NOT_INTERESTED TransitionTo(NotInterested)
+
+    OTHER_TIME TransitionTo(CallLater)
+
+    WRONG_NUMBER TransitionTo(WrongPerson)
+
+    LEAD_UNAVAILABLE TransitionTo(LeadAway)
+
+    DISTRESS TransitionTo(Upset)
+
+
 Vertex: PlayingSegment
 -----------------------------------------
 - Parent: Preamble
@@ -144,10 +265,12 @@ Vertex: PlayingSegment
 
     BARGE_IN / { bargeInCount += 1; } TransitionTo(CallerTalking)
 
+    HOLD_ASKED / { holdTicks = 0; } TransitionTo(OnHold)
+
 
 Vertex: Preamble
 -----------------------------------------
-- Parent: ROOT
+- Parent: Opening
 - Type: State
 - Diagram Id: Preamble
 - Initial State: Preamble.\<InitialState>
@@ -155,13 +278,7 @@ Vertex: Preamble
 ### Behaviors
     enter / { segmentIndex = 0; bargeInCount = 0; maxBargeIns = 2; relayWaits = 0; maxRelayWaits = 2; }
 
-    STOP TransitionTo(StopRequested)
-
-    HANGUP TransitionTo(HungUp)
-
-    HUMAN_ASKED TransitionTo(HumanAsked)
-
-    NOT_INTERESTED TransitionTo(NotInterested)
+    LEAD_FETCHING / { holdTicks = 0; } TransitionTo(WaitingForLead)
 
 
 Vertex: StopRequested
@@ -172,3 +289,41 @@ Vertex: StopRequested
 
 ### Behaviors
     enter / { stopRequested = true; }
+
+
+Vertex: Upset
+-----------------------------------------
+- Parent: ROOT
+- Type: State
+- Diagram Id: Upset
+
+### Behaviors
+    enter / { upset = true; }
+
+
+Vertex: WaitingForLead
+-----------------------------------------
+- Parent: Opening
+- Type: State
+- Diagram Id: WaitingForLead
+
+### Behaviors
+    enter / { waitMs = holdWaitMs; }
+
+    exit / { waitMs = 0; }
+
+    LEAD_CONFIRMED / { leadRestarts += 1; } TransitionTo(Preamble)
+
+    CALLER_BACK / { leadRestarts += 1; } TransitionTo(Preamble)
+
+    SILENCE_TICK / { holdTicks += 1; } TransitionTo(Opening.<ChoicePoint>(LeadTick))
+
+
+Vertex: WrongPerson
+-----------------------------------------
+- Parent: ROOT
+- Type: State
+- Diagram Id: WrongPerson
+
+### Behaviors
+    enter / { wrongPerson = true; }
