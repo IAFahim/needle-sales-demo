@@ -681,7 +681,7 @@ public sealed class TurnManager
 
     void FailHeld() => Shutdown(new(EarCommandKind.AbortForReview, Text: "held_speech_lost"));
 
-    void Outage() => Shutdown(new(EarCommandKind.Call, Input: LiveInput.Lost));
+    void Outage() => Shutdown(new(EarCommandKind.Call, Input: LiveInput.Lost, Flag: turn != null));
 
     void Shutdown(EarCommand terminal)
     {

@@ -36,6 +36,8 @@ public sealed class VoiceCallActor(LiveCall call, TurnManager ear, TimeProvider 
     static bool MayContainSpeech(object? item) => item is AudioFrame ||
         item is EarEvent { Kind: EarEventKind.Final or EarEventKind.Interim, Text: { } words } && !string.IsNullOrWhiteSpace(words);
 
+    bool Unconsumed(object? item) => ear.Dead && item is AudioFrame f ? f.Voiced : MayContainSpeech(item);
+
     public bool Post(AudioFrame frame) => frame.Pcm?.Length == ear.FrameBytes &&
         Enqueue(frame with { Pcm = (byte[])frame.Pcm.Clone() });
     public bool Post(LiveInput input) => input.Kind is InputKind.Receipt or InputKind.Line && Enqueue(input);
@@ -93,6 +95,7 @@ public sealed class VoiceCallActor(LiveCall call, TurnManager ear, TimeProvider 
                 if (call.Ended || Volatile.Read(ref finished) == 2) break;
                 if (ear.NextWakeMs <= now) await Dispatch(ear.Tick(now), now);
                 if (call.Ended || Volatile.Read(ref finished) == 2) break;
+                if (ear.Dead && Unconsumed(inFlight)) call.HoldFollowUp("unconsumed_speech");
                 inFlight = null;
                 switch (item.Value)
                 {
@@ -160,8 +163,8 @@ public sealed class VoiceCallActor(LiveCall call, TurnManager ear, TimeProvider 
                 {
                     bool overflow = finished == 2;
                     Seal(3);
-                    bool pending = ear.InTurn || MayContainSpeech(inFlight);
-                    while (inbox.Reader.TryRead(out var queued)) pending |= MayContainSpeech(queued.Value);
+                    bool pending = ear.InTurn || Unconsumed(inFlight);
+                    while (inbox.Reader.TryRead(out var queued)) pending |= Unconsumed(queued.Value);
                     if (overflow) call.HoldFollowUp("actor_overflow");
                     else if (pending) call.HoldFollowUp("unconsumed_speech");
                 }
@@ -200,6 +203,7 @@ public sealed class VoiceCallActor(LiveCall call, TurnManager ear, TimeProvider 
                     await Output(call.AbortForReview(c.Text!, now), now);
                     return;
                 case EarCommandKind.Call:
+                    if (c.Input?.Kind == InputKind.Outage && c.Flag) call.HoldFollowUp("unconsumed_speech");
                     await Output(call.Apply(c.Input!, now), now);
                     break;
                 default:

@@ -196,18 +196,26 @@ static class ActorChecks
         await SenderLimit(true);
         foreach (string kind in new[] { "final", "interim", "audio", "receipt" }) await PendingAtEnd(kind);
         foreach (string kind in new[] { "idle", "quiet", "voiced", "held" }) await TerminalHoldProbe(kind);
+        foreach (string kind in new[] { "idle", "quiet", "voiced", "held", "during", "duringQuiet", "duringInterim", "duringFinal", "duringEmpty", "latched", "latchedOnly", "watchdogVoiced", "watchdogQuiet", "watchdogVoicedAtEnd", "watchdogQuietAtEnd" })
+            await TerminalHoldProbe(kind, true);
     }
 
-    static async Task TerminalHoldProbe(string kind)
+    static async Task TerminalHoldProbe(string kind, bool outage = false)
     {
-        bool held = kind is "voiced" or "held";
+        bool stopped = kind is "latched" or "latchedOnly";
+        bool held = kind is "voiced" or "held" or "during" or "latched" or "watchdogVoiced" or "duringInterim" or "duringFinal" or "watchdogVoicedAtEnd";
         var r = new Rig(false);
         try
         {
             var lane = await Until(r.Opened, _ => true);
-            if (kind != "idle")
+            if (stopped)
             {
-                if (kind == "quiet")
+                lane.Heard(EarEventKind.Final, "Stop calling me.");
+                await Until(r.Live, o => o.Kind == OutputKind.Heard && o.Text == "Stop stop");
+            }
+            if (kind is "quiet" or "voiced" or "held" or "watchdogQuiet" or "watchdogVoiced")
+            {
+                if (kind is "quiet" or "watchdogQuiet")
                 {
                     r.Frames(15, false);
                     int bytes = 0;
@@ -226,15 +234,33 @@ static class ActorChecks
                     await Until(r.Ear, c => c.Kind == EarCommandKind.Caption && c.Text == "pending sample");
                 }
             }
-            if (!r.Actor.Post(LiveInput.Closed(LineSignal.LineDropped)))
+            if (outage)
+            {
+                lane.FatalClose();
+                var bye = await Until(r.Live, o => o.Kind == OutputKind.Play && o.Prompt == LiveCall.OutageLine);
+                if (kind is "during" or "duringQuiet" or "latched") r.Frames(15, kind != "duringQuiet");
+                if (kind is "duringInterim" or "duringFinal" or "duringEmpty")
+                    lane.Heard(kind == "duringInterim" ? EarEventKind.Interim : EarEventKind.Final, kind == "duringEmpty" ? " " : "pending sample");
+                if (kind is "watchdogQuiet" or "watchdogVoiced" or "watchdogVoicedAtEnd" or "watchdogQuietAtEnd")
+                {
+                    Interlocked.Exchange(ref r.Time.Ms, 5000);
+                    if (kind is "watchdogVoicedAtEnd" or "watchdogQuietAtEnd") r.Frames(1, kind == "watchdogVoicedAtEnd");
+                    else if (!r.Actor.Post(LiveInput.Played(-1))) throw new InvalidOperationException("watchdog tick refused");
+                }
+                else if (!r.Actor.Post(LiveInput.Played(bye.Token))) throw new InvalidOperationException("outage receipt refused");
+            }
+            else if (!r.Actor.Post(LiveInput.Closed(LineSignal.LineDropped)))
                 throw new InvalidOperationException("line drop refused");
             var outcome = await r.Run.WaitAsync(TimeSpan.FromSeconds(5));
             var ended = (await Until(r.Live, o => o.Kind == OutputKind.Ended)).Outcome!;
             var runtime = r.Call.Runtime.Outcome();
-            Check.True("A.P terminal after actor consumption: " + kind, ended.Call.CallBack != held &&
-                outcome.Call.CallBack != held && runtime.CallBack != held &&
+            var answer = stopped ? DialerAnswer.StopCalling : held ? DialerAnswer.NoCallBack : DialerAnswer.CallBack;
+            bool Matches(CallOutcome o) => o.Answer == answer && o.CallBack == (!held && !stopped) && o.StopRequested == stopped;
+            Check.True("A.P terminal after actor consumption: " + (outage ? "outage " : "") + kind,
+                Matches(ended.Call) && Matches(outcome.Call) && Matches(runtime) && ended.Outage == outage && outcome.Outage == outage &&
                 ended.ReviewHold == held && outcome.ReviewHold == held &&
-                !ended.Call.StopRequested && !outcome.Call.StopRequested && !runtime.StopRequested);
+                ended.HoldReasons.Count(r => r == "unconsumed_speech") == (held ? 1 : 0) &&
+                outcome.HoldReasons.Count(r => r == "unconsumed_speech") == (held ? 1 : 0));
         }
         finally { await r.Finish(); }
     }
