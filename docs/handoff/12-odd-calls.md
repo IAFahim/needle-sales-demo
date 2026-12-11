@@ -40,7 +40,7 @@ The gate step `oddcalls` in `qa/gates.sh` runs 3,000 calls with `--strict 1`: ev
 |---|---|---|---|---|---|
 | 0 | machines as on `main`, label pass | 50,000 | 34,441 (69%) | 23,666 (47%) | 1,208 s |
 | 1 | new machines, call-turn pass v3 | 50,000 | 49,863 (99.7%) | 40,149 (80%) | 389 s (caches warm from round 0) |
-| 2 | same code, new wordings the hearing never saw | ROUND2 |
+| 2 | same code, new wordings the hearing never saw (`--phrases heldout`) | 50,000 | 49,862 (99.7%) | 32,002 (64%) | 1,124 s (22,204 new clips) |
 
 Plain twins passed 50,000 of 50,000 in every round.
 
@@ -55,6 +55,12 @@ The 137 perfect-ear failures are all `hold-in-middle`: the middle stub cannot ho
 Of the pipeline failures, almost all are hearing. Whistle's own quality score is below the boundary's 0.50 floor on about 40% of the distinct flite clips (4,770 of 11,884 transcripts), and the boundary then calls the turn unclear unless it is one of a few short safe phrases ("hold on", "I'm back", "bye"). Another 1,463 have words the call-turn pass cannot ground, mostly Whistle mishearing ("are you a rogue?" for "are you a robot?"). The machines then do the safe thing for an unclear turn, which is often the wrong outcome for the situation: a missed "stop" ends as a plain no instead of do-not-call, a missed "hold on" lets a part play, a missed refusal followed by the scripted yes books the visit.
 
 That says more about flite than about real callers: flite is a robotic voice, and Whistle was not made for it. A run with recorded human voices, or a better synthetic voice, is the honest next measure. Lowering the 0.50 floor would raise the number here and is not done: the floor protects real calls from acting on a bad transcript, and moving it is Fahim's call.
+
+### What round 2 says
+
+The drop from 80% to 64% on new wordings is the honest measure of the hearing: round 1's 80% leaned on word lists written while looking at round 0's phrases. On the new wordings, 51% of transcripts were under Whistle's quality floor, and for 3,165 of the rest Needle's call-turn pass was under its own confidence floor with no grounding words, so the turn was called unclear. Stops are the worst case for safety: "lose my number" or "quit calling here" heard as unclear ends as a plain no, not do-not-call. The machines held: 49,862 perfect-ear passes, the same 138 `hold-in-middle` failures plus one more of the same kind.
+
+What would raise it, roughly in order: real human voices instead of flite; a Needle trained or tuned on call turns (stop, hold, wrong number, a child, a business); then wider word lists, measured each time on a third set of wordings nobody has looked at.
 
 ## Expectations that were loosened, and why
 
