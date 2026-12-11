@@ -5,6 +5,8 @@ namespace SalesLive.Tests;
 
 sealed class FakePrompts(int segmentMs = 3000, int lineMs = 2500, int middleMs = 2000) : IPromptBook
 {
+    public string Text(string prompt) => prompt == "Pickup.greeting" ? "Welcome to this call" : "Here is the next part";
+
     public int LengthMs(string prompt) =>
         prompt == LiveCall.MiddleLine ? middleMs : prompt.StartsWith("Disclosures.", StringComparison.Ordinal) ? segmentMs : lineMs;
 

@@ -8,6 +8,7 @@
     <NeedleRoot Condition="'$(NeedleRoot)' == ''">$(MSBuildThisFileDirectory)../../../needle-cs</NeedleRoot>
   </PropertyGroup>
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="../core/SalesCore.csproj" AdditionalProperties="NeedleRoot=$(NeedleRoot)" />
   </ItemGroup>
 </Project>

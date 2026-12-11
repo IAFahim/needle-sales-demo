@@ -5,6 +5,7 @@ namespace SalesLive;
 
 public interface IPromptBook
 {
+    string Text(string prompt);
     int LengthMs(string prompt);
     bool BargeIn(string prompt);
 }
@@ -182,7 +183,7 @@ public sealed class LiveCall
         lineToken = ++nextLine;
         linePrompt = prompt;
         bool bargeIn = prompts.BargeIn(prompt);
-        outbox.Add(new(OutputKind.Play, now, lineToken, prompt, bargeIn));
+        outbox.Add(new(OutputKind.Play, now, lineToken, prompt, bargeIn, prompts.Text(prompt)));
         Watch(lineToken, prompt);
     }
 
@@ -223,7 +224,7 @@ public sealed class LiveCall
                 case StepKind.Play:
                     string prompt = PromptOf(s.What);
                     if (outage) break;
-                    outbox.Add(new(OutputKind.Play, now, s.Id, prompt, prompts.BargeIn(prompt)));
+                    outbox.Add(new(OutputKind.Play, now, s.Id, prompt, prompts.BargeIn(prompt), prompts.Text(prompt)));
                     Watch(s.Id, prompt);
                     break;
                 case StepKind.StopPlayback:
