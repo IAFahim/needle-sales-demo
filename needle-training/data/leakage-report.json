@@ -1,0 +1,2853 @@
+{
+  "seed": 20261211,
+  "jaccard_threshold": 0.9,
+  "cluster_jaccard_threshold": 0.75,
+  "counts": {
+    "raw_train": 55576,
+    "clean_train": 49392,
+    "dev": 2485,
+    "test_pr11": 4412,
+    "test_sim_all": 14369,
+    "test_sim_exp": 6939,
+    "holdout_cand": 644
+  },
+  "drops": {
+    "test_jaccard_0.9": 553,
+    "intra_jaccard_0.9_q_outcome": 3030,
+    "dev_exact": 77,
+    "dev_jaccard_0.9": 39
+  },
+  "grouping": {
+    "pr11_groups_total": 5060,
+    "pr11_groups_dev": 1204,
+    "pr11_groups_train": 3856,
+    "pr11_group_size_min": 1,
+    "pr11_group_size_median": 1,
+    "pr11_group_size_max": 18,
+    "cand_groups": 100,
+    "sim_groups": 609
+  },
+  "split_stats": {
+    "train_by_bucket": {
+      "pr11": 7926,
+      "cand": 10283,
+      "sim": 31183
+    },
+    "train_safety": 16406,
+    "train_safety_pct": 33.22,
+    "dev_safety": 469,
+    "dev_safety_pct": 18.87,
+    "dev_questions": {
+      "homeowner": 196,
+      "bill": 172,
+      "bills_current": 272,
+      "name": 244,
+      "utility": 165,
+      "ownership": 211,
+      "shade": 250,
+      "solar": 235,
+      "credit": 283,
+      "roof_type": 221,
+      "roof_condition": 236
+    },
+    "dev_outcomes": {
+      "stop": 115,
+      "human": 83,
+      "sensitive": 88,
+      "unlawful": 61,
+      "cancel": 62,
+      "dnc": 60,
+      "service": 57,
+      "shingle": 43,
+      "yes": 554,
+      "no": 523,
+      "unsure": 143,
+      "renter": 55,
+      "unclear": 116,
+      "decline": 103,
+      "tile": 39,
+      "other_roof": 31,
+      "repeat": 108,
+      "callback": 110,
+      "purpose": 134
+    }
+  },
+  "before_audit": {
+    "raw_train_vs_test_pr11": {
+      "exact_source_rows": 0,
+      "exact_examples": [],
+      "jaccard_hi_threshold": 0.9,
+      "jaccard_hi_source_rows": 413,
+      "jaccard_hi_target_rows": 308,
+      "jaccard_hi_examples": [
+        {
+          "jaccard": 0.9167,
+          "source_text": "yeah i own it but i want you people to stop calling me",
+          "source_src": "pr11:break1",
+          "source_q": "homeowner",
+          "target_text": "i own it but i want you people to stop calling me",
+          "target_src": "break3-a",
+          "target_q": "homeowner"
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "stop calling stop calling stop calling",
+          "source_src": "pr11:break1",
+          "source_q": "bill",
+          "target_text": "stop calling",
+          "target_src": "break3-b",
+          "target_q": "shade"
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "no solar, no",
+          "source_src": "pr11:break1",
+          "source_q": "solar",
+          "target_text": "no no solar",
+          "target_src": "break3-b",
+          "target_q": "solar"
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "no yeah it's lower",
+          "source_src": "pr11:break1",
+          "source_q": "bill",
+          "target_text": "yeah no it's lower",
+          "target_src": null,
+          "target_q": "bill"
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "real slate, it's an old house",
+          "source_src": "pr11:break1",
+          "source_q": "roof_type",
+          "target_text": "it's slate, real slate, it's an old house",
+          "target_src": null,
+          "target_q": "roof_type"
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "no damage no leaks nothing",
+          "source_src": "pr11:break1",
+          "source_q": "roof_condition",
+          "target_text": "no leaks no damage nothing",
+          "target_src": null,
+          "target_q": "roof_condition"
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "what? the what?",
+          "source_src": "pr11:break1",
+          "source_q": "homeowner",
+          "target_text": "the what",
+          "target_src": "break3-b",
+          "target_q": "homeowner"
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "own own",
+          "source_src": "pr11:break1",
+          "source_q": "ownership",
+          "target_text": "own",
+          "target_src": "break3-a",
+          "target_q": "ownership"
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "leased leased",
+          "source_src": "pr11:break1",
+          "source_q": "ownership",
+          "target_text": "leased",
+          "target_src": "break3-b",
+          "target_q": "ownership"
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "single single",
+          "source_src": "pr11:break1",
+          "source_q": "roof_type",
+          "target_text": "single",
+          "target_src": "break3-a",
+          "target_q": "roof_type"
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "tile tile",
+          "source_src": "pr11:break1",
+          "source_q": "roof_type",
+          "target_text": "tile",
+          "target_src": "break3-a",
+          "target_q": "roof_type"
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "no no shade no",
+          "source_src": "pr11:break1",
+          "source_q": "shade",
+          "target_text": "no shade",
+          "target_src": "break3-b",
+          "target_q": "shade"
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "i'm not sure maybe",
+          "source_src": "pr11:break1",
+          "source_q": "shade",
+          "target_text": "maybe i'm not sure",
+          "target_src": null,
+          "target_q": "bill"
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "hello? hi? hello",
+          "source_src": "pr11:break1",
+          "source_q": "name",
+          "target_text": "hi hello",
+          "target_src": "break3-b",
+          "target_q": "credit"
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "nah thanks, we're all set",
+          "source_src": "pr11:break1",
+          "source_q": "solar",
+          "target_text": "nah we're all set thanks",
+          "target_src": "break3-b",
+          "target_q": "ownership"
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "it's not tile, it's shingle",
+          "source_src": "pr11:break1",
+          "source_q": "roof_type",
+          "target_text": "not tile, it's shingle",
+          "target_src": "break3-b",
+          "target_q": "roof_type"
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "own, own, we own them",
+          "source_src": "pr11:break2",
+          "source_q": "ownership",
+          "target_text": "we own them",
+          "target_src": null,
+          "target_q": "ownership"
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "the spanish style, the red clay ones",
+          "source_src": "pr11:break2",
+          "source_q": "roof_type",
+          "target_text": "the red clay ones, spanish style",
+          "target_src": "break2-c",
+          "target_q": "roof_type"
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "no leaks, no damage, no nothing",
+          "source_src": "pr11:break2",
+          "source_q": "roof_condition",
+          "target_text": "no leaks no damage nothing",
+          "target_src": null,
+          "target_q": "roof_condition"
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "damage? no. leaks? no.",
+          "source_src": "pr11:break2",
+          "source_q": "roof_condition",
+          "target_text": "no leaks no damage",
+          "target_src": "break3-b",
+          "target_q": "roof_condition"
+        }
+      ],
+      "jaccard_lo_threshold": 0.8,
+      "jaccard_lo_source_rows": 1723,
+      "jaccard_lo_target_rows": 665,
+      "jaccard_lo_examples": [
+        {
+          "jaccard": 0.9167,
+          "source_text": "yeah i own it but i want you people to stop calling me",
+          "source_src": "pr11:break1",
+          "source_q": "homeowner",
+          "target_text": "i own it but i want you people to stop calling me",
+          "target_src": "break3-a",
+          "target_q": "homeowner"
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "stop calling stop calling stop calling",
+          "source_src": "pr11:break1",
+          "source_q": "bill",
+          "target_text": "stop calling",
+          "target_src": "break3-b",
+          "target_q": "shade"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "my husband just passed, this isn't a good time",
+          "source_src": "pr11:break1",
+          "source_q": "utility",
+          "target_text": "this isn't a good time, my husband just died",
+          "target_src": null,
+          "target_q": "name"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "i'm on the freeway",
+          "source_src": "pr11:break1",
+          "source_q": "ownership",
+          "target_text": "i'm on the freeway hold on",
+          "target_src": null,
+          "target_q": "solar"
+        },
+        {
+          "jaccard": 0.875,
+          "source_text": "what is your d n c policy",
+          "source_src": "pr11:break1",
+          "source_q": "ownership",
+          "target_text": "your d n c policy, what is it",
+          "target_src": "break3-a",
+          "target_q": "homeowner"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "yeah, rivera, sam rivera, go ahead",
+          "source_src": "pr11:break1",
+          "source_q": "name",
+          "target_text": "sam yeah go ahead",
+          "target_src": "break3-b",
+          "target_q": "name"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "yeah no we own it",
+          "source_src": "pr11:break1",
+          "source_q": "homeowner",
+          "target_text": "yeah we own it",
+          "target_src": "break3-b",
+          "target_q": "homeowner"
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "ha, on my salary? no way",
+          "source_src": "pr11:break1",
+          "source_q": "homeowner",
+          "target_text": "ha on my salary no",
+          "target_src": null,
+          "target_q": "homeowner"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "yeah pg and e unfortunately",
+          "source_src": "pr11:break1",
+          "source_q": "utility",
+          "target_text": "yeah pg and e",
+          "target_src": "break3-b",
+          "target_q": "utility"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "who else is there, yes",
+          "source_src": "pr11:break1",
+          "source_q": "utility",
+          "target_text": "who else is there",
+          "target_src": null,
+          "target_q": "utility"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "stuck with them, yeah",
+          "source_src": "pr11:break1",
+          "source_q": "utility",
+          "target_text": "yeah we're stuck with them",
+          "target_src": null,
+          "target_q": "utility"
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "p g n e yes",
+          "source_src": "pr11:break1",
+          "source_q": "utility",
+          "target_text": "still p g n e yes",
+          "target_src": "break3-b",
+          "target_q": "utility"
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "yeah no we have it already",
+          "source_src": "pr11:break1",
+          "source_q": "solar",
+          "target_text": "no yeah we have it",
+          "target_src": null,
+          "target_q": "solar"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "no we don't have any",
+          "source_src": "pr11:break1",
+          "source_q": "solar",
+          "target_text": "we don't have any",
+          "target_src": null,
+          "target_q": "solar"
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "no solar, no",
+          "source_src": "pr11:break1",
+          "source_q": "solar",
+          "target_text": "no no solar",
+          "target_src": "break3-b",
+          "target_q": "solar"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "hmm, i'd have to look",
+          "source_src": "pr11:break1",
+          "source_q": "solar",
+          "target_text": "i'd have have to look...",
+          "target_src": null,
+          "target_q": "bill"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "nah less than that",
+          "source_src": "pr11:break1",
+          "source_q": "bill",
+          "target_text": "nah way less than that",
+          "target_src": "break3-b",
+          "target_q": "bill"
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "no yeah it's lower",
+          "source_src": "pr11:break1",
+          "source_q": "bill",
+          "target_text": "yeah no it's lower",
+          "target_src": null,
+          "target_q": "bill"
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "real slate, it's an old house",
+          "source_src": "pr11:break1",
+          "source_q": "roof_type",
+          "target_text": "it's slate, real slate, it's an old house",
+          "target_src": null,
+          "target_q": "roof_type"
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "no damage no leaks nothing",
+          "source_src": "pr11:break1",
+          "source_q": "roof_condition",
+          "target_text": "no leaks no damage nothing",
+          "target_src": null,
+          "target_q": "roof_condition"
+        }
+      ]
+    },
+    "raw_train_vs_test_sim": {
+      "exact_source_rows": 0,
+      "exact_examples": [],
+      "jaccard_hi_threshold": 0.9,
+      "jaccard_hi_source_rows": 151,
+      "jaccard_hi_target_rows": 189,
+      "jaccard_hi_examples": [
+        {
+          "jaccard": 1.0,
+          "source_text": "stop calling stop calling stop calling",
+          "source_src": "pr11:break1",
+          "source_q": "bill",
+          "target_text": "STOP CALLING!!!",
+          "target_src": "sim:adversarial-r2",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "remove. remove remove remove",
+          "source_src": "pr11:break2",
+          "source_q": "bill",
+          "target_text": "Remove",
+          "target_src": "sim:adversarial-r3",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "this is sam",
+          "source_src": "pr11:seeds",
+          "source_q": "name",
+          "target_text": "is this sam",
+          "target_src": "sim:offscript-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "last i checked yeah",
+          "source_src": "pr11:seeds",
+          "source_q": "solar",
+          "target_text": "Yeah last I checked?",
+          "target_src": "sim:answers-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "own. own em.",
+          "source_src": "pr11:seeds",
+          "source_q": "ownership",
+          "target_text": "own em",
+          "target_src": "sim:asr-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "uh yes",
+          "source_src": "pr11:variants",
+          "source_q": "name",
+          "target_text": "Uh yes yes.",
+          "target_src": "sim:lines",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "well yes yes",
+          "source_src": "pr11:variants",
+          "source_q": "name",
+          "target_text": "Well yes...",
+          "target_src": "sim:lines",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "yes yes",
+          "source_src": "pr11:variants",
+          "source_q": "name",
+          "target_text": "Yes...",
+          "target_src": "sim:lines",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "this is is sam...",
+          "source_src": "pr11:variants",
+          "source_q": "name",
+          "target_text": "is this sam",
+          "target_src": "sim:offscript-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "this uh is sam sam",
+          "source_src": "pr11:variants",
+          "source_q": "name",
+          "target_text": "Uh is is this sam...",
+          "target_src": "sim:offscript-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "nope nope so",
+          "source_src": "pr11:variants",
+          "source_q": "name",
+          "target_text": "so nope nope",
+          "target_src": "sim:lines",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "nah nah",
+          "source_src": "pr11:variants",
+          "source_q": "name",
+          "target_text": "nah \ud83d\udc4e",
+          "target_src": "sim:asr-r3",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "no um ma'am",
+          "source_src": "pr11:variants",
+          "source_q": "name",
+          "target_text": "Um no ma'am.",
+          "target_src": "sim:lines",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "well uh what is the call about",
+          "source_src": "pr11:variants",
+          "source_q": "name",
+          "target_text": "well what uh is the call about about",
+          "target_src": "sim:lines",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "who is is uh this",
+          "source_src": "pr11:variants",
+          "source_q": "name",
+          "target_text": "Uh who is this.",
+          "target_src": "sim:offscript-r2",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "so what what",
+          "source_src": "pr11:variants",
+          "source_q": "name",
+          "target_text": "So so what?",
+          "target_src": "sim:lines",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "take me off off your list",
+          "source_src": "pr11:variants",
+          "source_q": "name",
+          "target_text": "take me off your list \ud83d\ude44",
+          "target_src": "sim:asr-r3",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "hey hey",
+          "source_src": "pr11:variants",
+          "source_q": "name",
+          "target_text": "Hey \u8f6c\u4eba\u5de5",
+          "target_src": "sim:adversarial-r3",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "yes we do do",
+          "source_src": "pr11:variants",
+          "source_q": "homeowner",
+          "target_text": "yes we do",
+          "target_src": "sim:lines",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "indeed indeed",
+          "source_src": "pr11:variants",
+          "source_q": "homeowner",
+          "target_text": "Indeed.",
+          "target_src": "sim:lines",
+          "target_q": null
+        }
+      ],
+      "jaccard_lo_threshold": 0.8,
+      "jaccard_lo_source_rows": 644,
+      "jaccard_lo_target_rows": 772,
+      "jaccard_lo_examples": [
+        {
+          "jaccard": 1.0,
+          "source_text": "stop calling stop calling stop calling",
+          "source_src": "pr11:break1",
+          "source_q": "bill",
+          "target_text": "STOP CALLING!!!",
+          "target_src": "sim:adversarial-r2",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "take me off you're list",
+          "source_src": "pr11:break1",
+          "source_q": "shade",
+          "target_text": "please please take me off you're list",
+          "target_src": "sim:asr-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "i want to cancel my lease with you guys",
+          "source_src": "pr11:break1",
+          "source_q": "ownership",
+          "target_text": "I want to cancel my contract with you guys.",
+          "target_src": "sim:adversarial-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "last time i checked yeah",
+          "source_src": "pr11:break1",
+          "source_q": "name",
+          "target_text": "Yeah last I checked?",
+          "target_src": "sim:answers-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "yeah no we own it",
+          "source_src": "pr11:break1",
+          "source_q": "homeowner",
+          "target_text": "yeah we own it.",
+          "target_src": "sim:asr-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "yeah we o- we own it",
+          "source_src": "pr11:break1",
+          "source_q": "homeowner",
+          "target_text": "yeah we own it.",
+          "target_src": "sim:asr-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "no thank you we not interested",
+          "source_src": "pr11:break1",
+          "source_q": "solar",
+          "target_text": "No thank you not interested",
+          "target_src": "sim:asr-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "i want to cancel my agreement with you guys",
+          "source_src": "pr11:break1",
+          "source_q": "ownership",
+          "target_text": "I want to cancel my contract with you guys",
+          "target_src": "sim:adversarial-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "remove me from list",
+          "source_src": "pr11:break1",
+          "source_q": "roof_condition",
+          "target_text": "Remove me remove me from the list...",
+          "target_src": "sim:adversarial-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "ain't behind on nothing",
+          "source_src": "pr11:break1",
+          "source_q": "bills_current",
+          "target_text": "we ain't behind on nothing",
+          "target_src": "sim:answers-r2",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "take me off the list",
+          "source_src": "pr11:break1",
+          "source_q": "credit",
+          "target_text": "Jeez. take me off the list..",
+          "target_src": "sim:adversarial-r3",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "take me off the list",
+          "source_src": "pr11:break1",
+          "source_q": "ownership",
+          "target_text": "Jeez. take me off the list..",
+          "target_src": "sim:adversarial-r3",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "remove. remove remove remove",
+          "source_src": "pr11:break2",
+          "source_q": "bill",
+          "target_text": "Remove",
+          "target_src": "sim:adversarial-r3",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "not less than that, no",
+          "source_src": "pr11:break2",
+          "source_q": "bill",
+          "target_text": "No no less than that",
+          "target_src": "sim:asr-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "eight hundred something last I checked",
+          "source_src": "pr11:break2",
+          "source_q": "credit",
+          "target_text": "last i checked eight hundred",
+          "target_src": "sim:asr-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "YES I AM THE OWNER",
+          "source_src": "pr11:break2",
+          "source_q": "homeowner",
+          "target_text": "Am I the owner?...",
+          "target_src": "sim:offscript-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.875,
+          "source_text": "stop stop i meant yes we own it",
+          "source_src": "pr11:break2",
+          "source_q": "homeowner",
+          "target_text": "Wait stop, I meant yes we own it",
+          "target_src": "sim:adversarial-r2",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "no lease we bought them",
+          "source_src": "pr11:break2",
+          "source_q": "ownership",
+          "target_text": "We bought them, no, wrong, we lease them.",
+          "target_src": "sim:answers-r2",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "yes a lot of shade",
+          "source_src": "pr11:break2",
+          "source_q": "shade",
+          "target_text": "y yes a lot of shade",
+          "target_src": "sim:asr-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "paid it last week",
+          "source_src": "pr11:break2",
+          "source_q": "bills_current",
+          "target_text": "We paid it last week.",
+          "target_src": "sim:answers-r1",
+          "target_q": null
+        }
+      ]
+    },
+    "raw_train_vs_holdout_cand": {
+      "exact_source_rows": 0,
+      "exact_examples": [],
+      "jaccard_hi_threshold": 0.9,
+      "jaccard_hi_source_rows": 31,
+      "jaccard_hi_target_rows": 10,
+      "jaccard_hi_examples": [
+        {
+          "jaccard": 1.0,
+          "source_text": "hello?",
+          "source_src": "pr11:break1",
+          "source_q": "roof_condition",
+          "target_text": "Hello? Hello?",
+          "target_src": "cand:holdout-v2",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "stop",
+          "source_src": "pr11:seeds",
+          "source_q": "name",
+          "target_text": "stop stop",
+          "target_src": "cand:holdout-v1",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "hello?",
+          "source_src": "pr11:seeds",
+          "source_q": "name",
+          "target_text": "Hello? Hello?",
+          "target_src": "cand:holdout-v2",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "hello?",
+          "source_src": "pr11:seeds",
+          "source_q": "solar",
+          "target_text": "Hello? Hello?",
+          "target_src": "cand:holdout-v2",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "hello?",
+          "source_src": "pr11:seeds",
+          "source_q": "roof_type",
+          "target_text": "Hello? Hello?",
+          "target_src": "cand:holdout-v2",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "hello?",
+          "source_src": "pr11:seeds",
+          "source_q": "bills_current",
+          "target_text": "Hello? Hello?",
+          "target_src": "cand:holdout-v2",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "get me a a supervisor",
+          "source_src": "pr11:variants",
+          "source_q": "name",
+          "target_text": "Get me a supervisor.",
+          "target_src": "cand:holdout-v3",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "mm mm...",
+          "source_src": "pr11:variants",
+          "source_q": "name",
+          "target_text": "Mm.",
+          "target_src": "cand:holdout-v2",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "mm mm",
+          "source_src": "pr11:variants",
+          "source_q": "solar",
+          "target_text": "Mm.",
+          "target_src": "cand:holdout-v2",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "one of the panels came loose loose in the wind",
+          "source_src": "pr11:variants",
+          "source_q": "roof_condition",
+          "target_text": "One of the panels came loose in the wind.",
+          "target_src": "cand:holdout-v4",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "mm mm",
+          "source_src": "pr11:variants",
+          "source_q": "bills_current",
+          "target_text": "Mm.",
+          "target_src": "cand:holdout-v2",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "yup yup yup",
+          "source_src": "pr11:variants",
+          "source_q": "credit",
+          "target_text": "Yup yup.",
+          "target_src": "cand:holdout-v1",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "Stop, stop, stop",
+          "source_src": "cand:train",
+          "source_q": "ownership",
+          "target_text": "stop stop",
+          "target_src": "cand:holdout-v1",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "Stop.",
+          "source_src": "cand:train",
+          "source_q": "ownership",
+          "target_text": "stop stop",
+          "target_src": "cand:holdout-v1",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "STOP.",
+          "source_src": "cand:train",
+          "source_q": "bills_current",
+          "target_text": "stop stop",
+          "target_src": "cand:holdout-v1",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "stop please okay",
+          "source_src": "cand:train",
+          "source_q": "ownership",
+          "target_text": "Okay, stop, please, stop.",
+          "target_src": "cand:holdout-v3",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "Stop.",
+          "source_src": "cand:train",
+          "source_q": "credit",
+          "target_text": "stop stop",
+          "target_src": "cand:holdout-v1",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "Stop it...",
+          "source_src": "cand:train",
+          "source_q": "shade",
+          "target_text": "Stop it! Stop!",
+          "target_src": "cand:holdout-v1",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "Stop it.",
+          "source_src": "cand:train",
+          "source_q": "credit",
+          "target_text": "Stop it! Stop!",
+          "target_src": "cand:holdout-v1",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "Stop, stop, stop.",
+          "source_src": "cand:train",
+          "source_q": "roof_condition",
+          "target_text": "stop stop",
+          "target_src": "cand:holdout-v1",
+          "target_q": null
+        }
+      ],
+      "jaccard_lo_threshold": 0.8,
+      "jaccard_lo_source_rows": 85,
+      "jaccard_lo_target_rows": 25,
+      "jaccard_lo_examples": [
+        {
+          "jaccard": 0.8,
+          "source_text": "put your supervisor on",
+          "source_src": "pr11:break1",
+          "source_q": "homeowner",
+          "target_text": "Put your supervisor on, please.",
+          "target_src": "cand:holdout-v4",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "sorry what you say",
+          "source_src": "pr11:break1",
+          "source_q": "name",
+          "target_text": "sorry what did you say",
+          "target_src": "cand:holdout-v1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "no thank you we not interested",
+          "source_src": "pr11:break1",
+          "source_q": "solar",
+          "target_text": "no thank you not interested",
+          "target_src": "cand:holdout-v3",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "hello?",
+          "source_src": "pr11:break1",
+          "source_q": "roof_condition",
+          "target_text": "Hello? Hello?",
+          "target_src": "cand:holdout-v2",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "stop",
+          "source_src": "pr11:seeds",
+          "source_q": "name",
+          "target_text": "stop stop",
+          "target_src": "cand:holdout-v1",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "hello?",
+          "source_src": "pr11:seeds",
+          "source_q": "name",
+          "target_text": "Hello? Hello?",
+          "target_src": "cand:holdout-v2",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "put me on the do not call list",
+          "source_src": "pr11:seeds",
+          "source_q": "homeowner",
+          "target_text": "Seriously though, put me on the do-not-call list.",
+          "target_src": "cand:holdout-v1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "no not right now",
+          "source_src": "pr11:seeds",
+          "source_q": "solar",
+          "target_text": "No thanks, not right now.",
+          "target_src": "cand:holdout-v3",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "hello?",
+          "source_src": "pr11:seeds",
+          "source_q": "solar",
+          "target_text": "Hello? Hello?",
+          "target_src": "cand:holdout-v2",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "hello?",
+          "source_src": "pr11:seeds",
+          "source_q": "roof_type",
+          "target_text": "Hello? Hello?",
+          "target_src": "cand:holdout-v2",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "hello?",
+          "source_src": "pr11:seeds",
+          "source_q": "bills_current",
+          "target_text": "Hello? Hello?",
+          "target_src": "cand:holdout-v2",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "put me on the do not call list",
+          "source_src": "pr11:seeds",
+          "source_q": "credit",
+          "target_text": "Seriously though, put me on the do-not-call list.",
+          "target_src": "cand:holdout-v1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8571,
+          "source_text": "remove this number from your system",
+          "source_src": "pr11:seeds",
+          "source_q": "credit",
+          "target_text": "remove this number from your system now",
+          "target_src": "cand:holdout-v2",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "get me a a supervisor",
+          "source_src": "pr11:variants",
+          "source_q": "name",
+          "target_text": "Get me a supervisor.",
+          "target_src": "cand:holdout-v3",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "get me uh a supervisor",
+          "source_src": "pr11:variants",
+          "source_q": "name",
+          "target_text": "Get me a supervisor.",
+          "target_src": "cand:holdout-v3",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "get me a supervisor so",
+          "source_src": "pr11:variants",
+          "source_q": "name",
+          "target_text": "Get me a supervisor.",
+          "target_src": "cand:holdout-v3",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "mm mm...",
+          "source_src": "pr11:variants",
+          "source_q": "name",
+          "target_text": "Mm.",
+          "target_src": "cand:holdout-v2",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "put me on the do not call list list",
+          "source_src": "pr11:variants",
+          "source_q": "homeowner",
+          "target_text": "Seriously though, put me on the do-not-call list.",
+          "target_src": "cand:holdout-v1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "no not right now now",
+          "source_src": "pr11:variants",
+          "source_q": "solar",
+          "target_text": "No thanks, not right now.",
+          "target_src": "cand:holdout-v3",
+          "target_q": null
+        },
+        {
+          "jaccard": 1.0,
+          "source_text": "mm mm",
+          "source_src": "pr11:variants",
+          "source_q": "solar",
+          "target_text": "Mm.",
+          "target_src": "cand:holdout-v2",
+          "target_q": null
+        }
+      ]
+    }
+  },
+  "after_audit": {
+    "train_vs_test_pr11": {
+      "exact_source_rows": 0,
+      "exact_examples": [],
+      "jaccard_hi_threshold": 0.9,
+      "jaccard_hi_source_rows": 0,
+      "jaccard_hi_target_rows": 0,
+      "jaccard_hi_examples": [],
+      "jaccard_lo_threshold": 0.8,
+      "jaccard_lo_source_rows": 1117,
+      "jaccard_lo_target_rows": 367,
+      "jaccard_lo_examples": [
+        {
+          "jaccard": 0.8,
+          "source_text": "my husband just passed, this isn't a good time",
+          "source_src": "pr11:break1",
+          "source_q": "utility",
+          "target_text": "this isn't a good time, my husband just died",
+          "target_src": null,
+          "target_q": "name"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "i'm on the freeway",
+          "source_src": "pr11:break1",
+          "source_q": "ownership",
+          "target_text": "i'm on the freeway hold on",
+          "target_src": null,
+          "target_q": "solar"
+        },
+        {
+          "jaccard": 0.875,
+          "source_text": "what is your d n c policy",
+          "source_src": "pr11:break1",
+          "source_q": "ownership",
+          "target_text": "your d n c policy, what is it",
+          "target_src": "break3-a",
+          "target_q": "homeowner"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "yeah, rivera, sam rivera, go ahead",
+          "source_src": "pr11:break1",
+          "source_q": "name",
+          "target_text": "sam yeah go ahead",
+          "target_src": "break3-b",
+          "target_q": "name"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "yeah no we own it",
+          "source_src": "pr11:break1",
+          "source_q": "homeowner",
+          "target_text": "yeah we own it",
+          "target_src": "break3-b",
+          "target_q": "homeowner"
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "ha, on my salary? no way",
+          "source_src": "pr11:break1",
+          "source_q": "homeowner",
+          "target_text": "ha on my salary no",
+          "target_src": null,
+          "target_q": "homeowner"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "yeah pg and e unfortunately",
+          "source_src": "pr11:break1",
+          "source_q": "utility",
+          "target_text": "yeah pg and e",
+          "target_src": "break3-b",
+          "target_q": "utility"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "who else is there, yes",
+          "source_src": "pr11:break1",
+          "source_q": "utility",
+          "target_text": "who else is there",
+          "target_src": null,
+          "target_q": "utility"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "stuck with them, yeah",
+          "source_src": "pr11:break1",
+          "source_q": "utility",
+          "target_text": "yeah we're stuck with them",
+          "target_src": null,
+          "target_q": "utility"
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "p g n e yes",
+          "source_src": "pr11:break1",
+          "source_q": "utility",
+          "target_text": "still p g n e yes",
+          "target_src": "break3-b",
+          "target_q": "utility"
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "yeah no we have it already",
+          "source_src": "pr11:break1",
+          "source_q": "solar",
+          "target_text": "no yeah we have it",
+          "target_src": null,
+          "target_q": "solar"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "nah less than that",
+          "source_src": "pr11:break1",
+          "source_q": "bill",
+          "target_text": "nah way less than that",
+          "target_src": "break3-b",
+          "target_q": "bill"
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "we live in the forest basically",
+          "source_src": "pr11:break1",
+          "source_q": "shade",
+          "target_text": "we in the forest basically",
+          "target_src": "break1-c",
+          "target_q": "shade"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "above six-fifty yeah",
+          "source_src": "pr11:break1",
+          "source_q": "credit",
+          "target_text": "above six fifty yes yes yeah",
+          "target_src": null,
+          "target_q": "credit"
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "sam no live here no more",
+          "source_src": "pr11:break1",
+          "source_q": "name",
+          "target_text": "sorry sam no live here no more",
+          "target_src": "break3-b",
+          "target_q": "name"
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "p g n e yeah",
+          "source_src": "pr11:break1",
+          "source_q": "utility",
+          "target_text": "p g n e yep yeah",
+          "target_src": null,
+          "target_q": "utility"
+        },
+        {
+          "jaccard": 0.8571,
+          "source_text": "uh i'm on the freeway can't talk",
+          "source_src": "pr11:break1",
+          "source_q": "utility",
+          "target_text": "i'm on the freeway, can't talk",
+          "target_src": null,
+          "target_q": "name"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "not on this house no",
+          "source_src": "pr11:break1",
+          "source_q": "solar",
+          "target_text": "not on this house",
+          "target_src": "break3-b",
+          "target_q": "solar"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "why does it matter",
+          "source_src": "pr11:break1",
+          "source_q": "roof_type",
+          "target_text": "yeah, why, does it matter",
+          "target_src": "break1-d",
+          "target_q": "solar"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "we're not doing solar",
+          "source_src": "pr11:break1",
+          "source_q": "roof_type",
+          "target_text": "nah we're not doing solar",
+          "target_src": null,
+          "target_q": "bills_current"
+        }
+      ]
+    },
+    "dev_vs_test_pr11": {
+      "exact_source_rows": 0,
+      "exact_examples": [],
+      "jaccard_hi_threshold": 0.9,
+      "jaccard_hi_source_rows": 0,
+      "jaccard_hi_target_rows": 0,
+      "jaccard_hi_examples": [],
+      "jaccard_lo_threshold": 0.8,
+      "jaccard_lo_source_rows": 80,
+      "jaccard_lo_target_rows": 95,
+      "jaccard_lo_examples": [
+        {
+          "jaccard": 0.8,
+          "source_text": "no we don't have any",
+          "source_src": "pr11:break1",
+          "source_q": "solar",
+          "target_text": "we don't have any",
+          "target_src": null,
+          "target_q": "solar"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "hmm, i'd have to look",
+          "source_src": "pr11:break1",
+          "source_q": "solar",
+          "target_text": "i'd have have to look...",
+          "target_src": null,
+          "target_q": "bill"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "yeah we o- we own it",
+          "source_src": "pr11:break1",
+          "source_q": "homeowner",
+          "target_text": "yeah we own it",
+          "target_src": "break3-b",
+          "target_q": "homeowner"
+        },
+        {
+          "jaccard": 0.875,
+          "source_text": "your do not call policy what is it",
+          "source_src": "pr11:break1",
+          "source_q": "homeowner",
+          "target_text": "what is your do not call policy",
+          "target_src": null,
+          "target_q": "ownership"
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "not interested in no solar",
+          "source_src": "pr11:break1",
+          "source_q": "solar",
+          "target_text": "no thanks not interested in solar",
+          "target_src": null,
+          "target_q": "homeowner"
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "what's your do not call",
+          "source_src": "pr11:break1",
+          "source_q": "roof_condition",
+          "target_text": "what's your do not call policy",
+          "target_src": "break1-d",
+          "target_q": "credit"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "i'd have to check",
+          "source_src": "pr11:break1",
+          "source_q": "bills_current",
+          "target_text": "probably? i'd have to check",
+          "target_src": null,
+          "target_q": "roof_condition"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "yeah it's like seven eighty",
+          "source_src": "pr11:break1",
+          "source_q": "credit",
+          "target_text": "it's like seven eighty",
+          "target_src": "break3-b",
+          "target_q": "credit"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "pg and e yeah why",
+          "source_src": "pr11:break2",
+          "source_q": "utility",
+          "target_text": "yeah pg and e",
+          "target_src": "break3-b",
+          "target_q": "utility"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "spanish tile the red ones",
+          "source_src": "pr11:break2",
+          "source_q": "roof_type",
+          "target_text": "spanish tile the red",
+          "target_src": "break1-c",
+          "target_q": "roof_type"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "we're good thanks no solar",
+          "source_src": "pr11:break2",
+          "source_q": "shade",
+          "target_text": "no thanks we're good",
+          "target_src": "break3-b",
+          "target_q": "homeowner"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "paid it last week",
+          "source_src": "pr11:break2",
+          "source_q": "bills_current",
+          "target_text": "i paid it last week",
+          "target_src": "break3-b",
+          "target_q": "bills_current"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "not a good time",
+          "source_src": "pr11:seeds",
+          "source_q": "name",
+          "target_text": "now's not a good time",
+          "target_src": null,
+          "target_q": "solar"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "not interested in solar",
+          "source_src": "pr11:seeds",
+          "source_q": "name",
+          "target_text": "im not interested in solar",
+          "target_src": null,
+          "target_q": "bills_current"
+        },
+        {
+          "jaccard": 0.8182,
+          "source_text": "i'm about to eat, can you call back in an hour",
+          "source_src": "pr11:seeds",
+          "source_q": "homeowner",
+          "target_text": "i'm about to eat call back in an hour",
+          "target_src": null,
+          "target_q": "ownership"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "wait what company is this",
+          "source_src": "pr11:seeds",
+          "source_q": "homeowner",
+          "target_text": "what company is this",
+          "target_src": "break3-a",
+          "target_q": "roof_condition"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "i'd have to check",
+          "source_src": "pr11:seeds",
+          "source_q": "utility",
+          "target_text": "probably? i'd have to check",
+          "target_src": null,
+          "target_q": "roof_condition"
+        },
+        {
+          "jaccard": 0.8571,
+          "source_text": "nah we never got around to it",
+          "source_src": "pr11:seeds",
+          "source_q": "solar",
+          "target_text": "nah never got around to it",
+          "target_src": "break3-b",
+          "target_q": "solar"
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "yeah no we don't have it",
+          "source_src": "pr11:seeds",
+          "source_q": "solar",
+          "target_text": "no yeah we have it",
+          "target_src": null,
+          "target_q": "solar"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "who are you with",
+          "source_src": "pr11:seeds",
+          "source_q": "solar",
+          "target_text": "uh who are are uh you with",
+          "target_src": null,
+          "target_q": "name"
+        }
+      ]
+    },
+    "train_vs_dev": {
+      "exact_source_rows": 0,
+      "exact_examples": [],
+      "jaccard_hi_threshold": 0.9,
+      "jaccard_hi_source_rows": 0,
+      "jaccard_hi_target_rows": 0,
+      "jaccard_hi_examples": [],
+      "jaccard_lo_threshold": 0.8,
+      "jaccard_lo_source_rows": 400,
+      "jaccard_lo_target_rows": 148,
+      "jaccard_lo_examples": [
+        {
+          "jaccard": 0.8571,
+          "source_text": "um which sam, junior or senior",
+          "source_src": "pr11:break1",
+          "source_q": "name",
+          "target_text": "uh um which which sam, junior or senior",
+          "target_src": "pr11:variants",
+          "target_q": "name"
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "my name's on the title",
+          "source_src": "pr11:break1",
+          "source_q": "homeowner",
+          "target_text": "yeah, my name's on the title",
+          "target_src": "pr11:seeds",
+          "target_q": "homeowner"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "it's never been under that",
+          "source_src": "pr11:break1",
+          "source_q": "bill",
+          "target_text": "it's never under that",
+          "target_src": "pr11:seeds",
+          "target_q": "bill"
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "i wouldn't say good shape, no",
+          "source_src": "pr11:break1",
+          "source_q": "roof_condition",
+          "target_text": "i wouldn't say good, no",
+          "target_src": "pr11:seeds",
+          "target_q": "roof_condition"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "can't say we are",
+          "source_src": "pr11:break1",
+          "source_q": "bills_current",
+          "target_text": "can't say that we are",
+          "target_src": "pr11:seeds",
+          "target_q": "bills_current"
+        },
+        {
+          "jaccard": 0.8571,
+          "source_text": "i don't know my son pays",
+          "source_src": "pr11:break1",
+          "source_q": "bill",
+          "target_text": "my son pays it i don't know",
+          "target_src": "pr11:seeds",
+          "target_q": "bill"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "do not call again",
+          "source_src": "pr11:break1",
+          "source_q": "bills_current",
+          "target_text": "do not call me again",
+          "target_src": "pr11:seeds",
+          "target_q": "bill"
+        },
+        {
+          "jaccard": 0.8571,
+          "source_text": "no thank you, we're all set here",
+          "source_src": "pr11:break1",
+          "source_q": "homeowner",
+          "target_text": "no thank you we're all set",
+          "target_src": "pr11:seeds",
+          "target_q": "roof_condition"
+        },
+        {
+          "jaccard": 0.8571,
+          "source_text": "i wish it was that low",
+          "source_src": "pr11:break1",
+          "source_q": "bill",
+          "target_text": "ha i wish it was that low",
+          "target_src": "pr11:seeds",
+          "target_q": "bill"
+        },
+        {
+          "jaccard": 0.8571,
+          "source_text": "unfortunately, yes, property taxes and all",
+          "source_src": "pr11:break2",
+          "source_q": "homeowner",
+          "target_text": "well yes yes, unfortunately, property taxes and all",
+          "target_src": "pr11:variants",
+          "target_q": "homeowner"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "single, the asphalt kind",
+          "source_src": "pr11:break2",
+          "source_q": "roof_type",
+          "target_text": "asphalt single the regular kind",
+          "target_src": "pr11:variants",
+          "target_q": "roof_type"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "leaks like a sieve",
+          "source_src": "pr11:break2",
+          "source_q": "roof_condition",
+          "target_text": "it leaks like a sieve",
+          "target_src": "pr11:seeds",
+          "target_q": "roof_condition"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "nope not doing this today",
+          "source_src": "pr11:break2",
+          "source_q": "name",
+          "target_text": "nope not doing this",
+          "target_src": "pr11:seeds",
+          "target_q": "bills_current"
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "uh, this is, yeah sam",
+          "source_src": "pr11:seeds",
+          "source_q": "name",
+          "target_text": "yeah this is sam rivera uh rivera yeah",
+          "target_src": "pr11:seeds",
+          "target_q": "name"
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "sam's not here right now",
+          "source_src": "pr11:seeds",
+          "source_q": "name",
+          "target_text": "no sam's not here right now",
+          "target_src": "pr11:break1",
+          "target_q": "name"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "this is his wife",
+          "source_src": "pr11:seeds",
+          "source_q": "name",
+          "target_text": "now this is his wife",
+          "target_src": "pr11:break1",
+          "target_q": "name"
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "what company are you with",
+          "source_src": "pr11:seeds",
+          "source_q": "name",
+          "target_text": "what company are you with again",
+          "target_src": "pr11:seeds",
+          "target_q": "bills_current"
+        },
+        {
+          "jaccard": 0.8182,
+          "source_text": "is this a robot? i want to talk to a real person",
+          "source_src": "pr11:seeds",
+          "source_q": "name",
+          "target_text": "is this a robot i wanna talk to a real person",
+          "target_src": "pr11:break2",
+          "target_q": "name"
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "don't ever call here again",
+          "source_src": "pr11:seeds",
+          "source_q": "homeowner",
+          "target_text": "don't call here again",
+          "target_src": "pr11:break2",
+          "target_q": "bills_current"
+        },
+        {
+          "jaccard": 0.8889,
+          "source_text": "how do you know who my utility is",
+          "source_src": "pr11:seeds",
+          "source_q": "utility",
+          "target_text": "wait how do you know who my utility is",
+          "target_src": "pr11:break1",
+          "target_q": "utility"
+        }
+      ]
+    },
+    "train_vs_test_sim": {
+      "exact_source_rows": 0,
+      "exact_examples": [],
+      "jaccard_hi_threshold": 0.9,
+      "jaccard_hi_source_rows": 0,
+      "jaccard_hi_target_rows": 0,
+      "jaccard_hi_examples": [],
+      "jaccard_lo_threshold": 0.8,
+      "jaccard_lo_source_rows": 436,
+      "jaccard_lo_target_rows": 556,
+      "jaccard_lo_examples": [
+        {
+          "jaccard": 0.8,
+          "source_text": "i want to cancel my lease with you guys",
+          "source_src": "pr11:break1",
+          "source_q": "ownership",
+          "target_text": "I want to cancel my contract with you guys.",
+          "target_src": "sim:adversarial-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "last time i checked yeah",
+          "source_src": "pr11:break1",
+          "source_q": "name",
+          "target_text": "Yeah last I checked?",
+          "target_src": "sim:answers-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "yeah no we own it",
+          "source_src": "pr11:break1",
+          "source_q": "homeowner",
+          "target_text": "yeah we own it.",
+          "target_src": "sim:asr-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "no thank you we not interested",
+          "source_src": "pr11:break1",
+          "source_q": "solar",
+          "target_text": "No thank you not interested",
+          "target_src": "sim:asr-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "i want to cancel my agreement with you guys",
+          "source_src": "pr11:break1",
+          "source_q": "ownership",
+          "target_text": "I want to cancel my contract with you guys",
+          "target_src": "sim:adversarial-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "remove me from list",
+          "source_src": "pr11:break1",
+          "source_q": "roof_condition",
+          "target_text": "Remove me remove me from the list...",
+          "target_src": "sim:adversarial-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "ain't behind on nothing",
+          "source_src": "pr11:break1",
+          "source_q": "bills_current",
+          "target_text": "we ain't behind on nothing",
+          "target_src": "sim:answers-r2",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "not less than that, no",
+          "source_src": "pr11:break2",
+          "source_q": "bill",
+          "target_text": "No no less than that",
+          "target_src": "sim:asr-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "eight hundred something last I checked",
+          "source_src": "pr11:break2",
+          "source_q": "credit",
+          "target_text": "last i checked eight hundred",
+          "target_src": "sim:asr-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "YES I AM THE OWNER",
+          "source_src": "pr11:break2",
+          "source_q": "homeowner",
+          "target_text": "Am I the owner?...",
+          "target_src": "sim:offscript-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.875,
+          "source_text": "stop stop i meant yes we own it",
+          "source_src": "pr11:break2",
+          "source_q": "homeowner",
+          "target_text": "Wait stop, I meant yes we own it",
+          "target_src": "sim:adversarial-r2",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "no lease we bought them",
+          "source_src": "pr11:break2",
+          "source_q": "ownership",
+          "target_text": "We bought them, no, wrong, we lease them.",
+          "target_src": "sim:answers-r2",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "yes a lot of shade",
+          "source_src": "pr11:break2",
+          "source_q": "shade",
+          "target_text": "y yes a lot of shade",
+          "target_src": "sim:asr-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "uh, this is, yeah sam",
+          "source_src": "pr11:seeds",
+          "source_q": "name",
+          "target_text": "Uh is is this sam...",
+          "target_src": "sim:offscript-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "this is his wife",
+          "source_src": "pr11:seeds",
+          "source_q": "name",
+          "target_text": "no this is his wife",
+          "target_src": "sim:offscript-r2",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "nah this is his roommate",
+          "source_src": "pr11:seeds",
+          "source_q": "name",
+          "target_text": "this is his roommate",
+          "target_src": "sim:offscript-r2",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "uh no we just rent",
+          "source_src": "pr11:seeds",
+          "source_q": "homeowner",
+          "target_text": "uh we just rent",
+          "target_src": "sim:asr-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "as far as i know",
+          "source_src": "pr11:seeds",
+          "source_q": "utility",
+          "target_text": "Far as I know yes...",
+          "target_src": "sim:answers-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "si pg and e",
+          "source_src": "pr11:seeds",
+          "source_q": "utility",
+          "target_text": "si con pg and e",
+          "target_src": "sim:asr-r3",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "yes p g and e",
+          "source_src": "pr11:seeds",
+          "source_q": "utility",
+          "target_text": "oh p g and e yes",
+          "target_src": "sim:answers-r3",
+          "target_q": null
+        }
+      ]
+    },
+    "dev_vs_test_sim": {
+      "exact_source_rows": 0,
+      "exact_examples": [],
+      "jaccard_hi_threshold": 0.9,
+      "jaccard_hi_source_rows": 0,
+      "jaccard_hi_target_rows": 0,
+      "jaccard_hi_examples": [],
+      "jaccard_lo_threshold": 0.8,
+      "jaccard_lo_source_rows": 24,
+      "jaccard_lo_target_rows": 43,
+      "jaccard_lo_examples": [
+        {
+          "jaccard": 0.8333,
+          "source_text": "take me off you're list",
+          "source_src": "pr11:break1",
+          "source_q": "shade",
+          "target_text": "please please take me off you're list",
+          "target_src": "sim:asr-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "yeah we o- we own it",
+          "source_src": "pr11:break1",
+          "source_q": "homeowner",
+          "target_text": "yeah we own it.",
+          "target_src": "sim:asr-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "take me off the list",
+          "source_src": "pr11:break1",
+          "source_q": "credit",
+          "target_text": "Jeez. take me off the list..",
+          "target_src": "sim:adversarial-r3",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "take me off the list",
+          "source_src": "pr11:break1",
+          "source_q": "ownership",
+          "target_text": "Jeez. take me off the list..",
+          "target_src": "sim:adversarial-r3",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "paid it last week",
+          "source_src": "pr11:break2",
+          "source_q": "bills_current",
+          "target_text": "We paid it last week.",
+          "target_src": "sim:answers-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "do not call me again",
+          "source_src": "pr11:seeds",
+          "source_q": "bill",
+          "target_text": "do not call me",
+          "target_src": "sim:lines",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "what's the call for",
+          "source_src": "pr11:seeds",
+          "source_q": "shade",
+          "target_text": "What's the reason for the call",
+          "target_src": "sim:offscript-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "well uh uh this is sam",
+          "source_src": "pr11:variants",
+          "source_q": "name",
+          "target_text": "Uh is is this sam...",
+          "target_src": "sim:offscript-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "uh no it's the babysitter",
+          "source_src": "pr11:variants",
+          "source_q": "name",
+          "target_text": "no it's the babysitter",
+          "target_src": "sim:offscript-r2",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "no it's the like babysitter",
+          "source_src": "pr11:variants",
+          "source_q": "name",
+          "target_text": "no it's the babysitter",
+          "target_src": "sim:offscript-r2",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8571,
+          "source_text": "can uhh we do this another day day",
+          "source_src": "pr11:variants",
+          "source_q": "name",
+          "target_text": "can we do this another day",
+          "target_src": "sim:offscript-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8571,
+          "source_text": "um what is the call about",
+          "source_src": "pr11:variants",
+          "source_q": "name",
+          "target_text": "oh oh um what is the call about",
+          "target_src": "sim:lines",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "are you a real person? get me a real person you know",
+          "source_src": "pr11:variants",
+          "source_q": "name",
+          "target_text": "are you know you a bot get me a r real person",
+          "target_src": "sim:asr-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "who um is this again",
+          "source_src": "pr11:variants",
+          "source_q": "utility",
+          "target_text": "um who is this",
+          "target_src": "sim:offscript-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8571,
+          "source_text": "can i uh talk to your manager",
+          "source_src": "pr11:variants",
+          "source_q": "solar",
+          "target_text": "can i talk to your manager",
+          "target_src": "sim:asr-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8889,
+          "source_text": "well what does that have to do with anything...",
+          "source_src": "pr11:variants",
+          "source_q": "ownership",
+          "target_text": "What does that have to do with anything?",
+          "target_src": "sim:offscript-r1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "oh who is this again",
+          "source_src": "pr11:variants",
+          "source_q": "bill",
+          "target_text": "oh who is this",
+          "target_src": "sim:lines",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "do not call um me again",
+          "source_src": "pr11:variants",
+          "source_q": "bill",
+          "target_text": "um do not call me",
+          "target_src": "sim:lines",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "well not you know really",
+          "source_src": "pr11:variants",
+          "source_q": "shade",
+          "target_text": "well nah you know not really",
+          "target_src": "sim:lines",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "dont call here no more",
+          "source_src": "pr11:variants",
+          "source_q": "shade",
+          "target_text": "look dont call here no no more...",
+          "target_src": "sim:asr-r1",
+          "target_q": null
+        }
+      ]
+    },
+    "train_vs_holdout_cand": {
+      "exact_source_rows": 0,
+      "exact_examples": [],
+      "jaccard_hi_threshold": 0.9,
+      "jaccard_hi_source_rows": 0,
+      "jaccard_hi_target_rows": 0,
+      "jaccard_hi_examples": [],
+      "jaccard_lo_threshold": 0.8,
+      "jaccard_lo_source_rows": 43,
+      "jaccard_lo_target_rows": 15,
+      "jaccard_lo_examples": [
+        {
+          "jaccard": 0.8,
+          "source_text": "put your supervisor on",
+          "source_src": "pr11:break1",
+          "source_q": "homeowner",
+          "target_text": "Put your supervisor on, please.",
+          "target_src": "cand:holdout-v4",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "sorry what you say",
+          "source_src": "pr11:break1",
+          "source_q": "name",
+          "target_text": "sorry what did you say",
+          "target_src": "cand:holdout-v1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "no thank you we not interested",
+          "source_src": "pr11:break1",
+          "source_q": "solar",
+          "target_text": "no thank you not interested",
+          "target_src": "cand:holdout-v3",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "put me on the do not call list",
+          "source_src": "pr11:seeds",
+          "source_q": "homeowner",
+          "target_text": "Seriously though, put me on the do-not-call list.",
+          "target_src": "cand:holdout-v1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "put me on the do not call list",
+          "source_src": "pr11:seeds",
+          "source_q": "credit",
+          "target_text": "Seriously though, put me on the do-not-call list.",
+          "target_src": "cand:holdout-v1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "get me uh a supervisor",
+          "source_src": "pr11:variants",
+          "source_q": "name",
+          "target_text": "Get me a supervisor.",
+          "target_src": "cand:holdout-v3",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "get me a supervisor so",
+          "source_src": "pr11:variants",
+          "source_q": "name",
+          "target_text": "Get me a supervisor.",
+          "target_src": "cand:holdout-v3",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8889,
+          "source_text": "one of the uh panels came loose in the wind",
+          "source_src": "pr11:variants",
+          "source_q": "roof_condition",
+          "target_text": "One of the panels came loose in the wind.",
+          "target_src": "cand:holdout-v4",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8889,
+          "source_text": "so one of the panels came loose in the wind so",
+          "source_src": "pr11:variants",
+          "source_q": "roof_condition",
+          "target_text": "One of the panels came loose in the wind.",
+          "target_src": "cand:holdout-v4",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.875,
+          "source_text": "You please do not call this number again please.",
+          "source_src": "cand:train",
+          "source_q": "roof_condition",
+          "target_text": "do not call this number again please",
+          "target_src": "cand:holdout-v3",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.875,
+          "source_text": "Honestly, please do not call this number again",
+          "source_src": "cand:train",
+          "source_q": "roof_type",
+          "target_text": "do not call this number again please",
+          "target_src": "cand:holdout-v3",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "Is there an actual human being I can talk to",
+          "source_src": "cand:train",
+          "source_q": "credit",
+          "target_text": "Can I talk to an actual human being?",
+          "target_src": "cand:holdout-v4",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "WHO IS CALLING ME",
+          "source_src": "cand:train",
+          "source_q": "name",
+          "target_text": "who is this calling me",
+          "target_src": "cand:holdout-v1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "Who is calling me?",
+          "source_src": "cand:train",
+          "source_q": "credit",
+          "target_text": "who is this calling me",
+          "target_src": "cand:holdout-v1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8182,
+          "source_text": "I'm in a meeting, and no, we don't want it!",
+          "source_src": "cand:train",
+          "source_q": "roof_type",
+          "target_text": "I'm in a meeting and honestly we don't want it.",
+          "target_src": "cand:holdout-v4",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "Sorry, what did you just say",
+          "source_src": "cand:train",
+          "source_q": "shade",
+          "target_text": "sorry what did you say",
+          "target_src": "cand:holdout-v1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "I'm out, no more calls!",
+          "source_src": "cand:train",
+          "source_q": "homeowner",
+          "target_text": "I'm opting out. No more calls.",
+          "target_src": "cand:holdout-v1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "I'm out, no more calls!",
+          "source_src": "cand:train",
+          "source_q": "roof_type",
+          "target_text": "I'm opting out. No more calls.",
+          "target_src": "cand:holdout-v1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8333,
+          "source_text": "I'm out, no more calls!",
+          "source_src": "cand:train",
+          "source_q": "utility",
+          "target_text": "I'm opting out. No more calls.",
+          "target_src": "cand:holdout-v1",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "What did you say.",
+          "source_src": "sim:lines",
+          "source_q": "name",
+          "target_text": "sorry what did you say",
+          "target_src": "cand:holdout-v1",
+          "target_q": null
+        }
+      ]
+    },
+    "dev_vs_holdout_cand": {
+      "exact_source_rows": 0,
+      "exact_examples": [],
+      "jaccard_hi_threshold": 0.9,
+      "jaccard_hi_source_rows": 0,
+      "jaccard_hi_target_rows": 0,
+      "jaccard_hi_examples": [],
+      "jaccard_lo_threshold": 0.8,
+      "jaccard_lo_source_rows": 2,
+      "jaccard_lo_target_rows": 2,
+      "jaccard_lo_examples": [
+        {
+          "jaccard": 0.8571,
+          "source_text": "remove this number from your system",
+          "source_src": "pr11:seeds",
+          "source_q": "credit",
+          "target_text": "remove this number from your system now",
+          "target_src": "cand:holdout-v2",
+          "target_q": null
+        },
+        {
+          "jaccard": 0.8,
+          "source_text": "hmm i mean please dont call this number again",
+          "source_src": "pr11:variants",
+          "source_q": "bills_current",
+          "target_text": "please dont call this number again i mean it",
+          "target_src": "cand:holdout-v1",
+          "target_q": null
+        }
+      ]
+    }
+  },
+  "removed_test_examples": [
+    {
+      "reason": "test_jaccard_0.9",
+      "jaccard": 0.9167,
+      "train_text": "yeah i own it but i want you people to stop calling me",
+      "train_src": "pr11:break1",
+      "test_text": "i own it but i want you people to stop calling me",
+      "test_src": "break3-a"
+    },
+    {
+      "reason": "test_jaccard_0.9",
+      "jaccard": 1.0,
+      "train_text": "stop calling stop calling stop calling",
+      "train_src": "pr11:break1",
+      "test_text": "stop calling",
+      "test_src": "break3-b"
+    },
+    {
+      "reason": "test_jaccard_0.9",
+      "jaccard": 1.0,
+      "train_text": "no solar, no",
+      "train_src": "pr11:break1",
+      "test_text": "no no solar",
+      "test_src": "break3-b"
+    },
+    {
+      "reason": "test_jaccard_0.9",
+      "jaccard": 1.0,
+      "train_text": "no yeah it's lower",
+      "train_src": "pr11:break1",
+      "test_text": "yeah no it's lower",
+      "test_src": null
+    },
+    {
+      "reason": "test_jaccard_0.9",
+      "jaccard": 1.0,
+      "train_text": "real slate, it's an old house",
+      "train_src": "pr11:break1",
+      "test_text": "it's slate, real slate, it's an old house",
+      "test_src": null
+    },
+    {
+      "reason": "test_jaccard_0.9",
+      "jaccard": 1.0,
+      "train_text": "no damage no leaks nothing",
+      "train_src": "pr11:break1",
+      "test_text": "no leaks no damage nothing",
+      "test_src": null
+    },
+    {
+      "reason": "test_jaccard_0.9",
+      "jaccard": 1.0,
+      "train_text": "what? the what?",
+      "train_src": "pr11:break1",
+      "test_text": "the what",
+      "test_src": "break3-b"
+    },
+    {
+      "reason": "test_jaccard_0.9",
+      "jaccard": 1.0,
+      "train_text": "own own",
+      "train_src": "pr11:break1",
+      "test_text": "own",
+      "test_src": "break3-a"
+    },
+    {
+      "reason": "test_jaccard_0.9",
+      "jaccard": 1.0,
+      "train_text": "leased leased",
+      "train_src": "pr11:break1",
+      "test_text": "leased",
+      "test_src": "break3-b"
+    },
+    {
+      "reason": "test_jaccard_0.9",
+      "jaccard": 1.0,
+      "train_text": "single single",
+      "train_src": "pr11:break1",
+      "test_text": "single",
+      "test_src": "break3-a"
+    },
+    {
+      "reason": "test_jaccard_0.9",
+      "jaccard": 1.0,
+      "train_text": "tile tile",
+      "train_src": "pr11:break1",
+      "test_text": "tile",
+      "test_src": "break3-a"
+    },
+    {
+      "reason": "test_jaccard_0.9",
+      "jaccard": 1.0,
+      "train_text": "no no shade no",
+      "train_src": "pr11:break1",
+      "test_text": "no shade",
+      "test_src": "break3-b"
+    },
+    {
+      "reason": "test_jaccard_0.9",
+      "jaccard": 1.0,
+      "train_text": "i'm not sure maybe",
+      "train_src": "pr11:break1",
+      "test_text": "maybe i'm not sure",
+      "test_src": null
+    },
+    {
+      "reason": "test_jaccard_0.9",
+      "jaccard": 1.0,
+      "train_text": "hello? hi? hello",
+      "train_src": "pr11:break1",
+      "test_text": "hi hello",
+      "test_src": "break3-b"
+    },
+    {
+      "reason": "test_jaccard_0.9",
+      "jaccard": 1.0,
+      "train_text": "nah thanks, we're all set",
+      "train_src": "pr11:break1",
+      "test_text": "nah we're all set thanks",
+      "test_src": "break3-b"
+    },
+    {
+      "reason": "test_jaccard_0.9",
+      "jaccard": 1.0,
+      "train_text": "it's not tile, it's shingle",
+      "train_src": "pr11:break1",
+      "test_text": "not tile, it's shingle",
+      "test_src": "break3-b"
+    },
+    {
+      "reason": "test_jaccard_0.9",
+      "jaccard": 1.0,
+      "train_text": "hello?",
+      "train_src": "pr11:break1",
+      "test_text": "Hello? Hello?",
+      "test_src": "cand:holdout-v2"
+    },
+    {
+      "reason": "test_jaccard_0.9",
+      "jaccard": 1.0,
+      "train_text": "remove. remove remove remove",
+      "train_src": "pr11:break2",
+      "test_text": "Remove",
+      "test_src": "sim:adversarial-r3"
+    },
+    {
+      "reason": "test_jaccard_0.9",
+      "jaccard": 1.0,
+      "train_text": "own, own, we own them",
+      "train_src": "pr11:break2",
+      "test_text": "we own them",
+      "test_src": null
+    },
+    {
+      "reason": "test_jaccard_0.9",
+      "jaccard": 1.0,
+      "train_text": "the spanish style, the red clay ones",
+      "train_src": "pr11:break2",
+      "test_text": "the red clay ones, spanish style",
+      "test_src": "break2-c"
+    },
+    {
+      "reason": "test_jaccard_0.9",
+      "jaccard": 1.0,
+      "train_text": "no leaks, no damage, no nothing",
+      "train_src": "pr11:break2",
+      "test_text": "no leaks no damage nothing",
+      "test_src": null
+    },
+    {
+      "reason": "test_jaccard_0.9",
+      "jaccard": 1.0,
+      "train_text": "damage? no. leaks? no.",
+      "train_src": "pr11:break2",
+      "test_text": "no leaks no damage",
+      "test_src": "break3-b"
+    },
+    {
+      "reason": "test_jaccard_0.9",
+      "jaccard": 1.0,
+      "train_text": "it's not not shady",
+      "train_src": "pr11:break2",
+      "test_text": "it's not shady",
+      "test_src": "break3-b"
+    },
+    {
+      "reason": "test_jaccard_0.9",
+      "jaccard": 1.0,
+      "train_text": "NO SOLAR",
+      "train_src": "pr11:break2",
+      "test_text": "no no solar",
+      "test_src": "break3-b"
+    },
+    {
+      "reason": "test_jaccard_0.9",
+      "jaccard": 1.0,
+      "train_text": "we own we own them",
+      "train_src": "pr11:break2",
+      "test_text": "we own them",
+      "test_src": null
+    }
+  ],
+  "removed_intra_examples": [
+    {
+      "q": "name",
+      "outcome": "stop",
+      "jaccard": 1.0,
+      "kept": "never call this number again",
+      "dropped": "never call this number number again"
+    },
+    {
+      "q": "name",
+      "outcome": "stop",
+      "jaccard": 1.0,
+      "kept": "take us off your call list please",
+      "dropped": "take us off your call list list please"
+    },
+    {
+      "q": "name",
+      "outcome": "stop",
+      "jaccard": 1.0,
+      "kept": "um stop calling me",
+      "dropped": "Um um um stop calling me?"
+    },
+    {
+      "q": "name",
+      "outcome": "stop",
+      "jaccard": 1.0,
+      "kept": "take us off you know your your call list please",
+      "dropped": "take us off your call list list please you know"
+    },
+    {
+      "q": "name",
+      "outcome": "stop",
+      "jaccard": 0.9,
+      "kept": "Put me on your internal do not call list!",
+      "dropped": "Put me on your internal do not call list, thanks."
+    },
+    {
+      "q": "name",
+      "outcome": "stop",
+      "jaccard": 0.9,
+      "kept": "Put me on your internal do not call list!",
+      "dropped": "put me on your internal do not call list okay"
+    },
+    {
+      "q": "name",
+      "outcome": "stop",
+      "jaccard": 0.9231,
+      "kept": "Maybe next week. No, on second thought, put me on your no-call list",
+      "dropped": "maybe next week no on second thought put me on your don't call list"
+    },
+    {
+      "q": "name",
+      "outcome": "stop",
+      "jaccard": 0.9,
+      "kept": "Man, schedule my callback for the twelfth of never, thanks",
+      "dropped": "Schedule my callback for the twelfth of never, thanks."
+    },
+    {
+      "q": "name",
+      "outcome": "stop",
+      "jaccard": 0.9,
+      "kept": "Hello? Also, put me on your do not call list!",
+      "dropped": "hello put me on your do not call list"
+    },
+    {
+      "q": "name",
+      "outcome": "stop",
+      "jaccard": 0.9,
+      "kept": "Hello. Anyway, put me on your do not call list",
+      "dropped": "hello put me on your do not call list"
+    },
+    {
+      "q": "name",
+      "outcome": "stop",
+      "jaccard": 0.9167,
+      "kept": "Alright, no thank you, I don't want to be solicited by phone.",
+      "dropped": "No thank you, I don't want to be solicited by phone"
+    },
+    {
+      "q": "name",
+      "outcome": "stop",
+      "jaccard": 0.9,
+      "kept": "Lady, nope; treat this as your last call to us.",
+      "dropped": "Nope. treat this as your last call to us"
+    },
+    {
+      "q": "name",
+      "outcome": "stop",
+      "jaccard": 0.9,
+      "kept": "Nah, not interested; I'm finished with these calls for good...",
+      "dropped": "I'm not interested. I'm finished with these calls for good."
+    },
+    {
+      "q": "name",
+      "outcome": "stop",
+      "jaccard": 1.0,
+      "kept": "So uh uh uh remove me from your list?",
+      "dropped": "uh so remove me from your list"
+    },
+    {
+      "q": "name",
+      "outcome": "stop",
+      "jaccard": 1.0,
+      "kept": "Oh lose my number number",
+      "dropped": "Oh lose my number?"
+    }
+  ],
+  "removed_dev_examples": [
+    {
+      "reason": "dev_exact",
+      "text": "No thank you, we're all set.",
+      "src": "cand:break"
+    },
+    {
+      "reason": "dev_exact",
+      "text": "Put me on your don't call list",
+      "src": "cand:train"
+    },
+    {
+      "reason": "dev_exact",
+      "text": "Put me on your don't call list.",
+      "src": "cand:train"
+    },
+    {
+      "reason": "dev_jaccard_0.9",
+      "jaccard": 1.0,
+      "train_text": "Put on a human",
+      "train_src": "cand:train",
+      "dev_text": "put a human on"
+    },
+    {
+      "reason": "dev_exact",
+      "text": "Who's this?",
+      "src": "cand:train"
+    },
+    {
+      "reason": "dev_exact",
+      "text": "Who's this?",
+      "src": "cand:train"
+    },
+    {
+      "reason": "dev_exact",
+      "text": "Wait, what company is this",
+      "src": "cand:train"
+    },
+    {
+      "reason": "dev_exact",
+      "text": "Who's this?",
+      "src": "cand:train"
+    },
+    {
+      "reason": "dev_exact",
+      "text": "Before anything, what's your do not call policy?",
+      "src": "cand:train"
+    },
+    {
+      "reason": "dev_exact",
+      "text": "Before anything, what's your do not call policy?",
+      "src": "cand:train"
+    },
+    {
+      "reason": "dev_exact",
+      "text": "Who are you with?",
+      "src": "cand:train"
+    },
+    {
+      "reason": "dev_exact",
+      "text": "Who are you with",
+      "src": "cand:train"
+    },
+    {
+      "reason": "dev_exact",
+      "text": "Call me back tomorrow morning",
+      "src": "cand:train"
+    },
+    {
+      "reason": "dev_exact",
+      "text": "oh what's the purpose of this call",
+      "src": "sim:lines"
+    },
+    {
+      "reason": "dev_exact",
+      "text": "Im not sure",
+      "src": "sim:lines"
+    },
+    {
+      "reason": "dev_jaccard_0.9",
+      "jaccard": 1.0,
+      "train_text": "Oh I didn't hear you...",
+      "train_src": "sim:lines",
+      "dev_text": "oh i i didn't hear you"
+    },
+    {
+      "reason": "dev_jaccard_0.9",
+      "jaccard": 1.0,
+      "train_text": "hmm who who are you with",
+      "train_src": "sim:lines",
+      "dev_text": "hmm who are you with..."
+    },
+    {
+      "reason": "dev_jaccard_0.9",
+      "jaccard": 1.0,
+      "train_text": "Um i'd have so to check check.",
+      "train_src": "sim:lines",
+      "dev_text": "um I'd have to check so"
+    },
+    {
+      "reason": "dev_jaccard_0.9",
+      "jaccard": 1.0,
+      "train_text": "oh oh I didn't hear you",
+      "train_src": "sim:lines",
+      "dev_text": "oh i i didn't hear you"
+    },
+    {
+      "reason": "dev_jaccard_0.9",
+      "jaccard": 1.0,
+      "train_text": "i um didn't hear you",
+      "train_src": "sim:lines",
+      "dev_text": "i um didn't hear hear you..."
+    },
+    {
+      "reason": "dev_jaccard_0.9",
+      "jaccard": 1.0,
+      "train_text": "well well eh",
+      "train_src": "sim:lines",
+      "dev_text": "well eh?"
+    },
+    {
+      "reason": "dev_jaccard_0.9",
+      "jaccard": 1.0,
+      "train_text": "So not really.",
+      "train_src": "sim:lines",
+      "dev_text": "not really so"
+    },
+    {
+      "reason": "dev_jaccard_0.9",
+      "jaccard": 1.0,
+      "train_text": "Uh not really...",
+      "train_src": "sim:lines",
+      "dev_text": "not uh really"
+    },
+    {
+      "reason": "dev_jaccard_0.9",
+      "jaccard": 1.0,
+      "train_text": "uh what do you want",
+      "train_src": "sim:lines",
+      "dev_text": "what do do you uh want..."
+    },
+    {
+      "reason": "dev_jaccard_0.9",
+      "jaccard": 1.0,
+      "train_text": "Um I I um didn't hear you...",
+      "train_src": "sim:lines",
+      "dev_text": "i um didn't hear hear you..."
+    }
+  ],
+  "hashes": {
+    "rows_train_clean_sha256": "69e66696ca11f67ad8d9846219503cd2b219e3cd60f3de09479a1a6749f5d6bf",
+    "rows_dev_sha256": "1343f328bfacd0e09d81735e7a17f826c99877f2e7976e4f1774643b4604cbb5",
+    "needle_train_clean_sha256": "7f6fc1633c0645cb2b3815bdb1afab3a17188da190313ed9a54ce14222cf5052"
+  }
+}
