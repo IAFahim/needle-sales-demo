@@ -70,7 +70,8 @@ Folder layout on this branch:
 
 | Folder | What it holds |
 |---|---|
-| `web/core/` | `SalesCore.csproj`. It compiles the existing machine, runtime and Mind files by link (`scenarios/*/*.cs`, `checks/CallRuntime.cs`, `checks/CallLinks.cs`, `checks/Stages.cs`, `voice/Boundary.cs`, `voice/Models.cs`, `scenario/Seams.cs` and the probes). Nothing is copied, so the existing `checks/` and `scenario/` gates keep testing the same code. |
+| `web/mind/` | `SalesMind.csproj`. It compiles `voice/Boundary.cs` and `voice/Models.cs` by link, with Needle, the way `SalesVoice` does. It is its own project because those files need nullable annotations on and the machine files need them off. |
+| `web/core/` | `SalesCore.csproj`. It compiles the existing machine, runtime and seam files by link (`scenarios/*/*.cs`, `checks/CallRuntime.cs`, `checks/CallLinks.cs`, `checks/Stages.cs`, `scenario/Seams.cs`, `scenario/CaseInput.cs`, `scenario/CandidateMind.cs`, the calendar and inquiry probes, `voice/WavInput.cs`). Nothing is copied, so the existing `checks/` and `scenario/` gates keep testing the same code. Its own code is the live call loop in `Live/`. |
 | `web/server/` | The ASP.NET Core app: call sessions, the Gemini Ear, the Mouth, auth, caps, telemetry. |
 | `web/client/` | The page and its two AudioWorklets (capture, playback). |
 | `web/prompts/` | The prompt catalog (`catalog.v1.json`), the render tool and the audio pack manifest. |
@@ -83,9 +84,38 @@ Folder layout on this branch:
 - It arms one timer for the runtime's next deadline.
 - It turns new `Play`, `StopPlayback`, `StartTransfer` and `PullTransfer` steps into messages for the browser.
 
-So the 50,000-call search `RT.X1` and the live app run the same machines.
+So the 50,000-call search `RT.X1` and the live app run the same machines. A check drives one scripted call through the loop and the same signals straight into `CallRuntime`: every play, every stop and the outcome match.
 
-**The Mind adapter.** It maps a final turn to a `CallerSignal`, through the same `SeamGate` gate and floor as the scenario CLI. A direct stop always wins. An unclear turn latches the review hold. Every live call can write `ear`, `mind`, `mouth` and `clock` records, so a session replays in `ScenarioCli`.
+How the loop feeds a turn to the runtime (decided in milestone 1):
+- `StartsTalking` goes in when the caller's words are confirmed, not on raw voice activity (section 5).
+- At the commit point the caller has been quiet for 700 ms, so `StopsTalking` goes in first and the turn's label after it. A "Hello?" at pickup therefore doesn't count as talking over the first disclosure part.
+- A part that would start and stop at the same instant is never sent to the page.
+
+Lines the loop plays itself:
+- The middle stub's line and the outage goodbye.
+- Their playback tokens start at 2^40, so their receipts can never finish a runtime prompt.
+- The middle stub lasts its line plus 1 s, not the runtime's default minute of silence.
+
+Every prompt has a watchdog: no receipt by the clip length plus 2 s, and the line counts as dropped.
+
+**The Mind adapter.** It runs a final turn through the same `SeamGate` gate, floor and hazard floor as the scenario CLI. Then it maps the result to a `CallerSignal` for the stage the call is in at the commit point:
+
+| The Mind says | Pickup | Disclosures, middle | Closing |
+|---|---|---|---|
+| Direct stop | `Stop` | `Stop` | `Stop` |
+| Safety review, an active hazard, cancel, do-not-call policy, service issue, sensitive, unlawful | `HumanAsked`, review hold | the same | the same |
+| A person asked for | `HumanAsked` | `HumanAsked` | `HumanAsked` |
+| Not interested | `NotInterested` | `NotInterested` | `NotInterested` |
+| Any other words | `PersonSpeaks` | nothing: talking over a part already replays it | the Closing reader |
+
+- **The Closing reader** is a closed word list, read only when Needle labelled nothing:
+  - The whole turn must be one of its yes, no, other-time or bye phrases.
+  - A question mark makes it a question.
+  - "Thanks" counts as a bye only while the agent is saying goodbye.
+  - "OK" is never a yes. Anything mixed, numeric, poorly heard or longer becomes `PersonSpeaks`, so the machine asks again.
+  - It goes once the question-aware Mind of milestone 7 lands.
+- **The review hold** latches only on the rows marked above. A plain unclear turn is the machine's to handle, by asking again.
+- Every live call can write `ear`, `mind`, `mouth` and `clock` records, so a session replays in `ScenarioCli`.
 
 **The middle of the call.** The first versions run Pickup, the disclosures, the named middle stub, then Closing. In live mode the stub says one plain line ("This part of the call isn't built yet, so let's go to the end."). The demo panel chooses its scripted outcome. Opening and the 11 Qualify questions come in with PRs #10 to #12 (milestone 7).
 
@@ -337,7 +367,7 @@ From the caller's last voiced sample to the first sound of the reply:
 | # | Milestone | Done when |
 |---|---|---|
 | 0 | API check (this plan, step 2) | Gemini Live and Transcribe 1 return transcripts for public clips at 16 and 8 kHz, compared with Whisper. **Done** (see the top of this plan) |
-| 1 | `SalesCore` library and `LiveCallLoop` | All existing gates pass unchanged with zero warnings. A scripted call runs on the real clock with fake Ear and Mouth |
+| 1 | `SalesCore` library and `LiveCallLoop` | All existing gates pass unchanged with zero warnings. A scripted call runs on the real clock with fake Ear and Mouth. **Done**: `web/check.sh` runs 110 checks. The existing gates give the same results with or without this branch. Four of them fail on the development PC either way: three need ffmpeg's `flite` voice, and one Python test fails on an argument. |
 | 2 | Gemini Live Ear | The fake-server suite passes: endpointing, late finals, retries, the 12-minute rotation. A real free-tier session on public clips agrees with it |
 | 3 | Prompt catalog and pack | Every reachable prompt has a clip; stop lines can't be talked over; stale receipts are ignored |
 | 4 | The page | Playwright passes a full call, barge-in, a stop and phone mode with a fake mic |
