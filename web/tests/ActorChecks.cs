@@ -4,7 +4,7 @@ using SalesScenario;
 
 namespace SalesLive.Tests;
 
-static class ActorChecks
+static partial class ActorChecks
 {
     sealed class Clock : TimeProvider
     {

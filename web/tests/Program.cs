@@ -8,6 +8,7 @@ var suites = new (string Name, Func<Task> Run)[]
     ("ear", () => { EarChecks.Run(); return Task.CompletedTask; }),
     ("wire", FakeLiveChecks.Run),
     ("actor", ActorChecks.Run),
+    ("review", ActorChecks.Review),
     ("clock", LoopChecks.RealClock),
 };
 foreach (var (name, run) in suites)
