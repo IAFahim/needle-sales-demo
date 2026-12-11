@@ -195,6 +195,48 @@ static class ActorChecks
         await SenderLimit(false);
         await SenderLimit(true);
         foreach (string kind in new[] { "final", "interim", "audio", "receipt" }) await PendingAtEnd(kind);
+        foreach (string kind in new[] { "idle", "quiet", "voiced", "held" }) await TerminalHoldProbe(kind);
+    }
+
+    static async Task TerminalHoldProbe(string kind)
+    {
+        bool held = kind is "voiced" or "held";
+        var r = new Rig(false);
+        try
+        {
+            var lane = await Until(r.Opened, _ => true);
+            if (kind != "idle")
+            {
+                if (kind == "quiet")
+                {
+                    r.Frames(15, false);
+                    int bytes = 0;
+                    await Until(lane.Sent, c => c.Kind == EarCommandKind.Audio && (bytes += c.Pcm!.Length) == 15 * 640);
+                }
+                else
+                {
+                    r.Frames(30, true);
+                    if (kind == "held")
+                    {
+                        r.Frames(15, false);
+                        await Until(lane.Sent, c => c.Kind == EarCommandKind.StreamEnd);
+                        r.Frames(20, true);
+                    }
+                    lane.Heard(EarEventKind.Interim, "pending sample");
+                    await Until(r.Ear, c => c.Kind == EarCommandKind.Caption && c.Text == "pending sample");
+                }
+            }
+            if (!r.Actor.Post(LiveInput.Closed(LineSignal.LineDropped)))
+                throw new InvalidOperationException("line drop refused");
+            var outcome = await r.Run.WaitAsync(TimeSpan.FromSeconds(5));
+            var ended = (await Until(r.Live, o => o.Kind == OutputKind.Ended)).Outcome!;
+            var runtime = r.Call.Runtime.Outcome();
+            Check.True("A.P terminal after actor consumption: " + kind, ended.Call.CallBack != held &&
+                outcome.Call.CallBack != held && runtime.CallBack != held &&
+                ended.ReviewHold == held && outcome.ReviewHold == held &&
+                !ended.Call.StopRequested && !outcome.Call.StopRequested && !runtime.StopRequested);
+        }
+        finally { await r.Finish(); }
     }
 
     static async Task PendingAtEnd(string kind)
