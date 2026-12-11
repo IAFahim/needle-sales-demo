@@ -87,6 +87,28 @@ Why it's done this way:
 - **The confidence head is not retrained.** Local LoRA tuning leaves it out, and `splice_head.py` copies the shipped
   head back in. It still fits the tuned backbone closely. Retraining it needs the platform fine-tune.
 
+## Train on Colab
+
+Google's Colab CLI (`google-colab-cli`) gets a GPU from the terminal, with no notebook tab open. On Colab Pro an A100
+costs about 9.6 compute units an hour.
+
+```bash
+uv tool install google-colab-cli
+colab usage
+ssh-keygen -t ed25519 -N "" -f ~/.ssh/id_ed25519_colab
+needle-training/colab/start.sh needle-w4 needle-w4-e1 w4 /tmp/needle-train.jsonl
+needle-training/colab/fetch.sh needle-w4 needle-w4-e1 colab-out
+colab stop -s needle-w4
+```
+
+`colab usage` signs in the first time: open the link it prints and paste back the code Google shows. `start.sh SESSION
+NAME MODE DATA` takes an A100 (set `GPU` for another), uploads the base checkpoint, the rendered data and
+`tools/finetune_shipped_bits.py`, installs `colab/requirements.txt` (the RTX 3060 venv, pinned) under Python 3.11, checks
+the SHA-256 of every input and of the tokenizer, checks that JAX sees the GPU, and starts `colab/train.sh` with the same
+flags as above. Mode `2bit` runs `finetune_shipped_bits.py`, mode `w4` plain `needle finetune`. The run's log and
+`chain.log` are in `/content/run`. Once `chain.log` has `NAME end rc=0`, `fetch.sh` downloads the adapter and the logs
+and checks the adapter's hash. Colab may refuse a second premium GPU while one is running.
+
 ## Score it
 
 ```bash
