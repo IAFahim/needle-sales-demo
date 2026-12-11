@@ -7,6 +7,43 @@ the attention projections, base frozen, merged at export.
 
 Every line is invented, and every clip is synthetic flite speech. No recording or real caller is in here.
 
+## Results (full run, RTX 3060, 2026-12-11)
+
+Every eligible `fix` line: 41,368 training clips (32.9 hours of speech), 400 validation, the same 600 held test clips and
+50 control sentences as run 1 (`build_dataset.py --train 0 --validation 400 --test 600`, seed 7, manifest in
+`results/full/data-manifest.json`). 3 epochs, batch 16, learning rate 1e-4, LoRA rank 16 and alpha 32, 12-second window,
+7,758 steps from the full-precision base on Hugging Face, 36 minutes on the GPU (`results/full/train-full.log`).
+Validation loss 0.315, 0.293, 0.294 after epochs 1 to 3.
+
+Adapter: `adapters/full-whistle-lora.safetensors` (sha256 `33f27f98…f794`). Merged with
+`tools/build_cact.py checkpoints/whistle.safetensors adapters/full-whistle-lora.safetensors whistle-sales-full.cact`
+it gives a 29.35 MB 4-bit archive, sha256 `1b3f1ed55a12416413a04198a60ddff053c698975281da3ac26317ea5e50333e`.
+
+Scored in **needle-cs**, the C# engine the voice app runs, on the real `.cact` files with `tools/cs_score.py`
+(`needle transcribe` per clip, Whistle's own word error count). This needs needle-cs with IAFahim/needle-cs#136: before
+it, every 4-bit file decoded to garbage in needle-cs.
+
+**Held test lines** (600):
+
+| measure | current Whistle | run 1 (CPU) | full run | n |
+|---|---|---|---|---|
+| word error rate | 30.6% | 17.6% | **12.6%** | 600 |
+| clips exactly right | 17.5% | 34.3% | **44.0%** | 600 |
+| stop words kept | 88.8% | 95.5% | 96.6% | 89 |
+| person words kept | 84.2% | 97.4% | 94.7% | 38 |
+| yes/no words kept | 72.0% | 90.5% | 91.9% | 296 |
+| numbers words kept | 38.2% | 84.0% | 90.8% | 131 |
+
+Full run against the current Whistle: clips better 388, worse 48, same 164. No clip loops (the run 1 "s s s s" loop
+was in the JAX scoring and does not occur in needle-cs for either tuned file), and no empty transcripts.
+
+**Control** (50 everyday sentences): word error rate 13.0% current, 11.8% full run; clips exactly right 60% and 58%;
+clips better 15, worse 11. Plain English did not get worse. The trainer's own end-of-run check printed 16.0% on the
+control set; that number is JAX greedy decoding on fake-quantized weights, not the exported file.
+
+Cost: the tuned file is 4-bit (29 MB against 16.9 MB) and so decodes somewhat slower than the 2-bit shipped file.
+To run it in the voice app, change the pin in `voice/Models.cs` on purpose, as before.
+
 ## Results (CPU run, 2026-12-10)
 
 Run 1: 7,994 training clips (6.9 hours of speech), 2 epochs, batch 16, learning rate 1e-4, LoRA rank 16 and alpha 32,
@@ -56,10 +93,12 @@ clips, it makes 76 word errors against the adapter's 72 and the current Whistle'
 | `tools/build_dataset.py` | speaks the lines with flite through ffmpeg and writes the train / validation / test / control splits |
 | `tools/short_window.py`, `tools/train.py` | the stock trainer with 10-second padding instead of 30, for CPUs |
 | `tools/score.py`, `tools/compare.py` | transcribe a split with base or tuned weights, and compare the two |
+| `tools/cs_score.py` | transcribe a split with a `.cact` through needle-cs (`cs_score.py CLI MODEL SPLIT OUT [JOBS]`), same row format as `score.py` |
 | `tools/build_cact.py` | merges an adapter into a `.cact` without Hugging Face |
 | `data/*.jsonl` | the split manifests (text, voice, speed, phone or noise); the WAVs are rebuilt by `build_dataset.py` |
 | `results/` | every transcript, base and tuned, on the test and control splits, plus the training log |
 | `adapters/run1-whistle-lora.safetensors` | the tuned LoRA adapter from the CPU run |
+| `adapters/full-whistle-lora.safetensors`, `results/full/` | the full GPU run: adapter, training log, needle-cs transcripts |
 
 ## The data
 

@@ -1,0 +1,50 @@
+{"id": "control-000", "ref": "The weather should clear up by the weekend.", "hyp": "The weather should glitter up by the weak end.", "edits": 3, "words": 8}
+{"id": "control-001", "ref": "Please send me the report before Friday afternoon.", "hyp": "\"Please send me the report before Friday afternoon.", "edits": 0, "words": 8}
+{"id": "control-002", "ref": "My brother moved to Chicago last spring.", "hyp": "My brother moved to Chicago last spring.", "edits": 0, "words": 7}
+{"id": "control-003", "ref": "We need eggs, milk and a loaf of bread.", "hyp": "We need Ecos Milk and the Loaf of Brad.", "edits": 3, "words": 9}
+{"id": "control-004", "ref": "The train to the city leaves every twenty minutes.", "hyp": "The train to the city leaves every twenty minutes.", "edits": 0, "words": 9}
+{"id": "control-005", "ref": "She plays the piano every evening after dinner.", "hyp": "She plays the piano every evening after dinner.", "edits": 0, "words": 8}
+{"id": "control-006", "ref": "Can you turn the music down a little?", "hyp": "\"Can you turn the music down a little?\"", "edits": 0, "words": 8}
+{"id": "control-007", "ref": "The library closes early on Sundays.", "hyp": "The library closes early on Sundays.", "edits": 0, "words": 6}
+{"id": "control-008", "ref": "I left my keys on the kitchen table.", "hyp": "I left Mikey's on the kitchen table.", "edits": 2, "words": 8}
+{"id": "control-009", "ref": "Our meeting was moved to next Tuesday morning.", "hyp": "Our meeting was moved to next Tuesday morning.", "edits": 0, "words": 8}
+{"id": "control-010", "ref": "The dog barked at the mailman again.", "hyp": "The dog bucked at the meal man again.", "edits": 3, "words": 7}
+{"id": "control-011", "ref": "He has been learning to cook Italian food.", "hyp": "He has been learning to cook Italian food.", "edits": 0, "words": 8}
+{"id": "control-012", "ref": "The museum has a new exhibit about ancient Egypt.", "hyp": "The museum hasn't exhibited about ancient views jumped.", "edits": 5, "words": 9}
+{"id": "control-013", "ref": "It took us three hours to drive to the coast.", "hyp": "It took us three hours to drive to the ghost.", "edits": 1, "words": 10}
+{"id": "control-014", "ref": "Remember to water the plants while I am away.", "hyp": "Remember to water the plants while I am away.", "edits": 0, "words": 9}
+{"id": "control-015", "ref": "The children built a sandcastle near the water.", "hyp": "The children built a sand castle near the water.", "edits": 2, "words": 8}
+{"id": "control-016", "ref": "I think the movie starts at seven thirty.", "hyp": "I think the movie starts at 7.30.", "edits": 1, "words": 7}
+{"id": "control-017", "ref": "Our neighbors are painting their fence green.", "hyp": "Other neighbours are painting their fence green.", "edits": 1, "words": 7}
+{"id": "control-018", "ref": "The coffee shop on the corner makes great bagels.", "hyp": "The coffee shop on the corner makes great battles.", "edits": 1, "words": 9}
+{"id": "control-019", "ref": "Please close the window before you leave.", "hyp": "Please close the window before you leave.", "edits": 0, "words": 7}
+{"id": "control-020", "ref": "The flight was delayed because of the storm.", "hyp": "The flight was delayed because of the storm.", "edits": 0, "words": 8}
+{"id": "control-021", "ref": "My grandmother tells the best stories.", "hyp": "My grandmother tells the best stories.", "edits": 0, "words": 6}
+{"id": "control-022", "ref": "We watched the sunset from the top of the hill.", "hyp": "We watched the sunset from the top of the hill.", "edits": 0, "words": 10}
+{"id": "control-023", "ref": "The printer is out of paper again.", "hyp": "The printer is out of paper again.", "edits": 0, "words": 7}
+{"id": "control-024", "ref": "I would like a table for four, please.", "hyp": "I would like a table for four, please.", "edits": 0, "words": 8}
+{"id": "control-025", "ref": "The bridge is closed for repairs this week.", "hyp": "The bridge is closed for repairs this week.", "edits": 0, "words": 8}
+{"id": "control-026", "ref": "She finished the marathon in under four hours.", "hyp": "She finished the mare found in number four layers.", "edits": 4, "words": 8}
+{"id": "control-027", "ref": "Let me know if you need a ride to the airport.", "hyp": "Let me know if you need right to be airport.", "edits": 3, "words": 11}
+{"id": "control-028", "ref": "The garden looks beautiful in the morning light.", "hyp": "The garden looks beautiful in the morning light.", "edits": 0, "words": 8}
+{"id": "control-029", "ref": "He forgot his umbrella at the restaurant.", "hyp": "He forgot his impress at the rest of the aunt.", "edits": 5, "words": 7}
+{"id": "control-030", "ref": "The new phone has a much better camera.", "hyp": "\"The new phone has a much better camera.", "edits": 0, "words": 8}
+{"id": "control-031", "ref": "We are planning a trip to the mountains in July.", "hyp": "We are planning a trip to the mountains in July.", "edits": 0, "words": 10}
+{"id": "control-032", "ref": "The soup needs a little more salt.", "hyp": "The suit needs a little more salt.", "edits": 1, "words": 7}
+{"id": "control-033", "ref": "My favorite season is autumn.", "hyp": "My favorite season is Zotum.", "edits": 1, "words": 5}
+{"id": "control-034", "ref": "The store opens at nine on weekdays.", "hyp": "The store opens at nine on week days.", "edits": 2, "words": 7}
+{"id": "control-035", "ref": "Turn left at the second traffic light.", "hyp": "Turn left at the second traffic light.", "edits": 0, "words": 7}
+{"id": "control-036", "ref": "The baby finally fell asleep after midnight.", "hyp": "The baby finally fell asleep after midnight.", "edits": 0, "words": 7}
+{"id": "control-037", "ref": "I have to renew my passport before the trip.", "hyp": "I have to renew my passport before the trip.", "edits": 0, "words": 9}
+{"id": "control-038", "ref": "The team won the championship last year.", "hyp": "The team won the championship last year.", "edits": 0, "words": 7}
+{"id": "control-039", "ref": "Could you pass me the salt and pepper?", "hyp": "Could you pass me the sultan's paper?", "edits": 3, "words": 8}
+{"id": "control-040", "ref": "The old house at the end of the street was sold.", "hyp": "The old house at the end of the street was sold.", "edits": 0, "words": 11}
+{"id": "control-041", "ref": "They are building a new school downtown.", "hyp": "\"They are building and you school don't town.", "edits": 5, "words": 7}
+{"id": "control-042", "ref": "I read three books on vacation.", "hyp": "I read three books on vacation.", "edits": 0, "words": 6}
+{"id": "control-043", "ref": "The concert was louder than I expected.", "hyp": "The concert was louder than I expected.", "edits": 0, "words": 7}
+{"id": "control-044", "ref": "Please remember to lock the back door.", "hyp": "Please remember to lock the back door.", "edits": 0, "words": 7}
+{"id": "control-045", "ref": "The cat likes to sleep in the sunny spot by the window.", "hyp": "The cat likes to sleep in the sunny spot by the window.", "edits": 0, "words": 12}
+{"id": "control-046", "ref": "We ran out of time before the last question.", "hyp": "We ran out of time before the last question.", "edits": 0, "words": 9}
+{"id": "control-047", "ref": "The bakery sells fresh bread every morning.", "hyp": "The bakery sells freshbread every morning.", "edits": 2, "words": 7}
+{"id": "control-048", "ref": "My sister works as a nurse at the hospital.", "hyp": "My sister works as Gendar's sat hospital.", "edits": 4, "words": 9}
+{"id": "control-049", "ref": "The river flooded after a week of heavy rain.", "hyp": "The river flooded after a week of heavy rain.", "edits": 0, "words": 9}
