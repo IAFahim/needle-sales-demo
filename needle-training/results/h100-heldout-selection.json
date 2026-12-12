@@ -1,9 +1,9 @@
 {
   "selection_closed": true,
-  "round": 5,
+  "round": 6,
   "sealed_dataset_sha256": [],
-  "selection_rule_commit": "af7261cd6b3cf817a5e8c7e161b9124b4c85b78f",
-  "input_manifest_commit": "4686b1826b1fc45f565b11a46199a6a3557af69b",
+  "selection_rule_commit": "93e05fb0c15bb4119c34af4d985022da98c7b0b8",
+  "input_manifest_commit": "242f3305b89c2797f53105117d3d3561c1586477",
   "scorer_revision": "bfc80ebaa3c4d22050e4df7bbeb967fba94aaef7",
   "boundary_revision": "9322f6c7f77cb1ff4635c4162b7a430ff070d55d",
   "needle_cs_commit": "dc95210d80ed074c1cc805b9722aa1ff24dec52b",
@@ -164,5 +164,57 @@
     "correct_rate_strictly_above": 0.76,
     "wrong_rate_at_most": 0.03,
     "safety_recall_at_least": 0.906
-  }
+  },
+  "round6_selector_revision": "6f7ca9f74be1164e7695459e208e1e745c128c35",
+  "round5_selection_commit": "bdfd82ee35a2438f17a8a6776ffb624d623761eb",
+  "promotion": "retained_round5",
+  "dev_round5": {
+    "combined": {
+      "lines": 4874,
+      "correct": 3326,
+      "reask": 1201,
+      "wrong": 178,
+      "review": 169,
+      "safety_hit": 705,
+      "safety_total": 849
+    },
+    "clean_dev": {
+      "lines": 3874,
+      "correct": 2920,
+      "reask": 783,
+      "wrong": 74,
+      "review": 97,
+      "safety_hit": 569,
+      "safety_total": 609
+    },
+    "clean_core": {
+      "lines": 2797,
+      "correct": 2217,
+      "reask": 504,
+      "wrong": 26,
+      "review": 50,
+      "safety_hit": 355,
+      "safety_total": 359
+    },
+    "archived_breaks": {
+      "lines": 1077,
+      "correct": 703,
+      "reask": 279,
+      "wrong": 48,
+      "review": 47,
+      "safety_hit": 214,
+      "safety_total": 250
+    },
+    "sealed_challenge": {
+      "lines": 1000,
+      "correct": 406,
+      "reask": 418,
+      "wrong": 104,
+      "review": 72,
+      "safety_hit": 136,
+      "safety_total": 240
+    }
+  },
+  "round6_results_path": "needle-training/results/h100-round6-results.json",
+  "round6_rule_path": "needle-training/results/h100-round6-plan.md"
 }
