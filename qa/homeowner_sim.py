@@ -24,7 +24,7 @@ Review (distress, a minor, a threat, an instruction to the agent, a legal or can
 Scoring compares where the machine goes, so "yep, over a hundred" read as the number 100 is right at the
 "over $100?" question, and "no" at the credit question is the same exit as "my credit is low".
 """
-import argparse, collections, hashlib, json, random, re, subprocess, sys
+import argparse, collections, hashlib, json, random, re, subprocess, sys, unicodedata
 from pathlib import Path
 
 # ---- the questions: number in vars.question, slot, and how a homeowner restates a yes or a no
@@ -308,7 +308,9 @@ def read_rows(path):
 
 
 def utterance_key(row):
-    return row["question"], " ".join(row["text"].casefold().split())
+    # case, spacing and punctuation do not make a new utterance ("we dont." is "we dont"); emoji and other letters stay
+    text = "".join(" " if unicodedata.category(c).startswith("P") else c for c in row["text"].casefold())
+    return row["question"], " ".join(text.split())
 
 
 def select_rows(lines, split):

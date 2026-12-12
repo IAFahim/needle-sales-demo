@@ -13,9 +13,10 @@ class HomeownerSplitTests(unittest.TestCase):
             {"id": "same", "split": "fix", "question": "identity", "text": " EXAMPLE  for evaluation "},
             {"id": "other-question", "split": "fix", "question": "utility", "text": "Example for evaluation"},
             {"id": "different", "split": "fix", "question": "identity", "text": "New development sample"},
+            {"id": "punctuated", "split": "fix", "question": "identity", "text": "Example, for evaluation!"},
         ]
         with tempfile.TemporaryDirectory() as directory:
             corpus = Path(directory) / "corpus.jsonl"
             corpus.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
-            self.assertEqual(select_rows(corpus, "fix"), rows[2:])
+            self.assertEqual(select_rows(corpus, "fix"), rows[2:4])
             self.assertEqual(select_rows(corpus, "held"), rows[:1])

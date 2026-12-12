@@ -53,8 +53,11 @@ an answer was expected). Harmful means the call would act on a wrong reading (a 
 
 | build | what it is |
 |---|---|
+| `round1-start` | the first build, before any tester fix; only `asr-r1` and the first simulation's set were run on it |
+| `round1b-start` | after the first speech-to-text fixes; the other round-1 sets were scored on it |
+| `round2-start` | the build the round-2 testers broke |
 | `round3-start` | the build the round-3 testers broke (after the round-1 and round-2 fixes) |
-| `round4-start` | the build the round-4 testers broke (after the round-3 fixes); only the round-4 sets |
+| `round4-start` | the build the round-4 testers broke (after the round-3 fixes, commit `7508f79`); only the round-4 sets |
 | `latest` | the build on this branch now |
 
 ## Training use
