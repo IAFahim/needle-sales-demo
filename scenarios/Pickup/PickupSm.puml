@@ -135,7 +135,7 @@ state Pickup {
 
     [*] --> Identifying
 }
-Pickup : enter / helloCount = 0; maxHellos = 2; relayWaits = 0; maxRelayWaits = 2; hearAsks = 0; maxHearAsks = 2; screenerWaits = 0; maxScreenerWaits = 1; vmQuietTicks = 0; messageRestarts = 0; beepWaits = 0; maxBeepWaits = 2; screenerBeeps = 0; leadAsks = 0; maxLeadAsks = 2; leadWaits = 0; maxLeadWaits = 3; screenerAnswers = 0;
+Pickup : enter / helloCount = 0; maxHellos = 2; relayWaits = 0; maxRelayWaits = 2; hearAsks = 0; maxHearAsks = 2; screenerWaits = 0; maxScreenerWaits = 3; vmQuietTicks = 0; messageRestarts = 0; beepWaits = 0; maxBeepWaits = 2; screenerBeeps = 0; leadAsks = 0; maxLeadAsks = 2; leadWaits = 0; maxLeadWaits = 3; screenerAnswers = 0;
 
 Pickup --> CallBackLater : PICKUP_TIMEOUT
 Pickup --> ReadyForOpening : LEAD_CONFIRMED

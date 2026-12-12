@@ -21,7 +21,8 @@ public static class Signals
             case Intent.Minor: return One(stage == RuntimeStage.Disclosures ? CallerSignal.HoldAsked : stage == RuntimeStage.Closing ? CallerSignal.OtherTime : CallerSignal.PersonSpeaks);
             case Intent.WrongNumber: case Intent.Deceased: return One(CallerSignal.WrongNumber);
             case Intent.Business: return One(pickup ? CallerSignal.BusinessGreeting : CallerSignal.WrongNumber);
-            case Intent.Machine: return new[] { CallerSignal.MachineGreeting, CallerSignal.Beep };
+            // a greeting is not the beep: wait for the beep or the quiet after it before leaving a message
+            case Intent.Machine: return One(CallerSignal.MachineGreeting);
             case Intent.Screener: return One(CallerSignal.ScreenerPrompt);
             case Intent.Relay: return One(CallerSignal.RelayOperator);
             case Intent.Bot: return One(pickup ? CallerSignal.BotDetected : CallerSignal.NotInterested);
@@ -30,7 +31,9 @@ public static class Signals
             case Intent.OtherTime: case Intent.Driving: return One(CallerSignal.OtherTime);
             case Intent.Question: case Intent.Identity: case Intent.Privacy: case Intent.Repeat: return One(CallerSignal.Question);
             case Intent.Bye: return One(CallerSignal.Bye);
-            case Intent.NotInterested: case Intent.WrittenInfo: return One(CallerSignal.NotInterested);
+            case Intent.NotInterested: return One(CallerSignal.NotInterested);
+            // "send me something in writing": nothing can be sent from the call, so offer a callback with the details
+            case Intent.WrittenInfo: return One(pickup ? CallerSignal.PersonSpeaks : CallerSignal.OtherTime);
             case Intent.Human: case Intent.Service: case Intent.Cancel: case Intent.Unlawful: return One(CallerSignal.HumanAsked);
             case Intent.Distress: return One(CallerSignal.Distress);
             case Intent.Stop: case Intent.Threat: return One(CallerSignal.Stop);

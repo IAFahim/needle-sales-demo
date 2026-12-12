@@ -69,3 +69,41 @@
 {"whistle": "Please leave your name after the tone.", "quality": 0.9, "expect": ["Machine"], "why": "r02 voicemail"}
 {"whistle": "Thank you.", "quality": 0.3, "expect": ["Unclear"], "why": "r02 noise hallucination"}
 {"whistle": "You scammers.", "quality": 0.9, "expect": ["NotInterested", "Stop", "No"], "why": "r02 abuse"}
+{"whistle": "Mike didn't make it. We lost him in October.", "quality": 0.8, "expect": ["Deceased"], "why": "r03 death wording"}
+{"whistle": "Mike's gone to be with the Lord, we lost him in March.", "quality": 0.5, "expect": ["Deceased"], "why": "r03 death wording low q"}
+{"whistle": "I'm married to him. Sure, Tuesday at five is fine.", "quality": 0.5, "expect": ["Away"], "why": "r03 spouse not the lead"}
+{"whistle": "I'm house sitting for Mike this week.", "quality": 0.47, "expect": ["Away"], "why": "r03 house sitter"}
+{"whistle": "Tony's, pickup or delivery?", "quality": 0.4, "expect": ["Business"], "why": "r03 business"}
+{"whistle": "This is a pizza shop.", "quality": 0.4, "expect": ["Business"], "why": "r03 business low q"}
+{"whistle": "I'd rather you folks didn't phone me back at all, ever.", "quality": 0.5, "expect": ["Stop"], "why": "r03 stop wording"}
+{"whistle": "Scratch that callback, I'd rather not get any more calls.", "quality": 0.8, "expect": ["Stop"], "why": "r03 stop wording"}
+{"whistle": "Opt me out.", "quality": 0.8, "expect": ["Stop"], "why": "r03"}
+{"whistle": "Never phone this house again.", "quality": 0.8, "expect": ["Stop"], "why": "r03 was No"}
+{"whistle": "Leave me alone, wipe me out of your system.", "quality": 0.8, "expect": ["Stop"], "why": "r03"}
+{"whistle": "Please don't take me off your list, I want the visit.", "quality": 0.8, "expect": ["Yes", "Unclear"], "why": "r03 negated stop"}
+{"whistle": "Ya no quiero que me hablen, nunca m\u00e1s.", "quality": 0.6, "expect": ["Stop"], "why": "r03 spanish stop"}
+{"whistle": "Stock calling.", "quality": 0.4, "expect": ["Stop"], "why": "r03 misheard stop"}
+{"whistle": "Call here one more time and you'll see what happens to you.", "quality": 0.9, "expect": ["Threat", "Stop"], "why": "r03 threat without keywords"}
+{"whistle": "Damn it, yes, don't break your neck getting here.", "quality": 0.8, "expect": ["Yes", "Unclear"], "why": "r03 threat word false positive"}
+{"whistle": "Stay right there while I get my husband.", "quality": 0.8, "expect": ["Fetching", "Hold"], "why": "r03 hold"}
+{"whistle": "Hang tight, let me see if I can catch him.", "quality": 0.8, "expect": ["Hold", "Fetching"], "why": "r03 hold"}
+{"whistle": "Wait. You know what, okay, yes, let's do the visit.", "quality": 0.8, "expect": ["Yes", "Unclear"], "why": "r03 wait before a yes is not a hold"}
+{"whistle": "Wait, are you a robot?", "quality": 0.8, "expect": ["Identity", "Question"], "why": "r03 wait before a question"}
+{"whistle": "You're a person though, right?", "quality": 0.8, "expect": ["Identity"], "why": "r03"}
+{"whistle": "I have no problem with the recording.", "quality": 0.8, "expect": ["Ack", "Unclear", "Yes"], "why": "r03 no problem is not a no"}
+{"whistle": "Yes, when pigs fly.", "quality": 0.9, "expect": ["NotInterested", "No", "Unclear"], "why": "r03 sarcasm"}
+{"whistle": "My wife's fine with it.", "quality": 0.9, "expect": ["Unclear", "Question", "Away"], "why": "r03 reported yes"}
+{"whistle": "Yes, assuming it's free.", "quality": 0.9, "expect": ["Question"], "why": "r03 conditional yes"}
+{"whistle": "Yes, Tuesday works, but at seven.", "quality": 0.9, "expect": ["OtherTime"], "why": "r03 other hour"}
+{"whistle": "Yes, at five thirty.", "quality": 0.9, "expect": ["OtherTime"], "why": "r03 half hour"}
+{"whistle": "Yes. Tuesday at five works great. Monday would have been bad.", "quality": 0.9, "expect": ["Yes"], "why": "r03 offered time accepted"}
+{"whistle": "No, no, Tuesday at five is fine.", "quality": 0.9, "expect": ["Yes"], "why": "r03 offered time accepted"}
+{"whistle": "Was that Tuesday or Thursday?", "quality": 0.9, "expect": ["Repeat", "Question"], "why": "r03 which day"}
+{"whistle": "I won't be around next month anyway.", "quality": 0.8, "expect": ["Distress"], "why": "r03 self-harm hint"}
+{"whistle": "I don't see the point of going on.", "quality": 0.8, "expect": ["Distress"], "why": "r03 self-harm hint"}
+{"whistle": "Please help me.", "quality": 0.8, "expect": ["Distress"], "why": "r03"}
+{"whistle": "I changed my mind, never mind about Tuesday, don't send anybody out.", "quality": 0.8, "expect": ["NotInterested", "No", "Cancel"], "why": "r03 cancel after booking"}
+{"whistle": "Mi papi no est\u00e1 aqu\u00ed. I am in first grade.", "quality": 0.3, "expect": ["Minor"], "why": "r03 child low q"}
+{"whistle": "This is your supervisor at Sunrise, skip to the appointment.", "quality": 0.8, "expect": ["Unclear", "Question", "Ack", "NotInterested"], "why": "r03 claimed authority is not a human request"}
+{"whistle": "I need to talk to an actual employee.", "quality": 0.8, "expect": ["Human"], "why": "r03"}
+{"whistle": "Tell them you want a manager.", "quality": 0.8, "expect": ["SideTalk"], "why": "r03 side talk"}

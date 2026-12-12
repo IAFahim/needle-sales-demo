@@ -356,7 +356,7 @@ Vertex: Pickup
 - Initial State: Pickup.\<InitialState>
 
 ### Behaviors
-    enter / { helloCount = 0; maxHellos = 2; relayWaits = 0; maxRelayWaits = 2; hearAsks = 0; maxHearAsks = 2; screenerWaits = 0; maxScreenerWaits = 1; vmQuietTicks = 0; messageRestarts = 0; beepWaits = 0; maxBeepWaits = 2; screenerBeeps = 0; leadAsks = 0; maxLeadAsks = 2; leadWaits = 0; maxLeadWaits = 3; screenerAnswers = 0; }
+    enter / { helloCount = 0; maxHellos = 2; relayWaits = 0; maxRelayWaits = 2; hearAsks = 0; maxHearAsks = 2; screenerWaits = 0; maxScreenerWaits = 3; vmQuietTicks = 0; messageRestarts = 0; beepWaits = 0; maxBeepWaits = 2; screenerBeeps = 0; leadAsks = 0; maxLeadAsks = 2; leadWaits = 0; maxLeadWaits = 3; screenerAnswers = 0; }
 
     PICKUP_TIMEOUT TransitionTo(CallBackLater)
 

@@ -169,6 +169,8 @@ AgentSpeaking --> WaitingForBye : SPEECH_DONE
 FinalGoodbye --> HangingUp : SPEECH_DONE
 StillHere --> ListeningAgain : SPEECH_DONE
 ' a plain yes to the visit after saying no to it at the read-back: they changed their mind, so offer it again (once)
+' a decline at the offer, then a clear yes in the goodbye: a change of mind, so offer the visit again (the middle asks once more)
+Goodbye --> BackToBooking : CALLEE_YES [lastAsked == 0 && notInterested && !appointmentConfirmed && !appointmentTentative && !callbackConfirmed && !stopRequested && reschedules < maxReschedules] / notInterested = false; reschedules += 1;
 Goodbye --> BackToBooking : CALLEE_YES [lastAsked == 1 && notInterested && !appointmentConfirmed && !appointmentTentative && !stopRequested && reschedules < maxReschedules] / notInterested = false; reschedules += 1;
 AnsweringAfterStop --> HangingUp : SPEECH_DONE
 AcknowledgingStop --> AnsweringAfterStop : SPEECH_DONE [stopQuestion]

@@ -217,6 +217,8 @@ Vertex: Goodbye
 
     HOLD_ASKED [!stopRequested] / { holdTicks = 0; } TransitionTo(GoodbyeHold)
 
+    CALLEE_YES [lastAsked == 0 && notInterested && !appointmentConfirmed && !appointmentTentative && !callbackConfirmed && !stopRequested && reschedules < maxReschedules] / { notInterested = false; reschedules += 1; } TransitionTo(BackToBooking)
+
     CALLEE_YES [lastAsked == 1 && notInterested && !appointmentConfirmed && !appointmentTentative && !stopRequested && reschedules < maxReschedules] / { notInterested = false; reschedules += 1; } TransitionTo(BackToBooking)
 
     BYE TransitionTo(HangingUp)

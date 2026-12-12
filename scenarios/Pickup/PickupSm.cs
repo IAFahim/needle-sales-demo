@@ -1064,10 +1064,10 @@ namespace Machines
             this.stateId = StateId.PICKUP;
 
             // Pickup behavior
-            // uml: enter / { helloCount = 0; maxHellos = 2; relayWaits = 0; maxRelayWaits = 2; hearAsks = 0; maxHearAsks = 2; screenerWaits = 0; maxScreenerWaits = 1; vmQuietTicks = 0; messageRestarts = 0; beepWaits = 0; maxBeepWaits = 2; screenerBeeps = 0; leadAsks = 0; maxLeadAsks = 2; leadWaits = 0; maxLeadWaits = 3; screenerAnswers = 0; }
+            // uml: enter / { helloCount = 0; maxHellos = 2; relayWaits = 0; maxRelayWaits = 2; hearAsks = 0; maxHearAsks = 2; screenerWaits = 0; maxScreenerWaits = 3; vmQuietTicks = 0; messageRestarts = 0; beepWaits = 0; maxBeepWaits = 2; screenerBeeps = 0; leadAsks = 0; maxLeadAsks = 2; leadWaits = 0; maxLeadWaits = 3; screenerAnswers = 0; }
             {
-                // Step 1: execute action `helloCount = 0; maxHellos = 2; relayWaits = 0; maxRelayWaits = 2; hearAsks = 0; maxHearAsks = 2; screenerWaits = 0; maxScreenerWaits = 1; vmQuietTicks = 0; messageRestarts = 0; beepWaits = 0; maxBeepWaits = 2; screenerBeeps = 0; leadAsks = 0; maxLeadAsks = 2; leadWaits = 0; maxLeadWaits = 3; screenerAnswers = 0;`
-                this.vars.helloCount = 0; this.vars.maxHellos = 2; this.vars.relayWaits = 0; this.vars.maxRelayWaits = 2; this.vars.hearAsks = 0; this.vars.maxHearAsks = 2; this.vars.screenerWaits = 0; this.vars.maxScreenerWaits = 1; this.vars.vmQuietTicks = 0; this.vars.messageRestarts = 0; this.vars.beepWaits = 0; this.vars.maxBeepWaits = 2; this.vars.screenerBeeps = 0; this.vars.leadAsks = 0; this.vars.maxLeadAsks = 2; this.vars.leadWaits = 0; this.vars.maxLeadWaits = 3; this.vars.screenerAnswers = 0;
+                // Step 1: execute action `helloCount = 0; maxHellos = 2; relayWaits = 0; maxRelayWaits = 2; hearAsks = 0; maxHearAsks = 2; screenerWaits = 0; maxScreenerWaits = 3; vmQuietTicks = 0; messageRestarts = 0; beepWaits = 0; maxBeepWaits = 2; screenerBeeps = 0; leadAsks = 0; maxLeadAsks = 2; leadWaits = 0; maxLeadWaits = 3; screenerAnswers = 0;`
+                this.vars.helloCount = 0; this.vars.maxHellos = 2; this.vars.relayWaits = 0; this.vars.maxRelayWaits = 2; this.vars.hearAsks = 0; this.vars.maxHearAsks = 2; this.vars.screenerWaits = 0; this.vars.maxScreenerWaits = 3; this.vars.vmQuietTicks = 0; this.vars.messageRestarts = 0; this.vars.beepWaits = 0; this.vars.maxBeepWaits = 2; this.vars.screenerBeeps = 0; this.vars.leadAsks = 0; this.vars.maxLeadAsks = 2; this.vars.leadWaits = 0; this.vars.maxLeadWaits = 3; this.vars.screenerAnswers = 0;
             } // end of behavior for Pickup
         }
 

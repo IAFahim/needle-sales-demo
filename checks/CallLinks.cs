@@ -71,7 +71,8 @@ namespace Machines
                 case DisclosuresPlayingSm.StateId.CALLLATER: c.vars.callbackAsked = true; break;
                 case DisclosuresPlayingSm.StateId.WRONGPERSON:
                 case DisclosuresPlayingSm.StateId.UPSET: c.vars.notInterested = true; break;
-                case DisclosuresPlayingSm.StateId.LEADAWAY:
+                // the lead isn't there but someone is: close politely to them and try the lead again later
+                case DisclosuresPlayingSm.StateId.LEADAWAY: c.vars.callBack = true; break;
                 case DisclosuresPlayingSm.StateId.CALLERAWAY: c.vars.justHangUp = true; c.vars.callBack = true; break;
                 default: return false;
             }

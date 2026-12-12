@@ -76,6 +76,7 @@ public sealed class LiveCall
     // what the call has learned about who is on the line, across stages
     internal bool childOnLine, notLeadOnLine, fetchingSomeone, distressHeard, deathHeard;
     internal Intent lastIntent = Intent.None;
+    internal bool lastQuestionAboutRecording;
     int questionsSeen;
     // the stand-in middle: a two-line pitch and one booking offer, driven by what the caller says
     readonly LiveMiddle mid;
@@ -183,8 +184,11 @@ public sealed class LiveCall
         // A short "uh huh" or "okay" while the agent talks is a backchannel, not a barge-in: the agent keeps going,
         // the way a person on the phone does. Only words that mean nothing more qualify.
         bool agentTalking = mid.Playing || rt.PlaybackToken != 0;
-        if (!ended && agentTalking && h.Intent == Intent.Ack && h.DurationMs <= 1500 && clip.NoiseMs == 0
-            && CallTurns.Normalize(h.Text ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Length <= 3)
+        int heardWords = CallTurns.Normalize(h.Text ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Length;
+        bool goOn = new[] { " go on ", " go ahead ", " keep going ", " continue ", " listening ", " i hear you ", " get to it ", " skip " }.Any(w => CallTurns.Normalize(h.Text ?? "").Contains(w));
+        if (!ended && agentTalking && clip.NoiseMs == 0
+            && ((h.Intent == Intent.Ack && h.DurationMs <= 1500 && heardWords <= 3)
+                || (h.Intent is Intent.Ack or Intent.Back && goOn && heardWords <= 9)))
         {
             Pump(rt.Now + h.DurationMs, stopAtLineEnd: false);
             var b = Event("caller");
@@ -201,10 +205,11 @@ public sealed class LiveCall
         Pump(rt.Now + h.DurationMs, stopAtLineEnd: false, callerTalking: true);
         if (rt.Stage != RuntimeStage.Ended) rt.Hear(CallerSignal.StopsTalking);
         var stage = rt.Stage;
+        lastHeardText = CallTurns.Normalize(h.Text ?? "");
         Learn(h.Intent);
         string sigs;
-        if (stage == RuntimeStage.UnbuiltMiddle) sigs = mid.Hear(h.Intent);
-        else if (stage == RuntimeStage.Pickup && (h.Reason ?? "").Contains("likely_asr_hallucination"))
+        if (stage == RuntimeStage.UnbuiltMiddle && !(h.Reason ?? "").Contains("likely_asr_hallucination")) sigs = mid.Hear(h.Intent);
+        else if ((h.Reason ?? "").Contains("likely_asr_hallucination"))
             sigs = "(ignored: words speech-to-text makes up on noise)";
         else
         {
@@ -215,6 +220,10 @@ public sealed class LiveCall
                 if (h.Intent == Intent.Yes && (childOnLine || notLeadOnLine)) arr = new[] { CallerSignal.OtherTime };
                 // nobody to call back once the line belongs to someone else or to nobody
                 if (rt.WrongPerson || deathHeard) arr = arr.Where(x => x != CallerSignal.OtherTime && x != CallerSignal.Yes).ToArray();
+                // words the ear couldn't place, while a question is open: ask again instead of dead air
+                if (arr.Length == 0 && h.Intent == Intent.Unclear && (rt.PromptKey ?? "").Split(':') is var pk && pk.Length > 1
+                    && pk[1] is "Closing.CONFIRMINGAPPOINTMENT" or "Closing.CONFIRMINGCALLBACK" or "Closing.WAITINGFORANSWER")
+                    arr = new[] { CallerSignal.PersonSpeaks };
             }
             foreach (var sg in arr) rt.Hear(sg);
             sigs = arr.Length == 0 ? "(none)" : string.Join(",", arr);
@@ -230,6 +239,7 @@ public sealed class LiveCall
         Collect();
     }
 
+    string lastHeardText = "";
     void Learn(Intent i)
     {
         switch (i)
@@ -244,6 +254,7 @@ public sealed class LiveCall
             case Intent.Deceased: deathHeard = true; break;
         }
         if (i is not (Intent.Unclear or Intent.None or Intent.Ack)) lastIntent = i;
+        lastQuestionAboutRecording = i == Intent.Question && lastHeardText.Contains("record");
         mid.Learned(this);
     }
 
@@ -428,6 +439,8 @@ public sealed class LiveCall
         }
         if (what == "Closing.ACKNOWLEDGINGSTOP" && deathHeard)
             return "I'm so sorry for your loss. I've taken this number off our list, and you won't hear from us again. Goodbye.";
+        if (what == "Closing.CONFIRMINGCALLBACK" && lastIntent == Intent.WrittenInfo)
+            return "I can't send anything from this call, but our specialist can call you back with the details. Does that work?";
         if (what.StartsWith("Closing.CONFIRMING") && p.Length > 5 && int.TryParse(p[5], out int q))
         {
             if (q > questionsSeen)
@@ -437,6 +450,7 @@ public sealed class LiveCall
                 {
                     Intent.Identity => "I'm Ava, an AI assistant calling for Sunrise Solar.",
                     Intent.Privacy => "We got your number from the solar savings request on our website, and you can say stop at any time.",
+                    Intent.Question when lastQuestionAboutRecording => "Yes, this call is recorded for quality and training.",
                     _ => "Good question. Our specialist can go over all of that with you, and the visit is free.",
                 };
                 return answer + " " + text;
@@ -689,7 +703,8 @@ public sealed class LiveMiddle
         {
             case Intent.Stop: case Intent.Threat: rt.Hear(CallerSignal.Stop); return "Stop";
             case Intent.Human: case Intent.Service: case Intent.Cancel: case Intent.Unlawful: rt.Hear(CallerSignal.HumanAsked); return "HumanAsked";
-            case Intent.NotInterested: case Intent.WrittenInfo: rt.Hear(CallerSignal.NotInterested); return "NotInterested";
+            case Intent.NotInterested: rt.Hear(CallerSignal.NotInterested); return "NotInterested";
+            case Intent.WrittenInfo: rt.Hear(CallerSignal.OtherTime); return "WrittenInfo (callback with the details)";
             case Intent.Distress: rt.Hear(CallerSignal.Distress); return "Distress";
             case Intent.OtherTime: case Intent.Driving: rt.Hear(CallerSignal.OtherTime); return "OtherTime";
             case Intent.WrongNumber: case Intent.Deceased:
@@ -738,6 +753,7 @@ public sealed class LiveMiddle
                     : "Good question. Our specialist can go through the details at the visit. " + Offer);
                 return "Question answered";
             default:
+                if (holding) return "Unclear while holding (waits)";
                 unclear++;
                 if (unclear >= 3) { queue.Enqueue("I'm having trouble hearing you, so I'll try you again another time."); pending = MiddleOutcome.CallbackAsked; return "Unclear three times (callback)"; }
                 queue.Enqueue("Sorry, I didn't catch that. " + Offer);

@@ -1753,6 +1753,23 @@ namespace Machines
             } // end of behavior for Goodbye
 
             // Goodbye behavior
+            // uml: CALLEE_YES [lastAsked == 0 && notInterested && !appointmentConfirmed && !appointmentTentative && !callbackConfirmed && !stopRequested && reschedules < maxReschedules] / { notInterested = false; reschedules += 1; } TransitionTo(BackToBooking)
+            if (this.vars.lastAsked == 0 && this.vars.notInterested && !this.vars.appointmentConfirmed && !this.vars.appointmentTentative && !this.vars.callbackConfirmed && !this.vars.stopRequested && this.vars.reschedules < this.vars.maxReschedules)
+            {
+                // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.ROOT);
+
+                // Step 2: Transition action: `notInterested = false; reschedules += 1;`.
+                this.vars.notInterested = false; this.vars.reschedules += 1;
+
+                // Step 3: Enter/move towards transition target `BackToBooking`.
+                BACKTOBOOKING_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Goodbye
+
+            // Goodbye behavior
             // uml: CALLEE_YES [lastAsked == 1 && notInterested && !appointmentConfirmed && !appointmentTentative && !stopRequested && reschedules < maxReschedules] / { notInterested = false; reschedules += 1; } TransitionTo(BackToBooking)
             if (this.vars.lastAsked == 1 && this.vars.notInterested && !this.vars.appointmentConfirmed && !this.vars.appointmentTentative && !this.vars.stopRequested && this.vars.reschedules < this.vars.maxReschedules)
             {
