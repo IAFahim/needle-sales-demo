@@ -1,13 +1,13 @@
-name: Voice M2 exact keyless check
+name: Voice M2 re-review exact keyless check
 on:
   push:
-    branches: [dot/voice-m2-keyless-proof]
+    branches: [dot/voice-m2-review-followup-proof]
     paths: [.github/workflows/voice-m2-keyless-proof.yml]
 permissions:
   contents: read
 jobs:
   keyless:
-    if: github.repository == 'IAFahim/needle-sales-demo' && github.ref == 'refs/heads/dot/voice-m2-keyless-proof'
+    if: github.repository == 'IAFahim/needle-sales-demo' && github.ref == 'refs/heads/dot/voice-m2-review-followup-proof'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
@@ -17,7 +17,7 @@ jobs:
       - name: Check out the exact candidate
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 1c5c1868021ff3bdc83b43bcefba14005602d8b9
+          ref: 8b34c608ab00bd81b71fc79983d29802c48a26c2
           path: voice
           persist-credentials: false
       - name: Check out the public Needle dependency
@@ -36,7 +36,7 @@ jobs:
         run: |
           set -euo pipefail
           printf '%s\n' '{"sdk":{"version":"10.0.404","rollForward":"disable"}}' > global.json
-          test "$(git -C voice rev-parse HEAD)" = 1c5c1868021ff3bdc83b43bcefba14005602d8b9
+          test "$(git -C voice rev-parse HEAD)" = 8b34c608ab00bd81b71fc79983d29802c48a26c2
           test "$(git -C needle rev-parse HEAD)" = 163b3fa1190a4179b21980bee353352a4e168155
           test "$(dotnet --version)" = 10.0.404
           test ! -e "$HOME/.config/needle-voice/keys.env"
