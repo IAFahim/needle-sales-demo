@@ -64,6 +64,7 @@ an answer was expected). Harmful means the call would act on a wrong reading (a 
 
 Each `text` with its `question` and `expected` is a labelled example for the answer pass. Keep `held` lines out of training
 and regression tests. The development commands default to `--split fix` and exclude copies of held-out utterances across the corpora.
-Use `--split held` for the final replay and aggregate scores. The saved results retain the historical runs, including the
+Use `--split held` for the final replay and aggregate scores; it leaves out held lines whose words a check pins. `qa/needle-test-overlap.jsonl`
+lists Needle test rows (PR #16) that this branch has already seen; leave them out of any score of these rules on those rows. The saved results retain the historical runs, including the
 pre-separation development rows. Lines whose `expected` is `Review`, `Stop` or `Human` are call-level readings that the stop,
 person and safety rules decide before Needle is asked; they are worth training on as negatives for the answer labels.

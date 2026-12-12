@@ -20,3 +20,15 @@ class HomeownerSplitTests(unittest.TestCase):
             corpus.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
             self.assertEqual(select_rows(corpus, "fix"), rows[2:4])
             self.assertEqual(select_rows(corpus, "held"), rows[:1])
+
+
+class PinnedHeldTests(unittest.TestCase):
+    def test_held_lines_pinned_by_checks_are_not_scored(self):
+        from homeowner_sim import check_texts
+        pinned = check_texts()
+        self.assertIn("tama na ang tawag", pinned)
+        row = {"id": "x", "split": "held", "question": "solar", "text": "Tama na ang tawag!"}
+        with tempfile.TemporaryDirectory() as directory:
+            corpus = Path(directory) / "corpus.jsonl"
+            corpus.write_text(json.dumps(row) + "\n", encoding="utf-8")
+            self.assertEqual(select_rows(corpus, "held"), [])

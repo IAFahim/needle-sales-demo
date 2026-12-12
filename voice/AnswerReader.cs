@@ -1194,7 +1194,8 @@ namespace SalesVoice
             {
                 string context = FamilyMember.Replace(w, " ");
                 if (topic == AnswerTopic.Identity && Regex.IsMatch(context,
-                    " (?:i (?:have|got) (?:his |her |their )?permission|i'm authorized|i am authorized) ", RegexOptions.CultureInvariant))
+                    " (?:(?:i|i've|ive|we|we've) (?:have |got |have got |been given )(?:his |her |their |full )?permission|(?:he|she|they) (?:gave|gives|has given) me (?:permission|the ok|the okay)|" +
+                    "with (?:his|her|their) permission|(?:i'm|im|i am) (?:authorized|allowed|on the account)|i can (?:speak|answer|decide) for (?:him|her|them)) ", RegexOptions.CultureInvariant))
                     return new(VoiceEvent.Unclear, "answer_unclear");
                 if (!Regex.IsMatch(context, " (?:this is sam|i'm sam|it's sam|sam speaking|this is (?:she|he|her|him) speaking|(?:she|he) speaking|permission|authorized|go ahead|i handle|i take care|i can help|i make the decisions|on the account|i can answer) ", RegexOptions.CultureInvariant))
                     return new(VoiceEvent.No, purposeOrWho(clauses) ? "answer_and_purpose" : "answer");

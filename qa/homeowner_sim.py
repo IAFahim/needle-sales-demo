@@ -313,12 +313,31 @@ def utterance_key(row):
     return row["question"], " ".join(text.split())
 
 
+def check_texts():
+    """Every string literal in the checks, as utterance text: a held line with the same words is pinned, so it counts as seen."""
+    root = Path(__file__).resolve().parent.parent
+    texts = set()
+    for path in [*sorted((root / "checks").glob("*.cs")), root / "voice/Checks.cs"]:
+        if not path.is_file():
+            continue
+        # one source line at a time, so a stray quote mark cannot pair strings across lines
+        for source in path.read_text(encoding="utf-8").splitlines():
+            for m in re.finditer(r'"((?:[^"\\]|\\.)+)"', source.replace("'\"'", "")):
+                raw = m.group(1)
+                if "\\u" in raw:
+                    raw = raw.encode().decode("unicode_escape")
+                texts.add(utterance_key({"question": "", "text": raw})[1])
+    texts.discard("")
+    return texts
+
+
 def select_rows(lines, split):
     rows = read_rows(lines)
     if split == "all":
         return rows
     if split == "held":
-        return [row for row in rows if row["split"] == "held"]
+        pinned = check_texts()
+        return [row for row in rows if row["split"] == "held" and utterance_key(row)[1] not in pinned]
 
     qa = Path(__file__).resolve().parent
     corpora = {qa / "homeowner-sim/lines.jsonl", *(qa / "breakers").glob("*.jsonl")}
