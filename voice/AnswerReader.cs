@@ -1233,6 +1233,7 @@ namespace SalesVoice
                 if (CostAsk.IsMatch(w)) return new(VoiceEvent.Purpose, "answer");
                 AnswerTopic mt = topic == AnswerTopic.None ? AnswerTopic.Bill : topic;
                 var amount = Amounts(prepared, mt, out bool echo, out bool many);
+                if (amount is { Kind: AmountKind.Unrelated }) return new(VoiceEvent.Unclear, "private_or_numeric_turn");
                 // "less than one fifty? not at all", "under a hundred nope": a bound said back, then a yes or no to it
                 {
                     int qi = prepared.IndexOf('?');
@@ -1684,7 +1685,7 @@ namespace SalesVoice
         }
 
         // ---- amounts
-        enum AmountKind { Exact, Range, Above, Below }
+        enum AmountKind { Exact, Range, Above, Below, Unrelated }
         readonly struct Amount
         {
             public readonly AmountKind Kind; public readonly int Value, Low, High;
@@ -1718,13 +1719,25 @@ namespace SalesVoice
         static readonly string[] AboveAfter = { "or more", "plus", "and up", "or higher", "or so plus", "and change", "something", "ish plus", "at least", "or over" };
         static readonly string[] BelowAfter = { "or less", "or under", "max", "tops", "at most", "or lower", "at the most" };
 
+        static readonly string[] LowerBound = { "not under", "not less than", "no less than", "not below", "never under", "never below", "never less than", "no lower than", "doesn't go under", "never goes under", "never dips below", "doesn't go below", "never drops below",
+                "never lower than", "never goes lower than", "never gets below", "never gets under", "never falls below", "doesn't drop below", "never been under", "never been below", "never been less than", "has never been under" };
+        static readonly string[] UpperBound = { "not over", "not more than", "no more than", "not above", "never more than", "never over", "never above", "no higher than", "doesn't get to", "does not get to", "never gets to", "never get to",
+                "doesn't go over", "never goes over", "doesn't hit", "never hits", "doesn't reach", "never reaches", "at most", "at the most", "max of", "maximum", "tops out at", "up to",
+                "never breaks", "doesn't break", "does not break", "never gets past", "doesn't get past", "never goes past", "never goes above", "never exceeds", "doesn't exceed", "never gets above", "never gets over",
+                "never passes", "never tops", "maxes out at", "caps out at", "never been over", "never been more than", "has never been over" };
+        static readonly Regex AmountBound = new(@" (?:" +
+            string.Join('|', Below.Concat(Above).Concat(LowerBound).Concat(UpperBound)) + @") $", RegexOptions.CultureInvariant);
+
         sealed class Num { public int Value, Start, End; public bool Range; public int RangeHigh; }
 
-        static List<string> Tokens(string prepared)
+        static List<string> Tokens(string prepared, HashSet<int>? breaks = null)
         {
             var list = new List<string>();
+            int end = 0;
             foreach (Match m in Token.Matches(prepared.ToLowerInvariant().Replace("’", "'", StringComparison.Ordinal)))
             {
+                if (breaks != null && Breaks.IsMatch(prepared.AsSpan(end, m.Index - end))) breaks.Add(list.Count);
+                end = m.Index + m.Length - (m.Value.EndsWith(',') ? 1 : 0);
                 string x = m.Value.Trim('-', '\'');
                 if (x is "uh" or "um" or "er" or "erm" or "like" or "so" || list.Count > 0 && list[^1] == x) continue;
                 if (x == "know" && list.Count > 0 && list[^1] == "you") { list.RemoveAt(list.Count - 1); continue; }
@@ -1862,10 +1875,39 @@ namespace SalesVoice
             return false;
         }
 
+        const string BillSubject = @"(?:bills?|true[ -]?up|electricity|power|electric|pge)";
+        static readonly Regex AmountLead = R(
+            @"(?:^ | " + BillSubject + @"(?:'s)? | (?:i|we) (?:pay|paid|owe|spend|spent|are paying) | (?:he|she|my wife|my husband) says )" +
+            @"(?:(?:hi|oh|ah|well|hmm|mm|ok|okay|yeah|yes|yep|yup|ya|no|nope|nah|negative|sure|sure thing|for sure|absolutely|definitely|exactly|totally|not really|not at all|honestly|sir|ma'am|wait|sorry|actually|i mean|i'd say|as for us|" +
+            @"i would say|i think|i guess|i believe|i'?m pretty sure|kind of|on average|usually|typically|now|probably|maybe|luckily|thankfully|unfortunately|sadly|painfully) )*" +
+            @"(?:(?:it|ours|mine|that)(?:'s| is| was)? |its |(?:last|this) (?:month|year) |(?:in the )?(?:summer|winter)s? |(?:is|was|be|runs?|averages?|comes?(?: out)? to|came to|costs?|peaks|bottoms out|swings|bounces|actually) )*" +
+            @"(?:(?:about|around|approximately|roughly|maybe|probably|usually|always|definitely|just|only|between|somewhere|anywhere from|pretty|closer? to|in the neighborhood of|in|the|upper|high|low|mid|" +
+            @"a little|a bit|a hair|a touch|slightly|well|way|not|quite|even|more|less|minimum|maximum|at the very least|\$) )*$");
+        static readonly Regex AmountUnits = R(
+            @"^(?:(?:dollars?|dolla[sz]?|dolars?|dollers|bucks?|bux|usd|month|monthly|annually|yr|(?:a|per|each|every|this|last|most|on a(?: bad| good)?|in the worst) (?:month|year)s?)(?: |$))+");
+        static readonly Regex AmountTail = R(
+            @"^(?:for the year|at the end of the year|(?:for|with) (?:the |a )?(?:[0-9,]+|one|two|three|four|five|six) (?:people|of us|kids|square)|" +
+            @"(?:in|during) (?:the )?(?:summer|winter)|depending on|(?:for|on) (?:(?:the|my|our) )?" + BillSubject + @"|is what (?:i|we) pay|is the (?:most|least)|" +
+            @"i (?:think|believe|guess|wanna say)|i'd say|i'?m pretty sure|probably|maybe|give or take|on average|these days|now|or|ish|even|plus|tops|max|something|some odd|at (?:the (?:very |bare )?)?(?:least|most|minimum|maximum)|" +
+            @"oh|no|yes|yeah|nope|huh|lol|for sure|easily|why|what|what's|last time|sorry|there's|we've|we|it's)(?: |$)");
+
+        static bool AmountContext(List<string> t, HashSet<int> breaks, Num amount, int from = 0)
+        {
+            int left = amount.Start, right = amount.End;
+            bool Separator(string token) => token is "?" or "cause" || Array.IndexOf(Joins, token) >= 0;
+            while (left > from && (!breaks.Contains(left) || t[left - 1] is "is" or "was") && !Separator(t[left - 1])) left--;
+            while (right < t.Count && !breaks.Contains(right) && !Separator(t[right])) right++;
+            string lead = " " + string.Join(' ', t.GetRange(left, amount.Start - left)) + " ";
+            if (left != amount.Start && !AmountLead.IsMatch(AmountBound.Replace(lead, " "))) return false;
+            string tail = AmountUnits.Replace(string.Join(' ', t.GetRange(amount.End, right - amount.End)), "");
+            return tail.Length == 0 || AmountTail.IsMatch(tail);
+        }
+
         static Amount? Amounts(string prepared, AnswerTopic topic, out bool echo, out bool many)
         {
             echo = false; many = false;
-            var t = Tokens(prepared);
+            var breaks = new HashSet<int>();
+            var t = Tokens(prepared, breaks);
             var nums = ReadNumbers(t, topic);
             var money = new List<Num>();
             foreach (var n in nums)
@@ -1905,6 +1947,7 @@ namespace SalesVoice
                 }
             }
             if (money.Count == 0) return null;
+            int from = 0;
             if (money.Count > 1)
             {
                 string all = " " + string.Join(' ', t) + " ";
@@ -1916,10 +1959,16 @@ namespace SalesVoice
                     var last = money[^1];
                     string between = " " + string.Join(' ', t.GetRange(money[^2].End, last.Start - money[^2].End)) + " ";
                     if (Regex.IsMatch(between, " (?:no wait|wait|scratch that|i mean|i meant|actually|sorry|more like|or rather|correction|my bad|no no|nope|not that|make that|let me rephrase|i'm wrong|brain fart) ", RegexOptions.CultureInvariant))
+                    {
+                        from = money[^2].End;
                         money = new List<Num> { last };
+                    }
                     // "400 in the summer, 200 in the winter": a bill that changes with the season, read as its middle
                     else if (money.Count == 2 && Regex.IsMatch(all, " (?:summer|winter|summers|winters|spring|fall|hot months|cold months|in the heat|peak|off season|offseason) ", RegexOptions.CultureInvariant) && !money[0].Range && !money[1].Range)
+                    {
+                        if (!money.All(n => AmountContext(t, breaks, n))) return new Amount(AmountKind.Unrelated, 0);
                         money = new List<Num> { new Num { Value = (money[0].Value + money[1].Value) / 2, Start = money[0].Start, End = money[1].End } };
+                    }
                 }
                 if (money.Count > 1) { many = true; return null; }
             }
@@ -1932,15 +1981,12 @@ namespace SalesVoice
             if (Regex.IsMatch(" " + tail + " ", " (?:what do you mean|let me think|let me check|i'd have to|i would have to|is that|are you asking|you mean|why do you ask|how come) ", RegexOptions.CultureInvariant)) echo = true;
             if (Regex.IsMatch(" " + string.Join(' ', t.GetRange(0, x.Start)) + " ", " (?:is it|is that|you mean|did you say|you said|are you asking if|you asking if) $", RegexOptions.CultureInvariant)) echo = true;
             if (echo) return null;
+            if (!AmountContext(t, breaks, x, from)) return new Amount(AmountKind.Unrelated, 0);
             if (x.Range) return new Amount(AmountKind.Range, x.Value, x.Value, x.RangeHigh);
             bool below = Before(t, x.Start, Below) || After(t, x.End, BelowAfter);
             bool above = Before(t, x.Start, Above) || After(t, x.End, AboveAfter);
-            if (Before(t, x.Start, new[] { "not under", "not less than", "no less than", "not below", "never under", "never below", "never less than", "no lower than", "doesn't go under", "never goes under", "never dips below", "doesn't go below", "never drops below",
-                "never lower than", "never goes lower than", "never gets below", "never gets under", "never falls below", "doesn't drop below", "never been under", "never been below", "never been less than", "has never been under" })) { below = false; above = true; }
-            if (Before(t, x.Start, new[] { "not over", "not more than", "no more than", "not above", "never more than", "never over", "never above", "no higher than", "doesn't get to", "does not get to", "never gets to", "never get to",
-                "doesn't go over", "never goes over", "doesn't hit", "never hits", "doesn't reach", "never reaches", "at most", "at the most", "max of", "maximum", "tops out at", "up to",
-                "never breaks", "doesn't break", "does not break", "never gets past", "doesn't get past", "never goes past", "never goes above", "never exceeds", "doesn't exceed", "never gets above", "never gets over",
-                "never passes", "never tops", "maxes out at", "caps out at", "never been over", "never been more than", "has never been over" })) { above = false; below = true; }
+            if (Before(t, x.Start, LowerBound)) { below = false; above = true; }
+            if (Before(t, x.Start, UpperBound)) { above = false; below = true; }
             if (below && !above) return new Amount(AmountKind.Below, x.Value);
             if (above && !below) return new Amount(AmountKind.Above, x.Value);
             return new Amount(AmountKind.Exact, x.Value);
