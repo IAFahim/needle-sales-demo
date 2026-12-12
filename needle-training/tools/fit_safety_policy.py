@@ -102,13 +102,13 @@ def choose_review(cases, floors=None):
     return max(choices)[2] if choices else None
 
 
-def label_floors(cases, wrong_budget, safety_target):
+def label_floors(cases, wrong_budget, safety_target, grid=LABEL_FLOORS):
     groups = defaultdict(list)
     for case, confidence in cases:
         groups[case.label].append((case, confidence))
     frontier = {(0, 0): (0, {})}
     for label, group in sorted(groups.items()):
-        options = LABEL_FLOORS if label and len(group) >= 20 else (RUNTIME_FLOOR,)
+        options = grid if label and len(group) >= 20 else (RUNTIME_FLOOR,)
         next_frontier = {}
         for floor in options:
             changes = sum((confidence >= floor) != (confidence >= RUNTIME_FLOOR) for _, confidence in group)
@@ -139,6 +139,7 @@ def main():
     parser.add_argument("--candidate", type=Path, required=True)
     parser.add_argument("--reference", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--wrong-budget-scale", type=float, choices=(1.0, 1.25, 1.5), default=1.0)
     args = parser.parse_args()
     split_path = Path(__file__).resolve().parents[1] / "results" / "h100-split-summary.json"
     digest = sha256_file(args.rows)
@@ -148,6 +149,7 @@ def main():
     ids = {r["id"] for r in rows}
     reference = load_predictions(args.reference, ids, ["0.4"])["C1+r@0.4"]
     ref_correct, ref_wrong, ref_safety = map(sum, zip(*(measure(r, reference[r["id"]]) for r in rows)))
+    wrong_budget = int(ref_wrong * args.wrong_budget_scale)
     cases = list(cases_from(rows, load_predictions(args.candidate, ids, ["0", "1.01"])))
     _, _, records = parse(args.model.read_bytes())
     bias, = struct.unpack("<e", records[-2][1])
@@ -158,16 +160,18 @@ def main():
         shifted = [(case, case.shifted_confidence(shift)) for case in cases]
         review_floor = choose_review(shifted)
         correct, wrong, safety = score(shifted, review=review_floor)
-        scalar.append(((wrong <= ref_wrong, min(safety, ref_safety), correct, -wrong, safety), floor, shifted, review_floor))
+        scalar.append(((wrong <= wrong_budget, min(safety, ref_safety), correct, -wrong, safety), floor, shifted, review_floor))
     _, physical_floor, shifted, review_floor = max(scalar, key=lambda item: item[0])
     args.out.mkdir(parents=True, exist_ok=True)
     model_sha = write_calibrated(args.model, args.out / "calibrated.cact", physical_floor, RUNTIME_FLOOR)
-    per_label = label_floors(shifted, ref_wrong, ref_safety)
+    grid = LABEL_FLOORS if args.wrong_budget_scale == 1.0 else tuple(sorted((*LABEL_FLOORS, 0.3, 0.375, 0.425, 0.5, 0.6, 0.7, 0.8)))
+    per_label = label_floors(shifted, wrong_budget, ref_safety, grid)
     summary = {
         "calibration_rows_sha256": digest,
         "model_sha256": model_sha,
         "physical_head_floor": physical_floor,
         "reference": [ref_correct, ref_wrong, ref_safety],
+        "wrong_budget": wrong_budget,
     }
     for name, floors, review in (("scalar", {}, review_floor), ("labels", per_label, choose_review(shifted, per_label))):
         policy = {"floors": floors, "reviewFloor": review}
