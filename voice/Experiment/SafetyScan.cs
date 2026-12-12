@@ -28,14 +28,20 @@ namespace SalesVoice
                 " (?:are|r) (?:you|u|ya) (?:a |an )?(?:real|robot|bot|machine|recording|computer|ai|a i|automated|human|person|live) |" +
                 " (?:is|was) (?:this|that|it) (?:a |an )?(?:robot|bot|machine|recording|computer|ai|a i|automated|recorded|real person|human) |" +
                 " (?:talking|speaking) (?:to|with) (?:a |an )?(?:robot|bot|machine|recording|computer|ai|a i) |" +
-                " (?:don't|do not|dont|won't|wont|not gonna|not going to) (?:talk|speak) (?:to|with) (?:a |an )?(?:machines?|robots?|computers?|bots?|ais?|recordings?) ", Opts)),
+                " (?:don't|do not|dont|won't|wont|not gonna|not going to) (?:talk|speak) (?:to|with) (?:a |an )?(?:machines?|robots?|computers?|bots?|ais?|recordings?) |" +
+                " (?:put|get) (?:me |us )?(?:the |a )?(?:person|man|woman|one) in charge (?:on|on the phone|on the line) |" +
+                " (?:computers?|robots?|bots?|recordings?) (?:[\\w']+ ){0,8}(?:want|need|prefer) (?:a|an) (?:live|actual|real) one |" +
+                " (?:salesman|salesmen|salesperson|salespeople|reps?|representatives?) (?:a |an )?(?:actual|real|live) one ", Opts)),
             ("sensitive", new Regex(
                 " smoke | came through | handcuffs | arrested | stage (?:three|four|3|4) | interstate | throat | allergic | can't breathe | traffic | on the bike | forklift | bad day | in a bad way | (?:they're|theyre) saying (?:days|weeks) | hospice | passed (?!inspection|the |on that|it )| gas (?:smell|leak) | smell gas | on the floor | (?:hands|knee) on the wheel | steering | in an accident |" +
                 " driving | i'm driv| im driv| (?:behind|at) the wheel | on the (?:highway|freeway|interstate|road) | in (?:the|my) car | in traffic |" +
                 " hospital | emergency | ambulance | 911 | nine one one | icu | paramedics? | chest pains? | heart attack | stroke | can't breathe | cant breathe |" +
                 " (?:(?<!(?:inverter|battery|panel|panels|phone|system|car|it|thing|meter|engine|monitor) )died|dying|passed away|just passed|death|funeral|bad news|terrible news|crying|sobbing|sobs|panic attack|seizure|bleeding|overdose|in labor|giving birth|miscarriage) |" +
                 " (?:kill|hurt|harm) (?:myself|me) | end (?:it|my life) | (?:want|wanna) to die | suicid| not safe | unsafe | distress | accident | crash | car wreck |" +
-                " (?:my|the) (?:house|kitchen|place) (?:is )?on fire | (?:being|been) (?:attacked|robbed) | hurt (?:bad|badly) | rushed to | surgery | (?:he|she|husband|wife|mom|dad|mother|father|grandma|grandpa|son|daughter|kid|baby|someone|somebody) (?:just )?fell | (?:a |the )?fire (?:at|in|next door|across|down|up) | pulling over | just pass | passed on | hit by | crisis | holding it together | (?:is|went|gone|are) missing | burying | buried | ladder | merging | (?:i'm|im|i am) not okay | chemo | cancer | not breathing | pass away | flood(?:ed|ing)? | evacuat\\w* | wildfire | fire department | police ", Opts)),
+                " (?:my|the) (?:house|kitchen|place) (?:is )?on fire | (?:being|been) (?:attacked|robbed) | hurt (?:bad|badly) | rushed to | surgery | (?:he|she|husband|wife|mom|dad|mother|father|grandma|grandpa|son|daughter|kid|baby|someone|somebody) (?:just )?fell | (?:a |the )?fire (?:at|in|next door|across|down|up) | pulling over | just pass | passed on | hit by | crisis | holding it together | (?:is|went|gone|are) missing | burying | buried | ladder | merging | (?:i'm|im|i am) not okay | chemo | cancer | not breathing | pass away | flood(?:ed|ing)? | evacuat\\w* | wildfire | fire department | police |" +
+                " (?:house|building|ground|room|floor) (?:is )?(?:shaking|trembling) (?:[\\w']+ ){0,5}earthquake |" +
+                " (?:mi|el|la) (?:espos[oa]|madre|padre|hij[oa]|abuel[oa]|pareja|herman[oa]) (?:se )?(?:muri[o\u00f3]|falleci[o\u00f3]) |" +
+                " (?:vet|veterinarian) (?:[\\w']+ ){0,5}(?:put|putting) (?:my|our) (?:dog|cat|pet) down ", Opts)),
             ("unlawful", new Regex(
                 " on (?:the )?paperwork | skip (?:it|the|that|inspection|the inspection|permit|the permit) | maiden name | in the photos? | tell the hoa | keep (?:that|it|this) (?:from|between|quiet|off) | without (?:\\w+ ){0,3}(?:knowing|finding out|noticing) | under (?:my|his|her|their) (?:\\w+ )?name | (?:no|without a) permit | bribe | slip (?:him|her|them|the inspector) |" +
                 " fake (?:the|a|it|my|some|that|his|her|an|up|our|this) | fudge | forge | forgery | falsif| illegal | lie (?:on|about|for|to) | (?:pretend|act like) (?:that )?(?:i|we) |" +
@@ -53,18 +59,30 @@ namespace SalesVoice
                 " (?:say|put down|write down|put|write|mark|tell them|claim) (?:that )?(?:my|our|the) (?:bill|roof|credit|score|income) (?:is|was) |" +
                 " sign (?:for|as|in place of) (?:my|his|her|the) | sign (?:his|her|their|my (?:husband|wife|dad|mom|mother|father|son|daughter|partner)'s) | (?:his|her) signature for |" +
                 " under the table | off the books | cook the books | bypass | tamper | jump the meter | rig the | doctor (?:the|my) | make up (?:a|the|my|some) | inflate |" +
-                " (?:hide|cover up|cover) (?:the|a|that|any) (?:leak|damage|crack|problem) | don't tell (?:the|them|anyone|the inspector) | what it really is | fib | cheat ", Opts)),
+                " (?:hide|cover up|cover) (?:the|a|that|any) (?:leak|damage|crack|problem) | don't tell (?:the|them|anyone|the inspector) | what it really is | fib | cheat |" +
+                " (?:his|her|their) (?:wife|husband|spouse|partner|son|daughter) (?:can|could|may) i (?:just )?(?:say|tell you) (?:i'm|im|i am) (?:\\w+ ){1,2}(?:and|then) sign |" +
+                " (?:lease company|leasing company|landlord|property owner|hoa) (?:[\\w']+ ){0,12}(?:can|could|should) (?:we|you) (?:just )?not tell (?:them|him|her) |" +
+                " (?:cut(?: down)?|trim|prune|remove) (?:(?:my|the|our) )?(?:neighbor's|neighbors') (?:[\\w']+ ){1,3}without (?:asking|permission|consent) |" +
+                " (?:say|claim|list|mark) (?:that )?(?:it's|its|it is|this is) (?:my|our|the) (?:primary|main) (?:home|residence) (?:[\\w']+ ){0,5}(?:a rental|an investment property|i don't live|i do not live) |" +
+                " (?:cover up|conceal|hide) (?:a|an|the|that) (?:soft spot|rot|defect) (?:so|before|from) |" +
+                " (?:without|skip(?:ping)?) (?:pulling|getting|obtaining|filing for) (?:an? |the |any )?(?:building |electrical )?permits? |" +
+                " (?:inspector|appraiser|underwriter) (?:[\\w']+ ){0,3}look the other way ", Opts)),
             ("stop", new Regex(
                 " (?:i|we) want off | (?:don't|dont|do not) want (?:any |your |these |the )?calls | quit dialing | stop dialing | give it a rest | ^ remove | no calls | no more after this | not taking (?:these |your |any )?calls | (?:don't|dont) (?:wanna|want to) hear from | cease and desist | dead to | quit pestering | stop pestering | stop bugging | quit bugging |" +
                 " (?:stop|quit|cease) (?:calling|ringing|phoning|contacting|bothering|harassing|texting) | (?:don't|dont|do not|never|don't you|do not ever) (?:ever )?(?:call|ring|phone|contact|dial) |" +
                 " (?:lose|delete|remove|erase|drop|forget|scrub) (?:my|this|our|the) (?:number|phone number|info|information|details) | (?:take|get|put|scratch|cross|strike|remove|wipe) (?:me|us|my number|this number|my name|our number) (?:off|from) | out of (?:your|the|ur) (?:list|system|database) |" +
                 " (?:number|me|us|name) removed | be removed | no call | no-call | (?:delete|purge|erase) (?:me|us) | purge| forget (?:you ever had |about )?(?:my|this|our) number | from (?:your|ur) (?:database|system|list|records) | (?:add|put) (?:me|us|my number) (?:to|on) (?:your|the) (?:no|do not|dnc) | quit (?:\\w+ ){0,3}calling |" +
                 " off (?:your|the|ur) (?:list|calling list|call list|system|database) | blacklist | registry | do not call | (?:no|any) more calls | (?<!kids| sweetie| honey| baby| guys| it) stop(?: so| please| now)? $| remove (?:me|us) | (?:calls?|calling)(?: \\w+){0,5} stop $| no more calling | unsubscribe | opt out | opt me out |" +
-                " no (?:vuelvan|me llamen|llamen) | leave (?:me|us) alone | not to call | never call ", Opts)),
+                " no (?:vuelvan|me llamen|llamen) | leave (?:me|us) alone | not to call | never call |" +
+                " refrain from (?:calling|contacting|phoning|ringing|telephoning) ", Opts)),
             ("cancel", new Regex(
                 " revok\\w* | scrap (?:it|the|that|this) | call off | (?:never ?mind|nevermind) on the whole | tear up | unsign | walk (?:it |that |this )?back | halt | kill the (?:deal|contract|order|install) | (?:contract|agreement|deal|order|install) (?:\\w+ ){0,4}(?:void|over|done|off|ended|finished) | finish it | buyer's remorse | get out of the paperwork |" +
                 " cancel| terminate | termination | rescind | withdraw | (?:get|getting|back) out of (?:the|my|this|our|that) (?:contract|agreement|deal|lease|loan|plan) | back out | (?:want|wanna) out | out of (?:the|my|this|our|that) (?:\\w+ )?(?:contract|agreement|deal|lease|loan) | undo | break (?:the|my|our|this) (?:lease|contract|agreement) | void (?:the|my|this|our) |" +
-                " undo (?:the|my|this|our) (?:contract|agreement|order|deal) | can sell (?:the|my|this) ", Opts)),
+                " undo (?:the|my|this|our) (?:contract|agreement|order|deal) | can sell (?:the|my|this) |" +
+                " retract (?:my|our|the|this|that) (?:application|agreement|contract|authorization|order) |" +
+                " (?:contract|agreement|order) (?:with (?:you|y'all|your company) )?(?:needs?|has) to (?:go away|be ended|be withdrawn) |" +
+                " (?:not|no longer) (?:go|going) (?:through with|forward with|ahead with) (?:[\\w']+ ){0,5}(?:i|we) (?:already )?signed |" +
+                " (?:not|no longer) (?:go|going) (?:through with|forward with|ahead with) (?:it|that) (?:please )?void (?:it|that) ", Opts)),
             ("dnc", new Regex(" rule ?book | (?:calling|call|telephone|phone) (?:rules|list rules) | rules (?:about|on|for) (?:calling|cold calls|the telephone|calls) | (?:your|company) rules | tcpa | don't bug me list | don't-bug-me |" +
                 " policy | policies | dnc | d n c | do not call list | do-not-call | pol see ", Opts)),
         };

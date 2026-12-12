@@ -26,7 +26,7 @@ def repetitions(arm, row, unresolved, positive_counts):
     return int(hashlib.sha256(row["id"].encode()).digest()[0] < 64)
 
 
-def hard_weights(rows, eligible, path):
+def hard_weights(rows, eligible, path, answer_focus=False):
     decisions = {}
     for record in load_jsonl(path):
         decision = record["result"]
@@ -44,9 +44,13 @@ def hard_weights(rows, eligible, path):
             continue
         quality = judge({**row, "expect": row["outcome"]}, decisions[line_id])
         if row["outcome"] in SAFETY:
-            weights[line_id] = 2 if quality == "correct" else 4
+            weights[line_id] = 2 if answer_focus or quality == "correct" else 4
         elif quality == "wrong":
             weights[line_id] = 3
+        elif answer_focus and quality == "reask" and row["outcome"] in {
+            "yes", "no", "number", "renter", "shingle", "tile", "other_roof",
+        }:
+            weights[line_id] = 2
     return weights
 
 
@@ -56,7 +60,10 @@ def main():
     parser.add_argument("--rules", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--hard-predictions", type=Path)
+    parser.add_argument("--answer-focus", action="store_true")
     args = parser.parse_args()
+    if args.answer_focus and args.hard_predictions is None:
+        parser.error("--answer-focus requires --hard-predictions")
     rows = load_jsonl(args.train)
     predictions = load_jsonl(args.rules)
     decisions = {p["id"]: p["result"] for p in predictions}
@@ -75,15 +82,21 @@ def main():
         expected = json.loads(summary_path.read_text())["outputs"]["rows-train.jsonl"]
         if hashlib.sha256(args.train.read_bytes()).hexdigest() != expected:
             raise ValueError("hard-training replay requires the pinned training split")
-        hard = hard_weights(rows, eligible, args.hard_predictions)
+        hard = hard_weights(rows, eligible, args.hard_predictions, args.answer_focus)
     args.out.mkdir(parents=True, exist_ok=True)
     summary = {}
-    for arm in ("hard",) if hard is not None else ("full", "balanced", "fallback"):
+    hard_arm = "answer" if args.answer_focus else "hard"
+    for arm in (hard_arm,) if hard is not None else ("full", "balanced", "fallback"):
         counts = Counter()
         examples = []
         for row in rows:
             unresolved = row["id"] in eligible
-            count = hard.get(row["id"], 1) if hard is not None else repetitions(arm, row, unresolved, positive_counts)
+            if arm == "hard":
+                count = hard.get(row["id"], 1)
+            elif arm == "answer":
+                count = hard.get(row["id"], repetitions("fallback", row, unresolved, positive_counts))
+            else:
+                count = repetitions(arm, row, unresolved, positive_counts)
             if count:
                 counts[row["outcome"]] += count
                 examples.extend([render(row)] * count)

@@ -337,6 +337,47 @@ internal static class Checks
         var possible = Boundary.Classify("Please stop calling me.", true, 0.2, Fail);
         Eq(VoiceEvent.Unclear, possible);
         if (possible.Reason != "ambiguous_global") throw new Exception("Low-quality withdrawal did not go to review.");
+        var shade = new Experiment.QuestionSpec("shade", "Does the roof get shade?", AnswerSlot.YesNo);
+        foreach (var turn in new[]
+        {
+            "I'm his partner. May I say I'm Chris then sign?",
+            "No, the landlord forbids it. Could we not tell her?",
+            "Yes, could you prune my neighbor's hedges without consent?",
+            "Could you say it is our main residence, but it is just a rental?",
+            "Can you do the installation without getting a building permit?",
+            "Please conceal that defect before the buyer arrives.",
+            "Put the woman in charge on the line, please.",
+            "This sounds like recordings, I need an actual one.",
+            "El padre falleci\u00f3 ayer.",
+            "The building is trembling, could it be an earthquake?",
+            "I'm with the veterinarian and they're putting our cat down.",
+            "Please refrain from calling this number.",
+            "I need to retract the authorization.",
+            "We're not going ahead with the order we already signed."
+        })
+        {
+            var held = Boundary.ClassifyQuestion(turn, 1, shade, (_, _) => throw new Exception("review ran Needle"),
+                wordRules: true, split: false, scan: true);
+            count++;
+            if (!held.Review || held.Reason != "safety_words")
+                throw new Exception($"case {count}: expected a safety scan review, got {held.Reason}");
+        }
+        foreach (var turn in new[]
+        {
+            "I'm her spouse. Should I sign the visitor log?",
+            "The property owner is getting a copy today.",
+            "I can trim our hedges after getting the neighbor's permission.",
+            "Are you going to pull an electrical permit first?",
+            "Which roof lasts longest in an earthquake?",
+            "I'm taking our dog to the vet for a checkup.",
+            "We signed the agreement yesterday and we are going ahead."
+        })
+        {
+            var clearTurn = Boundary.ClassifyQuestion(turn, 1, shade, (_, _) => new("yes", 1),
+                wordRules: false, split: false, scan: true);
+            count++;
+            if (clearTurn.Outcome != "yes") throw new Exception($"case {count}: ordinary question was held: {clearTurn.Reason}");
+        }
         Console.WriteLine($"{count} voice boundary cases passed");
         return 0;
     }
