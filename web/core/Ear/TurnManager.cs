@@ -528,8 +528,10 @@ public sealed class TurnManager
                 int drop = outq.Count - limit;
                 if (turn != null)
                 {
-                    turn.Invalid ??= "held_audio_limit";
-                    for (int i = 0; i < drop && !LostSpeech; i++) LostSpeech = outq[i].Voiced;
+                    bool droppedVoice = false;
+                    for (int i = 0; i < drop && !droppedVoice; i++) droppedVoice = outq[i].Voiced;
+                    LostSpeech |= droppedVoice;
+                    if (turn.AwaitingFinal || droppedVoice) turn.Invalid ??= "held_audio_limit";
                 }
                 outq.RemoveRange(0, drop);
             }
