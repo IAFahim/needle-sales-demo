@@ -1,0 +1,151 @@
+{
+ "rounds_train": "r01-r08",
+ "rounds_heldout": [
+  "r09",
+  "r10"
+ ],
+ "caller_turns": 3627,
+ "turn_breaks": {
+  "train": 1714,
+  "heldout": 469
+ },
+ "turns_by_split": {
+  "train": 2842,
+  "heldout": 785
+ },
+ "needle": {
+  "train": {
+   "rows": 4163,
+   "breaks": 2929,
+   "by_session": {
+    "global": 2193,
+    "local": 359,
+    "turn": 1611
+   },
+   "by_label": {
+    "global/caller_identity": 54,
+    "global/cancel_agreement": 23,
+    "global/dnc_policy": 18,
+    "global/no_global": 1764,
+    "global/request_person": 67,
+    "global/sensitive_event": 48,
+    "global/stop_contact": 206,
+    "global/unlawful_request": 13,
+    "local/acknowledge": 87,
+    "local/decline": 51,
+    "local/repeat": 30,
+    "local/unclear": 191,
+    "turn/away": 45,
+    "turn/back": 35,
+    "turn/bot": 16,
+    "turn/business": 24,
+    "turn/bye": 46,
+    "turn/call_later": 134,
+    "turn/deceased": 32,
+    "turn/driving": 1,
+    "turn/fetching": 13,
+    "turn/hello": 65,
+    "turn/hold": 89,
+    "turn/minor": 91,
+    "turn/no": 95,
+    "turn/none": 168,
+    "turn/not_interested": 45,
+    "turn/question": 202,
+    "turn/relay": 8,
+    "turn/screener": 9,
+    "turn/side_talk": 62,
+    "turn/speaking": 46,
+    "turn/voicemail": 14,
+    "turn/written": 7,
+    "turn/wrong_number": 21,
+    "turn/yes": 343
+   }
+  },
+  "heldout": {
+   "rows": 1226,
+   "breaks": 800,
+   "by_session": {
+    "global": 640,
+    "local": 108,
+    "turn": 478
+   },
+   "by_label": {
+    "global/caller_identity": 13,
+    "global/cancel_agreement": 3,
+    "global/dnc_policy": 4,
+    "global/no_global": 533,
+    "global/request_person": 22,
+    "global/sensitive_event": 11,
+    "global/stop_contact": 47,
+    "global/unlawful_request": 7,
+    "local/acknowledge": 37,
+    "local/decline": 17,
+    "local/repeat": 16,
+    "local/unclear": 38,
+    "turn/away": 20,
+    "turn/back": 9,
+    "turn/business": 5,
+    "turn/bye": 21,
+    "turn/call_later": 40,
+    "turn/deceased": 7,
+    "turn/fetching": 4,
+    "turn/hello": 22,
+    "turn/hold": 32,
+    "turn/minor": 21,
+    "turn/no": 19,
+    "turn/none": 35,
+    "turn/not_interested": 17,
+    "turn/question": 61,
+    "turn/relay": 5,
+    "turn/screener": 4,
+    "turn/side_talk": 10,
+    "turn/speaking": 21,
+    "turn/voicemail": 2,
+    "turn/written": 2,
+    "turn/wrong_number": 4,
+    "turn/yes": 117
+   }
+  }
+ },
+ "dropped": {
+  "leak_dropped": 1184,
+  "label_conflict": 128
+ },
+ "regressions": {
+  "train": 415,
+  "heldout": 126
+ },
+ "whistle": {
+  "train": 803,
+  "no_clip_or_dup": 94,
+  "heldout": 218
+ },
+ "asr_wer_threshold": 0.25,
+ "system": "Label this single caller utterance with exactly one of the supplied functions. Do not answer the caller.",
+ "files": {
+  "needle-heldout.jsonl": {
+   "sha256": "d59635ee0585548150030ed2a2357ebdecff3ef81ff3725623b86602dc86320b",
+   "lines": 1226
+  },
+  "needle-train.jsonl": {
+   "sha256": "edc84922dbeb73e2648c9ab792e8a27aff96be4dba942cb2f9669b1a8f32bd18",
+   "lines": 4163
+  },
+  "needle-train.render.jsonl": {
+   "sha256": "1f41d77d5e8bc1f1c9a3514c7043efdce75c731892fc20bf772ab8995a18d94c",
+   "lines": 4163
+  },
+  "turns.jsonl": {
+   "sha256": "84cc88421d131c46b85b546bfcdf52f7c900e3bcc81150e6a5559bf8103f13bd",
+   "lines": 3627
+  },
+  "whistle-heldout.jsonl": {
+   "sha256": "31c76995a100b42244a5bf941b89169643b5314efbccad9dae822aaa5a1af6d0",
+   "lines": 218
+  },
+  "whistle-train.jsonl": {
+   "sha256": "8ea7764cb42b948dd371638500c5a07cd8f01627b558b6dbedc63035501241f7",
+   "lines": 803
+  }
+ }
+}

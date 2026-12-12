@@ -48,6 +48,12 @@ if (cmd == "hearcheck")
     Console.WriteLine($"{total - bad}/{total} hearing regressions pass");
     return bad == 0 ? 0 : 1;
 }
+if (cmd == "turneval")
+{
+    // Scores the held-out red-team turns (redteam/training, rounds 9 and 10): the whole chain and Needle alone.
+    if (needle == null) { Console.Error.WriteLine("--needle is required"); return 2; }
+    return TurnEval.Run(needle, whistle, Opt("dir", "redteam/training"), Opt("report", null), int.Parse(Opt("limit", "0")), Opt("skip", ""));
+}
 if (cmd == "serve")
 {
     if (needle == null || whistle == null) { Console.Error.WriteLine("--needle and --whistle are required"); return 2; }

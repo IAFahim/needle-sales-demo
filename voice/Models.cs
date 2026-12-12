@@ -29,8 +29,9 @@ public sealed class Models : IDisposable
     public Models(string? needlePath, string? whistlePath = null)
     {
         if (needlePath == null && whistlePath == null) throw new ArgumentException("A model path is required.");
-        if (needlePath != null) Verify(needlePath, NeedleSha);
-        if (whistlePath != null) Verify(whistlePath, WhistleSha);
+        // A retrained file is pinned on purpose through these two variables (needle-training's convention).
+        if (needlePath != null) Verify(needlePath, Environment.GetEnvironmentVariable("SALESVOICE_NEEDLE_SHA256") is { Length: 64 } n ? n : NeedleSha);
+        if (whistlePath != null) Verify(whistlePath, Environment.GetEnvironmentVariable("SALESVOICE_WHISTLE_SHA256") is { Length: 64 } w ? w : WhistleSha);
         if (needlePath != null) needle = Model.Open(needlePath);
         try
         {
@@ -128,6 +129,21 @@ public sealed class Models : IDisposable
         GlobalOutcome = LocalOutcome = null;
         GlobalConfidence = LocalConfidence = null;
         return CallTurns.Classify(text, true, quality, Infer, InferTurn);
+    }
+
+    // Needle alone on one session ("global", "local" or "turn"), with no word rules: for scoring a retrained file.
+    // Name is the call Needle made, or the one it refused under the floor (Status "refused").
+    public (string? Name, double? Confidence, string Status) Raw(string session, string text)
+    {
+        var s = (session switch { "global" => global, "local" => local, "turn" => turn, _ => throw new ArgumentException(session) })
+            ?? throw new InvalidOperationException("Needle is not loaded.");
+        s.Reset();
+        var r = s.Complete(text);
+        double? c = r.Confidence is float f && float.IsFinite(f) ? f : null;
+        if (!r.Success) return (null, c, "inference_failed");
+        if (r.SuppressedCalls.Count == 1) return (r.SuppressedCalls[0].Name, c, "refused");
+        if (r.FunctionCalls.Count != 1) return (null, c, "not_one_call");
+        return (r.FunctionCalls[0].Name, c, r.Validation.IsClean ? "ok" : "invalid");
     }
 
     VoiceProposal InferTurn(string text)
