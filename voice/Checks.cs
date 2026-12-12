@@ -316,6 +316,7 @@ internal static class Checks
         Is(VoiceEvent.Unclear, "private_or_numeric_turn", Ask("My account number is 12345.", AnswerSlot.Dollars, Answers("yes")));
         Is(VoiceEvent.Unclear, "private_or_numeric_turn", Boundary.Classify("My account number is 150 and my bill is high", true, 1, Fail, topic: AnswerTopic.Bill));
         Is(VoiceEvent.Unclear, "private_or_numeric_turn", Boundary.Classify("My account number is one hundred fifty and my bill is high", true, 1, Fail, topic: AnswerTopic.Bill));
+        Is(VoiceEvent.Stop, "direct_stop", Boundary.Classify("Remove my phone number", true, 1, Fail, topic: AnswerTopic.TrueUpAmount));
         Is(VoiceEvent.Unclear, "private_or_numeric_turn", Boundary.Classify("My bill is one hundred and \u0662\u0665 bucks.", true, 1, Fail));
         Is(VoiceEvent.Unclear, "private_or_numeric_turn", Boundary.Classify("My bill is one hundred and \u0662\u0665 bucks.", true, 1, Fail, topic: AnswerTopic.Bill));
         Is(VoiceEvent.Unclear, "ambiguous_context", Boundary.Classify("An appointment, Friday if you could", true, 1, Fail));

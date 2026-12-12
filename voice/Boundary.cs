@@ -228,7 +228,7 @@ namespace SalesVoice
                 // The answer reader: clause by clause, for the question just asked. Digits never reach Needle: a turn with digits the
                 // reader cannot place as an amount or a credit score stays a private or numeric turn.
                 if (AnswerReader.Instructs(text, topic)) return new(VoiceEvent.Unclear, "instruction_injection");
-                if (text.Contains('@') || AnswerReading.HasPrivateIdentifier(words) ||
+                if (text.Contains('@') || AnswerReading.HasPrivateIdentifier(words, hasDigits) ||
                     hasDigits && (AnswerReading.PrivateDigits(text, words) || !AnswerReader.NumbersPlaced(text, topic, slot)))
                     return new(VoiceEvent.Unclear, "private_or_numeric_turn");
                 VoiceDecision? reading = ReadAnswer(text, words, modelText, number, slot, topic, indirect);
@@ -1050,10 +1050,17 @@ namespace SalesVoice
             " (?:account|acct|phone|cell|mobile|card|social|ssn|zip|zipcode|postcode|code|routing|address|street|avenue|road|lane|" +
             "drive|court|apt|apartment|suite|unit|pin|password|passcode|birthday|born|license|licence|extension|ext|member|policy|id|" +
             "number is|my number|the number|reference|confirmation|order) ", Options);
+        const string PrivateIdentifierLabel =
+            "(?:(?:account|acct|routing|reference|confirmation|order|policy|member|phone|cell|mobile|card|street|house|apartment|unit) (?:number|no|id|code)|" +
+            "ssn|social security number|pin|passcode|password|zip code|postal code|street address)";
         static readonly Regex PrivateIdentifier = new Regex(
-            @" (?:(?:account|acct|routing|reference|confirmation|order|policy|member|phone|cell|mobile|card|street|house|apartment|unit) (?:number|no|id|code)|" +
-            @"(?:account|acct) (?:is )?\p{Nd}+|ssn|social security number|pin|passcode|password|zip code|postal code|street address) ", Options);
-        public static bool HasPrivateIdentifier(string words) => PrivateIdentifier.IsMatch(words);
+            " (?:" + PrivateIdentifierLabel + @"|(?:account|acct) (?:is )?\p{Nd}+) ", Options);
+        static readonly Regex SpokenPrivateIdentifier = new Regex(
+            " (?:" + PrivateIdentifierLabel + " (?:is |was |ends in )?|(?:account|acct) is )" +
+            "(?:zero|oh|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|" +
+            "twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|a hundred|a thousand) ", Options);
+        public static bool HasPrivateIdentifier(string words, bool hasDigits) =>
+            (hasDigits ? PrivateIdentifier : SpokenPrivateIdentifier).IsMatch(words);
         static readonly Regex NotMoney = new Regex(
             " (?:years?|year old|kids?|children|child|people|persons?|days?|weeks?|times|panels?|percent|minutes?|hours?|miles?|feet|foot|square) ",
             Options);
