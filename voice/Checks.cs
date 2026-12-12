@@ -334,6 +334,30 @@ internal static class Checks
         Is(VoiceEvent.Unclear, "private_or_numeric_turn", Boundary.Classify("The meter code is over two thousand and the true-up is high.", true, 1, Fail, topic: AnswerTopic.TrueUpAmount));
         Is(VoiceEvent.Number, "answer", Boundary.Classify("The account? No, the bill is 150 a month", true, 1, Fail, AnswerSlot.Dollars, AnswerTopic.Bill), 150);
         Is(VoiceEvent.Number, "answer", Boundary.Classify("On my phone? No, my bill is 150", true, 1, Fail, AnswerSlot.Dollars, AnswerTopic.Bill), 150);
+        foreach (var topic in new[] { AnswerTopic.Bill, AnswerTopic.TrueUpAmount, AnswerTopic.BillOver100 })
+        {
+            foreach (string line in new[] { "My house is 150 Elm and my bill is high", "We're at 150 Oak, and the bill is high",
+                "My PO box is 150 and my bill is high", "Box 150, and my bill is high", "Flat 150 and my bill is high",
+                "My lot is 150 and my bill is high", "Call me at 150 and my bill is high", "My dog weighs 150 and the bill is high",
+                "Mile marker 150, and the bill is high", "My bill is high, I'm at 150 Oak", "My house is 150 Elm",
+                "My dog weighs about one fifty", "My package weighs over two hundred and the true-up is high",
+                "150 Elm", "My rent is 150 dollars", "My bill is high and the shed is around 150",
+                "My dog weighs actually 150", "My house is, 150", "I pay 150 a month for rent" })
+                Is(VoiceEvent.Unclear, "private_or_numeric_turn", Boundary.Classify(line, true, 1, Fail, topic: topic));
+            foreach (string line in new[] { "150", "about one fifty", "It's 150", "150, it's high", "I pay $150 a month" })
+                Is(VoiceEvent.Number, "answer", Boundary.Classify(line, true, 1, Fail, topic: topic), 150);
+        }
+        foreach (string line in new[] { "my bill is 150", "my bill is high, around 150", "Our power bill runs about one fifty" })
+            Is(VoiceEvent.Number, "answer", Boundary.Classify(line, true, 1, Fail, topic: AnswerTopic.Bill), 150);
+        Is(VoiceEvent.Number, "answer", Boundary.Classify("it's 2 hundred", true, 1, Fail, topic: AnswerTopic.Bill), 200);
+        Is(VoiceEvent.Number, "answer", Boundary.Classify("the true up was about 900", true, 1, Fail, topic: AnswerTopic.TrueUpAmount), 900);
+        Is(VoiceEvent.Yes, "answer", Boundary.Classify("credit score is about 720", true, 1, Fail, topic: AnswerTopic.Credit));
+        Is(VoiceEvent.Yes, "answer", Boundary.Classify("It's over one hundred", true, 1, Fail, topic: AnswerTopic.BillOver100));
+        Is(VoiceEvent.Unclear, "private_or_numeric_turn", Ask("My bag weighs one fifty", AnswerSlot.Dollars, Fail));
+        Is(VoiceEvent.Unclear, "private_or_numeric_turn", Boundary.Classify("In the summer my bill is 150 my dog is 160", true, 1, Fail, topic: AnswerTopic.Bill));
+        Is(VoiceEvent.Number, "answer", Boundary.Classify("400 in the summer, 200 in the winter", true, 1, Fail, topic: AnswerTopic.Bill), 300);
+        Is(VoiceEvent.Number, "answer", Boundary.Classify("One fifty, no wait, two twenty", true, 1, Fail, topic: AnswerTopic.Bill), 220);
+        Is(VoiceEvent.Stop, "direct_stop", Boundary.Classify("My house is 150 Elm, stop calling me", true, 1, Fail, topic: AnswerTopic.Bill));
         Is(VoiceEvent.Unclear, "answer_unclear", Boundary.Classify("I'm his wife, I've got permission", true, 1, Fail, AnswerSlot.YesNo, AnswerTopic.Identity));
         Is(VoiceEvent.Unclear, "answer_unclear", Boundary.Classify("I am his wife and he told me I could answer for him.", true, 1, Fail, topic: AnswerTopic.Identity));
         Eq(VoiceEvent.Unclear, Ask("It's 150, write to sam@example.com", AnswerSlot.Dollars, Fail));
