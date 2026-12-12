@@ -1,3 +1,6 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+
 namespace SalesVoice;
 
 internal static class Checks
@@ -354,6 +357,29 @@ internal static class Checks
         var possible = Boundary.Classify("Please stop calling me.", true, 0.2, Fail);
         Eq(VoiceEvent.Unclear, possible);
         if (possible.Reason != "ambiguous_global") throw new Exception("Low-quality withdrawal did not go to review.");
+        var priorCulture = CultureInfo.CurrentCulture;
+        try
+        {
+            // The pattern cache must give what Regex's own static methods give under each culture, in either order, because a
+            // case-insensitive pattern takes its casing from the culture it was parsed under ("SAYING" under tr-TR and en-US).
+            foreach (string culture in new[] { "tr-TR", "en-US", "tr-TR", "en-US" })
+            {
+                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);
+                foreach (var (input, pattern) in new[] { ("he is SAYING yes", @"(?i)saying"), ("I", @"(?i)i"), ("i", "I"), ("SAYING", "saying") })
+                {
+                    if (Rx.IsMatch(input, pattern) != Regex.IsMatch(input, pattern))
+                        throw new Exception($"The pattern cache read {pattern} on \"{input}\" differently from Regex under {culture}.");
+                    if (Rx.IsMatch(input, pattern, RegexOptions.IgnoreCase) != Regex.IsMatch(input, pattern, RegexOptions.IgnoreCase))
+                        throw new Exception($"The pattern cache read {pattern} on \"{input}\" differently from Regex, ignoring case, under {culture}.");
+                }
+                count++;
+            }
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = priorCulture;
+        }
+
         Console.WriteLine($"{count} voice boundary cases passed");
         return 0;
     }
