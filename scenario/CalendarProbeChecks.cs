@@ -23,7 +23,7 @@ public static class CalendarProbeChecks
 
         var monday = new DateOnly(2026, 12, 7);
         CalendarProposal Ask(string s, CalendarProposal? prior = null) => CalendarProbe.Observe(s, true, monday, prior);
-        foreach (string text in new[] { "Can you call me later?", "Could you call me later?", "Would you please call me back later?",
+        foreach (string text in new[] { "Can you call me back later?", "Could you call me later?", "Would you please call me back later?",
                      "I am in a meeting, could you call me later?", "Can you give me a call later instead?",
                      "Please, could you call me later?", "No, no, I'm busy. Can you call me later?" })
         {
