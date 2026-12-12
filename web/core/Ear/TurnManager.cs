@@ -6,11 +6,11 @@ namespace SalesLive;
 
 public readonly record struct AudioFrame(uint Seq, uint Sample, bool Voiced, byte[] Pcm);
 
-public enum EarEventKind { Ready, Interim, Final, GoAway, Closed, QueueAge }
+public enum EarEventKind { Ready, Interim, Final, GoAway, Closed, QueueAge, StreamEndSent }
 
-public sealed record EarEvent(int Session, EarEventKind Kind, string? Text = null, int Code = 0, long Ms = 0, bool Fatal = false);
+public sealed record EarEvent(int Session, EarEventKind Kind, string? Text = null, int Code = 0, long Ms = 0, bool Fatal = false, long Token = 0);
 
-public enum EarCommandKind { Open, Audio, StreamEnd, Close, Call, Caption, Slow, Resume, Turn }
+public enum EarCommandKind { Open, Audio, StreamEnd, Close, Call, Caption, Slow, Resume, Turn, AbortForReview }
 
 public sealed record EarCommand(EarCommandKind Kind, int Session = 0, byte[]? Pcm = null, LiveInput? Input = null, string? Text = null,
     long Token = 0, bool Flag = false, EarTurn? Turn = null);
@@ -54,8 +54,9 @@ public sealed class TurnManager
         public int Number;
         public readonly List<AudioFrame> Frames = new();
         public int Voiced, Silence;
-        public bool StreamEndSent, StreamEndPending, AwaitingFinal, InterimWords, Talking, Replayed;
-        public long StreamEndAt = Never, FinalAt = Never, BargeDeadline = Never, BargeToken, ReplayDeadline = Never;
+        public long WriteBy = Never, EndToken, EndQueuedAt;
+        public bool StreamEndSent, StreamEndPending, AwaitingFinal, InterimWords, Talking, AwaitingWrite, LateEndpoint, ReplayingHeld, HeldVoice;
+        public long StreamEndAt = Never, FinalAt = Never, EmptyCommitAt = Never, BargeDeadline = Never, BargeToken, ReplayDeadline = Never;
         public readonly List<string> Finals = new();
         public readonly HashSet<string> Echo = new(StringComparer.Ordinal);
         public readonly SortedSet<string> Reasons = new(StringComparer.Ordinal);
@@ -66,14 +67,17 @@ public sealed class TurnManager
     readonly EarOptions o;
     readonly IMind mind;
     readonly List<EarCommand> commands = new();
+    readonly Dictionary<int, long> stopOnly = new();
     readonly Queue<AudioFrame> preroll = new();
     readonly List<AudioFrame> outq = new();
     readonly int streamEndFrames, commitFrames, prerollFrames, maxTurnFrames;
     Turn? turn;
     PlayingPrompt? playing;
     int current, opening, rotating, nextSession, turns, attempt;
-    bool ready, dead, slow;
+    bool ready, dead, slow, observeEndpointWrites;
     long openedAt, forcedAt = Never, retryAt = Never, rotateAfter, lossAt = Never, uplinkBase = Never, uplinkLate, sendLate;
+    long endToken, interruptedStopBy;
+    int isolatedSession;
     uint lastSeq;
     bool anyFrame;
 
@@ -88,18 +92,33 @@ public sealed class TurnManager
     }
 
     public int Session => current;
+    public int FrameBytes => o.FrameBytes;
+    internal int MaxPendingSends => Math.Max(256, maxTurnFrames / o.GroupFrames + 2);
     public bool Dead => dead;
     public bool InTurn => turn != null;
+
+    internal bool StopWindowOpen(long now)
+    {
+        if (now < interruptedStopBy) return true;
+        foreach (long deadline in stopOnly.Values)
+            if (now < deadline) return true;
+        return false;
+    }
+
+    internal void ObserveEndpointWrites() => observeEndpointWrites = true;
 
     public long? NextWakeMs
     {
         get
         {
             long next = retryAt;
+            foreach (long deadline in stopOnly.Values) next = Math.Min(next, deadline);
             if (turn != null)
             {
-                if (turn.AwaitingFinal && !turn.Replayed) next = Math.Min(next, turn.StreamEndAt + o.LateFinalMs);
-                next = Math.Min(next, Math.Min(turn.BargeDeadline, turn.ReplayDeadline));
+                if (turn.AwaitingFinal && turn.StreamEndAt != Never && turn.ReplayDeadline == Never) next = Math.Min(next, turn.StreamEndAt + o.LateFinalMs);
+                if (turn.AwaitingFinal && !turn.ReplayingHeld && !turn.StreamEndPending && turn.Silence >= commitFrames && !turn.InterimWords && turn.Finals.Count == 0)
+                    next = Math.Min(next, turn.EmptyCommitAt);
+                next = Math.Min(Math.Min(next, turn.WriteBy), Math.Min(turn.BargeDeadline, turn.ReplayDeadline));
             }
             if (ready && rotating == 0 && turn == null) next = Math.Min(next, Math.Max(openedAt + o.RotateFromMs, rotateAfter));
             if (ready && rotating == 0 && forcedAt != Never) next = Math.Min(next, Math.Max(forcedAt, rotateAfter));
@@ -142,6 +161,7 @@ public sealed class TurnManager
             if (turn.Frames.Count < maxTurnFrames) turn.Frames.Add(f);
             if (f.Voiced)
             {
+                if (turn.AwaitingFinal) turn.HeldVoice = true;
                 turn.Voiced++;
                 turn.Silence = 0;
                 turn.StreamEndSent = false;
@@ -176,11 +196,27 @@ public sealed class TurnManager
                 if (e.Session == current) sendLate = e.Ms;
                 Lateness();
                 break;
+            case EarEventKind.StreamEndSent:
+                if (e.Session == current && turn is { AwaitingFinal: true, AwaitingWrite: true } t && t.StreamEndAt == Never && e.Token == t.EndToken)
+                {
+                    t.WriteBy = Never;
+                    t.StreamEndAt = now;
+                    t.EmptyCommitAt = now == t.EndQueuedAt && !t.LateEndpoint
+                        ? now
+                        : now + Math.Min(o.LateFinalMs, (commitFrames - streamEndFrames) * (long)o.FrameMs);
+                }
+                break;
             case EarEventKind.Interim:
                 if (e.Session == current) OnInterim(e.Text, now);
                 break;
             case EarEventKind.Final:
                 if (e.Session == current) OnFinal(e.Text, now);
+                else if (stopOnly.TryGetValue(e.Session, out long deadline) && now < deadline &&
+                    OnUnsolicited(e.Text?.Trim(), e.Session, false))
+                {
+                    stopOnly.Remove(e.Session);
+                    commands.Add(new(EarCommandKind.Close, e.Session));
+                }
                 break;
         }
         Pump(now);
@@ -190,6 +226,12 @@ public sealed class TurnManager
     public IReadOnlyList<EarCommand> Tick(long now)
     {
         if (dead) return Drain();
+        foreach (var (session, deadline) in stopOnly)
+            if (deadline <= now)
+            {
+                stopOnly.Remove(session);
+                commands.Add(new(EarCommandKind.Close, session));
+            }
         if (retryAt <= now)
         {
             retryAt = Never;
@@ -202,12 +244,10 @@ public sealed class TurnManager
                 turn.BargeDeadline = Never;
                 if (!turn.Talking) commands.Add(new(EarCommandKind.Resume, Token: turn.BargeToken));
             }
-            if (turn.AwaitingFinal && !turn.Replayed && turn.StreamEndAt + o.LateFinalMs <= now) LateFinal(now);
-            if (turn != null && turn.ReplayDeadline <= now)
-            {
-                turn.ReplayDeadline = Never;
-                Commit(now, MindReading.Unusable("ear_lost"), "ear_lost");
-            }
+            if (turn.WriteBy <= now) RejectFinal(now, "ear_lost");
+            if (turn != null && turn.AwaitingFinal && turn.StreamEndAt != Never && turn.ReplayDeadline == Never && turn.StreamEndAt + o.LateFinalMs <= now) LateFinal(now);
+            if (turn != null && turn.AwaitingFinal && turn.EmptyCommitAt <= now) TryCommit(now);
+            if (turn != null && turn.ReplayDeadline <= now) RejectFinal(now, "ear_lost");
         }
         if (ready && rotating == 0 && now >= rotateAfter && (turn == null && now >= openedAt + o.RotateFromMs || now >= forcedAt)) Rotate(now);
         Pump(now);
@@ -282,11 +322,25 @@ public sealed class TurnManager
             return;
         }
         Pump(now, flush: true);
-        commands.Add(new(EarCommandKind.StreamEnd, current));
+        if (!turn.AwaitingFinal) QueueEndpoint(now, current == isolatedSession);
+    }
+
+    void QueueEndpoint(long now, bool acknowledge)
+    {
+        if (turn == null) return;
+        acknowledge |= observeEndpointWrites;
+        turn.HeldVoice = false;
+        turn.EndQueuedAt = now;
+        turn.EndToken = acknowledge ? ++endToken : 0;
+        commands.Add(new(EarCommandKind.StreamEnd, current, Token: turn.EndToken));
         turn.StreamEndSent = true;
         turn.StreamEndPending = false;
         turn.AwaitingFinal = true;
-        turn.StreamEndAt = now;
+        turn.AwaitingWrite = acknowledge;
+        turn.LateEndpoint = turn.Silence > streamEndFrames;
+        turn.StreamEndAt = acknowledge ? Never : now;
+        turn.WriteBy = acknowledge ? (turn.ReplayDeadline == Never ? now + o.LateFinalMs : turn.ReplayDeadline) : Never;
+        turn.EmptyCommitAt = Never;
     }
 
     void OnInterim(string? text, long now)
@@ -305,14 +359,16 @@ public sealed class TurnManager
         text = text?.Trim();
         if (turn == null)
         {
-            if (string.IsNullOrEmpty(text)) return;
-            var reading = CallMind.Read(mind, 0, text, 1);
-            if (reading.Decision.Event == VoiceEvent.Stop)
+            OnUnsolicited(text, current, true);
+            return;
+        }
+        if (turn.ReplayingHeld && (turn.StreamEndAt == Never || !turn.StreamEndSent))
+        {
+            if (!string.IsNullOrEmpty(text))
             {
-                commands.Add(new(EarCommandKind.Call, Input: LiveInput.Turn(reading)));
-                commands.Add(new(EarCommandKind.Turn, Turn: new EarTurn(0, current, text, 1, new[] { "unsolicited" }, EarText.Words(text).Count, 0, null, "stop")));
+                OnUnsolicited(text, current, false);
+                FailHeld();
             }
-            else commands.Add(new(EarCommandKind.Turn, Turn: new EarTurn(0, current, text, 1, new[] { "unsolicited" }, EarText.Words(text).Count, 0, null, "dropped")));
             return;
         }
         if (!string.IsNullOrEmpty(text))
@@ -324,24 +380,75 @@ public sealed class TurnManager
         if (turn.AwaitingFinal)
         {
             turn.AwaitingFinal = false;
+            turn.WriteBy = Never;
+            turn.HeldVoice = false;
             turn.FinalAt = now;
             turn.ReplayDeadline = Never;
         }
         TryCommit(now);
     }
 
+    bool OnUnsolicited(string? text, int session, bool reportDropped)
+    {
+        if (string.IsNullOrEmpty(text)) return false;
+        var reading = CallMind.Read(mind, 0, text, 1);
+        if (reading.Decision.Event == VoiceEvent.Stop)
+        {
+            commands.Add(new(EarCommandKind.Call, Input: LiveInput.Turn(reading)));
+            commands.Add(new(EarCommandKind.Turn, Turn: new EarTurn(0, session, text, 1, new[] { "unsolicited" }, EarText.Words(text).Count, 0, null, "stop")));
+            return true;
+        }
+        if (reportDropped) commands.Add(new(EarCommandKind.Turn, Turn: new EarTurn(0, session, text, 1, new[] { "unsolicited" }, EarText.Words(text).Count, 0, null, "dropped")));
+        return false;
+    }
+
+    void CommitPendingSilence(long now)
+    {
+        int old = current;
+        if (turn is { HeldVoice: true })
+        {
+            if (turn.ReplayingHeld || turn.ReplayDeadline != Never || turn.Invalid != null || turn.Frames.Count >= maxTurnFrames)
+            {
+                FailHeld();
+                return;
+            }
+            turn.ReplayingHeld = true;
+            Lose(now);
+        }
+        else
+        {
+            Commit(now, MindReading.Silent, "no_words");
+            outq.Clear();
+        }
+        if (old == 0) return;
+        stopOnly.Add(old, now + o.LateFinalMs);
+        ready = false;
+        sendLate = 0;
+        current = 0;
+        attempt = 0;
+        if (!AdoptRotation()) OpenNext(now);
+        isolatedSession = opening;
+    }
+
     void LateFinal(long now)
     {
         if (turn == null) return;
-        turn.AwaitingFinal = false;
-        if (turn.InterimWords || turn.Finals.Count > 0)
+        if (turn.InterimWords || turn.Finals.Count > 0) RejectFinal(now, "late_final");
+        else CommitPendingSilence(now);
+    }
+
+    void RejectFinal(long now, string reason)
+    {
+        if (turn == null) return;
+        if (turn.ReplayingHeld || turn.HeldVoice)
         {
-            turn.Reasons.Add("late_final");
-            int retired = current;
-            Commit(now, MindReading.Unusable("late_final"), "late_final");
-            Retire(retired, now);
+            FailHeld();
+            return;
         }
-        else Commit(now, MindReading.Silent, "no_words");
+        turn.Reasons.Add(reason);
+        outq.Clear();
+        Commit(now, MindReading.Unusable(reason), reason, quality: 0);
+        Retire(current, now);
     }
 
     void TryCommit(long now)
@@ -349,8 +456,8 @@ public sealed class TurnManager
         if (turn == null || turn.Silence < commitFrames || turn.StreamEndPending) return;
         if (turn.AwaitingFinal)
         {
-            if (turn.InterimWords || turn.Finals.Count > 0) return;
-            Commit(now, MindReading.Silent, "no_words");
+            if (turn.ReplayingHeld || turn.InterimWords || turn.Finals.Count > 0 || turn.AwaitingWrite && now < turn.EmptyCommitAt) return;
+            CommitPendingSilence(now);
             return;
         }
         if (!turn.StreamEndSent && turn.Finals.Count == 0 && !turn.InterimWords)
@@ -360,6 +467,11 @@ public sealed class TurnManager
         }
         if (!turn.StreamEndSent) return;
         string text = string.Join(" ", turn.Finals);
+        if (turn.ReplayingHeld && (turn.Invalid != null || !turn.Finals.Any(text => EarText.Words(text).Count > 0)))
+        {
+            FailHeld();
+            return;
+        }
         if (turn.Invalid != null)
         {
             turn.Reasons.Add(turn.Invalid);
@@ -407,8 +519,20 @@ public sealed class TurnManager
 
     void Pump(long now, bool flush = false)
     {
-        if (!ready || current == 0 || dead) return;
-        if (turn != null && turn.AwaitingFinal) return;
+        if (!ready || current == 0 || dead)
+        {
+            if (turn == null && outq.Count > prerollFrames) outq.RemoveRange(0, outq.Count - prerollFrames);
+            return;
+        }
+        if (turn != null && turn.AwaitingFinal)
+        {
+            if (outq.Count > maxTurnFrames)
+            {
+                turn.Invalid ??= "held_audio_limit";
+                outq.RemoveRange(0, outq.Count - maxTurnFrames);
+            }
+            return;
+        }
         bool all = flush || turn != null && turn.StreamEndPending;
         int frames = all ? outq.Count : outq.Count / o.GroupFrames * o.GroupFrames;
         int sent = 0;
@@ -428,11 +552,7 @@ public sealed class TurnManager
         outq.RemoveRange(0, sent);
         if (turn != null && turn.StreamEndPending && outq.Count == 0)
         {
-            turn.StreamEndPending = false;
-            commands.Add(new(EarCommandKind.StreamEnd, current));
-            turn.StreamEndSent = true;
-            turn.AwaitingFinal = true;
-            turn.StreamEndAt = now;
+            QueueEndpoint(now, current == isolatedSession || turn.Silence > streamEndFrames);
         }
         if (outq.Count > maxTurnFrames) outq.RemoveRange(0, outq.Count - maxTurnFrames);
     }
@@ -480,17 +600,27 @@ public sealed class TurnManager
 
     void OnClosed(EarEvent e, long now)
     {
+        if (stopOnly.Remove(e.Session, out long stopBy))
+        {
+            interruptedStopBy = Math.Max(interruptedStopBy, stopBy);
+            return;
+        }
         if (e.Session == rotating)
         {
             rotating = 0;
             rotateAfter = now + o.RotateRetryMs;
-            if (e.Fatal) Outage();
+            if (e.Fatal) Outage(now);
             return;
         }
         if (e.Session != current && e.Session != opening) return;
+        if (turn is { ReplayingHeld: true })
+        {
+            FailHeld();
+            return;
+        }
         if (e.Fatal)
         {
-            Outage();
+            Outage(now);
             return;
         }
         bool wasOpening = e.Session == opening;
@@ -500,12 +630,13 @@ public sealed class TurnManager
             current = 0;
             if (lossAt == Never) lossAt = now;
             if (turn != null) Lose(now);
+            if (AdoptRotation()) return;
         }
         opening = 0;
         if (wasOpening) attempt++;
         if (attempt >= o.RetryMs.Length)
         {
-            Outage();
+            Outage(now);
             return;
         }
         retryAt = now + o.RetryMs[attempt];
@@ -521,13 +652,14 @@ public sealed class TurnManager
     void Replay(long now)
     {
         if (turn == null) return;
-        turn.Replayed = true;
         turn.Finals.Clear();
         bool ended = turn.StreamEndSent || turn.StreamEndPending;
         turn.StreamEndSent = false;
         turn.AwaitingFinal = false;
         turn.StreamEndPending = ended;
-        turn.StreamEndAt = Never;
+        turn.AwaitingWrite = false;
+        turn.HeldVoice = false;
+        turn.StreamEndAt = turn.EmptyCommitAt = turn.WriteBy = Never;
         outq.Clear();
         outq.AddRange(turn.Frames);
         if (turn.Frames.Count >= maxTurnFrames) turn.Invalid ??= "turn_too_long_to_replay";
@@ -540,22 +672,43 @@ public sealed class TurnManager
         ready = false;
         current = 0;
         attempt = 0;
-        OpenNext(now);
+        if (!AdoptRotation()) OpenNext(now);
+    }
+
+    bool AdoptRotation()
+    {
+        if (rotating == 0) return false;
+        opening = rotating;
+        rotating = 0;
+        retryAt = Never;
+        return true;
     }
 
     void Rotate(long now)
     {
+        if (turn is { ReplayingHeld: true })
+        {
+            FailHeld();
+            return;
+        }
         rotating = ++nextSession;
         commands.Add(new(EarCommandKind.Open, rotating));
     }
 
-    void Outage()
+    void FailHeld() => Shutdown(new(EarCommandKind.AbortForReview, Text: "held_speech_lost"));
+
+    void Outage(long now) => Shutdown(new(EarCommandKind.Call, Input: LiveInput.Lost, Flag: turn != null || StopWindowOpen(now)));
+
+    void Shutdown(EarCommand terminal)
     {
         if (dead) return;
         dead = true;
-        commands.Add(new(EarCommandKind.Call, Input: LiveInput.Lost));
+        commands.Add(terminal);
+        outq.Clear();
         foreach (int s in new[] { current, opening, rotating })
             if (s != 0) commands.Add(new(EarCommandKind.Close, s));
+        foreach (int s in stopOnly.Keys) commands.Add(new(EarCommandKind.Close, s));
+        stopOnly.Clear();
         current = opening = rotating = 0;
         ready = false;
         turn = null;

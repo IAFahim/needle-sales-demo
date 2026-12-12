@@ -5,6 +5,7 @@ namespace SalesLive;
 
 public interface IPromptBook
 {
+    string Text(string prompt);
     int LengthMs(string prompt);
     bool BargeIn(string prompt);
 }
@@ -80,6 +81,21 @@ public sealed class LiveCall
     }
 
     public LiveOutcome Outcome => new(runtime.Outcome(), ReviewHold, holdReasons.ToArray(), outage, watchdogFired);
+
+    internal void HoldFollowUp(string reason)
+    {
+        runtime.HoldFollowUp();
+        if (!holdReasons.Contains(reason)) holdReasons.Add(reason);
+    }
+
+    internal IReadOnlyList<LiveOutput> AbortForReview(string reason, long atMs)
+    {
+        HoldFollowUp(reason);
+        Sync(atMs);
+        if (lineToken != 0) StopLine();
+        runtime.Line(LineSignal.LineDropped);
+        return Drain();
+    }
 
     public IReadOnlyList<LiveOutput> Start() => Drain();
 
@@ -182,7 +198,7 @@ public sealed class LiveCall
         lineToken = ++nextLine;
         linePrompt = prompt;
         bool bargeIn = prompts.BargeIn(prompt);
-        outbox.Add(new(OutputKind.Play, now, lineToken, prompt, bargeIn));
+        outbox.Add(new(OutputKind.Play, now, lineToken, prompt, bargeIn, prompts.Text(prompt)));
         Watch(lineToken, prompt);
     }
 
@@ -223,7 +239,7 @@ public sealed class LiveCall
                 case StepKind.Play:
                     string prompt = PromptOf(s.What);
                     if (outage) break;
-                    outbox.Add(new(OutputKind.Play, now, s.Id, prompt, prompts.BargeIn(prompt)));
+                    outbox.Add(new(OutputKind.Play, now, s.Id, prompt, prompts.BargeIn(prompt), prompts.Text(prompt)));
                     Watch(s.Id, prompt);
                     break;
                 case StepKind.StopPlayback:
