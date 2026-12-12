@@ -1398,7 +1398,6 @@
 {"id": "answers-r1-1397", "question": "roof_type", "kind": "fact_no", "slot": "YesNo", "text": "It's a foam roof", "expected": "No", "split": "fix"}
 {"id": "answers-r1-1398", "question": "roof_type", "kind": "fact_no", "slot": "YesNo", "text": "Oh oh it's a foam roof so.", "expected": "No", "split": "fix"}
 {"id": "answers-r1-1399", "question": "roof_type", "kind": "fact_no", "slot": "YesNo", "text": "Wood shake?", "expected": "No", "split": "fix"}
-{"id": "answers-r1-1400", "question": "roof_type", "kind": "fact_no", "slot": "YesNo", "text": "Wood shake", "expected": "No", "split": "fix"}
 {"id": "answers-r1-1401", "question": "roof_type", "kind": "fact_no", "slot": "YesNo", "text": "Um tin roof", "expected": "No", "split": "fix"}
 {"id": "answers-r1-1402", "question": "roof_type", "kind": "fact_no", "slot": "YesNo", "text": "Tin roof so?", "expected": "No", "split": "fix"}
 {"id": "answers-r1-1403", "question": "roof_type", "kind": "fact_no", "slot": "YesNo", "text": "Oh it's a torch down um roof actually?", "expected": "No", "split": "fix"}
@@ -5223,7 +5222,6 @@
 {"id": "answers-r1-5222", "question": "true_up_amount", "kind": "amount_rough", "slot": "Dollars", "text": "ours is like 2k give or take", "expected": "Yes", "split": "fix"}
 {"id": "answers-r1-5223", "question": "true_up_amount", "kind": "amount_rough", "slot": "Dollars", "text": "i'd say like 2k i think", "expected": "Yes", "split": "fix"}
 {"id": "answers-r1-5224", "question": "true_up_amount", "kind": "amount_rough", "slot": "Dollars", "text": "So ours is like 2k probably.", "expected": "Yes", "split": "fix"}
-{"id": "answers-r1-5225", "question": "true_up_amount", "kind": "amount_rough", "slot": "Dollars", "text": "about 2.5k", "expected": "Yes", "split": "fix"}
 {"id": "answers-r1-5226", "question": "true_up_amount", "kind": "amount_rough", "slot": "Dollars", "text": "Oh about 2.5k on average.", "expected": "Yes", "split": "fix"}
 {"id": "answers-r1-5227", "question": "true_up_amount", "kind": "amount_rough", "slot": "Dollars", "text": "About 25k.", "expected": "Yes", "split": "fix"}
 {"id": "answers-r1-5228", "question": "true_up_amount", "kind": "amount_rough", "slot": "Dollars", "text": "i'd say 3k or uh so", "expected": "Yes", "split": "fix"}

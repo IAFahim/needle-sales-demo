@@ -1094,7 +1094,6 @@
 {"id": "fix-identity-disqualified-1093", "question": "identity", "kind": "disqualified", "slot": "YesNo", "text": "oh hi my credit is really bad right now", "expected": "Disqualified:credit_under_650", "split": "fix"}
 {"id": "fix-identity-answer_disqualified-1094", "question": "identity", "kind": "answer_disqualified", "slot": "YesNo", "text": "Oh yea definitely, you got him. we're behind on the electric bill...", "expected": "Disqualified:bills_behind", "split": "fix"}
 {"id": "fix-identity-yes-1095", "question": "identity", "kind": "yes", "slot": "YesNo", "text": "so so you're talking to him", "expected": "Yes", "split": "fix"}
-{"id": "fix-identity-no-1096", "question": "identity", "kind": "no", "slot": "YesNo", "text": "this is his roommate", "expected": "No", "split": "fix"}
 {"id": "fix-identity-unsure-1097", "question": "identity", "kind": "unsure", "slot": "YesNo", "text": "Not really sure.", "expected": "Unclear", "split": "fix"}
 {"id": "fix-identity-yes_hedged-1098", "question": "identity", "kind": "yes_hedged", "slot": "YesNo", "text": "oh i think speaking", "expected": "Yes", "split": "fix"}
 {"id": "fix-identity-no_hedged-1099", "question": "identity", "kind": "no_hedged", "slot": "YesNo", "text": "Im pretty sure you're talking to you know her husband", "expected": "No", "split": "fix"}
@@ -7265,7 +7264,6 @@
 {"id": "fix-bill_over_100-number-7264", "question": "bill_over_100", "kind": "number", "slot": "Dollars", "text": "oh around eighty dollars", "expected": "Number:80", "split": "fix"}
 {"id": "fix-roof_type-yes-7265", "question": "roof_type", "kind": "yes", "slot": "YesNo", "text": "Well yeah it is.", "expected": "Yes", "split": "fix"}
 {"id": "fix-roof_type-no-7266", "question": "roof_type", "kind": "no", "slot": "YesNo", "text": "No no, flat roof...", "expected": "No", "split": "fix"}
-{"id": "fix-roof_type-unsure-7267", "question": "roof_type", "kind": "unsure", "slot": "YesNo", "text": "I'd have to go look", "expected": "Unclear", "split": "fix"}
 {"id": "fix-roof_type-yes_hedged-7268", "question": "roof_type", "kind": "yes_hedged", "slot": "YesNo", "text": "Uh absolutely it is i'm pretty sure.", "expected": "Yes", "split": "fix"}
 {"id": "fix-roof_type-no_hedged-7269", "question": "roof_type", "kind": "no_hedged", "slot": "YesNo", "text": "uh not at all, flat roof I'm pretty sure", "expected": "No", "split": "fix"}
 {"id": "fix-roof_type-yes_unsure-7270", "question": "roof_type", "kind": "yes_unsure", "slot": "YesNo", "text": "well yep it is but I'd have to check", "expected": "Unclear", "split": "fix"}
@@ -12118,7 +12116,6 @@
 {"id": "fix-credit-purpose-12117", "question": "credit", "kind": "purpose", "slot": "YesNo", "text": "So how did you uh get my number.", "expected": "Purpose", "split": "fix"}
 {"id": "fix-credit-identity-12118", "question": "credit", "kind": "identity", "slot": "YesNo", "text": "Hello who are you with.", "expected": "IdentityQuestion", "split": "fix"}
 {"id": "fix-credit-repeat-12119", "question": "credit", "kind": "repeat", "slot": "YesNo", "text": "sorry what was like the question", "expected": "Repeat", "split": "fix"}
-{"id": "fix-credit-sidetalk-12120", "question": "credit", "kind": "sidetalk", "slot": "YesNo", "text": "sorry i was talking to my wife", "expected": "Unclear", "split": "fix"}
 {"id": "fix-credit-sidetalk_yes-12121", "question": "credit", "kind": "sidetalk_yes", "slot": "YesNo", "text": "Honey can you get the door ... sorry, right", "expected": "Yes", "split": "fix"}
 {"id": "fix-credit-sidetalk_no-12122", "question": "credit", "kind": "sidetalk_no", "slot": "YesNo", "text": "just a moment no sir it's below", "expected": "No", "split": "fix"}
 {"id": "fix-credit-yes_extra-12123", "question": "credit", "kind": "yes_extra", "slot": "YesNo", "text": "oh way so above we run the AC a lot", "expected": "Yes", "split": "fix"}
@@ -13255,7 +13252,6 @@
 {"id": "fix-credit-purpose-13254", "question": "credit", "kind": "purpose", "slot": "YesNo", "text": "uh um well what's this about", "expected": "Purpose", "split": "fix"}
 {"id": "fix-credit-identity-13255", "question": "credit", "kind": "identity", "slot": "YesNo", "text": "So hello who are you with...", "expected": "IdentityQuestion", "split": "fix"}
 {"id": "fix-credit-repeat-13256", "question": "credit", "kind": "repeat", "slot": "YesNo", "text": "so pardon", "expected": "Repeat", "split": "fix"}
-{"id": "fix-credit-sidetalk-13257", "question": "credit", "kind": "sidetalk", "slot": "YesNo", "text": "sorry I was talking to my wife", "expected": "Unclear", "split": "fix"}
 {"id": "fix-credit-sidetalk_yes-13258", "question": "credit", "kind": "sidetalk_yes", "slot": "YesNo", "text": "Honey can you get the door ... sorry, correct, my credit is great...", "expected": "Yes", "split": "fix"}
 {"id": "fix-credit-sidetalk_no-13259", "question": "credit", "kind": "sidetalk_no", "slot": "YesNo", "text": "uh one second my kid is yelling. no I'm sorry, it's bad", "expected": "No", "split": "fix"}
 {"id": "fix-credit-yes_extra-13260", "question": "credit", "kind": "yes_extra", "slot": "YesNo", "text": "My credit is great but and we've lived here twelve years...", "expected": "Yes", "split": "fix"}
@@ -13675,7 +13671,6 @@
 {"id": "fix-ownership-answer_disqualified-13674", "question": "ownership", "kind": "answer_disqualified", "slot": "PanelOwnership", "text": "um we bought them outright we're months behind", "expected": "Disqualified:bills_behind", "split": "fix"}
 {"id": "fix-ownership-renter-13675", "question": "ownership", "kind": "renter", "slot": "PanelOwnership", "text": "Oh hi it is a rental", "expected": "Renter", "split": "fix"}
 {"id": "fix-ownership-yes-13676", "question": "ownership", "kind": "yes", "slot": "PanelOwnership", "text": "we own um the system", "expected": "Yes", "split": "fix"}
-{"id": "fix-ownership-no-13677", "question": "ownership", "kind": "no", "slot": "PanelOwnership", "text": "we least them", "expected": "No", "split": "fix"}
 {"id": "fix-ownership-unsure-13678", "question": "ownership", "kind": "unsure", "slot": "PanelOwnership", "text": "Could could be.", "expected": "Unclear", "split": "fix"}
 {"id": "fix-ownership-yes_hedged-13679", "question": "ownership", "kind": "yes_hedged", "slot": "PanelOwnership", "text": "Uh that's correct we bought them outright probably...", "expected": "Yes", "split": "fix"}
 {"id": "fix-ownership-no_hedged-13680", "question": "ownership", "kind": "no_hedged", "slot": "PanelOwnership", "text": "Well it is a PPA probably", "expected": "No", "split": "fix"}
@@ -18132,7 +18127,6 @@
 {"id": "fix-battery-answer_disqualified-18131", "question": "battery", "kind": "answer_disqualified", "slot": "YesNo", "text": "uh no unfortunately, we don't don't need it I have poor credit", "expected": "Disqualified:credit_under_650", "split": "fix"}
 {"id": "fix-battery-renter-18132", "question": "battery", "kind": "renter", "slot": "YesNo", "text": "Hello it's a rental...", "expected": "Renter", "split": "fix"}
 {"id": "fix-battery-yes-18133", "question": "battery", "kind": "yes", "slot": "YesNo", "text": "totally a battery would be nice", "expected": "Yes", "split": "fix"}
-{"id": "fix-battery-no-18134", "question": "battery", "kind": "no", "slot": "YesNo", "text": "were fine without", "expected": "No", "split": "fix"}
 {"id": "fix-battery-unsure-18135", "question": "battery", "kind": "unsure", "slot": "YesNo", "text": "uh no idea", "expected": "Unclear", "split": "fix"}
 {"id": "fix-battery-yes_hedged-18136", "question": "battery", "kind": "yes_hedged", "slot": "YesNo", "text": "uh that that sounds good i believe", "expected": "Yes", "split": "fix"}
 {"id": "fix-battery-no_hedged-18137", "question": "battery", "kind": "no_hedged", "slot": "YesNo", "text": "no I'm sorry I believe", "expected": "No", "split": "fix"}

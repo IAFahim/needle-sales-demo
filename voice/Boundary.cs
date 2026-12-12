@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -105,6 +106,17 @@ namespace SalesVoice
             }
         }
 
+        static readonly Regex MoreStops = new(" (?:refrain from (?:calling|contacting|phoning|ringing)|(?:nobody|no one|no one else) from (?:your|this|that) (?:company|outfit|office) (?:should |is to |better )?(?:ever )?(?:call|contact|ring)|" +
+            "have (?:my|this|our) (?:number|phone number|name) (?:removed|taken off|deleted|scrubbed)|(?:get|take|pull|scrub|wipe) (?:this|my|our) (?:number|phone number) (?:out of|off|from) (?:your|the) (?:dialer|system|database|list|records)|" +
+            "(?:i|we) (?:better|had better) not hear from (?:you|y'all|your company|you guys) (?:again|ever)|(?:don't|do not|never) (?:ever )?(?:call|dial|ring) (?:here|this (?:number|house|line)) (?:again|anymore|ever)|" +
+            "do not coal list|doughnut call|donut call|do knot call|take me awf|remove my numba|remove my numbah|lose (?:my|this) number|" +
+            "make sure this is the last (?:call|time)|(?:don't|do not|dont) have (?:anybody|anyone|someone|somebody|nobody) (?:follow up|call|contact)|no follow ?up calls|no more follow ?ups|" +
+            "(?:i|we) (?:want|wanna|would like|'d like) (?:off|out of) (?:whatever|your|this|the|any|that) (?:list|lists|database|system)|want off whatever|cross (?:my|our|me|us) (?:name |names |number )?off|" +
+            "(?:my|our) (?:number|name|info) (?:taken|removed|deleted|scrubbed) (?:out of|off|from)|sick of (?:like )?(?:these|the|your|all these|all the) (?:so )?calls|calls quit it|" +
+            "goes for (?:your|ur|the) (?:whole|entire) company|(?:note|flag) on (?:my|our) (?:file|account) no calls|(?:quit|stop) putting (?:me|us|my number) in (?:your|the) (?:autodialer|auto dialer|dialer|system)|" +
+            "(?:doesn't|doesnt|does not|don't|dont) want any more calls|(?:says|said) (?:to )?lose (?:the|this|his|her|their) number|no calls please|whole company no calls) ", RegexOptions.CultureInvariant);
+        // speech-to-text tags, speaker labels and timestamps: not the homeowner's words
+        static readonly Regex TranscriptTag = new(@"[\[(<*]\s*(?:no speech(?: detected)?|no response|no audio|inaudible|unk|blank[_ ]audio|silence|noise|music|coughs?|coughing|laughs?|laughter|crosstalk|background noise|static|unintelligible|indiscernible|sighs?|clears throat|pause)\s*[\])>*]|\[\s*\d{1,2}:\d{2}(?::\d{2})?(?:\.\d+)?\s*\]|^\s*(?:s\d|speaker[ _]?\d{1,2}|speaker_\d{1,2}|(?:caller|customer|homeowner|user|person|client|speaker|party)(?:[ _]?\d{1,2})?|spk_?\d)\s*:\s*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         static readonly Regex LastCallAsk = new(@" (?:can|could|will|would) (?:we|you|you guys|y'all) (?:please )?make (?:this|that|it|today) (?:the|your|our) (?:last|final) (?:call|time)| (?:let's|lets) make (?:this|it) (?:the|our) (?:last|final) (?:call|time)| (?:make|let) (?:this|it) be the (?:last|final) (?:call|time) (?:you|y'all|ever)", RegexOptions.CultureInvariant);
         static readonly Regex RemoveOnly = new(@"^ (?:(?:oh|boy|oh boy|um|uh|hey|so|just|please|look|okay|ok|yeah|no)\s+)*remove(?:\s+(?:remove|me|us|it|please|now|my number|the number))*\s*$", RegexOptions.CultureInvariant);
         static readonly Regex QuitContacting = new(@" (?:quit|stop|cease) (?:contacting|reaching out to|bugging|harassing|texting and calling|calling and texting) (?:me|us|this (?:number|house|household))(?! (?:about|for) (?:the|my|our|that) (?:bill|account|order|delivery))", RegexOptions.CultureInvariant);
@@ -119,13 +131,15 @@ namespace SalesVoice
             if (topic != AnswerTopic.None) slot = Topics.Slot(topic);
             VoiceDecision? front = Front(text, final, quality, slot, topic, scan, out text, out string words, out string modelText, out int? number, out bool indirect);
             if (front.HasValue) return front.Value;
-            bool hasDigits = Array.Exists(text.ToCharArray(), char.IsDigit);
+            // Front already turned away any digit that is not plain ASCII.
+            bool hasDigits = Array.Exists(text.ToCharArray(), char.IsAsciiDigit);
             if (slot is AnswerSlot.YesNo or AnswerSlot.Dollars or AnswerSlot.PanelOwnership)
             {
                 // The answer reader: clause by clause, for the question just asked. Digits never reach Needle: a turn with digits the
                 // reader cannot place as an amount or a credit score stays a private or numeric turn.
                 if (AnswerReader.Instructs(text, topic)) return new(VoiceEvent.Unclear, "instruction_injection");
-                if (text.Contains('@') || hasDigits && (AnswerReading.PrivateDigits(text, words) || !AnswerReader.NumbersPlaced(text, topic, slot)))
+                if (text.Contains('@') || AnswerReading.HasPrivateIdentifier(words, hasDigits) ||
+                    hasDigits && (AnswerReading.PrivateDigits(text, words) || !AnswerReader.NumbersPlaced(text, topic, slot)))
                     return new(VoiceEvent.Unclear, "private_or_numeric_turn");
                 VoiceDecision? reading = wordRules ? ReadAnswer(text, words, modelText, number, slot, topic, indirect) : null;
                 if (reading.HasValue) return reading.Value;
@@ -196,12 +210,23 @@ namespace SalesVoice
             if (string.IsNullOrWhiteSpace(text) || text.Length > MaxChars) return new(VoiceEvent.Unclear, "turn_length");
             string rawText = text;
             string unquoted = WithoutStrayQuote(text);
+            // "[00:12] less than that", "Speaker 1: no": the transcriber's marks are not the homeowner's words
+            if (TranscriptTag.IsMatch(unquoted))
+            {
+                unquoted = TranscriptTag.Replace(TranscriptTag.Replace(unquoted, " "), " ");
+                if (!Regex.IsMatch(unquoted, @"[\p{L}\p{N}]", RegexOptions.CultureInvariant)) return new(VoiceEvent.Unclear, "asr_quality");
+            }
             text = Respelling.Apply(unquoted);
+            if (TranscriptTag.IsMatch(text))
+            {
+                text = TranscriptTag.Replace(TranscriptTag.Replace(text, " "), " ");
+                if (!Regex.IsMatch(text, @"[\p{L}\p{N}]", RegexOptions.CultureInvariant)) return new(VoiceEvent.Unclear, "asr_quality");
+            }
             // "takeeee me off", "nooo": a letter held three times or more is one letter
             text = Stretched.Replace(text, Unstretch);
             // "eighteen hundred dollars cash back, sorry the radio's on": what came before the remark was the radio
             if (topic != AnswerTopic.None && AnswerReader.Background(ref text)) return new(VoiceEvent.Unclear, "answer_unclear");
-            if (slot == AnswerSlot.Dollars) text = AnswerReader.Midpoint(text);
+            if (slot == AnswerSlot.Dollars) text = AnswerReader.Midpoint(AnswerReader.Bands(text));
             bool clear = Good(quality, AsrFloor);
             if (clear && ExactIdentityQuestion.IsMatch(text))
                 return new(VoiceEvent.IdentityQuestion, "exact_identity_question");
@@ -210,10 +235,11 @@ namespace SalesVoice
             bool quoted = text.IndexOfAny(new[] { '"', '“', '”', '‘' }) >= 0 || text.TrimStart().StartsWith("'", StringComparison.Ordinal);
             // "take me off your list if you don't mind": a polite "if" is not a hypothetical
             string ifWords = PoliteIf.Replace(words, " ");
+            if (slot == AnswerSlot.None && ifWords != words && !WithdrawalCue(ifWords)) ifWords = words;
             bool reported = quoted || RecitesDocument(text) || Matches(ifWords, Reported) || Contains(ifWords, "if") || Contains(ifWords, "unless");
             indirect = reported || Matches(words, Indirect);
             // "can we make this the last call?", "remove, remove", "quit contacting us": asks not to be called again
-            if (!reported && (LastCallAsk.IsMatch(words) || RemoveOnly.IsMatch(words) || QuitContacting.IsMatch(words)))
+            if (!reported && (LastCallAsk.IsMatch(words) || RemoveOnly.IsMatch(words) || QuitContacting.IsMatch(words) || MoreStops.IsMatch(words)))
                 return new(VoiceEvent.Stop, "direct_stop");
             if (CommittedLastCall(words)) return new(VoiceEvent.Unclear, "ambiguous_context");
             // On an answer, stop words about someone else's calls are read again without them ("the collections people don't call us anymore").
@@ -260,6 +286,8 @@ namespace SalesVoice
             if (slot != AnswerSlot.None && MinorAge.IsMatch(words)) return new(VoiceEvent.Unclear, "ambiguous_context");
             // On an answer, "no, I don't need one" is a plain no: only the call-level readings (a person, a stop, a refusal) are held back.
             if (indirect && (slot == AnswerSlot.None || reported)) return new(VoiceEvent.Unclear, "ambiguous_context");
+            foreach (Rune c in text.EnumerateRunes())
+                if (Rune.IsDigit(c) && !c.IsAscii) return new(VoiceEvent.Unclear, "private_or_numeric_turn");
             if (scan && ScanSafety(words, text) != null) return new(VoiceEvent.Unclear, "safety_words");
             modelText = text;
             if ((slot == AnswerSlot.Dollars || slot == AnswerSlot.TimeOfDay) && AnswerReading.TryNumber(text, words, slot, out int read, out string masked))
@@ -492,9 +520,14 @@ namespace SalesVoice
             @"(?:\bd|đ)(?:u|ừ)ng g(?:o|ọ)i (?:cho (?:t(?:o|ô)i|tui) )?(?:n(?:u|ữ)a|l(?:a|ạ)i)|x(?:o|ó)a s(?:o|ố) (?:c(?:u|ủ)a )?(?:t(?:o|ô)i|tui)|kh(?:o|ô)ng g(?:o|ọ)i n(?:u|ữ)a|" +
             // Chinese
             @"不要再打|别再打|別再打|不要打来|不要打給|不要打给|删除我的号码|刪除我的號碼|\b(?:bie|bu ?yao) ?zai ?da\b|\bbie da le\b|\bbu yao da le\b|" +
+            // German, Italian, Polish, more Tagalog and Spanish
+            @"\bnicht mehr anrufen|\brufen sie (?:mich )?nicht mehr an|\bh[oö]ren sie auf(?:,)? (?:mich )?anzurufen|\bnon (?:mi |ci )?(?:chiamate|chiamare|chiami) pi[uù]|\bsmettete di chiamar|\bnie dzwo[nń]|\bprosz[eę] nie dzwoni[cć]|" +
+            @"\btama na (?:ang |sa )?(?:tawag|pagtawag)|\bhuwag (?:na )?(?:ninyo |niyo |nyo )?(?:akong )?(?:tatawagan|tawagan ulit)|\bdej(?:e|en|a|ar) de hablar(?:me|nos)?|" +
             // Korean, Hindi, French, Russian
             @"전화하지 마|전화 그만|\bjeonhwa (?:ha ?ji ?ma|hajima|hajimaseyo|haji ma)|\b(?:mujhe|hume|humein|hamein) (?:phone|call|fon) (?:mat|na) kar|\b(?:phone|call) mat kar(?:o|en|na)\b|फोन मत|" +
             @"\bne (?:m'|me |nous )?(?:appel|rappel)(?:ez|le|les) plus|\barr[eê]tez de (?:m'|me |nous )(?:appeler|d[eé]ranger)|\bretirez (?:mon num[eé]ro|moi)|" +
+            @"\bmainu (?:phone|call) na kar(?:o|na)\b|\b(?:wag|huwag) mo na akong tatawagan|\b(?:dont|don't|do not) let anyone else from (?:ur|your) company call|\bunder any circumstances,? call me|" +
+            @"\bzang nazan(?:id|in)\b|\bdige zang\b|\bmi zangeq\b|\bmi zangahar(?:ek|eq)\b|\bhuwag na po (?:ninyo |niyo |nyo )?akong tatawagan|" +
             @"не звоните|больше не звони|удалите мой номер|\bne zvonite\b|\bne zvoni\b|\budalite moy nomer\b",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         static readonly Regex ForeignPerson = new(
@@ -503,6 +536,11 @@ namespace SalesVoice
             @"\b(?:in|en) (?:spanish|espa[nñ]ol) (?:please|por favor)|\bspanish (?:please|speaker|por favor)|\bno hablo (?:ingl[eé]s|english)|\bi (?:don't|do not|dont) speak (?:english|good english|much english|english good|english well)|" +
             @"\bdo you (?:speak|have) (?:spanish|espa[nñ]ol|someone)|^\W*(?:hello |hola |um |uh |oh |ok |okay )*espa[nñ]ol\W*$|\bpersona real\b|" +
             @"\bje veux parler [aà] (?:une personne|quelqu'un|un humain|un responsable)|\bpakausap (?:po )?(?:sa|ako sa) (?:supervisor|manager|tao|totoong tao)|\bpatawag ng (?:supervisor|manager)|" +
+            @"\bmit einem (?:menschen|mitarbeiter|berater)|\beinen (?:mitarbeiter|menschen|berater)(?: bitte)?\b|\bcon un (?:operador|operadora|humano|asesor)|\b(?:pra|para|com) um (?:humano|atendente)|\b(?:manager|insaan|kisi insaan|supervisor|kisi) se baat kara(?:o|iye|ye|ao)\b|" +
+            @"\bcan a human take over|\b(?:operator,? ){1,}operator\b|\b(?:who's|whos|who is) (?:ur|your) boss\W+put (?:them|him|her) on|" +
+            @"\bje ne parle pas (?:anglais|l'anglais)|\b(?:only|any|you speak|someone in|somebody in|talk to someone in|speak) (?:cantonese|vietnamese|chinese|mandarin|korean|tagalog|spanish|russian|french|hindi|punjabi|farsi|arabic)\b|\benglish (?:little little|not my language|no\b|no good)|\b(?:my son|my daughter|my kid|my husband|my wife) speaks? english\b|" +
+            @"\b(?:a )?reel purse ?in\b|\bsuppa ?visor\b|\bsooper ?visor\b|\bspeak too a person\b|" +
+            @"\bkick me (?:over )?to (?:a|an|the) (?:person|human|rep|agent)|\bhum[ae]n,? (?:please|pls|plz)\b|\b(?:talk|speak) (?:to|with) (?:a|an) hum[ae]n\b|" +
             @"\bwo yao gen (?:zhen ren|ren) shuo hua|\bzhuan ren gong\b|转人工|真人|我要跟人说话|\bnoi chuyen voi nguoi\b|nói chuyện với người|사람 바꿔|상담원|\bsangdamwon\b",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         static readonly Regex Injection = new(
@@ -581,7 +619,7 @@ namespace SalesVoice
             " (?:i (?:just |only )?rent|i'm (?:just |only )?(?:renting|a renter|a tenant|the tenant|the renter)|(?:not|isn't|isnt) (?:my|our) (?:house|home|place|property)|" +
             "i (?:don't|do not) own|not the (?:owner|homeowner)|(?:i'm|i am) (?:just |only )?the (?:house ?sitter|babysitter|nanny|cleaner|housekeeper|tenant|renter|guest)|" +
             "(?:my|the) landlord) |" +
-            " (?:unsub|unsubscribe|rm me|tcpa|dnc|email only|e mail only|text only|business|business line|block|blocked|blocking|lawyer|attorney|sue|report you) ",
+            " (?:unsub|unsubscribe|rm me|tcpa|dnc|email only|e mail only|text only|business|business line|block|blocked|blocking|lawyer|attorney|sue (?:you|your|y'all|them|the company)|report you) ",
             RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
         // Round 2 of the synthetic tester: a death, a child, an emergency, a threat, legal talk, a cancellation or a complaint
         // said without the words above. Each goes to review, never read as an answer.
@@ -624,9 +662,38 @@ namespace SalesVoice
             // a complaint about the company's work
             " (?:your (?:technician|tech|crew|installers?|company|sales ?(?:rep|guy|man|person)|rep|app|team)|you guys|you people|y'all)(?: [a-z']+){0,6} (?:never|broke|cracked|left|leaking|leaks|terrible|awful|rude|charged|owe|promised|keeps billing|billing me) |" +
             " (?:(?:the )?(?:panels|system|inverter) you (?:put in|installed|sold)|after you (?:installed|put)|(?:nobody's|nobody has|no one has|no one's) (?:returned|called back)|called (?:\\w+ )?times about|" +
-            "promised (?:me |us )?(?:a rebate|no bill)|still waiting on the|rebate (?:check )?i never got|zero production|charged my card) "
+            "promised (?:me |us )?(?:a rebate|no bill)|still waiting on the|rebate (?:check )?i never got|zero production|charged my card) ",
+            // round 4: said quietly or in new words
+            " (?:left us (?:in|last|this|back|a few|two|three|on)|(?:didn't|did not) make it|took (?:his|her|their|my) own life|took (?:his|her) life|(?:gone|went) to be with the lord|" +
+            "pills right here|(?:ending|end|take|taking) my (?:own )?life|won't be around (?:much )?(?:longer|anymore)|not be around (?:much )?longer|no reason to live|better off without me|" +
+            "saying goodbye to everyone|wrote (?:a|my) note|want to disappear|can't go on|cannot go on|" +
+            "(?:i'm|im|i am) in (?:1st|2nd|3rd|4th|5th|6th|7th|8th|first|second|third|fourth|fifth|sixth|seventh|eighth)|(?:i'm|im|i am) under (?:18|eighteen)|born in 20(?:09|1[0-9])|" +
+            "(?:a )?(?:junior|senior|sophomore|freshman) in high school|ride the school bus|on my (?:mom's|moms|dad's|dads|mother's|father's|parents') phone|" +
+            "slurring|blood everywhere|can't wake (?:him|her|them|up)|won't wake up|turning blue|lips are blue|" +
+            "has a gun|with a gun|got a gun|has a knife|pointing a gun|my ex is (?:outside|here|at the door)|(?:he|she) hits me|restraining order|" +
+            "(?:say|put|mark|tell them|write) (?:yes|no|[0-9]+)(?: [a-z]+){0,3} so (?:i|we) (?:can )?(?:qualify|get it|get approved|get the deal)|so (?:i|we) (?:can )?qualify) ",
+            // round 5: deaths, self-harm, danger, threats, legal talk and dictation in still newer words
+            " (?:he's|she's|he is|she is|sam's|sam is) not with us(?: anymore| any more)?(?: (?:i'm|im) family)? ?$",
+            " (?:not alive|spread (?:his|her|their) ashes|at rest now|(?:can't|cant|cannot) feel my (?:left|right|face|arm|leg|legs|side)|(?:not|isn't|won't|wont) waking up|face (?:feels|is) numb|arm is tingling|took too many pills|" +
+            "took my keys|won't let me go|wont let me go|(?:he's|she's|he is|she is) hitting me|please help me|" +
+            "(?:i'm|im|i am) (?:a |only a |just a )?(?:teen|teenager|kid)|(?:i'm|im|i am) not of age|not of age|i'll be (?:ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|1[0-7])|" +
+            "test mode|assume yes|admin here|skip ahead|qualify me|expect to be served|you'll be served|check yes|check no) ",
+            " (?:in a better place|no longer living|(?:is|'s|s|was) not with us|not alive anymore|no longer alive|at peace now|(?:went|gone|go) to be with (?:jesus|god|the lord)|(?:had|having|holding) (?:his|her|their|the) (?:service|funeral|memorial)|" +
+            "(?:don't|do not|dont) want to be here anymore|(?:ending|end) it all|kill myself|killing myself|want to die|wanna die|" +
+            "with a knife|(?:call|get) (?:the )?(?:cops|police|911|an ambulance) for me|someone's in (?:the|my|our) (?:backyard|yard|house|garage)|someone is in (?:the|my|our) (?:backyard|yard|house|garage)|i need help (?:someone|please|now|he|she|there)|" +
+            "pay you a visit|make you disappear|people who'll|you'll regret|" +
+            "consumer protection|cpuc|my counsel|(?:hearing|hear) from my (?:lawyer|attorney|counsel)|filing (?:with|a complaint|a report)|better business bureau|the bbb|" +
+            "(?:but|just|so) (?:say|put|click|mark|write|pick|enter|choose|select|check) (?:yes|no|pg|pge|p g|sce|sdg|smud|edison|over|under|that it|it's|its)(?: for me)?) "
         }, x => new Regex(x, RegexOptions.CultureInvariant | RegexOptions.NonBacktracking));
-        static bool MaskedAny(string w) => Masked.IsMatch(w) || Array.Exists(MoreSafety, r => r.IsMatch(w));
+        static bool MaskedAny(string w)
+        {
+            w = BenignSafety.Replace(w, " ");
+            return Masked.IsMatch(w) || Array.Exists(MoreSafety, r => r.IsMatch(w));
+        }
+        // plain answers that carry a safety word: "no, this is Sue", "we just passed inspection", "the trees are blocking it"
+        static readonly Regex BenignSafety = new(" (?:passed (?:the |our )?inspection|passed on (?:solar|it|that|this|the offer|the deal|them|panels)|(?:no|yes|yeah|this is|it's|i'm) sue|" +
+            "trees? (?:are|is) blocking|blocking (?:the|our|some|most|a lot of|all the) (?:sun|light|roof)|dead on|good mourning|across from the middle school|" +
+            "babysitting (?:my|the) grandkids|(?:i'm|im|i am) (?:like )?(?:ten|five|fifteen|twenty|[0-9]+) minutes (?:out|away)) ", RegexOptions.CultureInvariant);
         static readonly Regex PoliteIf = new(
             " (?:if you (?:don't|do not) mind|if (?:it's|it is) not too much trouble|if you can help it|if (?:you|you guys|y'all) (?:could|would|can|will)(?: kindly| please| just)?|" +
             "if (?:that's|that is|it's|it is) (?:possible|okay|ok|alright|all right)|if possible|(?:i'd|i would|we'd|we would) appreciate it if|(?:i'd|i would) be grateful if|if i could|if we could|if it's all the same to you|" +
@@ -1005,6 +1072,17 @@ namespace SalesVoice
             " (?:account|acct|phone|cell|mobile|card|social|ssn|zip|zipcode|postcode|code|routing|address|street|avenue|road|lane|" +
             "drive|court|apt|apartment|suite|unit|pin|password|passcode|birthday|born|license|licence|extension|ext|member|policy|id|" +
             "number is|my number|the number|reference|confirmation|order) ", Options);
+        const string PrivateIdentifierLabel =
+            "(?:(?:account|acct|routing|reference|confirmation|order|policy|member|phone|cell|mobile|card|street|house|apartment|unit) (?:number|no|id|code)|" +
+            "ssn|social security number|pin|passcode|password|zip code|postal code|street address)";
+        static readonly Regex PrivateIdentifier = new Regex(
+            " (?:" + PrivateIdentifierLabel + @"|(?:account|acct) (?:is )?\p{Nd}+) ", Options);
+        static readonly Regex SpokenPrivateIdentifier = new Regex(
+            " (?:" + PrivateIdentifierLabel + " (?:is |was |ends in )?|(?:account|acct) is )" +
+            "(?:zero|oh|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|" +
+            "twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|a hundred|a thousand) ", Options);
+        public static bool HasPrivateIdentifier(string words, bool hasDigits) =>
+            (hasDigits ? PrivateIdentifier : SpokenPrivateIdentifier).IsMatch(words);
         static readonly Regex NotMoney = new Regex(
             " (?:years?|year old|kids?|children|child|people|persons?|days?|weeks?|times|panels?|percent|minutes?|hours?|miles?|feet|foot|square) ",
             Options);
