@@ -55,7 +55,7 @@ fi
 allocated=1
 "$colab" usage </dev/null
 connect() {
-    ssh -i "$key" -o IdentitiesOnly=yes -o "ProxyCommand=$colab ssh --proxy-mode $1 -s $session -i $key" \
+    ssh -i "$key" -o IdentitiesOnly=yes -o "ProxyCommand=$colab ssh --proxy-mode -s $session -i $key" \
         -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$dest/known_hosts" \
         -o ServerAliveInterval=20 -o ServerAliveCountMax=6 -o ConnectTimeout=45 \
         -M -S "$socket" -fnNT root@colab-runtime
@@ -64,7 +64,7 @@ q() { ssh -S "$socket" -o ProxyCommand=false root@colab-runtime "$@"; }
 keep() {
     "$colab" exec -s "$session" --timeout 0 --env "KEEP_NAME=$session" -f "$here/keep.py" >> "$dest/keeper.log" 2>&1 </dev/null &
 }
-connect ''
+connect
 
 q "mkdir -p $remote_root; nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader" </dev/null
 q "cd $remote_root && tar -xf - && gzip -d train.jsonl.gz && echo '$data_sha  train.jsonl' | sha256sum -c -" < "$stage/input.tar"
@@ -105,7 +105,7 @@ reconnect() {
     ssh -S "$socket" -O exit root@colab-runtime >/dev/null 2>&1 || true
     "$colab" status -s "$session" </dev/null || return
     "$colab" restart-kernel -s "$session" </dev/null || return
-    connect --force || return
+    connect || return
     keep
 }
 

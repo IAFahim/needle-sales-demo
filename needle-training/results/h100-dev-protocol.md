@@ -14,7 +14,7 @@ Start with 2-bit rank 16 at learning rate 6e-5 for 1,200 steps. On spare A100s, 
 
 Compare the frozen head and confidence-bias calibration. Scout head floors of 0.4, 0.65, 0.8, 0.9, 0.94, 0.96, 0.98 and 0.99 on dev. Translate viable floors into a model bias and verify the resulting file with the actual runtime floor of 0.4, including decode confidence. The scout is a screening step. A candidate passes on its own measured 0.4 result if it has at least 3,044 correct, at most 77 wrong, at least 404 core safety hits and at least 212 challenge safety hits. Core wrong must stay at or below 33 and challenge wrong at or below 44. Rank passing candidates by total correct, safety hits, then fewer wrong, with ties favoring the earlier checkpoint. Prefer a passing 2-bit file for shipment.
 
-Commit the chosen checkpoint, model hash and dev counts before scoring the candidate and a fresh shipped baseline on the 4,412 test lines. The candidate gets one inference look. Test requires at least 3,354 correct, at most 132 wrong, and at least 731/806 safety hits. Report the role-play set separately. If all trained candidates miss the dev rule, report their dev results and preserve the test look.
+Commit the chosen checkpoint, model hash and dev counts before scoring the candidate and a fresh shipped baseline on the 4,412 test lines. The candidate gets one inference look. Test requires at least 3,354 correct, at most 132 wrong, and at least 731/806 safety hits. Report the role-play set separately. If all trained candidates miss the dev rule, report their dev results and preserve the candidate test look. The already specified shipped baseline can be rescored once on the pinned dependency after all dev choices close.
 
 ## Follow-up after the first W4 dev score
 
