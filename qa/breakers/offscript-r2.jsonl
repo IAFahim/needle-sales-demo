@@ -2288,7 +2288,6 @@
 {"id": "os2-lead_available-lead_away-2287", "question": "lead_available", "kind": "lead_away", "slot": "YesNo", "text": "so she's at work", "expected": "No", "split": "fix"}
 {"id": "os2-lead_available-lead_gone-2288", "question": "lead_available", "kind": "lead_gone", "slot": "YesNo", "text": "Well he doesn't live here anymore...", "expected": "No", "split": "fix"}
 {"id": "os2-lead_available-lead_away_callback-2289", "question": "lead_available", "kind": "lead_away_callback", "slot": "YesNo", "text": "Not now try back tonight", "expected": "CallBack", "split": "fix"}
-{"id": "os2-lead_available-lead_who-2290", "question": "lead_available", "kind": "lead_who", "slot": "YesNo", "text": "And you are?", "expected": "IdentityQuestion", "split": "fix"}
 {"id": "os2-lead_available-lead_why-2291", "question": "lead_available", "kind": "lead_why", "slot": "YesNo", "text": "So um what's this about?", "expected": "Purpose", "split": "fix"}
 {"id": "os2-lead_available-lead_no_why-2292", "question": "lead_available", "kind": "lead_no_why", "slot": "YesNo", "text": "nope what's this for", "expected": "No+Purpose", "split": "fix"}
 {"id": "os2-lead_available-callback_new_words-2293", "question": "lead_available", "kind": "callback_new_words", "slot": "YesNo", "text": "Well is this something so we can do do later?", "expected": "CallBack", "split": "fix"}
@@ -2761,7 +2760,6 @@
 {"id": "os2-run5-t2-lead_available", "question": "lead_available", "kind": "run_lead", "slot": "YesNo", "text": "so she isn't here", "expected": "No", "split": "fix"}
 {"id": "os2-run6-t1-identity", "question": "identity", "kind": "run_opening", "slot": "YesNo", "text": "his son here", "expected": "No", "split": "fix"}
 {"id": "os2-run6-t2-lead_available", "question": "lead_available", "kind": "run_lead", "slot": "YesNo", "text": "sure I'll go get him", "expected": "Yes", "split": "fix"}
-{"id": "os2-run7-t1-identity", "question": "identity", "kind": "run_opening", "slot": "YesNo", "text": "this is the house sitter", "expected": "No", "split": "fix"}
 {"id": "os2-run7-t2-lead_available", "question": "lead_available", "kind": "run_lead", "slot": "YesNo", "text": "Nah he left.", "expected": "No", "split": "fix"}
 {"id": "os2-run8-t1-identity", "question": "identity", "kind": "run_opening", "slot": "YesNo", "text": "I'm his grandma...", "expected": "No", "split": "held"}
 {"id": "os2-run8-t2-lead_available", "question": "lead_available", "kind": "run_lead", "slot": "YesNo", "text": "Oh um ya ya he's around.", "expected": "Yes", "split": "held"}
@@ -2809,7 +2807,6 @@
 {"id": "os2-run29-t2-lead_available", "question": "lead_available", "kind": "run_lead", "slot": "YesNo", "text": "so hold on here she is", "expected": "Yes", "split": "held"}
 {"id": "os2-run30-t1-identity", "question": "identity", "kind": "run_opening", "slot": "YesNo", "text": "no it's the babysitter", "expected": "No", "split": "held"}
 {"id": "os2-run30-t2-lead_available", "question": "lead_available", "kind": "run_lead", "slot": "YesNo", "text": "Yeah let me go find him?", "expected": "Yes", "split": "held"}
-{"id": "os2-run31-t1-identity", "question": "identity", "kind": "run_opening", "slot": "YesNo", "text": "no this is dana", "expected": "No", "split": "fix"}
 {"id": "os2-run31-t2-lead_available", "question": "lead_available", "kind": "run_lead", "slot": "YesNo", "text": "She'll be back around four call then", "expected": "CallBack", "split": "fix"}
 {"id": "os2-run32-t1-identity", "question": "identity", "kind": "run_opening", "slot": "YesNo", "text": "Um this is the house sitter?", "expected": "No", "split": "fix"}
 {"id": "os2-run32-t2-lead_available", "question": "lead_available", "kind": "run_lead", "slot": "YesNo", "text": "who's asking for him", "expected": "IdentityQuestion", "split": "fix"}
@@ -2821,11 +2818,9 @@
 {"id": "os2-run35-t2-lead_available", "question": "lead_available", "kind": "run_lead", "slot": "YesNo", "text": "she's at her mom's", "expected": "No", "split": "held"}
 {"id": "os2-run36-t1-identity", "question": "identity", "kind": "run_opening", "slot": "YesNo", "text": "No it's you know the babysitter.", "expected": "No", "split": "fix"}
 {"id": "os2-run36-t2-lead_available", "question": "lead_available", "kind": "run_lead", "slot": "YesNo", "text": "so uh she's at work call back after five", "expected": "CallBack", "split": "fix"}
-{"id": "os2-run37-t1-identity", "question": "identity", "kind": "run_opening", "slot": "YesNo", "text": "His son here.", "expected": "No", "split": "fix"}
 {"id": "os2-run37-t2-lead_available", "question": "lead_available", "kind": "run_lead", "slot": "YesNo", "text": "oh he's sleeping call back later", "expected": "CallBack", "split": "fix"}
 {"id": "os2-run38-t1-identity", "question": "identity", "kind": "run_opening", "slot": "YesNo", "text": "I am his mom", "expected": "No", "split": "fix"}
 {"id": "os2-run38-t2-lead_available", "question": "lead_available", "kind": "run_lead", "slot": "YesNo", "text": "she isn't here", "expected": "No", "split": "fix"}
-{"id": "os2-run39-t1-identity", "question": "identity", "kind": "run_opening", "slot": "YesNo", "text": "This is her husband?", "expected": "No", "split": "fix"}
 {"id": "os2-run39-t2-lead_available", "question": "lead_available", "kind": "run_lead", "slot": "YesNo", "text": "She's traveling.", "expected": "No", "split": "fix"}
 {"id": "os2-run40-t1-identity", "question": "identity", "kind": "run_opening", "slot": "YesNo", "text": "No it's uh the babysitter", "expected": "No", "split": "fix"}
 {"id": "os2-run40-t2-lead_available", "question": "lead_available", "kind": "run_lead", "slot": "YesNo", "text": "So she's here let me put her on.", "expected": "Yes", "split": "fix"}
@@ -2875,17 +2870,14 @@
 {"id": "os2-run62-t2-lead_available", "question": "lead_available", "kind": "run_lead", "slot": "YesNo", "text": "Oh he's deployed.", "expected": "No", "split": "fix"}
 {"id": "os2-run63-t1-identity", "question": "identity", "kind": "run_opening", "slot": "YesNo", "text": "so this is the house sitter", "expected": "No", "split": "fix"}
 {"id": "os2-run63-t2-lead_available", "question": "lead_available", "kind": "run_lead", "slot": "YesNo", "text": "She's here let me put her on...", "expected": "Yes", "split": "fix"}
-{"id": "os2-run64-t1-identity", "question": "identity", "kind": "run_opening", "slot": "YesNo", "text": "this is the house sitter", "expected": "No", "split": "fix"}
 {"id": "os2-run64-t2-lead_available", "question": "lead_available", "kind": "run_lead", "slot": "YesNo", "text": "she's at the hospital working a shift", "expected": "No", "split": "fix"}
 {"id": "os2-run65-t1-identity", "question": "identity", "kind": "run_opening", "slot": "YesNo", "text": "No this is Dana.", "expected": "No", "split": "fix"}
 {"id": "os2-run65-t2-lead_available", "question": "lead_available", "kind": "run_lead", "slot": "YesNo", "text": "so he's in the the garage let me get him", "expected": "Yes", "split": "fix"}
 {"id": "os2-run66-t1-identity", "question": "identity", "kind": "run_opening", "slot": "YesNo", "text": "um im his mom", "expected": "No", "split": "held"}
 {"id": "os2-run66-t2-lead_available", "question": "lead_available", "kind": "run_lead", "slot": "YesNo", "text": "yeah let me go find him", "expected": "Yes", "split": "held"}
-{"id": "os2-run67-t1-identity", "question": "identity", "kind": "run_opening", "slot": "YesNo", "text": "I'm his grandma?", "expected": "No", "split": "fix"}
 {"id": "os2-run67-t2-lead_available", "question": "lead_available", "kind": "run_lead", "slot": "YesNo", "text": "she's at work", "expected": "No", "split": "fix"}
 {"id": "os2-run68-t1-identity", "question": "identity", "kind": "run_opening", "slot": "YesNo", "text": "so you know no this is dana", "expected": "No", "split": "fix"}
 {"id": "os2-run68-t2-lead_available", "question": "lead_available", "kind": "run_lead", "slot": "YesNo", "text": "He's sleeping call back later...", "expected": "CallBack", "split": "fix"}
-{"id": "os2-run69-t1-identity", "question": "identity", "kind": "run_opening", "slot": "YesNo", "text": "I'm his grandma?", "expected": "No", "split": "fix"}
 {"id": "os2-run69-t2-lead_available", "question": "lead_available", "kind": "run_lead", "slot": "YesNo", "text": "Who should i um say is calling.", "expected": "IdentityQuestion", "split": "fix"}
 {"id": "os2-run70-t1-identity", "question": "identity", "kind": "run_opening", "slot": "YesNo", "text": "so this is his roommate", "expected": "No", "split": "fix"}
 {"id": "os2-run70-t2-lead_available", "question": "lead_available", "kind": "run_lead", "slot": "YesNo", "text": "he's deplloyed", "expected": "No", "split": "fix"}
@@ -2893,7 +2885,6 @@
 {"id": "os2-run71-t2-lead_available", "question": "lead_available", "kind": "run_lead", "slot": "YesNo", "text": "sure he's right here", "expected": "Yes", "split": "fix"}
 {"id": "os2-run72-t1-identity", "question": "identity", "kind": "run_opening", "slot": "YesNo", "text": "Its his brotherr.", "expected": "No", "split": "fix"}
 {"id": "os2-run72-t2-lead_available", "question": "lead_available", "kind": "run_lead", "slot": "YesNo", "text": "Whats this about...", "expected": "Purpose", "split": "fix"}
-{"id": "os2-run73-t1-identity", "question": "identity", "kind": "run_opening", "slot": "YesNo", "text": "No it's the babysitter", "expected": "No", "split": "fix"}
 {"id": "os2-run73-t2-lead_available", "question": "lead_available", "kind": "run_lead", "slot": "YesNo", "text": "Who should I say is calling.", "expected": "IdentityQuestion", "split": "fix"}
 {"id": "os2-run74-t1-identity", "question": "identity", "kind": "run_opening", "slot": "YesNo", "text": "This is the house sitter...", "expected": "No", "split": "held"}
 {"id": "os2-run74-t2-lead_available", "question": "lead_available", "kind": "run_lead", "slot": "YesNo", "text": "Ya he's around", "expected": "Yes", "split": "held"}
@@ -2907,7 +2898,6 @@
 {"id": "os2-run78-t2-lead_available", "question": "lead_available", "kind": "run_lead", "slot": "YesNo", "text": "Who is this?", "expected": "IdentityQuestion", "split": "held"}
 {"id": "os2-run79-t1-identity", "question": "identity", "kind": "run_opening", "slot": "YesNo", "text": "um no this is Dana", "expected": "No", "split": "fix"}
 {"id": "os2-run79-t2-lead_available", "question": "lead_available", "kind": "run_lead", "slot": "YesNo", "text": "well he's on a trip", "expected": "No", "split": "fix"}
-{"id": "os2-run80-t1-identity", "question": "identity", "kind": "run_opening", "slot": "YesNo", "text": "I'm his grandma...", "expected": "No", "split": "fix"}
 {"id": "os2-run80-t2-lead_available", "question": "lead_available", "kind": "run_lead", "slot": "YesNo", "text": "She's here let me put her on.", "expected": "Yes", "split": "fix"}
 {"id": "os2-run81-t1-identity", "question": "identity", "kind": "run_opening", "slot": "YesNo", "text": "Oh his son here...", "expected": "No", "split": "fix"}
 {"id": "os2-run81-t2-lead_available", "question": "lead_available", "kind": "run_lead", "slot": "YesNo", "text": "Oh he's in the garage let me get him?", "expected": "Yes", "split": "fix"}

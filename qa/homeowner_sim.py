@@ -25,6 +25,7 @@ Scoring compares where the machine goes, so "yep, over a hundred" read as the nu
 "over $100?" question, and "no" at the credit question is the same exit as "my credit is low".
 """
 import argparse, collections, hashlib, json, random, re, subprocess, sys
+from pathlib import Path
 
 # ---- the questions: number in vars.question, slot, and how a homeowner restates a yes or a no
 QUESTIONS = {
@@ -301,8 +302,34 @@ def generate(seed, per_question, held_share=0.2):
     return rows
 
 # ---- running
-def run(cli, needle, lines, out, workers):
-    rows = [json.loads(l) for l in open(lines)]
+def read_rows(path):
+    with open(path, encoding="utf-8") as source:
+        return [json.loads(line) for line in source]
+
+
+def utterance_key(row):
+    return row["question"], " ".join(row["text"].casefold().split())
+
+
+def select_rows(lines, split):
+    rows = read_rows(lines)
+    if split == "all":
+        return rows
+    if split == "held":
+        return [row for row in rows if row["split"] == "held"]
+
+    qa = Path(__file__).resolve().parent
+    corpora = {qa / "homeowner-sim/lines.jsonl", *(qa / "breakers").glob("*.jsonl")}
+    corpora.discard(Path(lines).resolve())
+    held = {utterance_key(row) for row in rows if row["split"] == "held"}
+    for corpus in corpora:
+        if corpus.is_file():
+            held.update(utterance_key(row) for row in read_rows(corpus) if row["split"] == "held")
+    return [row for row in rows if row["split"] == "fix" and utterance_key(row) not in held]
+
+
+def run(cli, needle, lines, out, workers, split="fix"):
+    rows = select_rows(lines, split)
     chunks = [rows[i::workers] for i in range(workers)]
     procs = []
     for chunk in chunks:
@@ -360,8 +387,8 @@ def judge(q, exp, got):
     return False, True                                                               # a wrong answer, exit or end
 
 def load(lines, results, split):
-    rows = [x for x in map(json.loads, open(lines)) if split in (None, "all", x.get("split"))]
-    res = {x["id"]: x for x in map(json.loads, open(results))}
+    rows = select_rows(lines, split)
+    res = {x["id"]: x for x in read_rows(results)}
     return rows, res
 
 def score(lines, results, show, split):
@@ -404,14 +431,17 @@ if __name__ == "__main__":
     a.add_argument("cmd", choices=["generate", "run", "score", "clusters"])
     a.add_argument("--seed", type=int, default=20261210); a.add_argument("--per-question", type=int, default=1500)
     a.add_argument("--out"); a.add_argument("--lines"); a.add_argument("--results"); a.add_argument("--cli"); a.add_argument("--needle")
-    a.add_argument("--workers", type=int, default=4); a.add_argument("--show", type=int, default=0); a.add_argument("--split", default=None)
+    a.add_argument("--workers", type=int, default=4); a.add_argument("--show", type=int, default=0)
+    a.add_argument("--split", choices=["fix", "held", "all"], default="fix")
     a.add_argument("--top", type=int, default=40)
     o = a.parse_args()
+    if o.split != "fix" and (o.cmd == "clusters" or o.show):
+        a.error("individual examples are available only for the fix split")
     if o.cmd == "generate":
         rows = generate(o.seed, o.per_question)
         with open(o.out, "w") as f:
             for x in rows: f.write(json.dumps(x) + "\n")
         print(len(rows), "lines,", sum(x["split"] == "held" for x in rows), "held out")
-    elif o.cmd == "run": run(o.cli, o.needle, o.lines, o.out, o.workers)
+    elif o.cmd == "run": run(o.cli, o.needle, o.lines, o.out, o.workers, o.split)
     elif o.cmd == "clusters": clusters(o.lines, o.results, o.split, o.top)
     else: score(o.lines, o.results, o.show, o.split)

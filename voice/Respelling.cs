@@ -182,7 +182,7 @@ namespace SalesVoice
         };
         static readonly Regex PointWords = R(@"\b(one|two|three|four|five|six|seven|eight|nine) point (zero|oh|one|two|three|four|five|six|seven|eight|nine)(?: (k|grand|thousand)\b)?");
         static readonly Regex DigitBeforeWord = R(@"(?<![\d.,$])\b([1-9])\s+(hundred|thousand|grand|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|fitty|fiddy)\b");
-        static readonly Regex DigitsAfterScale = R(@"\b(hundred|thousand)((?:\s+and)?)\s+(\d{1,3})\b(?![\d,.])");
+        static readonly Regex DigitsAfterScale = R(@"\b(hundred|thousand)((?:\s+and)?)\s+([0-9]{1,3})\b(?![\d,.])");
 
         // ---- short Spanish answers, as English the rules read
         static readonly (Regex re, string to)[] Spanish =
