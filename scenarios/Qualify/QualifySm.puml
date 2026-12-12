@@ -13,6 +13,7 @@ state NoUtility
 state CreditTooLow
 state BillTooLow
 state BillsBehind
+state CallBackLater
 state CouldNotConfirm
 state NoAnswer
 
@@ -106,19 +107,21 @@ state Qualify {
     Asking : UNCLEAR [reasks < maxReasks] / reasks += 1; waitMs = 0; line += 1;
     Asking : NUMBER [reasks < maxReasks] / reasks += 1; waitMs = 0; line += 1;
     Asking : REPEAT [repeats < maxRepeats] / repeats += 1; waitMs = 0; line += 1;
+    Asking : PURPOSE [purposes < maxPurposes] / purposes += 1; waitMs = 0; line += 1;
     Asking : SILENCE_TICK [waitMs > 0 && silences < maxSilences] / silences += 1; waitMs = 0; line += 1;
 
     [*] --> Asking
 }
-Qualify : enter / line = 0; maxReasks = 1; maxRepeats = 2; maxSilences = 1; question = 0; path = 0; answerWaitMs = relayMode ? 13500 : 4500;
+Qualify : enter / line = 0; maxReasks = 1; maxRepeats = 2; maxSilences = 1; maxPurposes = 2; purposes = 0; question = 0; path = 0; answerWaitMs = relayMode ? 13500 : 4500;
 
-Qualify --> CouldNotConfirm : (UNCLEAR, GREETING, NUMBER, REPEAT)
+Qualify --> CouldNotConfirm : (UNCLEAR, GREETING, NUMBER, REPEAT, PURPOSE)
 Qualify --> NoAnswer : SILENCE_TICK [waitMs > 0]
 
 Qualify --> StopRequested : STOP
 Qualify --> StopRequested : DO_NOT_CALL / dncAsked = true;
 Qualify --> NotInterested : NOT_INTERESTED
 Qualify --> HumanAsked : HUMAN_ASKED
+Qualify --> CallBackLater : CALL_BACK_LATER
 Qualify --> HungUp : HANGUP
 Qualify --> NotHomeowner : RENTER
 Qualify --> NoUtility : NO_UTILITY
@@ -137,6 +140,7 @@ NoUtility : enter / notSuitable = 2; callBack = false;
 CreditTooLow : enter / notSuitable = 3; callBack = false;
 BillTooLow : enter / notSuitable = 4; callBack = false;
 BillsBehind : enter / billsBehind = true; notSuitable = 5; callBack = false;
+CallBackLater : enter / callBackAsked = true; callBack = true;
 CouldNotConfirm : enter / unconfirmed = question; callBack = true;
 NoAnswer : enter / callBack = true;
 
@@ -155,6 +159,8 @@ AutoExpandedVars = """
     public int maxRepeats;
     public int silences;
     public int maxSilences;
+    public int purposes;
+    public int maxPurposes;
     public int path;
     public bool hasSolar;
     public int billBand;
@@ -185,6 +191,7 @@ AutoExpandedVars = """
     public bool notInterested;
     public bool humanAsked;
     public bool callBack;
+    public bool callBackAsked;
     public int notSuitable;
     public int unconfirmed;
     """

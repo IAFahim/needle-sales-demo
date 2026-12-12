@@ -1,6 +1,5 @@
 import argparse
 import collections
-import fcntl
 import hashlib
 import json
 import os
@@ -41,6 +40,14 @@ def head_rows_of(cact):
 
 @contextmanager
 def lock_output(out):
+    if os.name == "nt":
+        import msvcrt
+        with (out / ".head.lock").open("a+b") as lock:
+            lock.seek(0)
+            msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
+            yield
+        return
+    import fcntl
     fd = os.open(out, os.O_RDONLY | os.O_DIRECTORY)
     try:
         fcntl.flock(fd, fcntl.LOCK_EX)
@@ -51,6 +58,12 @@ def lock_output(out):
 
 def runner_env(args):
     dotnet_root = Path(args.dotnet).resolve().parent
+    if os.name == "nt":
+        return {
+            "DOTNET_ROOT": str(dotnet_root),
+            "PATH": os.pathsep.join((str(dotnet_root), os.defpath)),
+            "SystemRoot": os.environ["SystemRoot"],
+        }
     return {
         "DOTNET_ROOT": str(dotnet_root),
         "PATH": f"{dotnet_root}:/usr/bin:/bin",
@@ -131,13 +144,16 @@ def run_shard(args, run_id, cact_sha, head_rows, shard, rows):
     prefix, outputs = shard_files(out, shard, args.dump)
     for path in outputs:
         path.unlink(missing_ok=True)
-    cmd = ["nice", "-n", "19", args.dotnet, args.salesvoice_dll, "experiment", args.cact, ARM, args.design, "--floors", args.floors]
+    cmd = [args.dotnet, args.salesvoice_dll, "experiment", args.cact, ARM, args.design, "--floors", args.floors]
+    if os.name != "nt":
+        cmd[:0] = ["nice", "-n", "19"]
     if args.dump:
         cmd += ["--head-dump", str(prefix), "--head-rows", str(head_rows)]
     env = dict(runner_env(args), SALESVOICE_NEEDLE_SHA256=cact_sha)
     text = "".join(json.dumps({"id": r["id"], "q": r["q"], "text": r["text"]}, ensure_ascii=False) + "\n" for r in rows)
     with outputs[0].open("w", encoding="utf-8") as f:
-        subprocess.run(cmd, input=text, stdout=f, text=True, env=env, check=True)
+        subprocess.run(cmd, input=text, stdout=f, encoding="utf-8", env=env, check=True,
+                       creationflags=subprocess.IDLE_PRIORITY_CLASS if os.name == "nt" else 0)
     receipt = {"run_id": run_id, "shard": shard, "outputs": output_hashes(outputs)}
     write_text_atomic(prefix.with_suffix(".done"), json.dumps(receipt) + "\n")
 

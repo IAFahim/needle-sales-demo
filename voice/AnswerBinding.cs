@@ -2,7 +2,7 @@ using System;
 
 namespace SalesVoice
 {
-    public enum AnswerSignal { Ignore, Yes, No, Number, Unclear, Greeting, Repeat, Decline, Renter, Stop, Human, Review }
+    public enum AnswerSignal { Ignore, Yes, No, Number, Unclear, Greeting, Repeat, Decline, Renter, Stop, Human, Review, Purpose, CallBack, Disqualified }
 
     public sealed class AnswerBinding
     {
@@ -34,6 +34,8 @@ namespace SalesVoice
                 case VoiceEvent.Human: return AnswerSignal.Human;
                 case VoiceEvent.Decline: return AnswerSignal.Decline;
                 case VoiceEvent.Renter: return AnswerSignal.Renter;
+                case VoiceEvent.CallBack: return AnswerSignal.CallBack;
+                case VoiceEvent.Disqualified: return AnswerSignal.Disqualified;
                 case VoiceEvent.Cancel:
                 case VoiceEvent.IdentityQuestion:
                 case VoiceEvent.DncPolicy:
@@ -51,6 +53,7 @@ namespace SalesVoice
                 case VoiceEvent.Yes: return AnswerSignal.Yes;
                 case VoiceEvent.No: return AnswerSignal.No;
                 case VoiceEvent.Repeat: return AnswerSignal.Repeat;
+                case VoiceEvent.Purpose: return AnswerSignal.Purpose;
                 case VoiceEvent.Number:
                     return decision.Number.HasValue && (Slot == AnswerSlot.Dollars || Slot == AnswerSlot.TimeOfDay)
                         ? AnswerSignal.Number : AnswerSignal.Unclear;

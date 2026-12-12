@@ -1,4 +1,3 @@
-
 #nullable enable
 
 namespace Machines
@@ -9,92 +8,96 @@ namespace Machines
         {
             BILL_UNDER_100 = 0,
             BILLS_BEHIND = 1,
-            CREDIT_UNDER_650 = 2,
-            DO_NOT_CALL = 3,
-            GREETING = 4,
-            HANGUP = 5,
-            HUMAN_ASKED = 6,
-            NO = 7,
-            NO_UTILITY = 8,
-            NOT_INTERESTED = 9,
-            NUMBER = 10,
-            RENTER = 11,
-            REPEAT = 12,
-            SILENCE_TICK = 13,
-            SPEECH_DONE = 14,
-            STOP = 15,
-            UNCLEAR = 16,
-            YES = 17,
+            CALL_BACK_LATER = 2,
+            CREDIT_UNDER_650 = 3,
+            DO_NOT_CALL = 4,
+            GREETING = 5,
+            HANGUP = 6,
+            HUMAN_ASKED = 7,
+            NO = 8,
+            NO_UTILITY = 9,
+            NOT_INTERESTED = 10,
+            NUMBER = 11,
+            PURPOSE = 12,
+            RENTER = 13,
+            REPEAT = 14,
+            SILENCE_TICK = 15,
+            SPEECH_DONE = 16,
+            STOP = 17,
+            UNCLEAR = 18,
+            YES = 19,
         }
 
-        public const int EventIdCount = 18;
+        public const int EventIdCount = 20;
 
         public enum StateId
         {
             ROOT = 0,
             BILLSBEHIND = 1,
             BILLTOOLOW = 2,
-            COULDNOTCONFIRM = 3,
-            CREDITTOOLOW = 4,
-            HUMANASKED = 5,
-            HUNGUP = 6,
-            NOANSWER = 7,
-            NOTHINGTOOFFER = 8,
-            NOTHOMEOWNER = 9,
-            NOTINTERESTED = 10,
-            NOUTILITY = 11,
-            QUALIFIED = 12,
-            QUALIFY = 13,
-            ASKING = 14,
-            ASKINGBATTERY = 15,
-            ASKINGBILL = 16,
-            ASKINGBILLOVER100 = 17,
-            ASKINGBILLSCURRENT = 18,
-            ASKINGCREDIT = 19,
-            ASKINGEV = 20,
-            ASKINGOWNERSHIP = 21,
-            ASKINGPANELSENOUGH = 22,
-            ASKINGROOFCONDITION = 23,
-            ASKINGROOFTYPE = 24,
-            ASKINGSHADE = 25,
-            ASKINGSOLAR = 26,
-            ASKINGTRUEUP = 27,
-            ASKINGTRUEUPAMOUNT = 28,
-            STOPREQUESTED = 29,
+            CALLBACKLATER = 3,
+            COULDNOTCONFIRM = 4,
+            CREDITTOOLOW = 5,
+            HUMANASKED = 6,
+            HUNGUP = 7,
+            NOANSWER = 8,
+            NOTHINGTOOFFER = 9,
+            NOTHOMEOWNER = 10,
+            NOTINTERESTED = 11,
+            NOUTILITY = 12,
+            QUALIFIED = 13,
+            QUALIFY = 14,
+            ASKING = 15,
+            ASKINGBATTERY = 16,
+            ASKINGBILL = 17,
+            ASKINGBILLOVER100 = 18,
+            ASKINGBILLSCURRENT = 19,
+            ASKINGCREDIT = 20,
+            ASKINGEV = 21,
+            ASKINGOWNERSHIP = 22,
+            ASKINGPANELSENOUGH = 23,
+            ASKINGROOFCONDITION = 24,
+            ASKINGROOFTYPE = 25,
+            ASKINGSHADE = 26,
+            ASKINGSOLAR = 27,
+            ASKINGTRUEUP = 28,
+            ASKINGTRUEUPAMOUNT = 29,
+            STOPREQUESTED = 30,
         }
 
-        public const int StateIdCount = 30;
+        public const int StateIdCount = 31;
 
-        public const int ROOT_SubtreeEndId = 29;
+        public const int ROOT_SubtreeEndId = 30;
         public const int BILLSBEHIND_SubtreeEndId = 1;
         public const int BILLTOOLOW_SubtreeEndId = 2;
-        public const int COULDNOTCONFIRM_SubtreeEndId = 3;
-        public const int CREDITTOOLOW_SubtreeEndId = 4;
-        public const int HUMANASKED_SubtreeEndId = 5;
-        public const int HUNGUP_SubtreeEndId = 6;
-        public const int NOANSWER_SubtreeEndId = 7;
-        public const int NOTHINGTOOFFER_SubtreeEndId = 8;
-        public const int NOTHOMEOWNER_SubtreeEndId = 9;
-        public const int NOTINTERESTED_SubtreeEndId = 10;
-        public const int NOUTILITY_SubtreeEndId = 11;
-        public const int QUALIFIED_SubtreeEndId = 12;
-        public const int QUALIFY_SubtreeEndId = 28;
-        public const int ASKING_SubtreeEndId = 28;
-        public const int ASKINGBATTERY_SubtreeEndId = 15;
-        public const int ASKINGBILL_SubtreeEndId = 16;
-        public const int ASKINGBILLOVER100_SubtreeEndId = 17;
-        public const int ASKINGBILLSCURRENT_SubtreeEndId = 18;
-        public const int ASKINGCREDIT_SubtreeEndId = 19;
-        public const int ASKINGEV_SubtreeEndId = 20;
-        public const int ASKINGOWNERSHIP_SubtreeEndId = 21;
-        public const int ASKINGPANELSENOUGH_SubtreeEndId = 22;
-        public const int ASKINGROOFCONDITION_SubtreeEndId = 23;
-        public const int ASKINGROOFTYPE_SubtreeEndId = 24;
-        public const int ASKINGSHADE_SubtreeEndId = 25;
-        public const int ASKINGSOLAR_SubtreeEndId = 26;
-        public const int ASKINGTRUEUP_SubtreeEndId = 27;
-        public const int ASKINGTRUEUPAMOUNT_SubtreeEndId = 28;
-        public const int STOPREQUESTED_SubtreeEndId = 29;
+        public const int CALLBACKLATER_SubtreeEndId = 3;
+        public const int COULDNOTCONFIRM_SubtreeEndId = 4;
+        public const int CREDITTOOLOW_SubtreeEndId = 5;
+        public const int HUMANASKED_SubtreeEndId = 6;
+        public const int HUNGUP_SubtreeEndId = 7;
+        public const int NOANSWER_SubtreeEndId = 8;
+        public const int NOTHINGTOOFFER_SubtreeEndId = 9;
+        public const int NOTHOMEOWNER_SubtreeEndId = 10;
+        public const int NOTINTERESTED_SubtreeEndId = 11;
+        public const int NOUTILITY_SubtreeEndId = 12;
+        public const int QUALIFIED_SubtreeEndId = 13;
+        public const int QUALIFY_SubtreeEndId = 29;
+        public const int ASKING_SubtreeEndId = 29;
+        public const int ASKINGBATTERY_SubtreeEndId = 16;
+        public const int ASKINGBILL_SubtreeEndId = 17;
+        public const int ASKINGBILLOVER100_SubtreeEndId = 18;
+        public const int ASKINGBILLSCURRENT_SubtreeEndId = 19;
+        public const int ASKINGCREDIT_SubtreeEndId = 20;
+        public const int ASKINGEV_SubtreeEndId = 21;
+        public const int ASKINGOWNERSHIP_SubtreeEndId = 22;
+        public const int ASKINGPANELSENOUGH_SubtreeEndId = 23;
+        public const int ASKINGROOFCONDITION_SubtreeEndId = 24;
+        public const int ASKINGROOFTYPE_SubtreeEndId = 25;
+        public const int ASKINGSHADE_SubtreeEndId = 26;
+        public const int ASKINGSOLAR_SubtreeEndId = 27;
+        public const int ASKINGTRUEUP_SubtreeEndId = 28;
+        public const int ASKINGTRUEUPAMOUNT_SubtreeEndId = 29;
+        public const int STOPREQUESTED_SubtreeEndId = 30;
 
         public StateId stateId;
 
@@ -112,6 +115,8 @@ namespace Machines
             public int maxRepeats;
             public int silences;
             public int maxSilences;
+            public int purposes;
+            public int maxPurposes;
             public int path;
             public bool hasSolar;
             public int billBand;
@@ -142,6 +147,7 @@ namespace Machines
             public bool notInterested;
             public bool humanAsked;
             public bool callBack;
+            public bool callBackAsked;
             public int notSuitable;
             public int unconfirmed;
         }
@@ -190,6 +196,9 @@ namespace Machines
                 case StateId.BILLTOOLOW:
                     break;
 
+                case StateId.CALLBACKLATER:
+                    break;
+
                 case StateId.COULDNOTCONFIRM:
                     break;
 
@@ -227,11 +236,13 @@ namespace Machines
                         case EventId.GREETING: QUALIFY_greeting(); break;
                         case EventId.NUMBER: QUALIFY_number(); break;
                         case EventId.REPEAT: QUALIFY_repeat(); break;
+                        case EventId.PURPOSE: QUALIFY_purpose(); break;
                         case EventId.SILENCE_TICK: QUALIFY_silence_tick(); break;
                         case EventId.STOP: QUALIFY_stop(); break;
                         case EventId.DO_NOT_CALL: QUALIFY_do_not_call(); break;
                         case EventId.NOT_INTERESTED: QUALIFY_not_interested(); break;
                         case EventId.HUMAN_ASKED: QUALIFY_human_asked(); break;
+                        case EventId.CALL_BACK_LATER: QUALIFY_call_back_later(); break;
                         case EventId.HANGUP: QUALIFY_hangup(); break;
                         case EventId.RENTER: QUALIFY_renter(); break;
                         case EventId.NO_UTILITY: QUALIFY_no_utility(); break;
@@ -249,11 +260,13 @@ namespace Machines
                         case EventId.UNCLEAR: ASKING_unclear(); break;
                         case EventId.NUMBER: ASKING_number(); break;
                         case EventId.REPEAT: ASKING_repeat(); break;
+                        case EventId.PURPOSE: ASKING_purpose(); break;
                         case EventId.SILENCE_TICK: ASKING_silence_tick(); break;
                         case EventId.STOP: QUALIFY_stop(); break;
                         case EventId.DO_NOT_CALL: QUALIFY_do_not_call(); break;
                         case EventId.NOT_INTERESTED: QUALIFY_not_interested(); break;
                         case EventId.HUMAN_ASKED: QUALIFY_human_asked(); break;
+                        case EventId.CALL_BACK_LATER: QUALIFY_call_back_later(); break;
                         case EventId.HANGUP: QUALIFY_hangup(); break;
                         case EventId.RENTER: QUALIFY_renter(); break;
                         case EventId.NO_UTILITY: QUALIFY_no_utility(); break;
@@ -272,11 +285,13 @@ namespace Machines
                         case EventId.GREETING: ASKING_greeting(); break;
                         case EventId.NUMBER: ASKING_number(); break;
                         case EventId.REPEAT: ASKING_repeat(); break;
+                        case EventId.PURPOSE: ASKING_purpose(); break;
                         case EventId.SILENCE_TICK: ASKING_silence_tick(); break;
                         case EventId.STOP: QUALIFY_stop(); break;
                         case EventId.DO_NOT_CALL: QUALIFY_do_not_call(); break;
                         case EventId.NOT_INTERESTED: QUALIFY_not_interested(); break;
                         case EventId.HUMAN_ASKED: QUALIFY_human_asked(); break;
+                        case EventId.CALL_BACK_LATER: QUALIFY_call_back_later(); break;
                         case EventId.HANGUP: QUALIFY_hangup(); break;
                         case EventId.RENTER: QUALIFY_renter(); break;
                         case EventId.NO_UTILITY: QUALIFY_no_utility(); break;
@@ -296,11 +311,13 @@ namespace Machines
                         case EventId.UNCLEAR: ASKINGBILL_unclear(); break;
                         case EventId.GREETING: ASKINGBILL_greeting(); break;
                         case EventId.REPEAT: ASKING_repeat(); break;
+                        case EventId.PURPOSE: ASKING_purpose(); break;
                         case EventId.SILENCE_TICK: ASKING_silence_tick(); break;
                         case EventId.STOP: QUALIFY_stop(); break;
                         case EventId.DO_NOT_CALL: QUALIFY_do_not_call(); break;
                         case EventId.NOT_INTERESTED: QUALIFY_not_interested(); break;
                         case EventId.HUMAN_ASKED: QUALIFY_human_asked(); break;
+                        case EventId.CALL_BACK_LATER: QUALIFY_call_back_later(); break;
                         case EventId.HANGUP: QUALIFY_hangup(); break;
                         case EventId.RENTER: QUALIFY_renter(); break;
                         case EventId.NO_UTILITY: QUALIFY_no_utility(); break;
@@ -320,11 +337,13 @@ namespace Machines
                         case EventId.UNCLEAR: ASKINGBILLOVER100_unclear(); break;
                         case EventId.GREETING: ASKINGBILLOVER100_greeting(); break;
                         case EventId.REPEAT: ASKING_repeat(); break;
+                        case EventId.PURPOSE: ASKING_purpose(); break;
                         case EventId.SILENCE_TICK: ASKING_silence_tick(); break;
                         case EventId.STOP: QUALIFY_stop(); break;
                         case EventId.DO_NOT_CALL: QUALIFY_do_not_call(); break;
                         case EventId.NOT_INTERESTED: QUALIFY_not_interested(); break;
                         case EventId.HUMAN_ASKED: QUALIFY_human_asked(); break;
+                        case EventId.CALL_BACK_LATER: QUALIFY_call_back_later(); break;
                         case EventId.HANGUP: QUALIFY_hangup(); break;
                         case EventId.RENTER: QUALIFY_renter(); break;
                         case EventId.NO_UTILITY: QUALIFY_no_utility(); break;
@@ -344,11 +363,13 @@ namespace Machines
                         case EventId.GREETING: ASKING_greeting(); break;
                         case EventId.NUMBER: ASKING_number(); break;
                         case EventId.REPEAT: ASKING_repeat(); break;
+                        case EventId.PURPOSE: ASKING_purpose(); break;
                         case EventId.SILENCE_TICK: ASKING_silence_tick(); break;
                         case EventId.STOP: QUALIFY_stop(); break;
                         case EventId.DO_NOT_CALL: QUALIFY_do_not_call(); break;
                         case EventId.NOT_INTERESTED: QUALIFY_not_interested(); break;
                         case EventId.HUMAN_ASKED: QUALIFY_human_asked(); break;
+                        case EventId.CALL_BACK_LATER: QUALIFY_call_back_later(); break;
                         case EventId.HANGUP: QUALIFY_hangup(); break;
                         case EventId.RENTER: QUALIFY_renter(); break;
                         case EventId.NO_UTILITY: QUALIFY_no_utility(); break;
@@ -368,11 +389,13 @@ namespace Machines
                         case EventId.GREETING: ASKING_greeting(); break;
                         case EventId.NUMBER: ASKING_number(); break;
                         case EventId.REPEAT: ASKING_repeat(); break;
+                        case EventId.PURPOSE: ASKING_purpose(); break;
                         case EventId.SILENCE_TICK: ASKING_silence_tick(); break;
                         case EventId.STOP: QUALIFY_stop(); break;
                         case EventId.DO_NOT_CALL: QUALIFY_do_not_call(); break;
                         case EventId.NOT_INTERESTED: QUALIFY_not_interested(); break;
                         case EventId.HUMAN_ASKED: QUALIFY_human_asked(); break;
+                        case EventId.CALL_BACK_LATER: QUALIFY_call_back_later(); break;
                         case EventId.HANGUP: QUALIFY_hangup(); break;
                         case EventId.RENTER: QUALIFY_renter(); break;
                         case EventId.NO_UTILITY: QUALIFY_no_utility(); break;
@@ -392,11 +415,13 @@ namespace Machines
                         case EventId.GREETING: ASKING_greeting(); break;
                         case EventId.NUMBER: ASKING_number(); break;
                         case EventId.REPEAT: ASKING_repeat(); break;
+                        case EventId.PURPOSE: ASKING_purpose(); break;
                         case EventId.SILENCE_TICK: ASKING_silence_tick(); break;
                         case EventId.STOP: QUALIFY_stop(); break;
                         case EventId.DO_NOT_CALL: QUALIFY_do_not_call(); break;
                         case EventId.NOT_INTERESTED: QUALIFY_not_interested(); break;
                         case EventId.HUMAN_ASKED: QUALIFY_human_asked(); break;
+                        case EventId.CALL_BACK_LATER: QUALIFY_call_back_later(); break;
                         case EventId.HANGUP: QUALIFY_hangup(); break;
                         case EventId.RENTER: QUALIFY_renter(); break;
                         case EventId.NO_UTILITY: QUALIFY_no_utility(); break;
@@ -416,11 +441,13 @@ namespace Machines
                         case EventId.GREETING: ASKING_greeting(); break;
                         case EventId.NUMBER: ASKING_number(); break;
                         case EventId.REPEAT: ASKING_repeat(); break;
+                        case EventId.PURPOSE: ASKING_purpose(); break;
                         case EventId.SILENCE_TICK: ASKING_silence_tick(); break;
                         case EventId.STOP: QUALIFY_stop(); break;
                         case EventId.DO_NOT_CALL: QUALIFY_do_not_call(); break;
                         case EventId.NOT_INTERESTED: QUALIFY_not_interested(); break;
                         case EventId.HUMAN_ASKED: QUALIFY_human_asked(); break;
+                        case EventId.CALL_BACK_LATER: QUALIFY_call_back_later(); break;
                         case EventId.HANGUP: QUALIFY_hangup(); break;
                         case EventId.RENTER: QUALIFY_renter(); break;
                         case EventId.NO_UTILITY: QUALIFY_no_utility(); break;
@@ -440,11 +467,13 @@ namespace Machines
                         case EventId.GREETING: ASKING_greeting(); break;
                         case EventId.NUMBER: ASKING_number(); break;
                         case EventId.REPEAT: ASKING_repeat(); break;
+                        case EventId.PURPOSE: ASKING_purpose(); break;
                         case EventId.SILENCE_TICK: ASKING_silence_tick(); break;
                         case EventId.STOP: QUALIFY_stop(); break;
                         case EventId.DO_NOT_CALL: QUALIFY_do_not_call(); break;
                         case EventId.NOT_INTERESTED: QUALIFY_not_interested(); break;
                         case EventId.HUMAN_ASKED: QUALIFY_human_asked(); break;
+                        case EventId.CALL_BACK_LATER: QUALIFY_call_back_later(); break;
                         case EventId.HANGUP: QUALIFY_hangup(); break;
                         case EventId.RENTER: QUALIFY_renter(); break;
                         case EventId.NO_UTILITY: QUALIFY_no_utility(); break;
@@ -464,11 +493,13 @@ namespace Machines
                         case EventId.GREETING: ASKING_greeting(); break;
                         case EventId.NUMBER: ASKING_number(); break;
                         case EventId.REPEAT: ASKING_repeat(); break;
+                        case EventId.PURPOSE: ASKING_purpose(); break;
                         case EventId.SILENCE_TICK: ASKING_silence_tick(); break;
                         case EventId.STOP: QUALIFY_stop(); break;
                         case EventId.DO_NOT_CALL: QUALIFY_do_not_call(); break;
                         case EventId.NOT_INTERESTED: QUALIFY_not_interested(); break;
                         case EventId.HUMAN_ASKED: QUALIFY_human_asked(); break;
+                        case EventId.CALL_BACK_LATER: QUALIFY_call_back_later(); break;
                         case EventId.HANGUP: QUALIFY_hangup(); break;
                         case EventId.RENTER: QUALIFY_renter(); break;
                         case EventId.NO_UTILITY: QUALIFY_no_utility(); break;
@@ -488,11 +519,13 @@ namespace Machines
                         case EventId.GREETING: ASKING_greeting(); break;
                         case EventId.NUMBER: ASKING_number(); break;
                         case EventId.REPEAT: ASKING_repeat(); break;
+                        case EventId.PURPOSE: ASKING_purpose(); break;
                         case EventId.SILENCE_TICK: ASKING_silence_tick(); break;
                         case EventId.STOP: QUALIFY_stop(); break;
                         case EventId.DO_NOT_CALL: QUALIFY_do_not_call(); break;
                         case EventId.NOT_INTERESTED: QUALIFY_not_interested(); break;
                         case EventId.HUMAN_ASKED: QUALIFY_human_asked(); break;
+                        case EventId.CALL_BACK_LATER: QUALIFY_call_back_later(); break;
                         case EventId.HANGUP: QUALIFY_hangup(); break;
                         case EventId.RENTER: QUALIFY_renter(); break;
                         case EventId.NO_UTILITY: QUALIFY_no_utility(); break;
@@ -512,11 +545,13 @@ namespace Machines
                         case EventId.GREETING: ASKING_greeting(); break;
                         case EventId.NUMBER: ASKING_number(); break;
                         case EventId.REPEAT: ASKING_repeat(); break;
+                        case EventId.PURPOSE: ASKING_purpose(); break;
                         case EventId.SILENCE_TICK: ASKING_silence_tick(); break;
                         case EventId.STOP: QUALIFY_stop(); break;
                         case EventId.DO_NOT_CALL: QUALIFY_do_not_call(); break;
                         case EventId.NOT_INTERESTED: QUALIFY_not_interested(); break;
                         case EventId.HUMAN_ASKED: QUALIFY_human_asked(); break;
+                        case EventId.CALL_BACK_LATER: QUALIFY_call_back_later(); break;
                         case EventId.HANGUP: QUALIFY_hangup(); break;
                         case EventId.RENTER: QUALIFY_renter(); break;
                         case EventId.NO_UTILITY: QUALIFY_no_utility(); break;
@@ -536,11 +571,13 @@ namespace Machines
                         case EventId.GREETING: ASKING_greeting(); break;
                         case EventId.NUMBER: ASKING_number(); break;
                         case EventId.REPEAT: ASKING_repeat(); break;
+                        case EventId.PURPOSE: ASKING_purpose(); break;
                         case EventId.SILENCE_TICK: ASKING_silence_tick(); break;
                         case EventId.STOP: QUALIFY_stop(); break;
                         case EventId.DO_NOT_CALL: QUALIFY_do_not_call(); break;
                         case EventId.NOT_INTERESTED: QUALIFY_not_interested(); break;
                         case EventId.HUMAN_ASKED: QUALIFY_human_asked(); break;
+                        case EventId.CALL_BACK_LATER: QUALIFY_call_back_later(); break;
                         case EventId.HANGUP: QUALIFY_hangup(); break;
                         case EventId.RENTER: QUALIFY_renter(); break;
                         case EventId.NO_UTILITY: QUALIFY_no_utility(); break;
@@ -560,11 +597,13 @@ namespace Machines
                         case EventId.GREETING: ASKING_greeting(); break;
                         case EventId.NUMBER: ASKING_number(); break;
                         case EventId.REPEAT: ASKING_repeat(); break;
+                        case EventId.PURPOSE: ASKING_purpose(); break;
                         case EventId.SILENCE_TICK: ASKING_silence_tick(); break;
                         case EventId.STOP: QUALIFY_stop(); break;
                         case EventId.DO_NOT_CALL: QUALIFY_do_not_call(); break;
                         case EventId.NOT_INTERESTED: QUALIFY_not_interested(); break;
                         case EventId.HUMAN_ASKED: QUALIFY_human_asked(); break;
+                        case EventId.CALL_BACK_LATER: QUALIFY_call_back_later(); break;
                         case EventId.HANGUP: QUALIFY_hangup(); break;
                         case EventId.RENTER: QUALIFY_renter(); break;
                         case EventId.NO_UTILITY: QUALIFY_no_utility(); break;
@@ -584,11 +623,13 @@ namespace Machines
                         case EventId.UNCLEAR: ASKINGTRUEUPAMOUNT_unclear(); break;
                         case EventId.GREETING: ASKINGTRUEUPAMOUNT_greeting(); break;
                         case EventId.REPEAT: ASKING_repeat(); break;
+                        case EventId.PURPOSE: ASKING_purpose(); break;
                         case EventId.SILENCE_TICK: ASKING_silence_tick(); break;
                         case EventId.STOP: QUALIFY_stop(); break;
                         case EventId.DO_NOT_CALL: QUALIFY_do_not_call(); break;
                         case EventId.NOT_INTERESTED: QUALIFY_not_interested(); break;
                         case EventId.HUMAN_ASKED: QUALIFY_human_asked(); break;
+                        case EventId.CALL_BACK_LATER: QUALIFY_call_back_later(); break;
                         case EventId.HANGUP: QUALIFY_hangup(); break;
                         case EventId.RENTER: QUALIFY_renter(); break;
                         case EventId.NO_UTILITY: QUALIFY_no_utility(); break;
@@ -614,6 +655,8 @@ namespace Machines
                     case StateId.BILLSBEHIND: BILLSBEHIND_exit(); break;
 
                     case StateId.BILLTOOLOW: BILLTOOLOW_exit(); break;
+
+                    case StateId.CALLBACKLATER: CALLBACKLATER_exit(); break;
 
                     case StateId.COULDNOTCONFIRM: COULDNOTCONFIRM_exit(); break;
 
@@ -709,6 +752,22 @@ namespace Machines
         }
 
         private void BILLTOOLOW_exit()
+        {
+            this.stateId = StateId.ROOT;
+        }
+
+
+
+        private void CALLBACKLATER_enter()
+        {
+            this.stateId = StateId.CALLBACKLATER;
+
+            {
+                this.vars.callBackAsked = true; this.vars.callBack = true;
+            }
+        }
+
+        private void CALLBACKLATER_exit()
         {
             this.stateId = StateId.ROOT;
         }
@@ -880,7 +939,7 @@ namespace Machines
             this.stateId = StateId.QUALIFY;
 
             {
-                this.vars.line = 0; this.vars.maxReasks = 1; this.vars.maxRepeats = 2; this.vars.maxSilences = 1; this.vars.question = 0; this.vars.path = 0; this.vars.answerWaitMs = this.vars.relayMode ? 13500 : 4500;
+                this.vars.line = 0; this.vars.maxReasks = 1; this.vars.maxRepeats = 2; this.vars.maxSilences = 1; this.vars.maxPurposes = 2; this.vars.purposes = 0; this.vars.question = 0; this.vars.path = 0; this.vars.answerWaitMs = this.vars.relayMode ? 13500 : 4500;
             }
         }
 
@@ -909,6 +968,19 @@ namespace Machines
 
 
                 BILLSBEHIND_enter();
+
+                return;
+            }
+
+        }
+
+        private void QUALIFY_call_back_later()
+        {
+            {
+                ExitUpToStateHandler(StateId.ROOT);
+
+
+                CALLBACKLATER_enter();
 
                 return;
             }
@@ -1008,6 +1080,19 @@ namespace Machines
         }
 
         private void QUALIFY_number()
+        {
+            {
+                ExitUpToStateHandler(StateId.ROOT);
+
+
+                COULDNOTCONFIRM_enter();
+
+                return;
+            }
+
+        }
+
+        private void QUALIFY_purpose()
         {
             {
                 ExitUpToStateHandler(StateId.ROOT);
@@ -1127,6 +1212,22 @@ namespace Machines
             if (!consume_event)
             {
                 QUALIFY_number();
+            }
+        }
+
+        private void ASKING_purpose()
+        {
+            bool consume_event = false;
+
+            if (this.vars.purposes < this.vars.maxPurposes)
+            {
+                consume_event = true;
+                this.vars.purposes += 1; this.vars.waitMs = 0; this.vars.line += 1;
+            }
+
+            if (!consume_event)
+            {
+                QUALIFY_purpose();
             }
         }
 
@@ -2052,6 +2153,7 @@ namespace Machines
                 case StateId.ROOT: return "ROOT";
                 case StateId.BILLSBEHIND: return "BILLSBEHIND";
                 case StateId.BILLTOOLOW: return "BILLTOOLOW";
+                case StateId.CALLBACKLATER: return "CALLBACKLATER";
                 case StateId.COULDNOTCONFIRM: return "COULDNOTCONFIRM";
                 case StateId.CREDITTOOLOW: return "CREDITTOOLOW";
                 case StateId.HUMANASKED: return "HUMANASKED";
@@ -2089,6 +2191,7 @@ namespace Machines
             {
                 case EventId.BILL_UNDER_100: return "BILL_UNDER_100";
                 case EventId.BILLS_BEHIND: return "BILLS_BEHIND";
+                case EventId.CALL_BACK_LATER: return "CALL_BACK_LATER";
                 case EventId.CREDIT_UNDER_650: return "CREDIT_UNDER_650";
                 case EventId.DO_NOT_CALL: return "DO_NOT_CALL";
                 case EventId.GREETING: return "GREETING";
@@ -2098,6 +2201,7 @@ namespace Machines
                 case EventId.NO_UTILITY: return "NO_UTILITY";
                 case EventId.NOT_INTERESTED: return "NOT_INTERESTED";
                 case EventId.NUMBER: return "NUMBER";
+                case EventId.PURPOSE: return "PURPOSE";
                 case EventId.RENTER: return "RENTER";
                 case EventId.REPEAT: return "REPEAT";
                 case EventId.SILENCE_TICK: return "SILENCE_TICK";
@@ -2116,6 +2220,7 @@ namespace Machines
                 case StateId.ROOT: return StateId.ROOT;
                 case StateId.BILLSBEHIND: return StateId.ROOT;
                 case StateId.BILLTOOLOW: return StateId.ROOT;
+                case StateId.CALLBACKLATER: return StateId.ROOT;
                 case StateId.COULDNOTCONFIRM: return StateId.ROOT;
                 case StateId.CREDITTOOLOW: return StateId.ROOT;
                 case StateId.HUMANASKED: return StateId.ROOT;

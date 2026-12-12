@@ -63,8 +63,8 @@ public sealed class Models : IDisposable
         {
             if (needle != null) global = Create(GlobalLabels);
             if (needle != null) local = Create(LocalLabels);
-
             if (needle != null) answer = Create(AnswerLabels);
+            Boundary.Warm();
             if (whistlePath != null)
             {
                 speech = Model.Open(whistlePath);
@@ -91,10 +91,10 @@ public sealed class Models : IDisposable
         RefuseBelow = (float)refuseBelow, Repair = false, Stateless = true,
         System = "Label this single caller utterance with exactly one of the supplied functions. Do not answer the caller." };
 
-    public VoiceDecision Text(string text, bool final, double quality, AnswerSlot slot = AnswerSlot.None, bool wordRules = true)
+    public VoiceDecision Text(string text, bool final, double quality, AnswerSlot slot = AnswerSlot.None, AnswerTopic topic = AnswerTopic.None, bool wordRules = true)
     {
         Clear();
-        return Boundary.Classify(text, final, quality, Infer, slot, wordRules);
+        return Boundary.Classify(text, final, quality, Infer, slot, topic, wordRules);
     }
 
     void Clear()

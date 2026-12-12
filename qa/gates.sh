@@ -24,6 +24,7 @@ step candidate-checks dotnet qa/candidate/bin/Release/net10.0/CandidateRunner.dl
 step selftest dotnet voice/bin/Release/net10.0/SalesVoice.dll selftest
 step unittest python3 -m unittest discover -s qa -p 'test_*.py'
 step head-tests python3 -m unittest discover -s needle-training/tests -p 'test_head_*.py'
+step holdout-audit python3 qa/needle_test_overlap.py
 needle="$needle_cs/ref/hf/needle3.cact"
 whistle="$needle_cs/ref/hf/whistle/whistle.cact"
 if [ -f "$needle" ] && [ -f "$whistle" ]; then
