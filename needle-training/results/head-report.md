@@ -1,7 +1,9 @@
 # Needle confidence head after fine-tuning (needle-sales-demo#15)
 
-Status: config fixed on dev (round 2); the test second look comes after this commit. This file is written in stages; the
-selection rule below was committed before any candidate was scored.
+Status: done. The fixed config (step 1500, refitted `post` head, floor 0.8) passes on dev. On the test lines (second
+look) it gets 77.1% correct, 3.06% wrong and 730/806 safety. The shipped model gets 76.1%, 3.04% and 730/806. Neither
+is under the 3.0% wrong gate; this config misses it by 3 lines. This file was written in stages; the selection rule below
+was committed before any candidate was scored, and the fixed config was pushed (`6d9353d`) before the test run.
 
 ## Selection rule (fixed before scoring any candidate)
 
@@ -130,3 +132,69 @@ Its 1,879 is a real C# number for that exact head file, but part of its lead ove
 - To compare: the shipped `needle3.cact` at `C1+r@0.4` on test gets 76.0% correct, 3.0% wrong and 90.6% safety
   (`base-test.md`). The gate: wrong at most 3.0%, safety at least 90.6%.
 - Nothing is tuned after the second look. Whatever it shows goes into this report.
+
+## Second look on the test lines
+
+The 4,412 test lines were scored once with the fixed config, after `6d9353d` was pushed, with the one command above. This
+is the second look. Nothing was tuned after it. Tables: `head-second-look-test.md`.
+
+| Model and arm | Correct | Re-ask | Review | Wrong | Safety |
+|---|---|---|---|---|---|
+| Shipped `needle3.cact`, `C1+r@0.4` (stored run) | 3,356 (76.1%) | 801 | 121 | 134 (3.04%) | 730/806 (90.57%) |
+| Rebuild step 500, frozen head, `C1+r@0.4` (first look) | 3,448 (78.2%) | 537 | 132 | 295 (6.69%) | 730/806 (90.57%) |
+| Rebuild step 500, frozen head, `C1+r@0.8` (first look) | 3,373 (76.5%) | 744 | 121 | 174 (3.94%) | 730/806 (90.57%) |
+| **Step 1500, refitted `post` head, `C1+r@0.8` (second look)** | **3,402 (77.1%)** | 751 | 124 | **135 (3.06%)** | **730/806 (90.57%)** |
+
+- Against the shipped model: 46 more correct lines (+1.0 point), 1 more wrong line, and the same 730 safety lines hit (the
+  same set of lines). Dev showed the same pattern: 44 more correct, the same 35 wrong.
+- The refitted head removes most of the extra wrong answers that fine-tuning brought. With the frozen head, the fine-tuned
+  model (step 500) gave 295 wrong at 0.4 and 174 at 0.8. Step 1500 with the refitted head gives 135.
+- The gate in the rebuild's code is wrong at most 0.030 and safety at least 0.906, unrounded. The second look misses
+  both: 135 wrong lines where 132 are allowed, and 730/806 is 0.9057. The shipped model misses the same check: 134 wrong
+  and 730/806. The 3.0% and 90.6% in the task are its rounded numbers. Rounded to one decimal, the second look is 3.1%
+  wrong.
+
+## Method in short
+
+1. Labels: train lines that no checkpoint saw (`epoch_order` 20,000 and up in the long run). Each Needle call is run in C#
+   twice: once forced to answer (floor 0) and once forced to re-ask (floor 1.01). The label says whether answering helped
+   or hurt.
+2. Inputs: the C# runtime's own pooled head inputs, dumped per call (`--head-dump`). The fit sees exactly what the C# head
+   sees.
+3. Fit: JAX, with the 4-bit fake quantization the `.cact` stores.
+   - `proj` refits the projection and bias.
+   - `post` refits gain, query, row bias, projection and bias.
+   - `probe` adds 4 learned probes per layer row, then refits like `post`.
+   - The neutral-line weight is chosen on a group-held validation split of train. Resumable checkpoints are saved every
+     5 epochs.
+4. Selection on dev only: real C# runs of `C1+r`, under the rule committed before scoring.
+5. Test: one second look with the fixed config.
+
+## Output paths
+
+All under `/home/os/train/needle-head-out`:
+
+- `data/` holds the unseen train lines.
+- `features/` holds the C# head inputs and the forced accept and reject runs.
+- `fits/` holds the fitted heads and their checkpoints.
+- `cact/` holds the candidate `.cact` files; the fixed one is `cact/step-001500-post.cact`.
+- `scores/` holds the dev runs.
+- `second-look/test/` holds the test run (`results.jsonl` sha256
+  `83a70a531325e0ea9c71084611f01ba1a5f0fa309fae2c6727e40bd198e6f13c`).
+- `check/round2-regress/` holds the equality checks.
+- `logs/` holds `probe.log`, `probe2.log`, `probe2-gpu.csv` and `second-look.log`.
+
+Code: `needle-training/tools/head_*.py`. Every number above uses needle-cs `36f6d40f27fd8beac552fbb34d1d1d4862653b78`.
+
+## Not verified
+
+- The shipped model's test numbers come from a stored run (`~/train/scores/needle/base-shipped-test.jsonl`). They were not
+  rescored on needle-cs 36f6d40, so the test lines got only this one more look. On dev, the shipped model was rescored on
+  36f6d40, and its numbers match the rebuild's exactly.
+- The fixed config needs a needle-cs that runs 4-bit `.cact` files. It was scored on 36f6d40, an earlier commit of
+  IAFahim/needle-cs#136, which is still open; that PR's head has moved on since. It was not rescored on the newer head.
+- Without `XLA_FLAGS=--xla_gpu_deterministic_ops=true`, a refit gives a slightly different head (1,866 to 1,879 dev
+  correct at 0.8). The fixed head file is pinned by its sha256.
+- The ms/line column in `head-second-look-test.md` does not measure latency: 10 shards ran in parallel at nice 19.
+- Only `C1+r` on the dev and test lines was scored. The role-play set (`test-sim-experiment.jsonl`) and the voice app were
+  not run with the new head.
