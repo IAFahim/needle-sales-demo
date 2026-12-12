@@ -6,6 +6,6 @@
     <NoWarn>$(NoWarn);CS0162</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../checks/CallFlow.cs;../../checks/VoiceFlow.cs;../../checks/OfflineSalesPath.cs;../../checks/Stages.cs;../../scenarios/*/*.cs;../../voice/Boundary.cs;../../scenario/CalendarProbe.cs" />
+    <Compile Include="../../checks/CallFlow.cs;../../checks/VoiceFlow.cs;../../checks/OfflineSalesPath.cs;../../checks/Stages.cs;../../scenarios/*/*.cs;../../voice/Boundary.cs;../../voice/AnswerReader.cs;../../scenario/CalendarProbe.cs" />
   </ItemGroup>
 </Project>

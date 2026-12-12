@@ -1,5 +1,7 @@
 # Disclosures playing
 
+**Unused in the linked call since the role-play fixes (2026-12-10).** The call is now a synthetic simulation, so Pickup hands over to [Opening](../Opening/README.md). This machine and its checks are kept as they were; `checks/CallFlow.cs` and the timed runtime still play it until they move to Opening (see [the open items](../../docs/handoff/09-open-items.md)).
+
 The fixed opening of every call: company, sales purpose, that the caller is an AI, the recording notice, how to opt out, the anti-phishing line, and the automated-decision notice where the law asks for it.
 
 ![The Disclosures playing machine](DisclosuresPlayingSm.png)

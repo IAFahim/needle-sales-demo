@@ -12,5 +12,6 @@
     <Compile Include="../../scenario/CandidateMind.cs;../../scenario/CandidateMindChecks.cs" />
     <Compile Include="../../scenario/CalendarProbe.cs;../../scenario/CalendarProbeSpoken.cs;../../scenario/InquiryProbe.cs" />
     <Compile Include="../../voice/Boundary.cs" />
+    <Compile Include="../../voice/AnswerReader.cs" /><Compile Include="../../voice/Respelling.cs" />
   </ItemGroup>
 </Project>

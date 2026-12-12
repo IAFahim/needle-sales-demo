@@ -12,7 +12,7 @@ static VoiceDecision Audio(Models models, string path, bool final)
 
 static void Emit(VoiceDecision d, Models model, string? id = null, int turn = 0)
 {
-    Console.WriteLine(JsonSerializer.Serialize(new { id, turn, @event = d.Event.ToString(), reason = d.Reason, globalCalls = model.GlobalCalls, localCalls = model.LocalCalls,
+    Console.WriteLine(JsonSerializer.Serialize(new { id, turn, @event = d.Event.ToString(), reason = d.Reason, number = d.Number, globalCalls = model.GlobalCalls, localCalls = model.LocalCalls,
         globalOutcome = model.GlobalOutcome, localOutcome = model.LocalOutcome, globalConfidence = model.GlobalConfidence, localConfidence = model.LocalConfidence,
         asrLanguage = model.AsrLanguage, asrWords = model.AsrWords, asrQuality = model.AsrQuality }));
 }
@@ -44,8 +44,11 @@ try
             int turn = row.GetProperty("turn").GetInt32();
             if (!ValidId(id) || turn < 0) throw new InvalidDataException();
             bool final = row.GetProperty("final").GetBoolean();
+            // Optional "slot": the question just asked (AnswerSlot name, for example "YesNo" or "Dollars"). Absent means None.
+            AnswerSlot slot = row.TryGetProperty("slot", out var s) ? Enum.Parse<AnswerSlot>(s.GetString() ?? "None") : AnswerSlot.None;
             VoiceDecision result = args[0] == "batch"
-                ? models.Text(row.GetProperty("text").GetString() ?? "", final, row.GetProperty("quality").GetDouble())
+                ? models.Text(row.GetProperty("text").GetString() ?? "", final, row.GetProperty("quality").GetDouble(), slot,
+                    row.TryGetProperty("question", out var q) ? Topics.Parse(q.GetString()) : AnswerTopic.None)
                 : Audio(models, row.GetProperty("path").GetString() ?? "", final);
             Emit(result, models, id, turn);
         }
