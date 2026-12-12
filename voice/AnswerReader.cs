@@ -7,14 +7,16 @@ using System.Text.RegularExpressions;
 
 namespace SalesVoice
 {
-    // Regex's static methods keep only 15 parsed patterns (Regex.CacheSize), and one turn uses over a hundred, so each call
-    // parsed its pattern again. This keeps every pattern parsed once, with the same pattern, options and default timeout as
-    // the static methods, so every match is the same.
     static class Rx
     {
-        static readonly System.Collections.Concurrent.ConcurrentDictionary<(string, RegexOptions), Regex> Cache = new();
-        static Regex Get(string pattern, RegexOptions options) =>
-            Cache.TryGetValue((pattern, options), out Regex? r) ? r : Cache.GetOrAdd((pattern, options), k => new Regex(k.Item1, k.Item2));
+        static readonly System.Collections.Concurrent.ConcurrentDictionary<(string Pattern, RegexOptions Options, string Culture), Regex> Cache = new();
+
+        static Regex Get(string pattern, RegexOptions options)
+        {
+            string culture = (options & RegexOptions.CultureInvariant) != 0 ? string.Empty : CultureInfo.CurrentCulture.Name;
+            return Cache.GetOrAdd((pattern, options, culture), static key => new Regex(key.Pattern, key.Options));
+        }
+
         public static bool IsMatch(string input, string pattern, RegexOptions options = RegexOptions.None) => Get(pattern, options).IsMatch(input);
         public static Match Match(string input, string pattern, RegexOptions options = RegexOptions.None) => Get(pattern, options).Match(input);
         public static MatchCollection Matches(string input, string pattern, RegexOptions options = RegexOptions.None) => Get(pattern, options).Matches(input);

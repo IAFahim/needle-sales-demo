@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace SalesVoice;
 
 internal static class Checks
@@ -344,6 +346,27 @@ internal static class Checks
         var possible = Boundary.Classify("Please stop calling me.", true, 0.2, Fail);
         Eq(VoiceEvent.Unclear, possible);
         if (possible.Reason != "ambiguous_global") throw new Exception("Low-quality withdrawal did not go to review.");
+        var priorCulture = CultureInfo.CurrentCulture;
+        try
+        {
+            foreach (var (culture, expected, reason) in new[]
+            {
+                ("tr-TR", VoiceEvent.Unclear, "model_abstained"),
+                ("en-US", VoiceEvent.Yes, "answer"),
+                ("tr-TR", VoiceEvent.Unclear, "model_abstained"),
+                ("en-US", VoiceEvent.Yes, "answer"),
+            })
+            {
+                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);
+                var decision = Boundary.Classify("Yesterday, he is SAYING yes.", true, 1, static (_, _) => default, topic: AnswerTopic.Solar);
+                Is(expected, reason, decision);
+            }
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = priorCulture;
+        }
+
         Console.WriteLine($"{count} voice boundary cases passed");
         return 0;
     }
