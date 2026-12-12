@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+from safetensors import safe_open
 
 
 def digest(path):
@@ -21,6 +22,16 @@ def compare(left, right):
         mismatches = [key for key in a.files if not np.array_equal(a[key], b[key])]
         if mismatches:
             raise RuntimeError(f"checkpoint mismatch at {left.name}: {mismatches}")
+
+
+def compare_adapters(left, right):
+    with safe_open(str(left), framework="np") as a, safe_open(str(right), framework="np") as b:
+        if a.metadata() != b.metadata() or a.keys() != b.keys():
+            raise RuntimeError("adapter metadata or tensor names differ")
+        mismatches = [key for key in a.keys() if not np.array_equal(a.get_tensor(key), b.get_tensor(key))]
+        if mismatches:
+            raise RuntimeError(f"adapter tensor mismatch: {mismatches}")
+    return digest(left), digest(right)
 
 
 def main():
@@ -59,11 +70,9 @@ def main():
     subprocess.run([*common, "--run-dir", str(reference)], env=env, check=True)
     for name in ("step-000024.npz", "step-000048.npz"):
         compare(interrupted / "ckpt" / name, reference / "ckpt" / name)
-    left = digest(interrupted / "final-lora.safetensors")
-    right = digest(reference / "final-lora.safetensors")
-    if left != right:
-        raise RuntimeError(f"final adapter digests differ: {left} and {right}")
-    print(f"matched 2 checkpoint states and adapter {left} after SIGKILL at step 24", flush=True)
+    left, right = compare_adapters(interrupted / "final-lora.safetensors", reference / "final-lora.safetensors")
+    print("matched 2 checkpoint states and all adapter tensors and metadata after SIGKILL at step 24", flush=True)
+    print(f"adapter sha256: resumed={left} uninterrupted={right}", flush=True)
 
 
 if __name__ == "__main__":

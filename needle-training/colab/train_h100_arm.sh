@@ -54,16 +54,22 @@ fi
 "$colab" new -s "$session" --gpu "$gpu" </dev/null
 allocated=1
 "$colab" usage </dev/null
-ssh -i "$key" -o IdentitiesOnly=yes -o "ProxyCommand=$colab ssh --proxy-mode -s $session -i $key" \
-    -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$dest/known_hosts" \
-    -o ServerAliveInterval=20 -o ServerAliveCountMax=6 -o ConnectTimeout=45 \
-    -M -S "$socket" -fnNT root@colab-runtime
+connect() {
+    ssh -i "$key" -o IdentitiesOnly=yes -o "ProxyCommand=$colab ssh --proxy-mode $1 -s $session -i $key" \
+        -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$dest/known_hosts" \
+        -o ServerAliveInterval=20 -o ServerAliveCountMax=6 -o ConnectTimeout=45 \
+        -M -S "$socket" -fnNT root@colab-runtime
+}
 q() { ssh -S "$socket" -o ProxyCommand=false root@colab-runtime "$@"; }
+keep() {
+    "$colab" exec -s "$session" --timeout 0 --env "KEEP_NAME=$session" -f "$here/keep.py" >> "$dest/keeper.log" 2>&1 </dev/null &
+}
+connect ''
 
 q "mkdir -p $remote_root; nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader" </dev/null
 q "cd $remote_root && tar -xf - && gzip -d train.jsonl.gz && echo '$data_sha  train.jsonl' | sha256sum -c -" < "$stage/input.tar"
 q "cd $remote_root; setsid nohup bash -c 'uv venv -q -p 3.11 /content/venv && uv pip install -q -p /content/venv/bin/python -r requirements.txt && touch deps-ready' > deps.log 2>&1 < /dev/null &" </dev/null
-"$colab" exec -s "$session" --timeout 0 --env "KEEP_NAME=$session" -f "$here/keep.py" > "$dest/keeper.log" 2>&1 </dev/null &
+keep
 q "cd $remote_root && cat > base.safetensors.partial && echo '$base_sha  base.safetensors.partial' | sha256sum -c - && mv base.safetensors.partial base.safetensors" < "$base"
 q "cd $remote_root; for i in {1..60}; do [ ! -f deps-ready ] || exit 0; sleep 5; done; cat deps.log; exit 1" </dev/null
 
@@ -77,32 +83,50 @@ training=1
 
 sync_files() {
     local paths file digest receipt target
-    paths=$(q "cd $remote_root && find fit -type f -name '*.sha256' | sort" </dev/null)
+    paths=$(q "cd $remote_root && find fit -type f -name '*.sha256' | sort" </dev/null) || return
     while IFS= read -r receipt; do
         [ -n "$receipt" ] || continue
         file=${receipt%.sha256}
         target="$dest/${file#fit/}"
         [ ! -f "$target.sha256" ] || continue
-        digest=$(q "cut -d ' ' -f1 $remote_root/$receipt" </dev/null)
+        digest=$(q "cut -d ' ' -f1 $remote_root/$receipt" </dev/null) || return
         [[ "$digest" =~ ^[0-9a-f]{64}$ ]] || return 1
-        mkdir -p "$(dirname "$target")"
-        q "cat $remote_root/$file" </dev/null > "$target.partial"
-        printf '%s  %s\n' "$digest" "$target.partial" | sha256sum -c --status -
-        mv "$target.partial" "$target"
-        printf '%s  %s\n' "$digest" "$(basename "$target")" > "$target.sha256"
+        mkdir -p "$(dirname "$target")" || return
+        q "cat $remote_root/$file" </dev/null > "$target.partial" || return
+        printf '%s  %s\n' "$digest" "$target.partial" | sha256sum -c --status - || return
+        mv "$target.partial" "$target" || return
+        printf '%s  %s\n' "$digest" "$(basename "$target")" > "$target.sha256" || return
         printf 'Copied %s\n' "$file"
     done <<< "$paths"
 }
 
+reconnect() {
+    printf 'Reconnecting to %s\n' "$session"
+    ssh -S "$socket" -O exit root@colab-runtime >/dev/null 2>&1 || true
+    "$colab" status -s "$session" </dev/null || return
+    "$colab" restart-kernel -s "$session" </dev/null || return
+    connect --force || return
+    keep
+}
+
+misses=0
 while true; do
-    sync_files
-    q "cat $remote_root/$session-train.log" </dev/null > "$dest/train.log.partial"
+    if ! sync_files || ! q "cat $remote_root/$session-train.log" </dev/null > "$dest/train.log.partial"; then
+        misses=$((misses + 1))
+        [ "$misses" -lt 5 ]
+        reconnect || true
+        sleep 10
+        continue
+    fi
+    misses=0
     mv "$dest/train.log.partial" "$dest/train.log"
     result=$(q "grep '^$session end rc=' $remote_root/chain.log 2>/dev/null || true" </dev/null)
     if [ -n "$result" ]; then
-        sync_files
-        q "cat $remote_root/$session-train.log" </dev/null > "$dest/train.log"
-        q "touch $remote_root/$session.fetched" </dev/null
+        if ! sync_files || ! q "touch $remote_root/$session.fetched" </dev/null; then
+            reconnect || true
+            sleep 10
+            continue
+        fi
         complete=1
         printf '%s\n' "$result"
         [ "$result" = "$session end rc=0" ]
