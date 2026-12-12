@@ -15,7 +15,7 @@ public static class Signals
                 return pickup ? One(CallerSignal.PersonSpeaks) : Array.Empty<CallerSignal>();
             case Intent.Hello: return One(CallerSignal.PersonSpeaks);
             case Intent.Speaking: return One(pickup || stage == RuntimeStage.Disclosures ? CallerSignal.LeadConfirmed : CallerSignal.PersonSpeaks);
-            case Intent.Fetching: return One(pickup || stage == RuntimeStage.Disclosures ? CallerSignal.LeadFetching : CallerSignal.PersonSpeaks);
+            case Intent.Fetching: return One(pickup || stage == RuntimeStage.Disclosures ? CallerSignal.LeadFetching : stage == RuntimeStage.Closing ? CallerSignal.HoldAsked : CallerSignal.PersonSpeaks);
             case Intent.Away: return One(stage == RuntimeStage.Closing ? CallerSignal.OtherTime : CallerSignal.LeadUnavailable);
             // A child on the line: pause the notice and wait for an adult; in Closing it is never an answer.
             case Intent.Minor: return One(stage == RuntimeStage.Disclosures ? CallerSignal.HoldAsked : stage == RuntimeStage.Closing ? CallerSignal.OtherTime : CallerSignal.PersonSpeaks);

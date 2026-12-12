@@ -222,6 +222,10 @@ public sealed class LiveCall
                 if (h.Intent == Intent.Yes && (childOnLine || notLeadOnLine)) arr = new[] { CallerSignal.OtherTime };
                 // and a no from them is not Mike's no: keep trying Mike another time
                 if (h.Intent is Intent.No or Intent.NotInterested && notLeadOnLine && !childOnLine) arr = new[] { CallerSignal.OtherTime };
+                // "no, that doesn't work for me" at the read-back is about the time: offer another one
+                if (h.Intent == Intent.No && (rt.PromptKey ?? "").Contains("Closing.CONFIRMINGAPPOINTMENT")
+                    && new[] { " doesn't work ", " bad for me ", " not good ", " can't make ", " won't work ", " works bad " }.Any(w => lastHeardText.Contains(w)))
+                    arr = new[] { CallerSignal.OtherTime };
                 // distress after the goodbye has started: answer it with the safety line instead of hanging up
                 if (h.Intent == Intent.Distress && (rt.PromptKey ?? "").Split(':') is var gk && gk.Length > 1
                     && gk[1] is "Closing.POLITECLOSE" or "Closing.WAITINGFORBYE" or "Closing.GOODBYEHOLD" or "Closing.STILLHERE" or "Closing.LISTENINGAGAIN" or "Closing.THANKINGFORBOOKING")
@@ -702,12 +706,16 @@ public sealed class LiveMiddle
         if (c.notLeadOnLine) notLead = true;
     }
 
+    bool machinePending; int childAsks;
     public string Hear(Intent i)
     {
         var rt = call.Rt;
         listenFrom = rt.Now;
         silences = 0;
         if (decided) return "(ignored: the middle already decided)";
+        // a person picking up over the voicemail greeting takes the line back from the machine
+        if (pending != null && machinePending && i is Intent.Speaking or Intent.Back or Intent.Hello)
+        { pending = null; machinePending = false; queue.Enqueue("Oh, hi! Sorry, I thought I had your voicemail. " + Offer); return "Live person after voicemail (re-offer)"; }
         if (pending != null && i is not (Intent.Stop or Intent.Threat or Intent.Human or Intent.Distress)) return "(ignored: the stand-in is closing this pass)";
         switch (i)
         {
@@ -719,7 +727,10 @@ public sealed class LiveMiddle
             case Intent.OtherTime: case Intent.Driving: rt.Hear(CallerSignal.OtherTime); return "OtherTime";
             case Intent.WrongNumber: case Intent.Deceased:
                 rt.Hear(CallerSignal.WrongNumber); return "WrongNumber (do not call back)";
-            case Intent.Business: case Intent.Bot: case Intent.Machine:
+            case Intent.Machine:
+                // voicemail picked up mid-call: no pitch to a machine, try Mike again later
+                machinePending = true; queue.Enqueue("Sorry I missed you. We'll try you again another time."); pending = MiddleOutcome.CallbackAsked; return "Voicemail (callback, no message)";
+            case Intent.Business: case Intent.Bot:
                 Decide(MiddleOutcome.Declined); return "Declined (not the homeowner)";
             case Intent.Bye: case Intent.No: Decide(MiddleOutcome.Declined); return "Declined";
             case Intent.Hold:
@@ -748,6 +759,11 @@ public sealed class LiveMiddle
                 if (callbackOffered) { Decide(MiddleOutcome.CallbackAsked); return "Callback accepted"; }
                 if (!offered) { queue.Enqueue(Offer); return "Yes before the offer (re-offer)"; }
                 Decide(MiddleOutcome.ReachedBooking); return "ReachedBooking";
+            case Intent.Ack when minor:
+            case Intent.Unclear when minor && !holding:
+                childAsks++;
+                if (childAsks >= 2) { rt.Hear(CallerSignal.OtherTime); return "Child still on the line (callback for the parents)"; }
+                queue.Enqueue("Could you please put your mom or dad on the phone?"); return "Child on the line (asks for an adult again)";
             case Intent.Ack:
                 acks++;
                 if (offered && acks <= 2) { queue.Enqueue("Just to check, is that a yes to the free visit on Tuesday at 5 PM?"); return "Ack after the offer (asks plainly)"; }
@@ -760,12 +776,13 @@ public sealed class LiveMiddle
                 queue.Enqueue(i == Intent.Repeat ? Pitch + " " + Offer
                     : i == Intent.Privacy ? "We got your number from the solar savings request on our website. If you'd like, say stop and we'll remove it. " + Offer
                     : i == Intent.Identity ? "I'm Ava, an AI assistant calling for Sunrise Solar. " + Offer
+                    : call.lastQuestionAboutRecording ? "Yes, this call is recorded for quality and training. " + Offer
                     : "Good question. Our specialist can go through the details at the visit. " + Offer);
                 return "Question answered";
             default:
                 if (holding) return "Unclear while holding (waits)";
                 unclear++;
-                if (unclear >= 3) { queue.Enqueue("I'm having trouble hearing you, so I'll try you again another time."); pending = MiddleOutcome.CallbackAsked; return "Unclear three times (callback)"; }
+                if (unclear >= 3) { queue.Enqueue("Sorry, I'm not following, so I'll have someone try you again another time."); pending = MiddleOutcome.CallbackAsked; return "Unclear three times (callback)"; }
                 queue.Enqueue("Sorry, I didn't catch that. " + Offer);
                 return "Unclear (re-offer)";
         }
