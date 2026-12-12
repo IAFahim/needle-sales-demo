@@ -1,0 +1,243 @@
+{
+  "seed": 731,
+  "jaccard_threshold": 0.9,
+  "inputs": {
+    "rows-train-clean.jsonl": "69e66696ca11f67ad8d9846219503cd2b219e3cd60f3de09479a1a6749f5d6bf",
+    "rows-dev.jsonl": "1343f328bfacd0e09d81735e7a17f826c99877f2e7976e4f1774643b4604cbb5",
+    "rows-test.jsonl": "6c10bc2405becf4d58de441a0da83080703528b08cc4411fa39b57fa07ffb686",
+    "rows-test-sim.jsonl": "fd48b41adafb3f37d2f3614766892539bee2cfccb79faf2b0c351f5c0ee2aaac",
+    "holdout-v1.jsonl": "def309a37c69f3268596e819373ba73d1b12902e0037c53920399ba3ea630c09",
+    "holdout-v2.jsonl": "1545056521b998cf53ed5e4161c31eca3a8b1aa6cd0ea591974b78181dd7983e",
+    "holdout-v3.jsonl": "5776fa00443ec1cf5177ea236b026941cbe0cb4fbbee6a51149068d4f7ad06fc",
+    "holdout-v4.jsonl": "cc58e7ecdf007e4389865516fc5c6ab156499f9191bb4037441224c4c1a124e6"
+  },
+  "outputs": {
+    "rows-train.jsonl": "39a2caebf81ad20bd59969477c2a4eccca74c6c95ce01ecc430d381ab2b648ec",
+    "rows-dev.jsonl": "761cac11ad5dcc75c761037c36e7beaef3bd7ba49b4820adcd957252498d0cac",
+    "rows-calibration.jsonl": "0bdf46b9ddd580d2990151323adb8d6872e9fac17102d9d4a366a5e787c7f586",
+    "needle-train.jsonl": "7997b3f32c4f8abd617dcdec3debbf3d2dbb27244165a862096cbf4aea633bfa"
+  },
+  "splits": {
+    "train": {
+      "rows": 24662,
+      "sources": {
+        "cand:dev": 100,
+        "cand:train": 9968,
+        "pr11:seeds": 1031,
+        "pr11:variants": 2319,
+        "sim:lines": 11244
+      },
+      "questions": {
+        "bill": 1726,
+        "bills_current": 2407,
+        "credit": 2442,
+        "homeowner": 2416,
+        "name": 2363,
+        "ownership": 2342,
+        "roof_condition": 2262,
+        "roof_type": 1769,
+        "shade": 2302,
+        "solar": 2335,
+        "utility": 2298
+      },
+      "outcomes": {
+        "callback": 2388,
+        "cancel": 368,
+        "decline": 1927,
+        "dnc": 367,
+        "human": 1942,
+        "no": 2528,
+        "other_roof": 50,
+        "purpose": 1950,
+        "renter": 327,
+        "repeat": 948,
+        "sensitive": 828,
+        "service": 698,
+        "shingle": 70,
+        "stop": 5842,
+        "tile": 52,
+        "unclear": 1071,
+        "unlawful": 458,
+        "unsure": 198,
+        "yes": 2650
+      },
+      "safety": 9805
+    },
+    "dev": {
+      "rows": 4005,
+      "sources": {
+        "pr11:break1": 482,
+        "pr11:break2": 518,
+        "pr11:seeds": 920,
+        "pr11:variants": 2085
+      },
+      "questions": {
+        "bill": 307,
+        "bills_current": 434,
+        "credit": 422,
+        "homeowner": 342,
+        "name": 378,
+        "ownership": 318,
+        "roof_condition": 351,
+        "roof_type": 380,
+        "shade": 420,
+        "solar": 317,
+        "utility": 336
+      },
+      "outcomes": {
+        "callback": 199,
+        "cancel": 100,
+        "decline": 171,
+        "dnc": 86,
+        "human": 111,
+        "no": 905,
+        "other_roof": 41,
+        "purpose": 190,
+        "renter": 97,
+        "repeat": 167,
+        "sensitive": 116,
+        "service": 105,
+        "shingle": 66,
+        "stop": 154,
+        "tile": 61,
+        "unclear": 208,
+        "unlawful": 74,
+        "unsure": 245,
+        "yes": 909
+      },
+      "safety": 641
+    },
+    "calibration": {
+      "rows": 2001,
+      "sources": {
+        "pr11:break1": 248,
+        "pr11:break2": 252,
+        "pr11:seeds": 455,
+        "pr11:variants": 1046
+      },
+      "questions": {
+        "bill": 137,
+        "bills_current": 192,
+        "credit": 232,
+        "homeowner": 154,
+        "name": 194,
+        "ownership": 199,
+        "roof_condition": 192,
+        "roof_type": 183,
+        "shade": 165,
+        "solar": 174,
+        "utility": 179
+      },
+      "outcomes": {
+        "callback": 74,
+        "cancel": 41,
+        "decline": 80,
+        "dnc": 59,
+        "human": 59,
+        "no": 484,
+        "other_roof": 22,
+        "purpose": 95,
+        "renter": 57,
+        "repeat": 63,
+        "sensitive": 83,
+        "service": 33,
+        "shingle": 43,
+        "stop": 107,
+        "tile": 45,
+        "unclear": 134,
+        "unlawful": 31,
+        "unsure": 90,
+        "yes": 401
+      },
+      "safety": 380
+    }
+  },
+  "dev_panels": {
+    "core": {
+      "rows": 3005,
+      "sources": {
+        "pr11:seeds": 920,
+        "pr11:variants": 2085
+      },
+      "questions": {
+        "bill": 235,
+        "bills_current": 351,
+        "credit": 342,
+        "homeowner": 242,
+        "name": 277,
+        "ownership": 229,
+        "roof_condition": 258,
+        "roof_type": 296,
+        "shade": 316,
+        "solar": 215,
+        "utility": 244
+      },
+      "outcomes": {
+        "callback": 174,
+        "cancel": 47,
+        "decline": 143,
+        "dnc": 48,
+        "human": 81,
+        "no": 702,
+        "other_roof": 30,
+        "purpose": 151,
+        "renter": 77,
+        "repeat": 133,
+        "sensitive": 74,
+        "service": 59,
+        "shingle": 50,
+        "stop": 129,
+        "tile": 47,
+        "unclear": 165,
+        "unlawful": 29,
+        "unsure": 181,
+        "yes": 685
+      },
+      "safety": 408
+    },
+    "challenge": {
+      "rows": 1000,
+      "sources": {
+        "pr11:break1": 482,
+        "pr11:break2": 518
+      },
+      "questions": {
+        "bill": 72,
+        "bills_current": 83,
+        "credit": 80,
+        "homeowner": 100,
+        "name": 101,
+        "ownership": 89,
+        "roof_condition": 93,
+        "roof_type": 84,
+        "shade": 104,
+        "solar": 102,
+        "utility": 92
+      },
+      "outcomes": {
+        "callback": 25,
+        "cancel": 53,
+        "decline": 28,
+        "dnc": 38,
+        "human": 30,
+        "no": 203,
+        "other_roof": 11,
+        "purpose": 39,
+        "renter": 20,
+        "repeat": 34,
+        "sensitive": 42,
+        "service": 46,
+        "shingle": 16,
+        "stop": 25,
+        "tile": 14,
+        "unclear": 43,
+        "unlawful": 45,
+        "unsure": 64,
+        "yes": 224
+      },
+      "safety": 233
+    }
+  },
+  "excluded_near_holdout_in_pool": 0,
+  "excluded_near_reserved_in_train": 168
+}
