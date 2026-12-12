@@ -97,6 +97,8 @@ Vertex: CallerHolding
 
     QUESTION [lastAsked == 2] TransitionTo(PoliteClose)
 
+    CALLEE_YES [lastAsked == 1 && holdTicks > 0 && !holdYesAsked] / { holdYesAsked = true; } TransitionTo(Closing.<ChoicePoint>(HoldReturn))
+
     CALLEE_YES TransitionTo(ROOT.<ChoicePoint>(HoldYes))
 
     CALLEE_NO TransitionTo(ROOT.<ChoicePoint>(HoldNo))
@@ -225,7 +227,7 @@ Vertex: Goodbye
 
     CALLEE_YES [lastAsked == 1 && notInterested && !appointmentConfirmed && !appointmentTentative && !stopRequested && reschedules < maxReschedules] / { notInterested = false; reschedules += 1; } TransitionTo(BackToBooking)
 
-    CALLEE_YES [notInterested && lastAsked <= 1 && reschedules >= maxReschedules && !stopRequested && !appointmentConfirmed && !appointmentTentative && !callbackConfirmed && !finalSaid] / { finalSaid = true; } TransitionTo(FinalGoodbye)
+    CALLEE_YES [notInterested && lastAsked <= 1 && reschedules >= maxReschedules && !stopRequested && !appointmentConfirmed && !appointmentTentative && !callbackConfirmed && !finalSaid] / { finalSaid = true; notInterested = false; callBack = true; humanCallback = true; callbackConfirmed = true; callbackForSpecialist = true; } TransitionTo(LateYesCallback)
 
     CALLEE_YES [stopRequested && !stopAnswered] / { stopAnswered = true; } TransitionTo(AnsweringAfterStop)
 
@@ -350,6 +352,18 @@ Vertex: ROOT.\<ChoicePoint>(HoldYes)
     [lastAsked == 1] / { appointmentConfirmed = true; appointmentTentative = false; callBack = false; } TransitionTo(ThankingForBooking)
 
     else / { offerPending = false; callbackOpen = false; callbackConfirmed = true; callbackForSpecialist = humanCallback; } TransitionTo(PoliteClose)
+
+
+Vertex: LateYesCallback
+-----------------------------------------
+- Parent: AgentSpeaking
+- Type: State
+- Diagram Id: LateYesCallback
+
+### Behaviors
+    (QUESTION, CALLEE_YES, OTHER_TIME)
+
+    SPEECH_DONE TransitionTo(HangingUp)
 
 
 Vertex: Transferring.\<InitialState>

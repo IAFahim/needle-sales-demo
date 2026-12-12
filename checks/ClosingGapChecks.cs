@@ -156,7 +156,7 @@ namespace Machines
             // "hold on" at the callback question: what they say on hold answers that question
             if (s == ClosingSm.StateId.CALLERHOLDING && m.vars.lastAsked == 2) return true;
             bool goodbye = s == ClosingSm.StateId.THANKINGFORBOOKING || s == ClosingSm.StateId.POLITECLOSE || s == ClosingSm.StateId.ACKNOWLEDGINGSTOP
-                || s == ClosingSm.StateId.ANSWERINGLASTQUESTION || s == ClosingSm.StateId.FINALGOODBYE || s == ClosingSm.StateId.WAITINGFORBYE
+                || s == ClosingSm.StateId.ANSWERINGLASTQUESTION || s == ClosingSm.StateId.FINALGOODBYE || s == ClosingSm.StateId.LATEYESCALLBACK || s == ClosingSm.StateId.WAITINGFORBYE
                 || s == ClosingSm.StateId.GOODBYEHOLD || s == ClosingSm.StateId.STILLHERE || s == ClosingSm.StateId.LISTENINGAGAIN;
             return goodbye && m.vars.lastAsked == 2;
         }

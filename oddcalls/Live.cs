@@ -203,7 +203,8 @@ public sealed class LiveCall
         mid.CallerStarts();
         if (!ended) rt.Hear(CallerSignal.StartsTalking);
         Pump(rt.Now + h.DurationMs, stopAtLineEnd: false, callerTalking: true);
-        if (rt.Stage == RuntimeStage.Disclosures && h.Intent is Intent.Question or Intent.Yes or Intent.Ack or Intent.Back or Intent.Repeat or Intent.Hello or Intent.Speaking or Intent.Identity or Intent.Privacy)
+        if (rt.Stage == RuntimeStage.Disclosures && (h.Intent is Intent.Question or Intent.Yes or Intent.Ack or Intent.Back or Intent.Repeat or Intent.Hello or Intent.Speaking or Intent.Identity or Intent.Privacy
+                || (h.Intent == Intent.Unclear && heardWords >= 4 && !(h.Reason ?? "").Contains("hallucination"))))
             rt.ForgiveBargeIn();
         if (rt.Stage != RuntimeStage.Ended) rt.Hear(CallerSignal.StopsTalking);
         var stage = rt.Stage;
@@ -451,7 +452,7 @@ public sealed class LiveCall
         string what = p.Length > 1 ? p[1] : key ?? "";
         if (what == "Pickup.goodbye" && notLeadOnLine && !deathHeard && !distressHeard)
             return "This is Ava with Sunrise Solar, calling for Mike Thompson about his solar savings request. I'll try him another time. Goodbye.";
-        if (what is "Closing.POLITECLOSE" or "Closing.FINALGOODBYE" or "Closing.HANGINGUP" or "Pickup.goodbye" or "Closing.ANSWERINGLASTQUESTION")
+        if (what is "Closing.POLITECLOSE" or "Closing.FINALGOODBYE" or "Closing.LATEYESCALLBACK" or "Closing.HANGINGUP" or "Pickup.goodbye" or "Closing.ANSWERINGLASTQUESTION")
         {
             if (deathHeard) return "I'm so sorry for your loss, and I'm sorry to have bothered you. We won't call again. Goodbye.";
             if (distressHeard) return "I'm sorry, please take care of yourself. If anyone is in danger, please call 911 right away. Goodbye.";
@@ -527,6 +528,7 @@ public sealed class LiveCall
                 "ANSWERINGAFTERSTOP" => "This was the solar team at Sunrise Solar. Your number is off our list. Goodbye.",
                 "ANSWERINGLASTQUESTION" => "Sure. This was Sunrise Solar, and you can find us at sunrisesolar dot com. Anything else?",
                 "STILLHERE" => "Of course, I'm still here. Go ahead.",
+                "LATEYESCALLBACK" => "Got it. A specialist will call you back to set up the visit. Thanks, goodbye.",
                 "FINALGOODBYE" => "I'll have to leave it there. Thanks for your time. Goodbye.",
                 "BACKTOBOOKING" => "Welcome back. Where were we?",
                 "CALLERHOLDING" or "ONHOLD" => "Sure, take your time.",

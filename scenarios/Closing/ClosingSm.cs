@@ -47,54 +47,56 @@ namespace Machines
             ANSWERINGAFTERSTOP = 9,
             ANSWERINGLASTQUESTION = 10,
             FINALGOODBYE = 11,
-            POLITECLOSE = 12,
-            STILLHERE = 13,
-            THANKINGFORBOOKING = 14,
-            GOODBYEHOLD = 15,
-            LISTENINGAGAIN = 16,
-            WAITINGFORBYE = 17,
-            HANGINGUP = 18,
-            TRANSFERRING = 19,
-            ONHOLD = 20,
-            STILLCONNECTING = 21,
-            WAITINGFORANSWER = 22,
-            CONFIRMINGAPPOINTMENT = 23,
-            CONFIRMINGCALLBACK = 24,
-            LINEDROPPED = 25,
-            TRANSFERRED = 26,
+            LATEYESCALLBACK = 12,
+            POLITECLOSE = 13,
+            STILLHERE = 14,
+            THANKINGFORBOOKING = 15,
+            GOODBYEHOLD = 16,
+            LISTENINGAGAIN = 17,
+            WAITINGFORBYE = 18,
+            HANGINGUP = 19,
+            TRANSFERRING = 20,
+            ONHOLD = 21,
+            STILLCONNECTING = 22,
+            WAITINGFORANSWER = 23,
+            CONFIRMINGAPPOINTMENT = 24,
+            CONFIRMINGCALLBACK = 25,
+            LINEDROPPED = 26,
+            TRANSFERRED = 27,
         }
 
-        public const int StateIdCount = 27;
+        public const int StateIdCount = 28;
 
         // Subtree meta data generation can be disabled in settings.
         // Details: https://github.com/StateSmith/StateSmith/issues/538
-        public const int ROOT_SubtreeEndId = 26;  // State 'ClosingSm' subtree extends from itself (id: 0) to state 'Transferred' (id: 26)
+        public const int ROOT_SubtreeEndId = 27;  // State 'ClosingSm' subtree extends from itself (id: 0) to state 'Transferred' (id: 27)
         public const int AGENTHUNGUP_SubtreeEndId = 1;  // State 'AgentHungUp' subtree extends from itself (id: 1) to state 'AgentHungUp' (id: 1)
         public const int BACKTOBOOKING_SubtreeEndId = 2;  // State 'BackToBooking' subtree extends from itself (id: 2) to state 'BackToBooking' (id: 2)
         public const int CALLERHUNGUP_SubtreeEndId = 3;  // State 'CallerHungUp' subtree extends from itself (id: 3) to state 'CallerHungUp' (id: 3)
-        public const int CLOSING_SubtreeEndId = 24;  // State 'Closing' subtree extends from itself (id: 4) to state 'ConfirmingCallback' (id: 24)
+        public const int CLOSING_SubtreeEndId = 25;  // State 'Closing' subtree extends from itself (id: 4) to state 'ConfirmingCallback' (id: 25)
         public const int CALLERHOLDING_SubtreeEndId = 5;  // State 'CallerHolding' subtree extends from itself (id: 5) to state 'CallerHolding' (id: 5)
-        public const int GOODBYE_SubtreeEndId = 17;  // State 'Goodbye' subtree extends from itself (id: 6) to state 'WaitingForBye' (id: 17)
-        public const int AGENTSPEAKING_SubtreeEndId = 14;  // State 'AgentSpeaking' subtree extends from itself (id: 7) to state 'ThankingForBooking' (id: 14)
+        public const int GOODBYE_SubtreeEndId = 18;  // State 'Goodbye' subtree extends from itself (id: 6) to state 'WaitingForBye' (id: 18)
+        public const int AGENTSPEAKING_SubtreeEndId = 15;  // State 'AgentSpeaking' subtree extends from itself (id: 7) to state 'ThankingForBooking' (id: 15)
         public const int ACKNOWLEDGINGSTOP_SubtreeEndId = 8;  // State 'AcknowledgingStop' subtree extends from itself (id: 8) to state 'AcknowledgingStop' (id: 8)
         public const int ANSWERINGAFTERSTOP_SubtreeEndId = 9;  // State 'AnsweringAfterStop' subtree extends from itself (id: 9) to state 'AnsweringAfterStop' (id: 9)
         public const int ANSWERINGLASTQUESTION_SubtreeEndId = 10;  // State 'AnsweringLastQuestion' subtree extends from itself (id: 10) to state 'AnsweringLastQuestion' (id: 10)
         public const int FINALGOODBYE_SubtreeEndId = 11;  // State 'FinalGoodbye' subtree extends from itself (id: 11) to state 'FinalGoodbye' (id: 11)
-        public const int POLITECLOSE_SubtreeEndId = 12;  // State 'PoliteClose' subtree extends from itself (id: 12) to state 'PoliteClose' (id: 12)
-        public const int STILLHERE_SubtreeEndId = 13;  // State 'StillHere' subtree extends from itself (id: 13) to state 'StillHere' (id: 13)
-        public const int THANKINGFORBOOKING_SubtreeEndId = 14;  // State 'ThankingForBooking' subtree extends from itself (id: 14) to state 'ThankingForBooking' (id: 14)
-        public const int GOODBYEHOLD_SubtreeEndId = 15;  // State 'GoodbyeHold' subtree extends from itself (id: 15) to state 'GoodbyeHold' (id: 15)
-        public const int LISTENINGAGAIN_SubtreeEndId = 16;  // State 'ListeningAgain' subtree extends from itself (id: 16) to state 'ListeningAgain' (id: 16)
-        public const int WAITINGFORBYE_SubtreeEndId = 17;  // State 'WaitingForBye' subtree extends from itself (id: 17) to state 'WaitingForBye' (id: 17)
-        public const int HANGINGUP_SubtreeEndId = 18;  // State 'HangingUp' subtree extends from itself (id: 18) to state 'HangingUp' (id: 18)
-        public const int TRANSFERRING_SubtreeEndId = 21;  // State 'Transferring' subtree extends from itself (id: 19) to state 'StillConnecting' (id: 21)
-        public const int ONHOLD_SubtreeEndId = 20;  // State 'OnHold' subtree extends from itself (id: 20) to state 'OnHold' (id: 20)
-        public const int STILLCONNECTING_SubtreeEndId = 21;  // State 'StillConnecting' subtree extends from itself (id: 21) to state 'StillConnecting' (id: 21)
-        public const int WAITINGFORANSWER_SubtreeEndId = 24;  // State 'WaitingForAnswer' subtree extends from itself (id: 22) to state 'ConfirmingCallback' (id: 24)
-        public const int CONFIRMINGAPPOINTMENT_SubtreeEndId = 23;  // State 'ConfirmingAppointment' subtree extends from itself (id: 23) to state 'ConfirmingAppointment' (id: 23)
-        public const int CONFIRMINGCALLBACK_SubtreeEndId = 24;  // State 'ConfirmingCallback' subtree extends from itself (id: 24) to state 'ConfirmingCallback' (id: 24)
-        public const int LINEDROPPED_SubtreeEndId = 25;  // State 'LineDropped' subtree extends from itself (id: 25) to state 'LineDropped' (id: 25)
-        public const int TRANSFERRED_SubtreeEndId = 26;  // State 'Transferred' subtree extends from itself (id: 26) to state 'Transferred' (id: 26)
+        public const int LATEYESCALLBACK_SubtreeEndId = 12;  // State 'LateYesCallback' subtree extends from itself (id: 12) to state 'LateYesCallback' (id: 12)
+        public const int POLITECLOSE_SubtreeEndId = 13;  // State 'PoliteClose' subtree extends from itself (id: 13) to state 'PoliteClose' (id: 13)
+        public const int STILLHERE_SubtreeEndId = 14;  // State 'StillHere' subtree extends from itself (id: 14) to state 'StillHere' (id: 14)
+        public const int THANKINGFORBOOKING_SubtreeEndId = 15;  // State 'ThankingForBooking' subtree extends from itself (id: 15) to state 'ThankingForBooking' (id: 15)
+        public const int GOODBYEHOLD_SubtreeEndId = 16;  // State 'GoodbyeHold' subtree extends from itself (id: 16) to state 'GoodbyeHold' (id: 16)
+        public const int LISTENINGAGAIN_SubtreeEndId = 17;  // State 'ListeningAgain' subtree extends from itself (id: 17) to state 'ListeningAgain' (id: 17)
+        public const int WAITINGFORBYE_SubtreeEndId = 18;  // State 'WaitingForBye' subtree extends from itself (id: 18) to state 'WaitingForBye' (id: 18)
+        public const int HANGINGUP_SubtreeEndId = 19;  // State 'HangingUp' subtree extends from itself (id: 19) to state 'HangingUp' (id: 19)
+        public const int TRANSFERRING_SubtreeEndId = 22;  // State 'Transferring' subtree extends from itself (id: 20) to state 'StillConnecting' (id: 22)
+        public const int ONHOLD_SubtreeEndId = 21;  // State 'OnHold' subtree extends from itself (id: 21) to state 'OnHold' (id: 21)
+        public const int STILLCONNECTING_SubtreeEndId = 22;  // State 'StillConnecting' subtree extends from itself (id: 22) to state 'StillConnecting' (id: 22)
+        public const int WAITINGFORANSWER_SubtreeEndId = 25;  // State 'WaitingForAnswer' subtree extends from itself (id: 23) to state 'ConfirmingCallback' (id: 25)
+        public const int CONFIRMINGAPPOINTMENT_SubtreeEndId = 24;  // State 'ConfirmingAppointment' subtree extends from itself (id: 24) to state 'ConfirmingAppointment' (id: 24)
+        public const int CONFIRMINGCALLBACK_SubtreeEndId = 25;  // State 'ConfirmingCallback' subtree extends from itself (id: 25) to state 'ConfirmingCallback' (id: 25)
+        public const int LINEDROPPED_SubtreeEndId = 26;  // State 'LineDropped' subtree extends from itself (id: 26) to state 'LineDropped' (id: 26)
+        public const int TRANSFERRED_SubtreeEndId = 27;  // State 'Transferred' subtree extends from itself (id: 27) to state 'Transferred' (id: 27)
 
         // Used internally by state machine. Feel free to inspect, but don't modify.
         public StateId stateId;
@@ -131,6 +133,7 @@ namespace Machines
             public bool stopAnswered;
             public bool finalSaid;
             public bool stopHeld;
+            public bool holdYesAsked;
             // the runtime sends SILENCE_TICK after waitMs of quiet in the current state
             public int waitMs;
             // counters and limits
@@ -524,6 +527,29 @@ namespace Machines
                     }
                     break;
 
+                // STATE: LateYesCallback
+                case StateId.LATEYESCALLBACK:
+                    switch (eventId)
+                    {
+                        case EventId.QUESTION: LATEYESCALLBACK_question(); break;
+                        case EventId.CALLEE_YES: LATEYESCALLBACK_callee_yes(); break;
+                        case EventId.OTHER_TIME: LATEYESCALLBACK_other_time(); break;
+                        case EventId.SPEECH_DONE: LATEYESCALLBACK_speech_done(); break;
+                        case EventId.NOT_INTERESTED: GOODBYE_not_interested(); break; // First ancestor handler for this event
+                        case EventId.STOP: CLOSING_stop(); break; // First ancestor handler for this event
+                        case EventId.HUMAN_ASKED: GOODBYE_human_asked(); break; // First ancestor handler for this event
+                        case EventId.SILENCE_TICK: AGENTSPEAKING_silence_tick(); break; // First ancestor handler for this event
+                        case EventId.HANGUP: CLOSING_hangup(); break; // First ancestor handler for this event
+                        case EventId.LINE_DROPPED: CLOSING_line_dropped(); break; // First ancestor handler for this event
+                        case EventId.CALL_ENDED: CLOSING_call_ended(); break; // First ancestor handler for this event
+                        case EventId.TRANSFER_CONNECTED: CLOSING_transfer_connected(); break; // First ancestor handler for this event
+                        case EventId.BYE: GOODBYE_bye(); break; // First ancestor handler for this event
+                        case EventId.HOLD_ASKED: GOODBYE_hold_asked(); break; // First ancestor handler for this event
+                        case EventId.PERSON_SPEAKS: AGENTSPEAKING_person_speaks(); break; // First ancestor handler for this event
+                        case EventId.CALLEE_NO: GOODBYE_callee_no(); break; // First ancestor handler for this event
+                    }
+                    break;
+
                 // STATE: PoliteClose
                 case StateId.POLITECLOSE:
                     switch (eventId)
@@ -848,6 +874,8 @@ namespace Machines
                     case StateId.ANSWERINGLASTQUESTION: ANSWERINGLASTQUESTION_exit(); break;
 
                     case StateId.FINALGOODBYE: FINALGOODBYE_exit(); break;
+
+                    case StateId.LATEYESCALLBACK: LATEYESCALLBACK_exit(); break;
 
                     case StateId.POLITECLOSE: POLITECLOSE_exit(); break;
 
@@ -1377,6 +1405,24 @@ namespace Machines
         private void CALLERHOLDING_callee_yes()
         {
             // CallerHolding behavior
+            // uml: CALLEE_YES [lastAsked == 1 && holdTicks > 0 && !holdYesAsked] / { holdYesAsked = true; } TransitionTo(Closing.<ChoicePoint>(HoldReturn))
+            if (this.vars.lastAsked == 1 && this.vars.holdTicks > 0 && !this.vars.holdYesAsked)
+            {
+                // Step 1: Exit states until we reach `Closing` state (Least Common Ancestor for transition).
+                CALLERHOLDING_exit();
+
+                // Step 2: Transition action: `holdYesAsked = true;`.
+                this.vars.holdYesAsked = true;
+
+                // Step 3: Enter/move towards transition target `Closing.<ChoicePoint>(HoldReturn)`.
+                // Closing.<ChoicePoint>(HoldReturn) is a pseudo state and cannot have an `enter` trigger.
+
+                // Finish transition by calling pseudo state transition function.
+                Closing_ChoicePoint_HoldReturn__transition();
+                return; // event processing immediately stops when a transition finishes. No other behaviors for this state are checked.
+            } // end of behavior for CallerHolding
+
+            // CallerHolding behavior
             // uml: CALLEE_YES TransitionTo(ROOT.<ChoicePoint>(HoldYes))
             {
                 // Step 1: Exit states until we reach `ROOT` state (Least Common Ancestor for transition).
@@ -1790,18 +1836,18 @@ namespace Machines
             } // end of behavior for Goodbye
 
             // Goodbye behavior
-            // uml: CALLEE_YES [notInterested && lastAsked <= 1 && reschedules >= maxReschedules && !stopRequested && !appointmentConfirmed && !appointmentTentative && !callbackConfirmed && !finalSaid] / { finalSaid = true; } TransitionTo(FinalGoodbye)
+            // uml: CALLEE_YES [notInterested && lastAsked <= 1 && reschedules >= maxReschedules && !stopRequested && !appointmentConfirmed && !appointmentTentative && !callbackConfirmed && !finalSaid] / { finalSaid = true; notInterested = false; callBack = true; humanCallback = true; callbackConfirmed = true; callbackForSpecialist = true; } TransitionTo(LateYesCallback)
             if (this.vars.notInterested && this.vars.lastAsked <= 1 && this.vars.reschedules >= this.vars.maxReschedules && !this.vars.stopRequested && !this.vars.appointmentConfirmed && !this.vars.appointmentTentative && !this.vars.callbackConfirmed && !this.vars.finalSaid)
             {
                 // Step 1: Exit states until we reach `Goodbye` state (Least Common Ancestor for transition).
                 ExitUpToStateHandler(StateId.GOODBYE);
 
-                // Step 2: Transition action: `finalSaid = true;`.
-                this.vars.finalSaid = true;
+                // Step 2: Transition action: `finalSaid = true; notInterested = false; callBack = true; humanCallback = true; callbackConfirmed = true; callbackForSpecialist = true;`.
+                this.vars.finalSaid = true; this.vars.notInterested = false; this.vars.callBack = true; this.vars.humanCallback = true; this.vars.callbackConfirmed = true; this.vars.callbackForSpecialist = true;
 
-                // Step 3: Enter/move towards transition target `FinalGoodbye`.
+                // Step 3: Enter/move towards transition target `LateYesCallback`.
                 AGENTSPEAKING_enter();
-                FINALGOODBYE_enter();
+                LATEYESCALLBACK_enter();
 
                 // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
                 return;
@@ -2644,6 +2690,104 @@ namespace Machines
                 // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
                 return;
             } // end of behavior for FinalGoodbye
+
+            // Check if event has been consumed before calling ancestor handler.
+            if (!consume_event)
+            {
+                AGENTSPEAKING_speech_done();
+            }
+        }
+
+
+        ////////////////////////////////////////////////////////////////////////////////
+        // event handlers for state LATEYESCALLBACK
+        ////////////////////////////////////////////////////////////////////////////////
+
+        private void LATEYESCALLBACK_enter()
+        {
+            this.stateId = StateId.LATEYESCALLBACK;
+        }
+
+        private void LATEYESCALLBACK_exit()
+        {
+            this.stateId = StateId.AGENTSPEAKING;
+        }
+
+        private void LATEYESCALLBACK_callee_yes()
+        {
+            bool consume_event = false;
+
+            // LateYesCallback behavior
+            // uml: (QUESTION, CALLEE_YES, OTHER_TIME)
+            {
+                // Consume event `callee_yes`.
+                consume_event = true;
+                // Step 1: execute action ``
+            } // end of behavior for LateYesCallback
+
+            // Check if event has been consumed before calling ancestor handler.
+            if (!consume_event)
+            {
+                GOODBYE_callee_yes();
+            }
+        }
+
+        private void LATEYESCALLBACK_other_time()
+        {
+            bool consume_event = false;
+
+            // LateYesCallback behavior
+            // uml: (QUESTION, CALLEE_YES, OTHER_TIME)
+            {
+                // Consume event `other_time`.
+                consume_event = true;
+                // Step 1: execute action ``
+            } // end of behavior for LateYesCallback
+
+            // Check if event has been consumed before calling ancestor handler.
+            if (!consume_event)
+            {
+                GOODBYE_other_time();
+            }
+        }
+
+        private void LATEYESCALLBACK_question()
+        {
+            bool consume_event = false;
+
+            // LateYesCallback behavior
+            // uml: (QUESTION, CALLEE_YES, OTHER_TIME)
+            {
+                // Consume event `question`.
+                consume_event = true;
+                // Step 1: execute action ``
+            } // end of behavior for LateYesCallback
+
+            // Check if event has been consumed before calling ancestor handler.
+            if (!consume_event)
+            {
+                GOODBYE_question();
+            }
+        }
+
+        private void LATEYESCALLBACK_speech_done()
+        {
+            bool consume_event = false;
+
+            // LateYesCallback behavior
+            // uml: SPEECH_DONE TransitionTo(HangingUp)
+            {
+                // Step 1: Exit states until we reach `Closing` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.CLOSING);
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `HangingUp`.
+                HANGINGUP_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for LateYesCallback
 
             // Check if event has been consumed before calling ancestor handler.
             if (!consume_event)
@@ -4174,6 +4318,7 @@ namespace Machines
                 case StateId.ANSWERINGAFTERSTOP: return "ANSWERINGAFTERSTOP";
                 case StateId.ANSWERINGLASTQUESTION: return "ANSWERINGLASTQUESTION";
                 case StateId.FINALGOODBYE: return "FINALGOODBYE";
+                case StateId.LATEYESCALLBACK: return "LATEYESCALLBACK";
                 case StateId.POLITECLOSE: return "POLITECLOSE";
                 case StateId.STILLHERE: return "STILLHERE";
                 case StateId.THANKINGFORBOOKING: return "THANKINGFORBOOKING";
@@ -4238,6 +4383,7 @@ namespace Machines
                 case StateId.ANSWERINGAFTERSTOP: return StateId.AGENTSPEAKING;
                 case StateId.ANSWERINGLASTQUESTION: return StateId.AGENTSPEAKING;
                 case StateId.FINALGOODBYE: return StateId.AGENTSPEAKING;
+                case StateId.LATEYESCALLBACK: return StateId.AGENTSPEAKING;
                 case StateId.POLITECLOSE: return StateId.AGENTSPEAKING;
                 case StateId.STILLHERE: return StateId.AGENTSPEAKING;
                 case StateId.THANKINGFORBOOKING: return StateId.AGENTSPEAKING;

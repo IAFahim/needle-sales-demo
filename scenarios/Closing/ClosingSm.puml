@@ -76,6 +76,9 @@ state Closing {
             state AnsweringLastQuestion
             state FinalGoodbye
             FinalGoodbye : QUESTION
+            ' a clear yes after the flip limit: no more offers, but a specialist calls them back to set it up
+            state LateYesCallback
+            LateYesCallback : (QUESTION, CALLEE_YES, OTHER_TIME)
             state StillHere
         }
         AgentSpeaking : enter / waitMs = 0;
@@ -140,6 +143,8 @@ CallerHolding --> PoliteClose : NOT_INTERESTED / offerPending = false; notIntere
 CallerHolding --> PoliteClose : BYE
 CallerHolding --> HoldReturn : QUESTION [questions < maxQuestions] / questions += 1;
 CallerHolding --> PoliteClose : QUESTION [lastAsked == 2]
+' "Yeah?" after a silent wait is the caller coming back, not an answer: ask the read-back again (once)
+CallerHolding --> HoldReturn : CALLEE_YES [lastAsked == 1 && holdTicks > 0 && !holdYesAsked] / holdYesAsked = true;
 CallerHolding --> HoldYes : CALLEE_YES
 state HoldYes <<choice>>
 HoldYes --> ThankingForBooking : [lastAsked == 1] / appointmentConfirmed = true; appointmentTentative = false; callBack = false;
@@ -178,7 +183,8 @@ StillHere --> ListeningAgain : SPEECH_DONE
 Goodbye --> BackToBooking : CALLEE_YES [lastAsked == 0 && notInterested && !appointmentConfirmed && !appointmentTentative && !callbackConfirmed && !stopRequested && reschedules < maxReschedules] / notInterested = false; reschedules += 1;
 Goodbye --> BackToBooking : CALLEE_YES [lastAsked == 1 && notInterested && !appointmentConfirmed && !appointmentTentative && !stopRequested && reschedules < maxReschedules] / notInterested = false; reschedules += 1;
 ' a yes after the offer can't be reopened again: say goodbye out loud instead of hanging up in silence
-Goodbye --> FinalGoodbye : CALLEE_YES [notInterested && lastAsked <= 1 && reschedules >= maxReschedules && !stopRequested && !appointmentConfirmed && !appointmentTentative && !callbackConfirmed && !finalSaid] / finalSaid = true;
+Goodbye --> LateYesCallback : CALLEE_YES [notInterested && lastAsked <= 1 && reschedules >= maxReschedules && !stopRequested && !appointmentConfirmed && !appointmentTentative && !callbackConfirmed && !finalSaid] / finalSaid = true; notInterested = false; callBack = true; humanCallback = true; callbackConfirmed = true; callbackForSpecialist = true;
+LateYesCallback --> HangingUp : SPEECH_DONE
 AnsweringAfterStop --> HangingUp : SPEECH_DONE
 ' after a stop, a yes, a "keep me on" or a request for a person gets one line saying they stay off the list
 Goodbye --> AnsweringAfterStop : CALLEE_YES [stopRequested && !stopAnswered] / stopAnswered = true;
@@ -253,6 +259,7 @@ AutoExpandedVars = """
     public bool stopAnswered;
     public bool finalSaid;
     public bool stopHeld;
+    public bool holdYesAsked;
     // the runtime sends SILENCE_TICK after waitMs of quiet in the current state
     public int waitMs;
     // counters and limits
