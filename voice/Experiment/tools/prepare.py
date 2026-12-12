@@ -1,9 +1,3 @@
-"""Build the shared test set: seeds -> ids, a held-out split by seed, and speech-to-text style variants.
-
-python3 prepare.py OUTDIR seed1.jsonl seed2.jsonl ...
-Writes OUTDIR/seeds.jsonl (every seed with id and split) and OUTDIR/variants.jsonl (noisy copies, same split as their seed).
-The held-out split (about 20% of seeds per question and expected outcome) is never used to tune any arm.
-"""
 import json, random, re, sys, hashlib, collections
 
 out, files = sys.argv[1], sys.argv[2:]

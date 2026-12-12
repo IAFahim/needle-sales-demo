@@ -1,4 +1,5 @@
 import hashlib
+import json
 import os
 from pathlib import Path
 import struct
@@ -26,7 +27,7 @@ class HeadDumpTests(unittest.TestCase):
         raw = MODEL.read_bytes()
         header, codebook, _, records = parse_cact(raw)
         confidence = head_record_slice(records)
-        cls.rows = records[confidence + 1][0][3]
+        cls.rows, cls.hidden_size = records[confidence + 1][0][3:5]
         header[1] = confidence + 1
         headless = bytearray(raw)
         struct.pack_into(HEADER_FORMAT, headless, 0, *header)
@@ -37,13 +38,13 @@ class HeadDumpTests(unittest.TestCase):
         cls.headless = Path(folder.name) / "headless.cact"
         cls.headless.write_bytes(headless)
 
-    def run_dump(self, model, rows, dump):
+    def run_dump(self, model, rows, dump, lines=""):
         with model.open("rb") as source:
             pin = hashlib.file_digest(source, "sha256").hexdigest()
         return subprocess.run(
             [self.dotnet, str(self.dll), "experiment", str(model), "C1+r", str(DESIGN),
              "--head-dump", str(dump), "--head-rows", str(rows)],
-            input="", env=dict(os.environ, SALESVOICE_NEEDLE_SHA256=pin),
+            input=lines, env=dict(os.environ, SALESVOICE_NEEDLE_SHA256=pin),
             capture_output=True, text=True, check=False,
         )
 
@@ -69,6 +70,19 @@ class HeadDumpTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(result.stdout, "")
             self.assertEqual(sorted(path.name for path in Path(folder).iterdir()), ["dump.f32", "dump.jsonl"])
+
+    def test_one_line_dumps_one_full_confidence_record(self):
+        with tempfile.TemporaryDirectory() as folder:
+            dump = Path(folder) / "dump"
+            line = {"id": "one", "q": "solar", "text": "We never got around to it."}
+            result = self.run_dump(MODEL, self.rows, dump, json.dumps(line) + "\n")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads(result.stdout)["id"], line["id"])
+            record = json.loads(dump.with_suffix(".jsonl").read_text(encoding="utf-8"))
+            self.assertEqual((record["id"], record["record"], record["pass"]), (line["id"], 0, "question"))
+            data = dump.with_suffix(".f32").read_bytes()
+            self.assertEqual(len(data), self.rows * self.hidden_size * struct.calcsize("<f"))
+            self.assertTrue(any(data), "dumped confidence rows are all zero")
 
 
 if __name__ == "__main__":

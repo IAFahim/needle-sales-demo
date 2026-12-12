@@ -80,40 +80,41 @@ WrongPerson : enter / callBack = true;
 CouldNotConfirm : enter / unconfirmed = question; callBack = true;
 NoAnswer : enter / callBack = true;
 
-state "$CONFIG : toml" as GeneratorSettings
-GeneratorSettings : [RenderConfig]
-GeneratorSettings : AutoExpandedVars = '''
-GeneratorSettings : public bool relayMode;
-GeneratorSettings : public int waitMs;
-GeneratorSettings : public int answerWaitMs;
-GeneratorSettings : public int question;
-GeneratorSettings : public int line;
-GeneratorSettings : public int reasks;
-GeneratorSettings : public int maxReasks;
-GeneratorSettings : public int repeats;
-GeneratorSettings : public int maxRepeats;
-GeneratorSettings : public int silences;
-GeneratorSettings : public int maxSilences;
-GeneratorSettings : public bool heardGreeting;
-GeneratorSettings : public bool nameConfirmed;
-GeneratorSettings : public bool homeowner;
-GeneratorSettings : public bool withUtility;
-GeneratorSettings : public bool openingComplete;
-GeneratorSettings : public bool stopRequested;
-GeneratorSettings : public bool dncAsked;
-GeneratorSettings : public bool notInterested;
-GeneratorSettings : public bool humanAsked;
-GeneratorSettings : public bool callBack;
-GeneratorSettings : public int notSuitable;
-GeneratorSettings : public int unconfirmed;
-GeneratorSettings : '''
-GeneratorSettings : [RenderConfig.CSharp]
-GeneratorSettings : NameSpace = "Machines"
-GeneratorSettings : [SmRunnerSettings]
-GeneratorSettings : transpilerId = "CSharp"
-GeneratorSettings : [SmRunnerSettings.smDesignDescriber]
-GeneratorSettings : enabled = true
-GeneratorSettings : [SmRunnerSettings.smDesignDescriber.outputSections]
-GeneratorSettings : beforeTransformations = false
-GeneratorSettings : afterTransformations = true
+/'! $CONFIG : toml
+[RenderConfig]
+AutoExpandedVars = """
+    public bool relayMode;
+    public int waitMs;
+    public int answerWaitMs;
+    public int question;
+    public int line;
+    public int reasks;
+    public int maxReasks;
+    public int repeats;
+    public int maxRepeats;
+    public int silences;
+    public int maxSilences;
+    public bool heardGreeting;
+    public bool nameConfirmed;
+    public bool homeowner;
+    public bool withUtility;
+    public bool openingComplete;
+    public bool stopRequested;
+    public bool dncAsked;
+    public bool notInterested;
+    public bool humanAsked;
+    public bool callBack;
+    public int notSuitable;
+    public int unconfirmed;
+    """
+[RenderConfig.CSharp]
+NameSpace = "Machines"
+[SmRunnerSettings]
+transpilerId = "CSharp"
+[SmRunnerSettings.smDesignDescriber]
+enabled = true
+[SmRunnerSettings.smDesignDescriber.outputSections]
+beforeTransformations = false
+afterTransformations = true
+'/
 @enduml

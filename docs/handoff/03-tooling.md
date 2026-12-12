@@ -12,7 +12,7 @@ cd scenarios/<Scenario>
 ess r
 ```
 
-This writes `<Name>Sm.cs`, `<Name>Sm.md` and `<Name>Sm.sim.html` beside the `.puml`. Then run every check:
+This writes `<Name>Sm.cs`, `<Name>Sm.md` and `<Name>Sm.sim.html` beside the `.puml`. Strip comments by hand from the generated Opening and Qualify `.cs` and `.sim.html` files because `ess r` re-adds them. Then run every check:
 
 ```
 cd checks

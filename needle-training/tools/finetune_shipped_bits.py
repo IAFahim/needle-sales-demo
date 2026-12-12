@@ -1,13 +1,3 @@
-"""`needle finetune` with the shipped archive's weight widths instead of W4 throughout.
-
-needle3.cact ships its projections and engram tables as 2-bit CQ (embedding and mHC at 4-bit). The local fine-tune
-trains under W4 numerics and exports W4, and a W4 file does not run correctly in the C# runtime (needle-cs) used by
-the voice harness. Training against the 2-bit numerics the file will actually ship with lets the adapter survive the
-2-bit export (tools/build_cact.py --match-bits); under W4 training almost all of it rounds away at 2-bit.
-
-usage: same arguments as `needle finetune`, e.g.
-  python3 finetune_shipped_bits.py train.jsonl --checkpoint base.safetensors --epochs 1 ...
-"""
 import sys
 
 FOUR_BIT = ("embedding/embedding", "stack/mhc_phi_pre", "stack/mhc_phi_post", "stack/mhc_phi_res")

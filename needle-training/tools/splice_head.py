@@ -1,13 +1,3 @@
-"""Copy the confidence head from the shipped needle3.cact into a re-exported (tuned) .cact.
-
-`needle build` and tools/build_cact.py drop the confidence head, and the C# runtime (needle-cs) then gives no usable
-answer on the voice harness. The head reads the backbone's hidden states, so the shipped head still fits a LoRA-tuned
-backbone closely (it was trained on the base); retraining it needs the platform finetune.
-
-usage: python3 splice_head.py needle3.cact tuned-nohead.cact out.cact
-The backbone tensors and tokenizer come from the tuned file; the head tensors (those after the backbone in the shipped
-file, before its tokenizer) come from needle3.cact. Codebooks must match (both are the standard CQ codebook).
-"""
 import struct
 import sys
 

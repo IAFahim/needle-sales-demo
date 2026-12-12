@@ -113,12 +113,13 @@ Its 1,879 is a real C# number for that exact head file, but part of its lead ove
 - Floor: 0.8 in arm `C1+r`. The word rules go first. Needle's call is used when `min(head, decode)` is at least 0.8;
   otherwise the caller is asked again.
 - Dev: 1,879 correct (75.6%), 504 re-ask, 67 review, 35 wrong (1.4%), safety 443/469 (94.5%).
-- Harness:
-  - `voice/bin/Release/net10.0/SalesVoice.dll` from this branch, sha256
+- Harness used for scoring at `129a318`:
+  - `voice/bin/Release/net10.0/SalesVoice.dll`, sha256
     `1b4f68af0957cdef5b164570d3d573c1d07228eb825255b5356d0e4b50d81906`.
   - `Needle.Inference.dll`, built from needle-cs `36f6d40f27fd8beac552fbb34d1d1d4862653b78`, sha256
     `171550cad24d3c64278d59474746f1576bd3c5a66982e510664645c28852570b`.
   - Design `voice/Experiment/designs/v10.json`, sha256 `568e597bffd75cf1fe21bc37f46c587e7f9afe4009f955e083473927bacc77d7`.
+  - `head_features.py` now rejects old score caches without input fingerprints and caches whose fingerprints do not match the scoring inputs.
 - Test lines: `needle-training/data/rows-test.jsonl`, 4,412 lines, sha256
   `6c10bc2405becf4d58de441a0da83080703528b08cc4411fa39b57fa07ffb686`. This is the same file the rebuild scored (`test_ds` in
   its `long_score_test.done.json`).

@@ -1,5 +1,3 @@
-"""Question-pass accuracy only (the safety pass ignored), split into answer lines and non-answer lines.
-python3 qpass.py TESTSET RESULTS..."""
 import json, sys, collections
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
 from score import acceptable

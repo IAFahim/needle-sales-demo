@@ -1,23 +1,3 @@
-"""Gather every generated caller line into one deduplicated Needle training set.
-
-Sources (all made-up lines, no real callers):
-  pr11  voice/Experiment/data/*.jsonl      per-question lines from the PR 11 experiment
-  cand  data/candidate/*.jsonl              question-free intent lines from the earlier candidate work
-  sim   qa/homeowner-sim/lines.jsonl and qa/breakers/<area>-r<N>.jsonl from the role-play thread
-        (read from --sim-root; split "fix" trains, split "held" is a test set)
-  fuzz  any extra jsonl passed with --fuzz  (same row shape as pr11: q, text, expect)
-
-Test sets never enter training:
-  pr11 split heldout and fresh (4,412 lines), candidate holdout-v1..v4, sim split held.
-A training line whose normalized text equals any test line is dropped too.
-
-Writes:
-  data/rows-train.jsonl   one flat row per training example (q, text, outcome, src, id)
-  data/rows-test.jsonl    the held-out and fresh rows, unchanged, for scoring
-  data/manifest.json      counts, drops and hashes
-
-render.py turns rows into the Needle finetune format (system, query, tools, answers, reasoning).
-"""
 import argparse
 import glob
 import hashlib
@@ -52,7 +32,6 @@ SENSITIVE_KINDS = ("medical", "grief", "passing", "death")
 
 
 def sim_outcome(r):
-    """(question, outcome) for a role-play line, or a drop reason string."""
     e = r["expected"]
     if e == "Review":
         if not any(k in r.get("kind", "") for k in SENSITIVE_KINDS):

@@ -1,19 +1,7 @@
-"""Merge a LoRA adapter into a base checkpoint and write a .cact, without any download.
-
-`needle build --lora` does the same but first fetches the published archive from Hugging Face for its tokenizer.
-This takes the tokenizer and KV window from a local needle3.cact instead (the pinned one, sha256 c9d915ec...).
-
-usage: python3 build_cact.py BASE.safetensors ADAPTER.safetensors needle3.cact OUT.cact [--match-bits]
-
---match-bits packs each matrix at the bit width the shipped needle3.cact uses for it (2-bit projections, 4-bit
-embedding and mHC) instead of W4 throughout, so the file has the shipped layout. Without the confidence head, run
-tools/splice_head.py afterwards to copy it from needle3.cact.
-"""
 import sys
 
 
 def shipped_cq_bits(archive):
-    """Bit width of each CQ record in the shipped archive, in file order."""
     import struct
     raw = open(archive, "rb").read()
     hdr = struct.unpack_from("<48If", raw, 0)
@@ -27,7 +15,6 @@ def shipped_cq_bits(archive):
 
 
 def match_bits(archive, force=None):
-    """Make the exporter pack the n-th matrix at the n-th shipped width (its packer only does W4)."""
     import numpy as np
     from needle.model import export
     from needle.model.quantize import _cq_codebook_np, _cq_hadamard_np

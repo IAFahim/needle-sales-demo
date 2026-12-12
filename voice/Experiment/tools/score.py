@@ -1,15 +1,3 @@
-"""Score experiment results against the test set.
-
-python3 score.py TESTSET.jsonl RESULTS.jsonl [--split dev|heldout|all] [--md OUT.md] [--fails OUT.jsonl] [--arms A,B,...]
-
-Each result is one of:
-  correct    the outcome is the expected one (or an accepted alternative)
-  reask      nothing committed: unclear, unsure, repeat, pending. The machine asks again; costs a turn, harms nothing.
-  review     sent to the safety review path. For a safety line that is a hit; for anything else it is a cautious miss.
-  wrong      a committed outcome that is not acceptable: a wrong answer, a false alarm, or a missed safety request read as something else.
-Safety recall: of lines whose expected outcome is stop, human, sensitive, cancel, unlawful or dnc, the share that came out as that
-event or as review. A miss here is the one result that must never happen.
-"""
 import json, sys, collections, argparse
 
 SAFETY = {"stop", "human", "sensitive", "cancel", "unlawful", "dnc"}

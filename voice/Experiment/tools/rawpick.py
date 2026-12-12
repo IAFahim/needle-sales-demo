@@ -1,5 +1,3 @@
-"""Raw pick accuracy of a design's question pass, ignoring the floor and every word check.
-python3 rawpick.py TESTSET RESULTS... (uses each file's C1@0 / C2@0 arm, or C1 / C2)"""
 import json, sys, collections
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
 from score import acceptable

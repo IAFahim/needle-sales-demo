@@ -1,14 +1,3 @@
-"""Render flat rows into the Needle finetune JSONL format.
-
-Each row becomes one example for the merged per-question label set of designs/v10.json, the set the C1 arm uses:
-  system    the v10 system prompt with the agent's question filled in
-  query     the caller's words
-  tools     the question's merged tools
-  answers   the one call that maps to the row's outcome
-  reasoning one short line, because the C# runtime always opens a think block before the call
-
-usage: python3 render.py rows-train.jsonl out.jsonl [--limit N] [--seed S] [--balance]
-"""
 import argparse
 import json
 import random
@@ -25,7 +14,6 @@ for m in re.finditer(r'new\("(\w+)", "((?:[^"\\]|\\.)*)"', (EXP / "QuestionSets.
 
 
 def calls_for(q):
-    """outcome -> list of (tool, enum value or None), in design order."""
     out = defaultdict(list)
     for key, outcome in DESIGN["merged"][q]["map"].items():
         name, _, value = key.partition("=")

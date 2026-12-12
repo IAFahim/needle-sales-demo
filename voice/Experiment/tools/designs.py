@@ -1,8 +1,3 @@
-"""Write the label designs compared in the experiment to designs/*.json.
-
-Each design gives, per question, a "merged" tool set (answers + shared + safety labels, one Needle call) and a "local" set
-(answers + shared only, used after an always-on "safety" set). map turns a call into an outcome.
-"""
 import json, os, sys
 
 Q = {

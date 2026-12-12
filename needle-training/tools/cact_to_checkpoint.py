@@ -1,15 +1,3 @@
-"""Rebuild a float Needle 3 training checkpoint from the shipped needle3.cact.
-
-Only needed where Hugging Face (and so `needle download needle3.safetensors`) is out of reach. The shipped archive holds
-2-bit CQ projections (4-bit embedding and mHC); dequantizing them gives exactly the weights the runtime computes with,
-so a LoRA trained on top of them adapts the model that ships. Norms, Hadamard-MLP diagonals and gates are FP16 in the
-archive and come back unchanged. The confidence head is left out: `needle build --lora` drops it anyway.
-
-Where the real needle3.safetensors is available (Fahim's machine), use that instead; it is the full-precision base.
-
-usage: python3 cact_to_checkpoint.py needle3.cact out.safetensors
-needs: cactus-needle[train] (its architecture and export modules define the tensor order).
-"""
 import sys
 
 import numpy as np

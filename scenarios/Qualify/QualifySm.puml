@@ -140,61 +140,62 @@ BillsBehind : enter / billsBehind = true; notSuitable = 5; callBack = false;
 CouldNotConfirm : enter / unconfirmed = question; callBack = true;
 NoAnswer : enter / callBack = true;
 
-state "$CONFIG : toml" as GeneratorSettings
-GeneratorSettings : [RenderConfig]
-GeneratorSettings : AutoExpandedVars = '''
-GeneratorSettings : public bool relayMode;
-GeneratorSettings : public int waitMs;
-GeneratorSettings : public int answerWaitMs;
-GeneratorSettings : public int question;
-GeneratorSettings : public int line;
-GeneratorSettings : public int amount;
-GeneratorSettings : public int reasks;
-GeneratorSettings : public int maxReasks;
-GeneratorSettings : public int repeats;
-GeneratorSettings : public int maxRepeats;
-GeneratorSettings : public int silences;
-GeneratorSettings : public int maxSilences;
-GeneratorSettings : public int path;
-GeneratorSettings : public bool hasSolar;
-GeneratorSettings : public int billBand;
-GeneratorSettings : public int billAmount;
-GeneratorSettings : public bool billUnder150;
-GeneratorSettings : public bool billAbout150;
-GeneratorSettings : public bool roofShingleOrTile;
-GeneratorSettings : public bool roofOther;
-GeneratorSettings : public bool roofGood;
-GeneratorSettings : public bool roofNeedsWork;
-GeneratorSettings : public bool shaded;
-GeneratorSettings : public bool billsCurrent;
-GeneratorSettings : public bool billsBehind;
-GeneratorSettings : public bool creditOk;
-GeneratorSettings : public bool ownsPanels;
-GeneratorSettings : public bool leased;
-GeneratorSettings : public bool trueUp;
-GeneratorSettings : public int trueUpBand;
-GeneratorSettings : public int trueUpAmount;
-GeneratorSettings : public bool trueUpUnknown;
-GeneratorSettings : public bool wantsBattery;
-GeneratorSettings : public bool hasEv;
-GeneratorSettings : public bool panelsEnough;
-GeneratorSettings : public bool panelsShort;
-GeneratorSettings : public bool qualified;
-GeneratorSettings : public bool stopRequested;
-GeneratorSettings : public bool dncAsked;
-GeneratorSettings : public bool notInterested;
-GeneratorSettings : public bool humanAsked;
-GeneratorSettings : public bool callBack;
-GeneratorSettings : public int notSuitable;
-GeneratorSettings : public int unconfirmed;
-GeneratorSettings : '''
-GeneratorSettings : [RenderConfig.CSharp]
-GeneratorSettings : NameSpace = "Machines"
-GeneratorSettings : [SmRunnerSettings]
-GeneratorSettings : transpilerId = "CSharp"
-GeneratorSettings : [SmRunnerSettings.smDesignDescriber]
-GeneratorSettings : enabled = true
-GeneratorSettings : [SmRunnerSettings.smDesignDescriber.outputSections]
-GeneratorSettings : beforeTransformations = false
-GeneratorSettings : afterTransformations = true
+/'! $CONFIG : toml
+[RenderConfig]
+AutoExpandedVars = """
+    public bool relayMode;
+    public int waitMs;
+    public int answerWaitMs;
+    public int question;
+    public int line;
+    public int amount;
+    public int reasks;
+    public int maxReasks;
+    public int repeats;
+    public int maxRepeats;
+    public int silences;
+    public int maxSilences;
+    public int path;
+    public bool hasSolar;
+    public int billBand;
+    public int billAmount;
+    public bool billUnder150;
+    public bool billAbout150;
+    public bool roofShingleOrTile;
+    public bool roofOther;
+    public bool roofGood;
+    public bool roofNeedsWork;
+    public bool shaded;
+    public bool billsCurrent;
+    public bool billsBehind;
+    public bool creditOk;
+    public bool ownsPanels;
+    public bool leased;
+    public bool trueUp;
+    public int trueUpBand;
+    public int trueUpAmount;
+    public bool trueUpUnknown;
+    public bool wantsBattery;
+    public bool hasEv;
+    public bool panelsEnough;
+    public bool panelsShort;
+    public bool qualified;
+    public bool stopRequested;
+    public bool dncAsked;
+    public bool notInterested;
+    public bool humanAsked;
+    public bool callBack;
+    public int notSuitable;
+    public int unconfirmed;
+    """
+[RenderConfig.CSharp]
+NameSpace = "Machines"
+[SmRunnerSettings]
+transpilerId = "CSharp"
+[SmRunnerSettings.smDesignDescriber]
+enabled = true
+[SmRunnerSettings.smDesignDescriber.outputSections]
+beforeTransformations = false
+afterTransformations = true
+'/
 @enduml

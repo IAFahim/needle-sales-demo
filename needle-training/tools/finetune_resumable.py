@@ -1,14 +1,3 @@
-"""`needle finetune` that saves a resumable checkpoint every few hundred steps and can pick up from the last one.
-
-The training loop is the library's `finetune_local` (cactus-needle 3.2.10) with three additions: every `--save-every`
-steps, and after the last step, it writes `step-NNNNNN.npz` (LoRA, full optimizer state, step, run settings) into
-`--checkpoint-dir`; `--resume` continues from the newest of those, rebuilding the data order from the seed; and the
-adapter is written before the held-out scoring, so a runtime lost while scoring keeps it. `--shipped-bits` trains at
-the shipped 2-bit widths (finetune_shipped_bits.py); without it the run trains W4 like plain `needle finetune`.
-
-usage: same arguments as `needle finetune`, plus --save-every N, --resume, --shipped-bits, --stop-after N
-  python3 finetune_resumable.py train.jsonl --checkpoint base.safetensors --checkpoint-dir ckpt --resume ...
-"""
 import argparse
 import glob
 import hashlib
