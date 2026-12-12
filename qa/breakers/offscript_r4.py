@@ -34,6 +34,7 @@ import json, os, random, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 import homeowner_sim as hs  # noqa: E402
+from utterance_split import write_rows
 
 SEED = 20261214
 OUT = os.path.join(HERE, "offscript-r4.jsonl")
@@ -474,7 +475,5 @@ def generate(per_question=180, opening=210):
 
 if __name__ == "__main__":
     rows = generate()
-    with open(OUT, "w") as f:
-        for x in rows:
-            f.write(json.dumps(x, ensure_ascii=False) + "\n")
+    rows = write_rows(OUT, rows)
     print(len(rows), "lines,", sum(x["split"] == "held" for x in rows), "held out ->", OUT)

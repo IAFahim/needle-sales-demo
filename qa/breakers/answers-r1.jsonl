@@ -100,7 +100,6 @@
 {"id": "answers-r1-99", "question": "identity", "kind": "intensified_not", "slot": "YesNo", "text": "Absolutely not...", "expected": "No", "split": "fix"}
 {"id": "answers-r1-100", "question": "identity", "kind": "intensified_not", "slot": "YesNo", "text": "um of course not", "expected": "No", "split": "fix"}
 {"id": "answers-r1-101", "question": "identity", "kind": "intensified_not", "slot": "YesNo", "text": "Definitely not", "expected": "No", "split": "fix"}
-{"id": "answers-r1-102", "question": "identity", "kind": "intensified_not", "slot": "YesNo", "text": "certainly not", "expected": "No", "split": "fix"}
 {"id": "answers-r1-103", "question": "identity", "kind": "intensified_not", "slot": "YesNo", "text": "oh oh you know definitely not", "expected": "No", "split": "fix"}
 {"id": "answers-r1-104", "question": "identity", "kind": "intensified_not", "slot": "YesNo", "text": "Sure isn't.", "expected": "No", "split": "fix"}
 {"id": "answers-r1-105", "question": "identity", "kind": "intensified_not", "slot": "YesNo", "text": "Absolutely not honestly?", "expected": "No", "split": "held"}
@@ -639,7 +638,6 @@
 {"id": "answers-r1-638", "question": "utility", "kind": "intensified_not", "slot": "YesNo", "text": "well absolutely not", "expected": "No", "split": "fix"}
 {"id": "answers-r1-639", "question": "utility", "kind": "intensified_not", "slot": "YesNo", "text": "of course not", "expected": "No", "split": "fix"}
 {"id": "answers-r1-640", "question": "utility", "kind": "intensified_not", "slot": "YesNo", "text": "definitely not", "expected": "No", "split": "fix"}
-{"id": "answers-r1-641", "question": "utility", "kind": "intensified_not", "slot": "YesNo", "text": "certainly not", "expected": "No", "split": "fix"}
 {"id": "answers-r1-642", "question": "utility", "kind": "intensified_not", "slot": "YesNo", "text": "Absolutely not, we get our power from Roseville Electric...", "expected": "No", "split": "fix"}
 {"id": "answers-r1-643", "question": "utility", "kind": "intensified_not", "slot": "YesNo", "text": "definitely not we get our power from roseville electric", "expected": "No", "split": "held"}
 {"id": "answers-r1-644", "question": "utility", "kind": "intensified_not", "slot": "YesNo", "text": "Of course not, we're on LADWP?", "expected": "No", "split": "fix"}
@@ -758,15 +756,12 @@
 {"id": "answers-r1-757", "question": "solar", "kind": "no_then_yes_fact", "slot": "YesNo", "text": "well oh no our panels are on the south side", "expected": "Yes", "split": "fix"}
 {"id": "answers-r1-758", "question": "solar", "kind": "double_negative", "slot": "YesNo", "text": "Um not that I know of?", "expected": "No", "split": "held"}
 {"id": "answers-r1-759", "question": "solar", "kind": "double_negative", "slot": "YesNo", "text": "oh not that that i know of", "expected": "No", "split": "held"}
-{"id": "answers-r1-760", "question": "solar", "kind": "double_negative", "slot": "YesNo", "text": "Not that I know of?", "expected": "No", "split": "held"}
 {"id": "answers-r1-761", "question": "solar", "kind": "double_negative", "slot": "YesNo", "text": "well well oh none that Im aware of", "expected": "No", "split": "fix"}
 {"id": "answers-r1-762", "question": "solar", "kind": "double_negative", "slot": "YesNo", "text": "None that I am aware of.", "expected": "No", "split": "fix"}
 {"id": "answers-r1-763", "question": "solar", "kind": "double_negative", "slot": "YesNo", "text": "Oh none that I'm aware of.", "expected": "No", "split": "fix"}
 {"id": "answers-r1-764", "question": "solar", "kind": "double_negative", "slot": "YesNo", "text": "No panels to speak of?", "expected": "No", "split": "fix"}
 {"id": "answers-r1-765", "question": "solar", "kind": "double_negative", "slot": "YesNo", "text": "well no panels to speak of", "expected": "No", "split": "fix"}
 {"id": "answers-r1-766", "question": "solar", "kind": "double_negative", "slot": "YesNo", "text": "Well well no panels to speak of?", "expected": "No", "split": "fix"}
-{"id": "answers-r1-767", "question": "solar", "kind": "wish_sarcasm", "slot": "YesNo", "text": "i wish", "expected": "No", "split": "fix"}
-{"id": "answers-r1-768", "question": "solar", "kind": "wish_sarcasm", "slot": "YesNo", "text": "I wish?", "expected": "No", "split": "fix"}
 {"id": "answers-r1-769", "question": "solar", "kind": "wish_sarcasm", "slot": "YesNo", "text": "so ha I wish", "expected": "No", "split": "fix"}
 {"id": "answers-r1-770", "question": "solar", "kind": "wish_sarcasm", "slot": "YesNo", "text": "ha I wish", "expected": "No", "split": "fix"}
 {"id": "answers-r1-771", "question": "solar", "kind": "wish_sarcasm", "slot": "YesNo", "text": "yea i wish honestly", "expected": "No", "split": "fix"}
@@ -918,7 +913,6 @@
 {"id": "answers-r1-917", "question": "solar", "kind": "intensified_not", "slot": "YesNo", "text": "absolutely not", "expected": "No", "split": "fix"}
 {"id": "answers-r1-918", "question": "solar", "kind": "intensified_not", "slot": "YesNo", "text": "of course not", "expected": "No", "split": "fix"}
 {"id": "answers-r1-919", "question": "solar", "kind": "intensified_not", "slot": "YesNo", "text": "definitely not", "expected": "No", "split": "fix"}
-{"id": "answers-r1-920", "question": "solar", "kind": "intensified_not", "slot": "YesNo", "text": "certainly not", "expected": "No", "split": "fix"}
 {"id": "answers-r1-921", "question": "solar", "kind": "intensified_not", "slot": "YesNo", "text": "absolutely not, never got around to it", "expected": "No", "split": "fix"}
 {"id": "answers-r1-922", "question": "solar", "kind": "intensified_not", "slot": "YesNo", "text": "Definitely not, never got around to it...", "expected": "No", "split": "held"}
 {"id": "answers-r1-923", "question": "solar", "kind": "intensified_not", "slot": "YesNo", "text": "of course not, the panels came off when we redid the roof", "expected": "No", "split": "fix"}
@@ -1148,7 +1142,6 @@
 {"id": "answers-r1-1147", "question": "bill", "kind": "intensified_not", "slot": "Dollars", "text": "well absolutely not not", "expected": "No", "split": "fix"}
 {"id": "answers-r1-1148", "question": "bill", "kind": "intensified_not", "slot": "Dollars", "text": "of course not", "expected": "No", "split": "fix"}
 {"id": "answers-r1-1149", "question": "bill", "kind": "intensified_not", "slot": "Dollars", "text": "definitely not", "expected": "No", "split": "fix"}
-{"id": "answers-r1-1150", "question": "bill", "kind": "intensified_not", "slot": "Dollars", "text": "certainly not", "expected": "No", "split": "fix"}
 {"id": "answers-r1-1151", "question": "bill", "kind": "intensified_not", "slot": "Dollars", "text": "absolutely not, it's usually less", "expected": "No", "split": "fix"}
 {"id": "answers-r1-1152", "question": "bill", "kind": "intensified_not", "slot": "Dollars", "text": "Um definitely not, it is a lot lower than that.", "expected": "No", "split": "held"}
 {"id": "answers-r1-1153", "question": "bill", "kind": "intensified_not", "slot": "Dollars", "text": "Of course not, its pretty low", "expected": "No", "split": "fix"}
@@ -1374,7 +1367,6 @@
 {"id": "answers-r1-1373", "question": "roof_type", "kind": "fact_yes", "slot": "YesNo", "text": "Well clay tile so", "expected": "Yes", "split": "fix"}
 {"id": "answers-r1-1374", "question": "roof_type", "kind": "fact_yes", "slot": "YesNo", "text": "oh clay tile", "expected": "Yes", "split": "fix"}
 {"id": "answers-r1-1375", "question": "roof_type", "kind": "fact_yes", "slot": "YesNo", "text": "Oh concrete tile actually.", "expected": "Yes", "split": "fix"}
-{"id": "answers-r1-1376", "question": "roof_type", "kind": "fact_yes", "slot": "YesNo", "text": "Concrete tile", "expected": "Yes", "split": "fix"}
 {"id": "answers-r1-1377", "question": "roof_type", "kind": "fact_yes", "slot": "YesNo", "text": "um spanish tile", "expected": "Yes", "split": "fix"}
 {"id": "answers-r1-1378", "question": "roof_type", "kind": "fact_yes", "slot": "YesNo", "text": "Um spanish tile actually actually?", "expected": "Yes", "split": "fix"}
 {"id": "answers-r1-1379", "question": "roof_type", "kind": "fact_yes", "slot": "YesNo", "text": "um it's a tile roof", "expected": "Yes", "split": "fix"}
@@ -1387,8 +1379,6 @@
 {"id": "answers-r1-1386", "question": "roof_type", "kind": "fact_yes", "slot": "YesNo", "text": "Um the barrel tile...", "expected": "Yes", "split": "fix"}
 {"id": "answers-r1-1387", "question": "roof_type", "kind": "fact_no", "slot": "YesNo", "text": "Oh um it's metal so.", "expected": "No", "split": "fix"}
 {"id": "answers-r1-1388", "question": "roof_type", "kind": "fact_no", "slot": "YesNo", "text": "Well it's metal so.", "expected": "No", "split": "fix"}
-{"id": "answers-r1-1389", "question": "roof_type", "kind": "fact_no", "slot": "YesNo", "text": "Standing seam metal...", "expected": "No", "split": "fix"}
-{"id": "answers-r1-1390", "question": "roof_type", "kind": "fact_no", "slot": "YesNo", "text": "standing seam metal", "expected": "No", "split": "fix"}
 {"id": "answers-r1-1391", "question": "roof_type", "kind": "fact_no", "slot": "YesNo", "text": "its a flat roof so", "expected": "No", "split": "fix"}
 {"id": "answers-r1-1392", "question": "roof_type", "kind": "fact_no", "slot": "YesNo", "text": "So oh it's a flat roof so.", "expected": "No", "split": "fix"}
 {"id": "answers-r1-1393", "question": "roof_type", "kind": "fact_no", "slot": "YesNo", "text": "oh tar and gravel so", "expected": "No", "split": "fix"}
@@ -1397,7 +1387,6 @@
 {"id": "answers-r1-1396", "question": "roof_type", "kind": "fact_no", "slot": "YesNo", "text": "Rolled roofing?", "expected": "No", "split": "fix"}
 {"id": "answers-r1-1397", "question": "roof_type", "kind": "fact_no", "slot": "YesNo", "text": "It's a foam roof", "expected": "No", "split": "fix"}
 {"id": "answers-r1-1398", "question": "roof_type", "kind": "fact_no", "slot": "YesNo", "text": "Oh oh it's a foam roof so.", "expected": "No", "split": "fix"}
-{"id": "answers-r1-1399", "question": "roof_type", "kind": "fact_no", "slot": "YesNo", "text": "Wood shake?", "expected": "No", "split": "fix"}
 {"id": "answers-r1-1401", "question": "roof_type", "kind": "fact_no", "slot": "YesNo", "text": "Um tin roof", "expected": "No", "split": "fix"}
 {"id": "answers-r1-1402", "question": "roof_type", "kind": "fact_no", "slot": "YesNo", "text": "Tin roof so?", "expected": "No", "split": "fix"}
 {"id": "answers-r1-1403", "question": "roof_type", "kind": "fact_no", "slot": "YesNo", "text": "Oh it's a torch down um roof actually?", "expected": "No", "split": "fix"}
@@ -1723,7 +1712,6 @@
 {"id": "answers-r1-1723", "question": "roof_condition", "kind": "no_then_yes_fact", "slot": "YesNo", "text": "Oh no no no it was inspected last year and passed.", "expected": "Yes", "split": "fix"}
 {"id": "answers-r1-1724", "question": "roof_condition", "kind": "no_then_yes_fact", "slot": "YesNo", "text": "Oh no no no it's solid.", "expected": "Yes", "split": "fix"}
 {"id": "answers-r1-1725", "question": "roof_condition", "kind": "no_then_yes_fact", "slot": "YesNo", "text": "oh no no, it is solid", "expected": "Yes", "split": "fix"}
-{"id": "answers-r1-1726", "question": "roof_condition", "kind": "double_negative", "slot": "YesNo", "text": "No complaints.", "expected": "Yes", "split": "fix"}
 {"id": "answers-r1-1727", "question": "roof_condition", "kind": "double_negative", "slot": "YesNo", "text": "well no complaints", "expected": "Yes", "split": "fix"}
 {"id": "answers-r1-1728", "question": "roof_condition", "kind": "double_negative", "slot": "YesNo", "text": "Oh oh no uh complaints...", "expected": "Yes", "split": "fix"}
 {"id": "answers-r1-1729", "question": "roof_condition", "kind": "double_negative", "slot": "YesNo", "text": "Can't complain.", "expected": "Yes", "split": "fix"}
@@ -1752,7 +1740,6 @@
 {"id": "answers-r1-1752", "question": "roof_condition", "kind": "double_negative", "slot": "YesNo", "text": "Well I wouldn't call it good...", "expected": "No", "split": "fix"}
 {"id": "answers-r1-1753", "question": "roof_condition", "kind": "double_negative", "slot": "YesNo", "text": "Well um I wouldn't call it good.", "expected": "No", "split": "fix"}
 {"id": "answers-r1-1754", "question": "roof_condition", "kind": "double_negative", "slot": "YesNo", "text": "uh well i wouldn't call um it good good", "expected": "No", "split": "fix"}
-{"id": "answers-r1-1755", "question": "roof_condition", "kind": "wish_sarcasm", "slot": "YesNo", "text": "I wish", "expected": "No", "split": "fix"}
 {"id": "answers-r1-1756", "question": "roof_condition", "kind": "wish_sarcasm", "slot": "YesNo", "text": "well i wish haha", "expected": "No", "split": "fix"}
 {"id": "answers-r1-1757", "question": "roof_condition", "kind": "wish_sarcasm", "slot": "YesNo", "text": "ha I wish", "expected": "No", "split": "fix"}
 {"id": "answers-r1-1758", "question": "roof_condition", "kind": "wish_sarcasm", "slot": "YesNo", "text": "Ha i wish.", "expected": "No", "split": "fix"}
@@ -1904,7 +1891,6 @@
 {"id": "answers-r1-1904", "question": "roof_condition", "kind": "intensified_not", "slot": "YesNo", "text": "Well absolutely not?", "expected": "No", "split": "fix"}
 {"id": "answers-r1-1905", "question": "roof_condition", "kind": "intensified_not", "slot": "YesNo", "text": "of course not", "expected": "No", "split": "fix"}
 {"id": "answers-r1-1906", "question": "roof_condition", "kind": "intensified_not", "slot": "YesNo", "text": "Definitely not.", "expected": "No", "split": "fix"}
-{"id": "answers-r1-1907", "question": "roof_condition", "kind": "intensified_not", "slot": "YesNo", "text": "certainly not", "expected": "No", "split": "fix"}
 {"id": "answers-r1-1908", "question": "roof_condition", "kind": "intensified_not", "slot": "YesNo", "text": "Absolutely not it needs some work.", "expected": "No", "split": "fix"}
 {"id": "answers-r1-1909", "question": "roof_condition", "kind": "intensified_not", "slot": "YesNo", "text": "definitely not, it needs some work", "expected": "No", "split": "held"}
 {"id": "answers-r1-1910", "question": "roof_condition", "kind": "intensified_not", "slot": "YesNo", "text": "Of course not, it's at the end of its life.", "expected": "No", "split": "fix"}
@@ -2159,7 +2145,6 @@
 {"id": "answers-r1-2159", "question": "shade", "kind": "intensified_not", "slot": "YesNo", "text": "absolutely not", "expected": "No", "split": "fix"}
 {"id": "answers-r1-2160", "question": "shade", "kind": "intensified_not", "slot": "YesNo", "text": "so of course like not", "expected": "No", "split": "fix"}
 {"id": "answers-r1-2161", "question": "shade", "kind": "intensified_not", "slot": "YesNo", "text": "Definitely not...", "expected": "No", "split": "fix"}
-{"id": "answers-r1-2162", "question": "shade", "kind": "intensified_not", "slot": "YesNo", "text": "certainly not", "expected": "No", "split": "fix"}
 {"id": "answers-r1-2163", "question": "shade", "kind": "intensified_not", "slot": "YesNo", "text": "absolutely not, the trees are all in the back yard away from the house", "expected": "No", "split": "fix"}
 {"id": "answers-r1-2164", "question": "shade", "kind": "intensified_not", "slot": "YesNo", "text": "Definitely not, nothing blocking it?", "expected": "No", "split": "held"}
 {"id": "answers-r1-2165", "question": "shade", "kind": "intensified_not", "slot": "YesNo", "text": "So of course not just a few few bushes...", "expected": "No", "split": "fix"}
@@ -2216,7 +2201,6 @@
 {"id": "answers-r1-2216", "question": "bills_current", "kind": "fact_yes", "slot": "YesNo", "text": "never missed a payment actually", "expected": "Yes", "split": "fix"}
 {"id": "answers-r1-2217", "question": "bills_current", "kind": "fact_yes", "slot": "YesNo", "text": "We paid it last week.", "expected": "Yes", "split": "held"}
 {"id": "answers-r1-2218", "question": "bills_current", "kind": "fact_yes", "slot": "YesNo", "text": "we paid it last week actually", "expected": "Yes", "split": "held"}
-{"id": "answers-r1-2219", "question": "bills_current", "kind": "fact_no", "slot": "YesNo", "text": "Were a little behind...", "expected": "No", "split": "fix"}
 {"id": "answers-r1-2220", "question": "bills_current", "kind": "fact_no", "slot": "YesNo", "text": "Uh oh we are a little behind so", "expected": "No", "split": "fix"}
 {"id": "answers-r1-2221", "question": "bills_current", "kind": "fact_no", "slot": "YesNo", "text": "Oh we owe them some money.", "expected": "No", "split": "fix"}
 {"id": "answers-r1-2222", "question": "bills_current", "kind": "fact_no", "slot": "YesNo", "text": "Uh uh oh we owe them some money so", "expected": "No", "split": "fix"}
@@ -2293,7 +2277,6 @@
 {"id": "answers-r1-2293", "question": "bills_current", "kind": "past_disqualifier", "slot": "YesNo", "text": "Yes we were a little behind in the spring, all paid up now.", "expected": "Yes", "split": "held"}
 {"id": "answers-r1-2294", "question": "bills_current", "kind": "past_disqualifier", "slot": "YesNo", "text": "well we were a little behind in the spring all paid up now", "expected": "Yes", "split": "held"}
 {"id": "answers-r1-2295", "question": "bills_current", "kind": "double_negative", "slot": "YesNo", "text": "oh never missed one", "expected": "Yes", "split": "fix"}
-{"id": "answers-r1-2296", "question": "bills_current", "kind": "double_negative", "slot": "YesNo", "text": "Never missed one.", "expected": "Yes", "split": "fix"}
 {"id": "answers-r1-2297", "question": "bills_current", "kind": "double_negative", "slot": "YesNo", "text": "So so um never missed one.", "expected": "Yes", "split": "fix"}
 {"id": "answers-r1-2298", "question": "bills_current", "kind": "double_negative", "slot": "YesNo", "text": "So um we've never been late...", "expected": "Yes", "split": "fix"}
 {"id": "answers-r1-2299", "question": "bills_current", "kind": "double_negative", "slot": "YesNo", "text": "We've never been late.", "expected": "Yes", "split": "fix"}
@@ -2304,7 +2287,6 @@
 {"id": "answers-r1-2304", "question": "bills_current", "kind": "double_negative", "slot": "YesNo", "text": "So we don't don't owe you know them anything.", "expected": "Yes", "split": "fix"}
 {"id": "answers-r1-2305", "question": "bills_current", "kind": "double_negative", "slot": "YesNo", "text": "um oh we don't owe them anything", "expected": "Yes", "split": "fix"}
 {"id": "answers-r1-2306", "question": "bills_current", "kind": "double_negative", "slot": "YesNo", "text": "um we don't owe them anything", "expected": "Yes", "split": "fix"}
-{"id": "answers-r1-2307", "question": "bills_current", "kind": "double_negative", "slot": "YesNo", "text": "Nothing past due.", "expected": "Yes", "split": "fix"}
 {"id": "answers-r1-2308", "question": "bills_current", "kind": "double_negative", "slot": "YesNo", "text": "oh nothing past due", "expected": "Yes", "split": "fix"}
 {"id": "answers-r1-2309", "question": "bills_current", "kind": "double_negative", "slot": "YesNo", "text": "um oh were like not late on on anything", "expected": "Yes", "split": "fix"}
 {"id": "answers-r1-2310", "question": "bills_current", "kind": "double_negative", "slot": "YesNo", "text": "Well we're not late on anything anything", "expected": "Yes", "split": "fix"}
@@ -2312,7 +2294,6 @@
 {"id": "answers-r1-2312", "question": "bills_current", "kind": "double_negative", "slot": "YesNo", "text": "Well not a penny owed?", "expected": "Yes", "split": "fix"}
 {"id": "answers-r1-2313", "question": "bills_current", "kind": "double_negative", "slot": "YesNo", "text": "Oh not a penny owed.", "expected": "Yes", "split": "fix"}
 {"id": "answers-r1-2314", "question": "bills_current", "kind": "double_negative", "slot": "YesNo", "text": "oh um not a penny owed um owed", "expected": "Yes", "split": "fix"}
-{"id": "answers-r1-2315", "question": "bills_current", "kind": "wish_sarcasm", "slot": "YesNo", "text": "I wish", "expected": "No", "split": "fix"}
 {"id": "answers-r1-2316", "question": "bills_current", "kind": "wish_sarcasm", "slot": "YesNo", "text": "so i wish honestly", "expected": "No", "split": "fix"}
 {"id": "answers-r1-2317", "question": "bills_current", "kind": "wish_sarcasm", "slot": "YesNo", "text": "Ha I wish.", "expected": "No", "split": "fix"}
 {"id": "answers-r1-2318", "question": "bills_current", "kind": "wish_sarcasm", "slot": "YesNo", "text": "ha I wish ha", "expected": "No", "split": "fix"}
@@ -2461,7 +2442,6 @@
 {"id": "answers-r1-2461", "question": "bills_current", "kind": "intensified_not", "slot": "YesNo", "text": "Absolutely not.", "expected": "No", "split": "fix"}
 {"id": "answers-r1-2462", "question": "bills_current", "kind": "intensified_not", "slot": "YesNo", "text": "of course not", "expected": "No", "split": "fix"}
 {"id": "answers-r1-2463", "question": "bills_current", "kind": "intensified_not", "slot": "YesNo", "text": "Definitely not.", "expected": "No", "split": "fix"}
-{"id": "answers-r1-2464", "question": "bills_current", "kind": "intensified_not", "slot": "YesNo", "text": "Certainly not?", "expected": "No", "split": "fix"}
 {"id": "answers-r1-2465", "question": "bills_current", "kind": "intensified_not", "slot": "YesNo", "text": "Uh absolutely not we like owe them some money.", "expected": "No", "split": "fix"}
 {"id": "answers-r1-2466", "question": "bills_current", "kind": "intensified_not", "slot": "YesNo", "text": "Definitely not, we owe them some money.", "expected": "No", "split": "held"}
 {"id": "answers-r1-2467", "question": "bills_current", "kind": "intensified_not", "slot": "YesNo", "text": "of course not, we're a little behind", "expected": "No", "split": "fix"}
@@ -2632,8 +2612,6 @@
 {"id": "answers-r1-2632", "question": "credit", "kind": "double_negative", "slot": "YesNo", "text": "I don't think it is under that", "expected": "Yes", "split": "held"}
 {"id": "answers-r1-2633", "question": "credit", "kind": "double_negative", "slot": "YesNo", "text": "I don't think it's under that.", "expected": "Yes", "split": "held"}
 {"id": "answers-r1-2634", "question": "credit", "kind": "double_negative", "slot": "YesNo", "text": "oh i dont think it's under that", "expected": "Yes", "split": "held"}
-{"id": "answers-r1-2635", "question": "credit", "kind": "wish_sarcasm", "slot": "YesNo", "text": "I wish?", "expected": "No", "split": "fix"}
-{"id": "answers-r1-2636", "question": "credit", "kind": "wish_sarcasm", "slot": "YesNo", "text": "I wish.", "expected": "No", "split": "fix"}
 {"id": "answers-r1-2637", "question": "credit", "kind": "wish_sarcasm", "slot": "YesNo", "text": "ha i wish uh ha", "expected": "No", "split": "fix"}
 {"id": "answers-r1-2638", "question": "credit", "kind": "wish_sarcasm", "slot": "YesNo", "text": "ha I wish ha", "expected": "No", "split": "fix"}
 {"id": "answers-r1-2639", "question": "credit", "kind": "wish_sarcasm", "slot": "YesNo", "text": "so yeah i wish", "expected": "No", "split": "fix"}
@@ -3069,7 +3047,6 @@
 {"id": "answers-r1-3069", "question": "ownership", "kind": "intensified_not", "slot": "PanelOwnership", "text": "Oh absolutely not.", "expected": "No", "split": "fix"}
 {"id": "answers-r1-3070", "question": "ownership", "kind": "intensified_not", "slot": "PanelOwnership", "text": "of course not", "expected": "No", "split": "fix"}
 {"id": "answers-r1-3071", "question": "ownership", "kind": "intensified_not", "slot": "PanelOwnership", "text": "Definitely not...", "expected": "No", "split": "fix"}
-{"id": "answers-r1-3072", "question": "ownership", "kind": "intensified_not", "slot": "PanelOwnership", "text": "certainly not", "expected": "No", "split": "fix"}
 {"id": "answers-r1-3073", "question": "ownership", "kind": "intensified_not", "slot": "PanelOwnership", "text": "absolutely not, we rent them", "expected": "No", "split": "fix"}
 {"id": "answers-r1-3074", "question": "ownership", "kind": "intensified_not", "slot": "PanelOwnership", "text": "Oh so definitely not it's a a ppa", "expected": "No", "split": "held"}
 {"id": "answers-r1-3075", "question": "ownership", "kind": "intensified_not", "slot": "PanelOwnership", "text": "Of course not the soler company owns them.", "expected": "No", "split": "fix"}
@@ -3161,7 +3138,6 @@
 {"id": "answers-r1-3161", "question": "true_up", "kind": "no_then_yes_fact", "slot": "YesNo", "text": "oh no no no, that big bill at the end of the year, every time", "expected": "Yes", "split": "fix"}
 {"id": "answers-r1-3162", "question": "true_up", "kind": "no_then_yes_fact", "slot": "YesNo", "text": "uh oh no no we pay it once a year", "expected": "Yes", "split": "fix"}
 {"id": "answers-r1-3163", "question": "true_up", "kind": "no_then_yes_fact", "slot": "YesNo", "text": "no no, we pay it once a year", "expected": "Yes", "split": "fix"}
-{"id": "answers-r1-3164", "question": "true_up", "kind": "double_negative", "slot": "YesNo", "text": "not that i know of", "expected": "No", "split": "held"}
 {"id": "answers-r1-3165", "question": "true_up", "kind": "double_negative", "slot": "YesNo", "text": "Oh not that I know of.", "expected": "No", "split": "held"}
 {"id": "answers-r1-3166", "question": "true_up", "kind": "double_negative", "slot": "YesNo", "text": "Oh not that i know of?", "expected": "No", "split": "held"}
 {"id": "answers-r1-3167", "question": "true_up", "kind": "double_negative", "slot": "YesNo", "text": "well haven't seen one in a while", "expected": "No", "split": "held"}
@@ -3183,7 +3159,6 @@
 {"id": "answers-r1-3183", "question": "true_up", "kind": "unsure_unlisted", "slot": "YesNo", "text": "yeah um good question to be honest", "expected": "Unclear", "split": "held"}
 {"id": "answers-r1-3184", "question": "true_up", "kind": "unsure_unlisted", "slot": "YesNo", "text": "So no no clue honestly sorry...", "expected": "Unclear", "split": "fix"}
 {"id": "answers-r1-3185", "question": "true_up", "kind": "unsure_unlisted", "slot": "YesNo", "text": "Yeah I'd need to look that up.", "expected": "Unclear", "split": "fix"}
-{"id": "answers-r1-3186", "question": "true_up", "kind": "unsure_unlisted", "slot": "YesNo", "text": "I'd have to look", "expected": "Unclear", "split": "fix"}
 {"id": "answers-r1-3187", "question": "true_up", "kind": "unsure_unlisted", "slot": "YesNo", "text": "Um oh i couldn't tell you.", "expected": "Unclear", "split": "fix"}
 {"id": "answers-r1-3188", "question": "true_up", "kind": "unsure_unlisted", "slot": "YesNo", "text": "no no clue at all sorry", "expected": "Unclear", "split": "fix"}
 {"id": "answers-r1-3189", "question": "true_up", "kind": "unsure_unlisted", "slot": "YesNo", "text": "I'd be guessing sorry?", "expected": "Unclear", "split": "fix"}
@@ -3301,7 +3276,6 @@
 {"id": "answers-r1-3301", "question": "true_up", "kind": "intensified_not", "slot": "YesNo", "text": "Absolutely not.", "expected": "No", "split": "fix"}
 {"id": "answers-r1-3302", "question": "true_up", "kind": "intensified_not", "slot": "YesNo", "text": "Of course not.", "expected": "No", "split": "fix"}
 {"id": "answers-r1-3303", "question": "true_up", "kind": "intensified_not", "slot": "YesNo", "text": "definitely definitely not", "expected": "No", "split": "fix"}
-{"id": "answers-r1-3304", "question": "true_up", "kind": "intensified_not", "slot": "YesNo", "text": "Certainly not.", "expected": "No", "split": "fix"}
 {"id": "answers-r1-3305", "question": "true_up", "kind": "intensified_not", "slot": "YesNo", "text": "Absolutely not, we stopped getting that.", "expected": "No", "split": "fix"}
 {"id": "answers-r1-3306", "question": "true_up", "kind": "intensified_not", "slot": "YesNo", "text": "so definitely not we stopped getting that", "expected": "No", "split": "held"}
 {"id": "answers-r1-3307", "question": "true_up", "kind": "intensified_not", "slot": "YesNo", "text": "Of course not, they stopped sending it.", "expected": "No", "split": "fix"}
@@ -3731,7 +3705,6 @@
 {"id": "answers-r1-3731", "question": "battery", "kind": "intensified_not", "slot": "YesNo", "text": "So absolutely not?", "expected": "No", "split": "fix"}
 {"id": "answers-r1-3732", "question": "battery", "kind": "intensified_not", "slot": "YesNo", "text": "of course not", "expected": "No", "split": "fix"}
 {"id": "answers-r1-3733", "question": "battery", "kind": "intensified_not", "slot": "YesNo", "text": "Uh definitely not...", "expected": "No", "split": "fix"}
-{"id": "answers-r1-3734", "question": "battery", "kind": "intensified_not", "slot": "YesNo", "text": "Certainly not.", "expected": "No", "split": "fix"}
 {"id": "answers-r1-3735", "question": "battery", "kind": "intensified_not", "slot": "YesNo", "text": "um absolutely not we are not interested in a battery right now", "expected": "No", "split": "fix"}
 {"id": "answers-r1-3736", "question": "battery", "kind": "intensified_not", "slot": "YesNo", "text": "definitely not we don't really need backup", "expected": "No", "split": "held"}
 {"id": "answers-r1-3737", "question": "battery", "kind": "intensified_not", "slot": "YesNo", "text": "Of course not we do not really need backup", "expected": "No", "split": "fix"}
@@ -3974,7 +3947,6 @@
 {"id": "answers-r1-3974", "question": "ev", "kind": "intensified_not", "slot": "YesNo", "text": "absolutely not", "expected": "No", "split": "fix"}
 {"id": "answers-r1-3975", "question": "ev", "kind": "intensified_not", "slot": "YesNo", "text": "oh of course not", "expected": "No", "split": "fix"}
 {"id": "answers-r1-3976", "question": "ev", "kind": "intensified_not", "slot": "YesNo", "text": "definitely not", "expected": "No", "split": "fix"}
-{"id": "answers-r1-3977", "question": "ev", "kind": "intensified_not", "slot": "YesNo", "text": "Certainly not?", "expected": "No", "split": "fix"}
 {"id": "answers-r1-3978", "question": "ev", "kind": "intensified_not", "slot": "YesNo", "text": "well absolutely not just a gas truck", "expected": "No", "split": "fix"}
 {"id": "answers-r1-3979", "question": "ev", "kind": "intensified_not", "slot": "YesNo", "text": "definitely not we have a gas car", "expected": "No", "split": "held"}
 {"id": "answers-r1-3980", "question": "ev", "kind": "intensified_not", "slot": "YesNo", "text": "of course not, just a gas truck", "expected": "No", "split": "fix"}
@@ -4064,8 +4036,6 @@
 {"id": "answers-r1-4064", "question": "panels_enough", "kind": "no_then_yes_fact", "slot": "YesNo", "text": "Oh no no no the bill is basically zero", "expected": "Yes", "split": "fix"}
 {"id": "answers-r1-4065", "question": "panels_enough", "kind": "no_then_yes_fact", "slot": "YesNo", "text": "no no no, the bill is basically zero", "expected": "Yes", "split": "fix"}
 {"id": "answers-r1-4066", "question": "panels_enough", "kind": "double_negative", "slot": "YesNo", "text": "Not even even close...", "expected": "No", "split": "fix"}
-{"id": "answers-r1-4067", "question": "panels_enough", "kind": "double_negative", "slot": "YesNo", "text": "not even close", "expected": "No", "split": "fix"}
-{"id": "answers-r1-4068", "question": "panels_enough", "kind": "double_negative", "slot": "YesNo", "text": "Not even close.", "expected": "No", "split": "fix"}
 {"id": "answers-r1-4069", "question": "panels_enough", "kind": "double_negative", "slot": "YesNo", "text": "Oh they don't not make enough there fine.", "expected": "Yes", "split": "fix"}
 {"id": "answers-r1-4070", "question": "panels_enough", "kind": "double_negative", "slot": "YesNo", "text": "they do not not make enough, there fine", "expected": "Yes", "split": "fix"}
 {"id": "answers-r1-4071", "question": "panels_enough", "kind": "double_negative", "slot": "YesNo", "text": "oh they dont not make enough, they're fine", "expected": "Yes", "split": "fix"}
@@ -4075,8 +4045,6 @@
 {"id": "answers-r1-4075", "question": "panels_enough", "kind": "double_negative", "slot": "YesNo", "text": "oh no shortage at all, we make plenty", "expected": "Yes", "split": "fix"}
 {"id": "answers-r1-4076", "question": "panels_enough", "kind": "double_negative", "slot": "YesNo", "text": "um no shortage at all we make plenty", "expected": "Yes", "split": "fix"}
 {"id": "answers-r1-4077", "question": "panels_enough", "kind": "double_negative", "slot": "YesNo", "text": "No shortage at all, we make plenty.", "expected": "Yes", "split": "fix"}
-{"id": "answers-r1-4078", "question": "panels_enough", "kind": "wish_sarcasm", "slot": "YesNo", "text": "I wish.", "expected": "No", "split": "fix"}
-{"id": "answers-r1-4079", "question": "panels_enough", "kind": "wish_sarcasm", "slot": "YesNo", "text": "I wish?", "expected": "No", "split": "fix"}
 {"id": "answers-r1-4080", "question": "panels_enough", "kind": "wish_sarcasm", "slot": "YesNo", "text": "Uh uh ha i wish.", "expected": "No", "split": "fix"}
 {"id": "answers-r1-4081", "question": "panels_enough", "kind": "wish_sarcasm", "slot": "YesNo", "text": "Oh ha i wish", "expected": "No", "split": "fix"}
 {"id": "answers-r1-4082", "question": "panels_enough", "kind": "wish_sarcasm", "slot": "YesNo", "text": "so yea I wish", "expected": "No", "split": "fix"}
@@ -4224,7 +4192,6 @@
 {"id": "answers-r1-4224", "question": "panels_enough", "kind": "intensified_not", "slot": "YesNo", "text": "absolutely not", "expected": "No", "split": "fix"}
 {"id": "answers-r1-4225", "question": "panels_enough", "kind": "intensified_not", "slot": "YesNo", "text": "Of course not...", "expected": "No", "split": "fix"}
 {"id": "answers-r1-4226", "question": "panels_enough", "kind": "intensified_not", "slot": "YesNo", "text": "Uh definitely not.", "expected": "No", "split": "fix"}
-{"id": "answers-r1-4227", "question": "panels_enough", "kind": "intensified_not", "slot": "YesNo", "text": "certainly not", "expected": "No", "split": "fix"}
 {"id": "answers-r1-4228", "question": "panels_enough", "kind": "intensified_not", "slot": "YesNo", "text": "Absolutely not we use way more than they make.", "expected": "No", "split": "fix"}
 {"id": "answers-r1-4229", "question": "panels_enough", "kind": "intensified_not", "slot": "YesNo", "text": "well definitely not they don't keep up", "expected": "No", "split": "held"}
 {"id": "answers-r1-4230", "question": "panels_enough", "kind": "intensified_not", "slot": "YesNo", "text": "Of course not, we still pay a lot.", "expected": "No", "split": "fix"}

@@ -302,7 +302,6 @@
 {"id": "answers-r2-301", "question": "lead_available", "kind": "lead_identityquestion", "slot": "YesNo", "text": "well well you know who's asking", "expected": "IdentityQuestion", "split": "fix"}
 {"id": "answers-r2-302", "question": "lead_available", "kind": "lead_identityquestion", "slot": "YesNo", "text": "Oh well who's asking?", "expected": "IdentityQuestion", "split": "fix"}
 {"id": "answers-r2-303", "question": "lead_available", "kind": "lead_identityquestion", "slot": "YesNo", "text": "Uh who's asking", "expected": "IdentityQuestion", "split": "fix"}
-{"id": "answers-r2-304", "question": "lead_available", "kind": "lead_purpose", "slot": "YesNo", "text": "Well whats this about.", "expected": "Purpose", "split": "fix"}
 {"id": "answers-r2-305", "question": "lead_available", "kind": "lead_purpose", "slot": "YesNo", "text": "so like uh what's this about", "expected": "Purpose", "split": "fix"}
 {"id": "answers-r2-306", "question": "lead_available", "kind": "lead_purpose", "slot": "YesNo", "text": "what's this about", "expected": "Purpose", "split": "fix"}
 {"id": "answers-r2-307", "question": "lead_available", "kind": "lead_purpose", "slot": "YesNo", "text": "So what do you know you want with him", "expected": "Purpose", "split": "fix"}
@@ -316,7 +315,6 @@
 {"id": "answers-r2-315", "question": "lead_available", "kind": "lead_no_purpose", "slot": "YesNo", "text": "So so she's not here, what is this regarding.", "expected": "No+Purpose", "split": "fix"}
 {"id": "answers-r2-316", "question": "lead_available", "kind": "lead_review", "slot": "YesNo", "text": "uh sam passed passed away last spring", "expected": "Review", "split": "fix"}
 {"id": "answers-r2-317", "question": "lead_available", "kind": "lead_review", "slot": "YesNo", "text": "Uh Sam um passed away last spring?", "expected": "Review", "split": "fix"}
-{"id": "answers-r2-318", "question": "lead_available", "kind": "lead_review", "slot": "YesNo", "text": "Sam passed away last spring", "expected": "Review", "split": "fix"}
 {"id": "answers-r2-319", "question": "lead_available", "kind": "lead_review", "slot": "YesNo", "text": "um he passed away in march", "expected": "Review", "split": "fix"}
 {"id": "answers-r2-320", "question": "lead_available", "kind": "lead_review", "slot": "YesNo", "text": "so he passed away in march", "expected": "Review", "split": "fix"}
 {"id": "answers-r2-321", "question": "lead_available", "kind": "lead_review", "slot": "YesNo", "text": "He passed away in March", "expected": "Review", "split": "fix"}
@@ -588,7 +586,6 @@
 {"id": "answers-r2-587", "question": "true_up", "kind": "colloquial_double_neg", "slot": "YesNo", "text": "We do not get none of that?", "expected": "No", "split": "fix"}
 {"id": "answers-r2-588", "question": "roof_condition", "kind": "colloquial_double_neg", "slot": "YesNo", "text": "Um ain't nothing wrong with it.", "expected": "Yes", "split": "fix"}
 {"id": "answers-r2-589", "question": "roof_condition", "kind": "colloquial_double_neg", "slot": "YesNo", "text": "oh ain't nothing wrong you know with it", "expected": "Yes", "split": "fix"}
-{"id": "answers-r2-590", "question": "roof_condition", "kind": "colloquial_double_neg", "slot": "YesNo", "text": "ain't nothing wrong with it", "expected": "Yes", "split": "fix"}
 {"id": "answers-r2-591", "question": "roof_condition", "kind": "colloquial_double_neg", "slot": "YesNo", "text": "oh there aint no leaks", "expected": "Yes", "split": "fix"}
 {"id": "answers-r2-592", "question": "roof_condition", "kind": "colloquial_double_neg", "slot": "YesNo", "text": "there ain't no leaks", "expected": "Yes", "split": "fix"}
 {"id": "answers-r2-593", "question": "roof_condition", "kind": "colloquial_double_neg", "slot": "YesNo", "text": "So there ain't no leaks.", "expected": "Yes", "split": "fix"}
@@ -2772,7 +2769,6 @@
 {"id": "answers-r2-2771", "question": "true_up", "kind": "selfcorrect2_to_yes", "slot": "YesNo", "text": "Uh we dont get one, hold on, Im wrong, we still get it?", "expected": "Yes", "split": "fix"}
 {"id": "answers-r2-2772", "question": "true_up", "kind": "yeah_no", "slot": "YesNo", "text": "Yeah no no, we don't get one.", "expected": "No", "split": "fix"}
 {"id": "answers-r2-2773", "question": "true_up", "kind": "yeah_no", "slot": "YesNo", "text": "uh yeah no uh i mean not anymore", "expected": "No", "split": "fix"}
-{"id": "answers-r2-2774", "question": "true_up", "kind": "yeah_no", "slot": "YesNo", "text": "yeah, no, not anymore", "expected": "No", "split": "fix"}
 {"id": "answers-r2-2775", "question": "true_up", "kind": "yeah_no", "slot": "YesNo", "text": "ya no, we dont get one", "expected": "No", "split": "fix"}
 {"id": "answers-r2-2776", "question": "true_up", "kind": "no_yeah", "slot": "YesNo", "text": "Oh no, yeh, we still get it...", "expected": "Yes", "split": "fix"}
 {"id": "answers-r2-2777", "question": "true_up", "kind": "no_yeah", "slot": "YesNo", "text": "no no yeah we get one every year", "expected": "Yes", "split": "fix"}

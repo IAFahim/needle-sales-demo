@@ -1365,7 +1365,6 @@
 {"id": "answers-r4-01364", "question": "true_up", "kind": "bundled_verdicts_yes", "slot": "YesNo", "text": "I mean true-up yes own the house no.", "expected": "Yes", "split": "fix"}
 {"id": "answers-r4-01365", "question": "true_up", "kind": "bundled_verdicts_no", "slot": "YesNo", "text": "oh hmm credit, yes. True-Up, no", "expected": "No", "split": "fix"}
 {"id": "answers-r4-01366", "question": "true_up", "kind": "bundled_verdicts_no", "slot": "YesNo", "text": "Hmm True-Up, no. EV, yes?", "expected": "No", "split": "fix"}
-{"id": "answers-r4-01367", "question": "true_up", "kind": "bundled_verdicts_no", "slot": "YesNo", "text": "Well True-Up, no. EV, yes.", "expected": "No", "split": "fix"}
 {"id": "answers-r4-01368", "question": "true_up", "kind": "bundled_verdicts_yes", "slot": "YesNo", "text": "I mean true-up yeah own the house nope.", "expected": "Yes", "split": "fix"}
 {"id": "answers-r4-01369", "question": "true_up", "kind": "bundled_verdicts_no", "slot": "YesNo", "text": "Homeowner yea, True-Up nope", "expected": "No", "split": "fix"}
 {"id": "answers-r4-01370", "question": "true_up", "kind": "bundled_verdicts_yes", "slot": "YesNo", "text": "so shingle or tile no, True-Up yea", "expected": "Yes", "split": "held"}
@@ -2972,7 +2971,6 @@
 {"id": "answers-r4-02971", "question": "true_up", "kind": "idiom_lying_wishing", "slot": "YesNo", "text": "i wish i could say we didn't", "expected": "Yes", "split": "fix"}
 {"id": "answers-r4-02972", "question": "true_up", "kind": "idiom_lying_wishing", "slot": "YesNo", "text": "Uh uh I wish I could say we didnt?", "expected": "Yes", "split": "fix"}
 {"id": "answers-r4-02973", "question": "roof_condition", "kind": "idiom_lying_wishing", "slot": "YesNo", "text": "uh so I wish", "expected": "No", "split": "fix"}
-{"id": "answers-r4-02974", "question": "roof_condition", "kind": "idiom_lying_wishing", "slot": "YesNo", "text": "i wish", "expected": "No", "split": "fix"}
 {"id": "answers-r4-02975", "question": "roof_condition", "kind": "idiom_lying_wishing", "slot": "YesNo", "text": "Uh hmm i wish...", "expected": "No", "split": "fix"}
 {"id": "answers-r4-02976", "question": "roof_condition", "kind": "idiom_lying_wishing", "slot": "YesNo", "text": "um well I wish", "expected": "No", "split": "fix"}
 {"id": "answers-r4-02977", "question": "roof_condition", "kind": "idiom_lying_wishing", "slot": "YesNo", "text": "I wish you know it were?", "expected": "No", "split": "held"}

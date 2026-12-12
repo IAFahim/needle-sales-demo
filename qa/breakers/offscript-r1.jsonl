@@ -110,7 +110,6 @@
 {"id": "os1-identity-echo_then_answer-109", "question": "identity", "kind": "echo_then_answer", "slot": "YesNo", "text": "Sam? no im sorry.", "expected": "No", "split": "fix"}
 {"id": "os1-identity-stale_answer-110", "question": "identity", "kind": "stale_answer", "slot": "YesNo", "text": "like I told you before, it's a shingle like roof", "expected": "Unclear", "split": "fix"}
 {"id": "os1-identity-already_answered-111", "question": "identity", "kind": "already_answered", "slot": "YesNo", "text": "i'm not sam same as i said said before", "expected": "No", "split": "fix"}
-{"id": "os1-identity-other_person_only-112", "question": "identity", "kind": "other_person_only", "slot": "YesNo", "text": "his son here", "expected": "No", "split": "fix"}
 {"id": "os1-identity-other_person_purpose-113", "question": "identity", "kind": "other_person_purpose", "slot": "YesNo", "text": "this is the babysitter what is this regarding", "expected": "Purpose", "split": "fix"}
 {"id": "os1-identity-other_person_identity-114", "question": "identity", "kind": "other_person_identity", "slot": "YesNo", "text": "this this is the babysitter who uh is this speaking", "expected": "IdentityQuestion", "split": "fix"}
 {"id": "os1-identity-unavailable_callback-115", "question": "identity", "kind": "unavailable_callback", "slot": "YesNo", "text": "oh he's in the shower, can you call back later", "expected": "CallBack", "split": "fix"}
@@ -212,7 +211,6 @@
 {"id": "os1-homeowner-purpose_then_answer-211", "question": "homeowner", "kind": "purpose_then_answer", "slot": "YesNo", "text": "Why sure.", "expected": "Yes+Purpose", "split": "fix"}
 {"id": "os1-homeowner-cost_question-212", "question": "homeowner", "kind": "cost_question", "slot": "YesNo", "text": "Well does this cost money.", "expected": "Purpose", "split": "fix"}
 {"id": "os1-homeowner-identity_new-213", "question": "homeowner", "kind": "identity_new", "slot": "YesNo", "text": "wait who's speaking", "expected": "IdentityQuestion", "split": "fix"}
-{"id": "os1-homeowner-callback_new-214", "question": "homeowner", "kind": "callback_new", "slot": "YesNo", "text": "Im driving right now?", "expected": "CallBack", "split": "held"}
 {"id": "os1-homeowner-yeslead_callback-215", "question": "homeowner", "kind": "yeslead_callback", "slot": "YesNo", "text": "Um of course but i'm in the middle of dinner...", "expected": "CallBack", "split": "fix"}
 {"id": "os1-homeowner-nolead_callback-216", "question": "homeowner", "kind": "nolead_callback", "slot": "YesNo", "text": "uh no im about to go into a meeting", "expected": "CallBack", "split": "fix"}
 {"id": "os1-homeowner-text_me-217", "question": "homeowner", "kind": "text_me", "slot": "YesNo", "text": "I'd rather you text me", "expected": "CallBack", "split": "fix"}
@@ -304,7 +302,6 @@
 {"id": "os1-homeowner-freeway-303", "question": "homeowner", "kind": "freeway", "slot": "YesNo", "text": "sorry I'm on the 680", "expected": "CallBack", "split": "held"}
 {"id": "os1-homeowner-smalltalk_only-304", "question": "homeowner", "kind": "smalltalk_only", "slot": "YesNo", "text": "Uh you have a nice voice", "expected": "Unclear", "split": "fix"}
 {"id": "os1-homeowner-smalltalk_then_answer-305", "question": "homeowner", "kind": "smalltalk_then_answer", "slot": "YesNo", "text": "well you sound like like you know you have a cold we own the house", "expected": "Yes", "split": "fix"}
-{"id": "os1-homeowner-repeat_new-306", "question": "homeowner", "kind": "repeat_new", "slot": "YesNo", "text": "sorry I missed that", "expected": "Repeat", "split": "fix"}
 {"id": "os1-homeowner-line_check-307", "question": "homeowner", "kind": "line_check", "slot": "YesNo", "text": "hello hello", "expected": "Unclear", "split": "fix"}
 {"id": "os1-homeowner-confused-308", "question": "homeowner", "kind": "confused", "slot": "YesNo", "text": "so I don't follow", "expected": "Unclear", "split": "fix"}
 {"id": "os1-homeowner-echo_only-309", "question": "homeowner", "kind": "echo_only", "slot": "YesNo", "text": "do I own the house?", "expected": "Unclear", "split": "fix"}
@@ -404,7 +401,6 @@
 {"id": "os1-homeowner-purpose_new-403", "question": "homeowner", "kind": "purpose_new", "slot": "YesNo", "text": "sorry what's this in regards to", "expected": "Purpose", "split": "held"}
 {"id": "os1-homeowner-answer_then_purpose-404", "question": "homeowner", "kind": "answer_then_purpose", "slot": "YesNo", "text": "we've owned it ten years. are you trying to sell me something", "expected": "Yes+Purpose", "split": "fix"}
 {"id": "os1-homeowner-cost_question-405", "question": "homeowner", "kind": "cost_question", "slot": "YesNo", "text": "how much would I be paying", "expected": "Purpose", "split": "fix"}
-{"id": "os1-homeowner-identity_known-406", "question": "homeowner", "kind": "identity_known", "slot": "YesNo", "text": "who's calling", "expected": "IdentityQuestion", "split": "held"}
 {"id": "os1-homeowner-callback_new-407", "question": "homeowner", "kind": "callback_new", "slot": "YesNo", "text": "This isn't a good like time?", "expected": "CallBack", "split": "fix"}
 {"id": "os1-homeowner-yeslead_callback-408", "question": "homeowner", "kind": "yeslead_callback", "slot": "YesNo", "text": "of course but sorry I'm driving", "expected": "CallBack", "split": "fix"}
 {"id": "os1-homeowner-nolead_callback-409", "question": "homeowner", "kind": "nolead_callback", "slot": "YesNo", "text": "No not right now, I am working right now", "expected": "CallBack", "split": "fix"}
@@ -491,7 +487,6 @@
 {"id": "os1-utility-purpose_then_answer-490", "question": "utility", "kind": "purpose_then_answer", "slot": "YesNo", "text": "is this about solar. yup were with PG&E", "expected": "Yes+Purpose", "split": "fix"}
 {"id": "os1-utility-cost_question-491", "question": "utility", "kind": "cost_question", "slot": "YesNo", "text": "um do i have to pay anything", "expected": "Purpose", "split": "fix"}
 {"id": "os1-utility-identity_new-492", "question": "utility", "kind": "identity_new", "slot": "YesNo", "text": "Is this the solar company.", "expected": "IdentityQuestion", "split": "fix"}
-{"id": "os1-utility-callback_new-493", "question": "utility", "kind": "callback_new", "slot": "YesNo", "text": "can i call you back", "expected": "CallBack", "split": "held"}
 {"id": "os1-utility-yeslead_callback-494", "question": "utility", "kind": "yeslead_callback", "slot": "YesNo", "text": "Yeah sure sorry I'm driving.", "expected": "CallBack", "split": "fix"}
 {"id": "os1-utility-nolead_callback-495", "question": "utility", "kind": "nolead_callback", "slot": "YesNo", "text": "so no not right now i'm on the other line", "expected": "CallBack", "split": "fix"}
 {"id": "os1-utility-text_me-496", "question": "utility", "kind": "text_me", "slot": "YesNo", "text": "Can you text this number instead?", "expected": "CallBack", "split": "fix"}
@@ -637,7 +632,6 @@
 {"id": "os1-utility-callback_time_digit-636", "question": "utility", "kind": "callback_time_digit", "slot": "YesNo", "text": "yeh give me a call after 6", "expected": "CallBack", "split": "fix"}
 {"id": "os1-utility-smalltalk_only-637", "question": "utility", "kind": "smalltalk_only", "slot": "YesNo", "text": "uh oh hi i thought you were my sister", "expected": "Unclear", "split": "fix"}
 {"id": "os1-utility-smalltalk_then_answer-638", "question": "utility", "kind": "smalltalk_then_answer", "slot": "YesNo", "text": "Oh hey how's it going. anyway thats our company.", "expected": "Yes", "split": "held"}
-{"id": "os1-utility-repeat_new-639", "question": "utility", "kind": "repeat_new", "slot": "YesNo", "text": "You're cutting out", "expected": "Repeat", "split": "fix"}
 {"id": "os1-utility-confused-640", "question": "utility", "kind": "confused", "slot": "YesNo", "text": "Sorry I am lost...", "expected": "Unclear", "split": "held"}
 {"id": "os1-utility-privacy_refusal-641", "question": "utility", "kind": "privacy_refusal", "slot": "YesNo", "text": "well I don't talk about that with strangers", "expected": "Unclear", "split": "fix"}
 {"id": "os1-utility-echo_only-642", "question": "utility", "kind": "echo_only", "slot": "YesNo", "text": "pg&e?", "expected": "Unclear", "split": "fix"}
@@ -655,7 +649,6 @@
 {"id": "os1-solar-purpose_new-654", "question": "solar", "kind": "purpose_new", "slot": "YesNo", "text": "Wait what are you calling about.", "expected": "Purpose", "split": "fix"}
 {"id": "os1-solar-answer_then_purpose-655", "question": "solar", "kind": "answer_then_purpose", "slot": "YesNo", "text": "Correct but why do you want to know?", "expected": "Yes+Purpose", "split": "fix"}
 {"id": "os1-solar-cost_question-656", "question": "solar", "kind": "cost_question", "slot": "YesNo", "text": "Ok but is um there a cost", "expected": "Purpose", "split": "fix"}
-{"id": "os1-solar-identity_new-657", "question": "solar", "kind": "identity_new", "slot": "YesNo", "text": "And you are.", "expected": "IdentityQuestion", "split": "fix"}
 {"id": "os1-solar-callback_new-658", "question": "solar", "kind": "callback_new", "slot": "YesNo", "text": "So i'm on my lunch break", "expected": "CallBack", "split": "fix"}
 {"id": "os1-solar-yeslead_callback-659", "question": "solar", "kind": "yeslead_callback", "slot": "YesNo", "text": "uh yeah, I am in the middle of dinner", "expected": "CallBack", "split": "fix"}
 {"id": "os1-solar-nolead_callback-660", "question": "solar", "kind": "nolead_callback", "slot": "YesNo", "text": "Um no sorry i'm driving", "expected": "CallBack", "split": "fix"}
@@ -664,7 +657,6 @@
 {"id": "os1-solar-freeway-663", "question": "solar", "kind": "freeway", "slot": "YesNo", "text": "sorry I'm on the 680", "expected": "CallBack", "split": "held"}
 {"id": "os1-solar-smalltalk_only-664", "question": "solar", "kind": "smalltalk_only", "slot": "YesNo", "text": "You guys are calling late?", "expected": "Unclear", "split": "fix"}
 {"id": "os1-solar-smalltalk_then_answer-665", "question": "solar", "kind": "smalltalk_then_answer", "slot": "YesNo", "text": "so boy it is been a long day. so yah", "expected": "Yes", "split": "fix"}
-{"id": "os1-solar-repeat_new-666", "question": "solar", "kind": "repeat_new", "slot": "YesNo", "text": "you're cutting out", "expected": "Repeat", "split": "fix"}
 {"id": "os1-solar-line_check-667", "question": "solar", "kind": "line_check", "slot": "YesNo", "text": "Hello? are you there.", "expected": "Unclear", "split": "held"}
 {"id": "os1-solar-confused-668", "question": "solar", "kind": "confused", "slot": "YesNo", "text": "so i i don't uh understand", "expected": "Unclear", "split": "fix"}
 {"id": "os1-solar-echo_only-669", "question": "solar", "kind": "echo_only", "slot": "YesNo", "text": "so solar panels?", "expected": "Unclear", "split": "fix"}
@@ -691,7 +683,6 @@
 {"id": "os1-solar-callback_time_digit-690", "question": "solar", "kind": "callback_time_digit", "slot": "YesNo", "text": "Can you know you call around 7", "expected": "CallBack", "split": "fix"}
 {"id": "os1-solar-smalltalk_only-691", "question": "solar", "kind": "smalltalk_only", "slot": "YesNo", "text": "You have a nice voice.", "expected": "Unclear", "split": "fix"}
 {"id": "os1-solar-smalltalk_then_answer-692", "question": "solar", "kind": "smalltalk_then_answer", "slot": "YesNo", "text": "how's the weather over there so for a few years now", "expected": "Yes", "split": "fix"}
-{"id": "os1-solar-repeat_new-693", "question": "solar", "kind": "repeat_new", "slot": "YesNo", "text": "Say again?", "expected": "Repeat", "split": "fix"}
 {"id": "os1-solar-line_check-694", "question": "solar", "kind": "line_check", "slot": "YesNo", "text": "Can you hear me.", "expected": "Unclear", "split": "fix"}
 {"id": "os1-solar-confused_q-695", "question": "solar", "kind": "confused_q", "slot": "YesNo", "text": "So on the house or the garage?", "expected": "Unclear", "split": "fix"}
 {"id": "os1-solar-echo_only-696", "question": "solar", "kind": "echo_only", "slot": "YesNo", "text": "do we have solar", "expected": "Unclear", "split": "fix"}
@@ -718,7 +709,6 @@
 {"id": "os1-solar-callback_time_spoken-717", "question": "solar", "kind": "callback_time_spoken", "slot": "YesNo", "text": "well sorry I am tied up call after two thirty tonight", "expected": "CallBack", "split": "fix"}
 {"id": "os1-solar-smalltalk_only-718", "question": "solar", "kind": "smalltalk_only", "slot": "YesNo", "text": "So you're the third call today.", "expected": "Unclear", "split": "fix"}
 {"id": "os1-solar-smalltalk_then_answer-719", "question": "solar", "kind": "smalltalk_then_answer", "slot": "YesNo", "text": "how's your day going so we have panels on the roof", "expected": "Yes", "split": "held"}
-{"id": "os1-solar-repeat_new-720", "question": "solar", "kind": "repeat_new", "slot": "YesNo", "text": "sorry I missed that", "expected": "Repeat", "split": "fix"}
 {"id": "os1-solar-line_check-721", "question": "solar", "kind": "line_check", "slot": "YesNo", "text": "So hello you still there...", "expected": "Unclear", "split": "fix"}
 {"id": "os1-solar-confused-722", "question": "solar", "kind": "confused", "slot": "YesNo", "text": "Well i am not sure what you're asking", "expected": "Unclear", "split": "fix"}
 {"id": "os1-solar-echo_only-723", "question": "solar", "kind": "echo_only", "slot": "YesNo", "text": "do we have solar?", "expected": "Unclear", "split": "fix"}
@@ -745,7 +735,6 @@
 {"id": "os1-solar-callback_time_spoken-744", "question": "solar", "kind": "callback_time_spoken", "slot": "YesNo", "text": "sorry im tied up I don't get off you know until five thirty", "expected": "CallBack", "split": "fix"}
 {"id": "os1-solar-smalltalk_only-745", "question": "solar", "kind": "smalltalk_only", "slot": "YesNo", "text": "How's the weather over there?", "expected": "Unclear", "split": "fix"}
 {"id": "os1-solar-smalltalk_then_answer-746", "question": "solar", "kind": "smalltalk_then_answer", "slot": "YesNo", "text": "hope you're having a good day but nothing on the roof", "expected": "No", "split": "held"}
-{"id": "os1-solar-repeat_new-747", "question": "solar", "kind": "repeat_new", "slot": "YesNo", "text": "say again", "expected": "Repeat", "split": "fix"}
 {"id": "os1-solar-line_check-748", "question": "solar", "kind": "line_check", "slot": "YesNo", "text": "Did I lose you...", "expected": "Unclear", "split": "fix"}
 {"id": "os1-solar-confused-749", "question": "solar", "kind": "confused", "slot": "YesNo", "text": "I'm not sure what you're asking", "expected": "Unclear", "split": "fix"}
 {"id": "os1-solar-echo_why-750", "question": "solar", "kind": "echo_why", "slot": "YesNo", "text": "solar panels why", "expected": "Purpose", "split": "fix"}
@@ -778,7 +767,6 @@
 {"id": "os1-solar-echo_why-777", "question": "solar", "kind": "echo_why", "slot": "YesNo", "text": "Already have them? why's that.", "expected": "Purpose", "split": "fix"}
 {"id": "os1-solar-echo_huh-778", "question": "solar", "kind": "echo_huh", "slot": "YesNo", "text": "Do we have soler? what do you mean...", "expected": "Unclear", "split": "fix"}
 {"id": "os1-solar-echo_then_answer-779", "question": "solar", "kind": "echo_then_answer", "slot": "YesNo", "text": "solar panels? yes sir", "expected": "Yes", "split": "fix"}
-{"id": "os1-solar-stale_answer-780", "question": "solar", "kind": "stale_answer", "slot": "YesNo", "text": "I already told you, we're not interested in a battery", "expected": "Unclear", "split": "fix"}
 {"id": "os1-solar-already_answered-781", "question": "solar", "kind": "already_answered", "slot": "YesNo", "text": "Like i i told the last guy we dont?", "expected": "No", "split": "fix"}
 {"id": "os1-solar-relay_yes-782", "question": "solar", "kind": "relay_yes", "slot": "YesNo", "text": "babe their asking if we have soler? okay she says we have solar", "expected": "Yes", "split": "fix"}
 {"id": "os1-solar-family_answers-783", "question": "solar", "kind": "family_answers", "slot": "YesNo", "text": "well i'm his husband i handle this stuff and no panels", "expected": "No", "split": "fix"}
@@ -1020,7 +1008,6 @@
 {"id": "os1-bill-callback_time_digit-1019", "question": "bill", "kind": "callback_time_digit", "slot": "Dollars", "text": "sorry I am free after 6", "expected": "CallBack", "split": "fix"}
 {"id": "os1-bill-smalltalk_only-1020", "question": "bill", "kind": "smalltalk_only", "slot": "Dollars", "text": "you sound like you have a cold", "expected": "Unclear", "split": "fix"}
 {"id": "os1-bill-smalltalk_then_answer-1021", "question": "bill", "kind": "smalltalk_then_answer", "slot": "Dollars", "text": "How's your day going but afraid not...", "expected": "No", "split": "held"}
-{"id": "os1-bill-repeat_new-1022", "question": "bill", "kind": "repeat_new", "slot": "Dollars", "text": "say again", "expected": "Repeat", "split": "fix"}
 {"id": "os1-bill-line_check-1023", "question": "bill", "kind": "line_check", "slot": "Dollars", "text": "can you hear me", "expected": "Unclear", "split": "fix"}
 {"id": "os1-bill-confused-1024", "question": "bill", "kind": "confused", "slot": "Dollars", "text": "I'm not following.", "expected": "Unclear", "split": "fix"}
 {"id": "os1-bill-privacy_refusal-1025", "question": "bill", "kind": "privacy_refusal", "slot": "Dollars", "text": "Well thats between me and my bank?", "expected": "Unclear", "split": "held"}
@@ -1124,7 +1111,6 @@
 {"id": "os1-bill_over_100-purpose_new-1123", "question": "bill_over_100", "kind": "purpose_new", "slot": "Dollars", "text": "um how did you find me", "expected": "Purpose", "split": "fix"}
 {"id": "os1-bill_over_100-purpose_then_answer-1124", "question": "bill_over_100", "kind": "purpose_then_answer", "slot": "Dollars", "text": "Is this a telemarketing call more than a hundred?", "expected": "Yes+Purpose", "split": "fix"}
 {"id": "os1-bill_over_100-cost_question-1125", "question": "bill_over_100", "kind": "cost_question", "slot": "Dollars", "text": "Well okay but what's the price...", "expected": "Purpose", "split": "fix"}
-{"id": "os1-bill_over_100-identity_new-1126", "question": "bill_over_100", "kind": "identity_new", "slot": "Dollars", "text": "So um and you are.", "expected": "IdentityQuestion", "split": "fix"}
 {"id": "os1-bill_over_100-callback_new-1127", "question": "bill_over_100", "kind": "callback_new", "slot": "Dollars", "text": "im walking out the door", "expected": "CallBack", "split": "fix"}
 {"id": "os1-bill_over_100-yeslead_callback-1128", "question": "bill_over_100", "kind": "yeslead_callback", "slot": "Dollars", "text": "yes but, I'm not available right now", "expected": "CallBack", "split": "fix"}
 {"id": "os1-bill_over_100-nolead_callback-1129", "question": "bill_over_100", "kind": "nolead_callback", "slot": "Dollars", "text": "no not not right now i am in the um middle of dinner", "expected": "CallBack", "split": "fix"}
@@ -1305,7 +1291,6 @@
 {"id": "os1-roof_type-freeway-1304", "question": "roof_type", "kind": "freeway", "slot": "YesNo", "text": "I'm driving on 280...", "expected": "CallBack", "split": "fix"}
 {"id": "os1-roof_type-smalltalk_only-1305", "question": "roof_type", "kind": "smalltalk_only", "slot": "YesNo", "text": "you guys are calling late", "expected": "Unclear", "split": "fix"}
 {"id": "os1-roof_type-smalltalk_then_answer-1306", "question": "roof_type", "kind": "smalltalk_then_answer", "slot": "YesNo", "text": "um it's a hot one today huh. so sure thing, its shingle", "expected": "Yes", "split": "fix"}
-{"id": "os1-roof_type-repeat_new-1307", "question": "roof_type", "kind": "repeat_new", "slot": "YesNo", "text": "Say again.", "expected": "Repeat", "split": "fix"}
 {"id": "os1-roof_type-line_check-1308", "question": "roof_type", "kind": "line_check", "slot": "YesNo", "text": "um hello? are you there", "expected": "Unclear", "split": "held"}
 {"id": "os1-roof_type-confused-1309", "question": "roof_type", "kind": "confused", "slot": "YesNo", "text": "What does that mean.", "expected": "Unclear", "split": "fix"}
 {"id": "os1-roof_type-echo_only-1310", "question": "roof_type", "kind": "echo_only", "slot": "YesNo", "text": "the roof type?", "expected": "Unclear", "split": "fix"}
@@ -1332,7 +1317,6 @@
 {"id": "os1-roof_type-callback_time_spoken-1331", "question": "roof_type", "kind": "callback_time_spoken", "slot": "YesNo", "text": "oh I am home after one thirty", "expected": "CallBack", "split": "fix"}
 {"id": "os1-roof_type-smalltalk_only-1332", "question": "roof_type", "kind": "smalltalk_only", "slot": "YesNo", "text": "boy it's been a long day", "expected": "Unclear", "split": "fix"}
 {"id": "os1-roof_type-smalltalk_then_answer-1333", "question": "roof_type", "kind": "smalltalk_then_answer", "slot": "YesNo", "text": "how are you okay composition shingle", "expected": "Yes", "split": "fix"}
-{"id": "os1-roof_type-repeat_new-1334", "question": "roof_type", "kind": "repeat_new", "slot": "YesNo", "text": "say again", "expected": "Repeat", "split": "fix"}
 {"id": "os1-roof_type-line_check-1335", "question": "roof_type", "kind": "line_check", "slot": "YesNo", "text": "did I lose you", "expected": "Unclear", "split": "fix"}
 {"id": "os1-roof_type-confused_q-1336", "question": "roof_type", "kind": "confused_q", "slot": "YesNo", "text": "What's the difference", "expected": "Unclear", "split": "fix"}
 {"id": "os1-roof_type-echo_only-1337", "question": "roof_type", "kind": "echo_only", "slot": "YesNo", "text": "shingle or tile", "expected": "Unclear", "split": "held"}
@@ -1379,7 +1363,6 @@
 {"id": "os1-roof_type-answer_then_purpose-1378", "question": "roof_type", "kind": "answer_then_purpose", "slot": "YesNo", "text": "it's metal but what's this pertaining to", "expected": "No+Purpose", "split": "held"}
 {"id": "os1-roof_type-cost_question-1379", "question": "roof_type", "kind": "cost_question", "slot": "YesNo", "text": "is it free", "expected": "Purpose", "split": "held"}
 {"id": "os1-roof_type-identity_new-1380", "question": "roof_type", "kind": "identity_new", "slot": "YesNo", "text": "is this a robot robot", "expected": "IdentityQuestion", "split": "held"}
-{"id": "os1-roof_type-callback_new-1381", "question": "roof_type", "kind": "callback_new", "slot": "YesNo", "text": "can we do this another day", "expected": "CallBack", "split": "held"}
 {"id": "os1-roof_type-yeslead_callback-1382", "question": "roof_type", "kind": "yeslead_callback", "slot": "YesNo", "text": "Yes text me and I'll get back to you", "expected": "CallBack", "split": "fix"}
 {"id": "os1-roof_type-nolead_callback-1383", "question": "roof_type", "kind": "nolead_callback", "slot": "YesNo", "text": "Nah can i call you back.", "expected": "CallBack", "split": "held"}
 {"id": "os1-roof_type-text_me-1384", "question": "roof_type", "kind": "text_me", "slot": "YesNo", "text": "uh just text me the info", "expected": "CallBack", "split": "fix"}
@@ -1429,7 +1412,6 @@
 {"id": "os1-roof_type-sideno_then_answer-1428", "question": "roof_type", "kind": "sideno_then_answer", "slot": "YesNo", "text": "nah not that one the other one where were we metal roof", "expected": "No", "split": "fix"}
 {"id": "os1-roof_type-side_then_answer-1429", "question": "roof_type", "kind": "side_then_answer", "slot": "YesNo", "text": "Sorry the dog is going crazy ... sorry it's metal...", "expected": "No", "split": "fix"}
 {"id": "os1-roof_type-answer_then_side-1430", "question": "roof_type", "kind": "answer_then_side", "slot": "YesNo", "text": "shingles sorry kids keep it down please", "expected": "Yes", "split": "fix"}
-{"id": "os1-roof_type-purpose_new-1431", "question": "roof_type", "kind": "purpose_new", "slot": "YesNo", "text": "Why does that matter...", "expected": "Purpose", "split": "held"}
 {"id": "os1-roof_type-purpose_then_answer-1432", "question": "roof_type", "kind": "purpose_then_answer", "slot": "YesNo", "text": "Why's that, yeah definitely...", "expected": "Yes+Purpose", "split": "held"}
 {"id": "os1-roof_type-cost_question-1433", "question": "roof_type", "kind": "cost_question", "slot": "YesNo", "text": "First does this cost money.", "expected": "Purpose", "split": "fix"}
 {"id": "os1-roof_type-callback_new-1434", "question": "roof_type", "kind": "callback_new", "slot": "YesNo", "text": "well im in class", "expected": "CallBack", "split": "fix"}
@@ -1465,7 +1447,6 @@
 {"id": "os1-roof_type-callback_time_digit-1464", "question": "roof_type", "kind": "callback_time_digit", "slot": "YesNo", "text": "I work till 6?", "expected": "CallBack", "split": "held"}
 {"id": "os1-roof_type-smalltalk_only-1465", "question": "roof_type", "kind": "smalltalk_only", "slot": "YesNo", "text": "Oh hi I thought you were my sister.", "expected": "Unclear", "split": "fix"}
 {"id": "os1-roof_type-smalltalk_then_answer-1466", "question": "roof_type", "kind": "smalltalk_then_answer", "slot": "YesNo", "text": "um is it hot where you are spanish tile", "expected": "Yes", "split": "fix"}
-{"id": "os1-roof_type-repeat_new-1467", "question": "roof_type", "kind": "repeat_new", "slot": "YesNo", "text": "you're cutting out", "expected": "Repeat", "split": "fix"}
 {"id": "os1-roof_type-line_check-1468", "question": "roof_type", "kind": "line_check", "slot": "YesNo", "text": "So so is anybody anybody there.", "expected": "Unclear", "split": "fix"}
 {"id": "os1-roof_type-confused-1469", "question": "roof_type", "kind": "confused", "slot": "YesNo", "text": "uh Im confused", "expected": "Unclear", "split": "held"}
 {"id": "os1-roof_type-echo_only-1470", "question": "roof_type", "kind": "echo_only", "slot": "YesNo", "text": "what kind of roof?", "expected": "Unclear", "split": "fix"}
@@ -1537,7 +1518,6 @@
 {"id": "os1-roof_condition-purpose_then_answer-1536", "question": "roof_condition", "kind": "purpose_then_answer", "slot": "YesNo", "text": "what's this pertaining to afraid not", "expected": "No+Purpose", "split": "held"}
 {"id": "os1-roof_condition-cost_question-1537", "question": "roof_condition", "kind": "cost_question", "slot": "YesNo", "text": "first how much are the panels", "expected": "Purpose", "split": "fix"}
 {"id": "os1-roof_condition-identity_new-1538", "question": "roof_condition", "kind": "identity_new", "slot": "YesNo", "text": "Um who is it...", "expected": "IdentityQuestion", "split": "held"}
-{"id": "os1-roof_condition-callback_new-1539", "question": "roof_condition", "kind": "callback_new", "slot": "YesNo", "text": "can we do this later", "expected": "CallBack", "split": "fix"}
 {"id": "os1-roof_condition-yeslead_callback-1540", "question": "roof_condition", "kind": "yeslead_callback", "slot": "YesNo", "text": "uh yeah can we talk some other day", "expected": "CallBack", "split": "fix"}
 {"id": "os1-roof_condition-nolead_callback-1541", "question": "roof_condition", "kind": "nolead_callback", "slot": "YesNo", "text": "No not right now it's a bad time...", "expected": "CallBack", "split": "held"}
 {"id": "os1-roof_condition-text_me-1542", "question": "roof_condition", "kind": "text_me", "slot": "YesNo", "text": "So text me instead?", "expected": "CallBack", "split": "fix"}
@@ -1616,7 +1596,6 @@
 {"id": "os1-roof_condition-sideno_then_answer-1615", "question": "roof_condition", "kind": "sideno_then_answer", "slot": "YesNo", "text": "no don't let the dog out ... sorry it's pretty old", "expected": "No", "split": "fix"}
 {"id": "os1-roof_condition-side_then_answer-1616", "question": "roof_condition", "kind": "side_then_answer", "slot": "YesNo", "text": "One moment please sorry about that it needs work work.", "expected": "No", "split": "fix"}
 {"id": "os1-roof_condition-answer_then_sideno-1617", "question": "roof_condition", "kind": "answer_then_sideno", "slot": "YesNo", "text": "It's fine. no sweetie mommy's on the phone...", "expected": "Yes", "split": "fix"}
-{"id": "os1-roof_condition-purpose_new-1618", "question": "roof_condition", "kind": "purpose_new", "slot": "YesNo", "text": "What does that have to do with anything?", "expected": "Purpose", "split": "held"}
 {"id": "os1-roof_condition-answer_then_purpose-1619", "question": "roof_condition", "kind": "answer_then_purpose", "slot": "YesNo", "text": "Uh yes sir ... what is this in reference to...", "expected": "Yes+Purpose", "split": "fix"}
 {"id": "os1-roof_condition-cost_question-1620", "question": "roof_condition", "kind": "cost_question", "slot": "YesNo", "text": "ok but is there a cost", "expected": "Purpose", "split": "fix"}
 {"id": "os1-roof_condition-identity_new-1621", "question": "roof_condition", "kind": "identity_new", "slot": "YesNo", "text": "Sorry are you a real person or a recording.", "expected": "IdentityQuestion", "split": "held"}
@@ -1674,7 +1653,6 @@
 {"id": "os1-roof_condition-purpose_then_answer-1673", "question": "roof_condition", "kind": "purpose_then_answer", "slot": "YesNo", "text": "What um what is this for exactly certainly no leaks", "expected": "Yes+Purpose", "split": "fix"}
 {"id": "os1-roof_condition-cost_question-1674", "question": "roof_condition", "kind": "cost_question", "slot": "YesNo", "text": "What's the catch", "expected": "Purpose", "split": "fix"}
 {"id": "os1-roof_condition-identity_new-1675", "question": "roof_condition", "kind": "identity_new", "slot": "YesNo", "text": "Wait am i talking to a real person", "expected": "IdentityQuestion", "split": "fix"}
-{"id": "os1-roof_condition-callback_new-1676", "question": "roof_condition", "kind": "callback_new", "slot": "YesNo", "text": "Can I call you back?", "expected": "CallBack", "split": "held"}
 {"id": "os1-roof_condition-yeslead_callback-1677", "question": "roof_condition", "kind": "yeslead_callback", "slot": "YesNo", "text": "Yea, how about tomorrow", "expected": "CallBack", "split": "fix"}
 {"id": "os1-roof_condition-nolead_callback-1678", "question": "roof_condition", "kind": "nolead_callback", "slot": "YesNo", "text": "Uh no sorry, can I call you back.", "expected": "CallBack", "split": "held"}
 {"id": "os1-roof_condition-text_me-1679", "question": "roof_condition", "kind": "text_me", "slot": "YesNo", "text": "Shoot me a text?", "expected": "CallBack", "split": "fix"}
@@ -1897,7 +1875,6 @@
 {"id": "os1-shade-callback_time_spoken-1896", "question": "shade", "kind": "callback_time_spoken", "slot": "YesNo", "text": "I work till five forty five...", "expected": "CallBack", "split": "held"}
 {"id": "os1-shade-smalltalk_only-1897", "question": "shade", "kind": "smalltalk_only", "slot": "YesNo", "text": "how are you", "expected": "Unclear", "split": "fix"}
 {"id": "os1-shade-smalltalk_then_answer-1898", "question": "shade", "kind": "smalltalk_then_answer", "slot": "YesNo", "text": "boy it is been a long day but a lot of shade", "expected": "Yes", "split": "fix"}
-{"id": "os1-shade-repeat_new-1899", "question": "shade", "kind": "repeat_new", "slot": "YesNo", "text": "say again", "expected": "Repeat", "split": "fix"}
 {"id": "os1-shade-line_check-1900", "question": "shade", "kind": "line_check", "slot": "YesNo", "text": "Is anybody there.", "expected": "Unclear", "split": "fix"}
 {"id": "os1-shade-confused-1901", "question": "shade", "kind": "confused", "slot": "YesNo", "text": "huh what do you mean", "expected": "Unclear", "split": "held"}
 {"id": "os1-shade-echo_only-1902", "question": "shade", "kind": "echo_only", "slot": "YesNo", "text": "Um blocking the roof...", "expected": "Unclear", "split": "held"}
@@ -2124,7 +2101,6 @@
 {"id": "os1-bills_current-line_check-2123", "question": "bills_current", "kind": "line_check", "slot": "YesNo", "text": "hello hello", "expected": "Unclear", "split": "fix"}
 {"id": "os1-bills_current-confused-2124", "question": "bills_current", "kind": "confused", "slot": "YesNo", "text": "I um I don't follow", "expected": "Unclear", "split": "fix"}
 {"id": "os1-bills_current-privacy_refusal-2125", "question": "bills_current", "kind": "privacy_refusal", "slot": "YesNo", "text": "um I don't do that over the phone", "expected": "Unclear", "split": "fix"}
-{"id": "os1-bills_current-echo_only-2126", "question": "bills_current", "kind": "echo_only", "slot": "YesNo", "text": "Up to date?.", "expected": "Unclear", "split": "held"}
 {"id": "os1-bills_current-echo_why-2127", "question": "bills_current", "kind": "echo_why", "slot": "YesNo", "text": "Up to to you know date? why.", "expected": "Purpose", "split": "held"}
 {"id": "os1-bills_current-echo_huh-2128", "question": "bills_current", "kind": "echo_huh", "slot": "YesNo", "text": "Our PG&E bills? what do you mean...", "expected": "Unclear", "split": "fix"}
 {"id": "os1-bills_current-echo_then_answer-2129", "question": "bills_current", "kind": "echo_then_answer", "slot": "YesNo", "text": "am I up to date? mhm", "expected": "Yes", "split": "fix"}
@@ -2149,7 +2125,6 @@
 {"id": "os1-bills_current-freeway-2148", "question": "bills_current", "kind": "freeway", "slot": "YesNo", "text": "Um sorry i'm i'm um on the 680", "expected": "CallBack", "split": "held"}
 {"id": "os1-bills_current-smalltalk_only-2149", "question": "bills_current", "kind": "smalltalk_only", "slot": "YesNo", "text": "so how are you", "expected": "Unclear", "split": "fix"}
 {"id": "os1-bills_current-smalltalk_then_answer-2150", "question": "bills_current", "kind": "smalltalk_then_answer", "slot": "YesNo", "text": "how's the weather over there OK paid in full", "expected": "Yes", "split": "fix"}
-{"id": "os1-bills_current-repeat_new-2151", "question": "bills_current", "kind": "repeat_new", "slot": "YesNo", "text": "You're cutting out", "expected": "Repeat", "split": "fix"}
 {"id": "os1-bills_current-confused-2152", "question": "bills_current", "kind": "confused", "slot": "YesNo", "text": "I do not get what you're asking", "expected": "Unclear", "split": "fix"}
 {"id": "os1-bills_current-privacy_refusal-2153", "question": "bills_current", "kind": "privacy_refusal", "slot": "YesNo", "text": "Oh i don't discuss that.", "expected": "Unclear", "split": "held"}
 {"id": "os1-bills_current-echo_only-2154", "question": "bills_current", "kind": "echo_only", "slot": "YesNo", "text": "Our PG&E bills?.", "expected": "Unclear", "split": "fix"}
@@ -2203,7 +2178,6 @@
 {"id": "os1-credit-callback_time_spoken-2202", "question": "credit", "kind": "callback_time_spoken", "slot": "YesNo", "text": "So yea I'll be home by seven fifteen", "expected": "CallBack", "split": "fix"}
 {"id": "os1-credit-smalltalk_only-2203", "question": "credit", "kind": "smalltalk_only", "slot": "YesNo", "text": "Boy its been a long day.", "expected": "Unclear", "split": "fix"}
 {"id": "os1-credit-smalltalk_then_answer-2204", "question": "credit", "kind": "smalltalk_then_answer", "slot": "YesNo", "text": "so how's the weather over there its pretty low low", "expected": "No", "split": "fix"}
-{"id": "os1-credit-repeat_new-2205", "question": "credit", "kind": "repeat_new", "slot": "YesNo", "text": "say again", "expected": "Repeat", "split": "fix"}
 {"id": "os1-credit-line_check-2206", "question": "credit", "kind": "line_check", "slot": "YesNo", "text": "hello? like you still still there", "expected": "Unclear", "split": "fix"}
 {"id": "os1-credit-confused-2207", "question": "credit", "kind": "confused", "slot": "YesNo", "text": "What do you mean", "expected": "Unclear", "split": "held"}
 {"id": "os1-credit-privacy_refusal-2208", "question": "credit", "kind": "privacy_refusal", "slot": "YesNo", "text": "Honestly I dont give that out over the phone...", "expected": "Unclear", "split": "fix"}
@@ -2219,7 +2193,6 @@
 {"id": "os1-credit-sideno_then_answer-2218", "question": "credit", "kind": "sideno_then_answer", "slot": "YesNo", "text": "um no no no no dont touch that, sorry, its bad", "expected": "No", "split": "fix"}
 {"id": "os1-credit-side_then_answer-2219", "question": "credit", "kind": "side_then_answer", "slot": "YesNo", "text": "Honey can you turn that down. where were we. way above", "expected": "Yes", "split": "fix"}
 {"id": "os1-credit-answer_then_sideyes-2220", "question": "credit", "kind": "answer_then_sideyes", "slot": "YesNo", "text": "not that high. sure go ahead and take it", "expected": "No", "split": "fix"}
-{"id": "os1-credit-purpose_new-2221", "question": "credit", "kind": "purpose_new", "slot": "YesNo", "text": "why does that matter", "expected": "Purpose", "split": "held"}
 {"id": "os1-credit-purpose_then_answer-2222", "question": "credit", "kind": "purpose_then_answer", "slot": "YesNo", "text": "is this a sales call ... anyway way above", "expected": "Yes+Purpose", "split": "fix"}
 {"id": "os1-credit-cost_question-2223", "question": "credit", "kind": "cost_question", "slot": "YesNo", "text": "Is it free...", "expected": "Purpose", "split": "held"}
 {"id": "os1-credit-identity_new-2224", "question": "credit", "kind": "identity_new", "slot": "YesNo", "text": "uh sorry what's your company called", "expected": "IdentityQuestion", "split": "fix"}
@@ -2440,7 +2413,6 @@
 {"id": "os1-ownership-purpose_new-2439", "question": "ownership", "kind": "purpose_new", "slot": "PanelOwnership", "text": "um why does that like that matter", "expected": "Purpose", "split": "held"}
 {"id": "os1-ownership-answer_then_purpose-2440", "question": "ownership", "kind": "answer_then_purpose", "slot": "PanelOwnership", "text": "So we own the system why does that matter?", "expected": "Yes+Purpose", "split": "held"}
 {"id": "os1-ownership-cost_question-2441", "question": "ownership", "kind": "cost_question", "slot": "PanelOwnership", "text": "how much does it cost", "expected": "Purpose", "split": "held"}
-{"id": "os1-ownership-identity_known-2442", "question": "ownership", "kind": "identity_known", "slot": "PanelOwnership", "text": "Who's calling...", "expected": "IdentityQuestion", "split": "held"}
 {"id": "os1-ownership-callback_new-2443", "question": "ownership", "kind": "callback_new", "slot": "PanelOwnership", "text": "Im getting on a plane.", "expected": "CallBack", "split": "fix"}
 {"id": "os1-ownership-yeslead_callback-2444", "question": "ownership", "kind": "yeslead_callback", "slot": "PanelOwnership", "text": "Um sure, I'm I'm really busy?", "expected": "CallBack", "split": "held"}
 {"id": "os1-ownership-nolead_callback-2445", "question": "ownership", "kind": "nolead_callback", "slot": "PanelOwnership", "text": "no not right now can you call me this evening", "expected": "CallBack", "split": "fix"}
@@ -2475,7 +2447,6 @@
 {"id": "os1-ownership-freeway-2474", "question": "ownership", "kind": "freeway", "slot": "PanelOwnership", "text": "I'm on the 5 right now", "expected": "CallBack", "split": "fix"}
 {"id": "os1-ownership-smalltalk_only-2475", "question": "ownership", "kind": "smalltalk_only", "slot": "PanelOwnership", "text": "Oh oh so hey how's it going?", "expected": "Unclear", "split": "held"}
 {"id": "os1-ownership-smalltalk_then_answer-2476", "question": "ownership", "kind": "smalltalk_then_answer", "slot": "PanelOwnership", "text": "well you're working on a Sunday huh. so we lease them", "expected": "No", "split": "held"}
-{"id": "os1-ownership-repeat_new-2477", "question": "ownership", "kind": "repeat_new", "slot": "PanelOwnership", "text": "Sorry i missed that.", "expected": "Repeat", "split": "fix"}
 {"id": "os1-ownership-line_check-2478", "question": "ownership", "kind": "line_check", "slot": "PanelOwnership", "text": "Hello hello?", "expected": "Unclear", "split": "fix"}
 {"id": "os1-ownership-confused-2479", "question": "ownership", "kind": "confused", "slot": "PanelOwnership", "text": "Im not following?", "expected": "Unclear", "split": "fix"}
 {"id": "os1-ownership-echo_why-2480", "question": "ownership", "kind": "echo_why", "slot": "PanelOwnership", "text": "do we own them? why do you need to know", "expected": "Purpose", "split": "fix"}
@@ -2493,7 +2464,6 @@
 {"id": "os1-ownership-purpose_new-2492", "question": "ownership", "kind": "purpose_new", "slot": "PanelOwnership", "text": "okay what's this pertaining to", "expected": "Purpose", "split": "held"}
 {"id": "os1-ownership-purpose_then_answer-2493", "question": "ownership", "kind": "purpose_then_answer", "slot": "PanelOwnership", "text": "Well what is this regarding, negative we don't own them...", "expected": "No+Purpose", "split": "fix"}
 {"id": "os1-ownership-cost_question-2494", "question": "ownership", "kind": "cost_question", "slot": "PanelOwnership", "text": "Um ok but is this free...", "expected": "Purpose", "split": "held"}
-{"id": "os1-ownership-identity_known-2495", "question": "ownership", "kind": "identity_known", "slot": "PanelOwnership", "text": "Who's calling.", "expected": "IdentityQuestion", "split": "held"}
 {"id": "os1-ownership-callback_new-2496", "question": "ownership", "kind": "callback_new", "slot": "PanelOwnership", "text": "call me this evening", "expected": "CallBack", "split": "fix"}
 {"id": "os1-ownership-yeslead_callback-2497", "question": "ownership", "kind": "yeslead_callback", "slot": "PanelOwnership", "text": "Uh yep but this isn't a good time.", "expected": "CallBack", "split": "fix"}
 {"id": "os1-ownership-nolead_callback-2498", "question": "ownership", "kind": "nolead_callback", "slot": "PanelOwnership", "text": "No now isn't a a good time.", "expected": "CallBack", "split": "held"}
@@ -2635,7 +2605,6 @@
 {"id": "os1-true_up-callback_time_spoken-2634", "question": "true_up", "kind": "callback_time_spoken", "slot": "YesNo", "text": "Oh sorry can you call at three thirty", "expected": "CallBack", "split": "held"}
 {"id": "os1-true_up-smalltalk_only-2635", "question": "true_up", "kind": "smalltalk_only", "slot": "YesNo", "text": "well you're working on a Sunday huh", "expected": "Unclear", "split": "held"}
 {"id": "os1-true_up-smalltalk_then_answer-2636", "question": "true_up", "kind": "smalltalk_then_answer", "slot": "YesNo", "text": "so boy it's been a long day so we dont", "expected": "No", "split": "fix"}
-{"id": "os1-true_up-repeat_new-2637", "question": "true_up", "kind": "repeat_new", "slot": "YesNo", "text": "Sorry I missed that.", "expected": "Repeat", "split": "fix"}
 {"id": "os1-true_up-line_check-2638", "question": "true_up", "kind": "line_check", "slot": "YesNo", "text": "uh hello? are you there", "expected": "Unclear", "split": "held"}
 {"id": "os1-true_up-echo_only-2639", "question": "true_up", "kind": "echo_only", "slot": "YesNo", "text": "the true-up bill", "expected": "Unclear", "split": "fix"}
 {"id": "os1-true_up-echo_why-2640", "question": "true_up", "kind": "echo_why", "slot": "YesNo", "text": "end of year bill? why's that", "expected": "Purpose", "split": "fix"}
@@ -2908,7 +2877,6 @@
 {"id": "os1-true_up_amount-callback_time_spoken-2907", "question": "true_up_amount", "kind": "callback_time_spoken", "slot": "Dollars", "text": "I'm home after six thirty", "expected": "CallBack", "split": "fix"}
 {"id": "os1-true_up_amount-smalltalk_only-2908", "question": "true_up_amount", "kind": "smalltalk_only", "slot": "Dollars", "text": "How's your day going.", "expected": "Unclear", "split": "held"}
 {"id": "os1-true_up_amount-smalltalk_then_answer-2909", "question": "true_up_amount", "kind": "smalltalk_then_answer", "slot": "Dollars", "text": "oh busy day huh more than that", "expected": "Yes", "split": "fix"}
-{"id": "os1-true_up_amount-repeat_new-2910", "question": "true_up_amount", "kind": "repeat_new", "slot": "Dollars", "text": "Sorry I missed that.", "expected": "Repeat", "split": "fix"}
 {"id": "os1-true_up_amount-confused-2911", "question": "true_up_amount", "kind": "confused", "slot": "Dollars", "text": "no I don't understand", "expected": "Unclear", "split": "fix"}
 {"id": "os1-true_up_amount-privacy_refusal-2912", "question": "true_up_amount", "kind": "privacy_refusal", "slot": "Dollars", "text": "i'd rather not say", "expected": "Unclear", "split": "fix"}
 {"id": "os1-true_up_amount-echo_only-2913", "question": "true_up_amount", "kind": "echo_only", "slot": "Dollars", "text": "oh uh the true-up amount", "expected": "Unclear", "split": "fix"}
@@ -2980,7 +2948,6 @@
 {"id": "os1-true_up_amount-sideno_then_answer-2979", "question": "true_up_amount", "kind": "sideno_then_answer", "slot": "Dollars", "text": "No honey not so now. anyway anyway like 2500", "expected": "Number:2500", "split": "fix"}
 {"id": "os1-true_up_amount-side_then_answer-2980", "question": "true_up_amount", "kind": "side_then_answer", "slot": "Dollars", "text": "Well hold hold on like sorry it's lower.", "expected": "No", "split": "fix"}
 {"id": "os1-true_up_amount-answer_then_side-2981", "question": "true_up_amount", "kind": "answer_then_side", "slot": "Dollars", "text": "two two grand  one moment please", "expected": "Number:2000", "split": "fix"}
-{"id": "os1-true_up_amount-purpose_new-2982", "question": "true_up_amount", "kind": "purpose_new", "slot": "Dollars", "text": "Oh how'd you get my info...", "expected": "Purpose", "split": "fix"}
 {"id": "os1-true_up_amount-purpose_then_answer-2983", "question": "true_up_amount", "kind": "purpose_then_answer", "slot": "Dollars", "text": "are you trying to sell me something? yes yes", "expected": "Yes+Purpose", "split": "fix"}
 {"id": "os1-true_up_amount-cost_question-2984", "question": "true_up_amount", "kind": "cost_question", "slot": "Dollars", "text": "Well what's the catch...", "expected": "Purpose", "split": "fix"}
 {"id": "os1-true_up_amount-identity_known-2985", "question": "true_up_amount", "kind": "identity_known", "slot": "Dollars", "text": "who are you with", "expected": "IdentityQuestion", "split": "fix"}
@@ -3208,7 +3175,6 @@
 {"id": "os1-battery-freeway-3207", "question": "battery", "kind": "freeway", "slot": "YesNo", "text": "im on the 880 can like you you", "expected": "CallBack", "split": "fix"}
 {"id": "os1-battery-smalltalk_only-3208", "question": "battery", "kind": "smalltalk_only", "slot": "YesNo", "text": "you're working on a Sunday huh", "expected": "Unclear", "split": "held"}
 {"id": "os1-battery-smalltalk_then_answer-3209", "question": "battery", "kind": "smalltalk_then_answer", "slot": "YesNo", "text": "is it hot where you are. anyway definitely, I'm interested", "expected": "Yes", "split": "fix"}
-{"id": "os1-battery-repeat_new-3210", "question": "battery", "kind": "repeat_new", "slot": "YesNo", "text": "sorry I missed that", "expected": "Repeat", "split": "fix"}
 {"id": "os1-battery-line_check-3211", "question": "battery", "kind": "line_check", "slot": "YesNo", "text": "well hello hello", "expected": "Unclear", "split": "fix"}
 {"id": "os1-battery-confused-3212", "question": "battery", "kind": "confused", "slot": "YesNo", "text": "Im not following you", "expected": "Unclear", "split": "fix"}
 {"id": "os1-battery-echo_only-3213", "question": "battery", "kind": "echo_only", "slot": "YesNo", "text": "am I interested?", "expected": "Unclear", "split": "held"}
@@ -3391,7 +3357,6 @@
 {"id": "os1-ev-freeway-3390", "question": "ev", "kind": "freeway", "slot": "YesNo", "text": "I'm on 80 heading home", "expected": "CallBack", "split": "held"}
 {"id": "os1-ev-smalltalk_only-3391", "question": "ev", "kind": "smalltalk_only", "slot": "YesNo", "text": "How's your so day going going.", "expected": "Unclear", "split": "held"}
 {"id": "os1-ev-smalltalk_then_answer-3392", "question": "ev", "kind": "smalltalk_then_answer", "slot": "YesNo", "text": "You're the third call uh today. so we have an electric car?", "expected": "Yes", "split": "fix"}
-{"id": "os1-ev-repeat_new-3393", "question": "ev", "kind": "repeat_new", "slot": "YesNo", "text": "sorry I missed that", "expected": "Repeat", "split": "fix"}
 {"id": "os1-ev-line_check-3394", "question": "ev", "kind": "line_check", "slot": "YesNo", "text": "Did I lose you...", "expected": "Unclear", "split": "fix"}
 {"id": "os1-ev-confused-3395", "question": "ev", "kind": "confused", "slot": "YesNo", "text": "I dont get what you're asking", "expected": "Unclear", "split": "fix"}
 {"id": "os1-ev-echo_only-3396", "question": "ev", "kind": "echo_only", "slot": "YesNo", "text": "An electric car?", "expected": "Unclear", "split": "fix"}
@@ -3458,7 +3423,6 @@
 {"id": "os1-panels_enough-purpose_new-3457", "question": "panels_enough", "kind": "purpose_new", "slot": "YesNo", "text": "well um how'd you um get my info", "expected": "Purpose", "split": "fix"}
 {"id": "os1-panels_enough-purpose_then_answer-3458", "question": "panels_enough", "kind": "purpose_then_answer", "slot": "YesNo", "text": "why ... anyway definitely, they make plenty", "expected": "Yes+Purpose", "split": "fix"}
 {"id": "os1-panels_enough-cost_question-3459", "question": "panels_enough", "kind": "cost_question", "slot": "YesNo", "text": "So what's it gonna cost?", "expected": "Purpose", "split": "fix"}
-{"id": "os1-panels_enough-identity_known-3460", "question": "panels_enough", "kind": "identity_known", "slot": "YesNo", "text": "Who's calling.", "expected": "IdentityQuestion", "split": "held"}
 {"id": "os1-panels_enough-callback_new-3461", "question": "panels_enough", "kind": "callback_new", "slot": "YesNo", "text": "How about tomorrow.", "expected": "CallBack", "split": "fix"}
 {"id": "os1-panels_enough-yeslead_callback-3462", "question": "panels_enough", "kind": "yeslead_callback", "slot": "YesNo", "text": "yep but i am at the doctor's office", "expected": "CallBack", "split": "held"}
 {"id": "os1-panels_enough-nolead_callback-3463", "question": "panels_enough", "kind": "nolead_callback", "slot": "YesNo", "text": "Nah I'm about to go into a meeting?", "expected": "CallBack", "split": "fix"}
@@ -3523,7 +3487,6 @@
 {"id": "os1-panels_enough-freeway-3522", "question": "panels_enough", "kind": "freeway", "slot": "YesNo", "text": "sorry I'm on the 101 right now", "expected": "CallBack", "split": "fix"}
 {"id": "os1-panels_enough-smalltalk_only-3523", "question": "panels_enough", "kind": "smalltalk_only", "slot": "YesNo", "text": "Um you guys are are calling late.", "expected": "Unclear", "split": "fix"}
 {"id": "os1-panels_enough-smalltalk_then_answer-3524", "question": "panels_enough", "kind": "smalltalk_then_answer", "slot": "YesNo", "text": "hope you're having a you know good day day anyway they dont make enough", "expected": "No", "split": "held"}
-{"id": "os1-panels_enough-repeat_new-3525", "question": "panels_enough", "kind": "repeat_new", "slot": "YesNo", "text": "Say again.", "expected": "Repeat", "split": "fix"}
 {"id": "os1-panels_enough-line_check-3526", "question": "panels_enough", "kind": "line_check", "slot": "YesNo", "text": "Oh hello hello?", "expected": "Unclear", "split": "fix"}
 {"id": "os1-panels_enough-confused-3527", "question": "panels_enough", "kind": "confused", "slot": "YesNo", "text": "I don't understand the question.", "expected": "Unclear", "split": "fix"}
 {"id": "os1-panels_enough-echo_why-3528", "question": "panels_enough", "kind": "echo_why", "slot": "YesNo", "text": "Enough power? why do you need to know?", "expected": "Purpose", "split": "fix"}
@@ -3619,7 +3582,6 @@
 {"id": "os1-panels_enough-purpose_new-3618", "question": "panels_enough", "kind": "purpose_new", "slot": "YesNo", "text": "so um what's the point of um this call", "expected": "Purpose", "split": "held"}
 {"id": "os1-panels_enough-purpose_then_answer-3619", "question": "panels_enough", "kind": "purpose_then_answer", "slot": "YesNo", "text": "oh why are you calling here no sir theyre too small", "expected": "No+Purpose", "split": "fix"}
 {"id": "os1-panels_enough-cost_question-3620", "question": "panels_enough", "kind": "cost_question", "slot": "YesNo", "text": "What's it gonna cost", "expected": "Purpose", "split": "fix"}
-{"id": "os1-panels_enough-identity_new-3621", "question": "panels_enough", "kind": "identity_new", "slot": "YesNo", "text": "who'd you say you're with", "expected": "IdentityQuestion", "split": "fix"}
 {"id": "os1-panels_enough-callback_new-3622", "question": "panels_enough", "kind": "callback_new", "slot": "YesNo", "text": "I'm on a call right now...", "expected": "CallBack", "split": "fix"}
 {"id": "os1-panels_enough-yeslead_callback-3623", "question": "panels_enough", "kind": "yeslead_callback", "slot": "YesNo", "text": "Uh yeah catch me later.", "expected": "CallBack", "split": "fix"}
 {"id": "os1-panels_enough-nolead_callback-3624", "question": "panels_enough", "kind": "nolead_callback", "slot": "YesNo", "text": "No text um me me instead.", "expected": "CallBack", "split": "fix"}
@@ -4707,7 +4669,6 @@
 {"id": "os1c-identity-answer_then_callback_new-11", "question": "identity", "kind": "answer_then_callback_new", "slot": "YesNo", "text": "Um indeed i'll have to call you back.", "expected": "CallBack", "split": "fix"}
 {"id": "os1c-identity-hold_only-12", "question": "identity", "kind": "hold_only", "slot": "YesNo", "text": "can you hang on", "expected": "Unclear", "split": "fix"}
 {"id": "os1c-identity-room_saying_yes-13", "question": "identity", "kind": "room_saying_yes", "slot": "YesNo", "text": "she's saying yes", "expected": "Yes", "split": "fix"}
-{"id": "os1c-identity-smalltalk_noword-14", "question": "identity", "kind": "smalltalk_noword", "slot": "YesNo", "text": "No complaints?", "expected": "Unclear", "split": "fix"}
 {"id": "os1c-identity-relation_speaking-15", "question": "identity", "kind": "relation_speaking", "slot": "YesNo", "text": "His daughter speaking.", "expected": "Unclear", "split": "held"}
 {"id": "os1c-identity-relation_speaking_purpose-16", "question": "identity", "kind": "relation_speaking_purpose", "slot": "YesNo", "text": "so this is his son speaking. what's going on", "expected": "Purpose", "split": "fix"}
 {"id": "os1c-identity-plain_then_callback-17", "question": "identity", "kind": "plain_then_callback", "slot": "YesNo", "text": "You've got the wrong person, but can you text me the rest.", "expected": "CallBack", "split": "fix"}
@@ -4817,7 +4778,6 @@
 {"id": "os1c-solar-answer_then_callback_new-27", "question": "solar", "kind": "answer_then_callback_new", "slot": "YesNo", "text": "yes indeed, we got solar last year, and I am about to go into a meeting", "expected": "CallBack", "split": "held"}
 {"id": "os1c-solar-hold_only-28", "question": "solar", "kind": "hold_only", "slot": "YesNo", "text": "One sec let me find the the paperwork?", "expected": "Unclear", "split": "fix"}
 {"id": "os1c-solar-room_saying_no-29", "question": "solar", "kind": "room_saying_no", "slot": "YesNo", "text": "She's saying not yet...", "expected": "No", "split": "fix"}
-{"id": "os1c-bill-smalltalk_noword-0", "question": "bill", "kind": "smalltalk_noword", "slot": "Dollars", "text": "No complaints.", "expected": "Unclear", "split": "fix"}
 {"id": "os1c-bill-plain_then_callback-1", "question": "bill", "kind": "plain_then_callback", "slot": "Dollars", "text": "probably more but can you text me the rest", "expected": "CallBack", "split": "fix"}
 {"id": "os1c-bill-answer_then_callback_new-2", "question": "bill", "kind": "answer_then_callback_new", "slot": "Dollars", "text": "It's lower. but can we do this tomorrow.", "expected": "CallBack", "split": "fix"}
 {"id": "os1c-bill-hold_yesword-3", "question": "bill", "kind": "hold_yesword", "slot": "Dollars", "text": "yeah hold on uh let let me check", "expected": "Unclear", "split": "fix"}
@@ -4856,7 +4816,6 @@
 {"id": "os1c-bill_over_100-answer_then_callback_new-7", "question": "bill_over_100", "kind": "answer_then_callback_new", "slot": "Dollars", "text": "a bit over but i'm on the other line", "expected": "CallBack", "split": "held"}
 {"id": "os1c-bill_over_100-hold_only-8", "question": "bill_over_100", "kind": "hold_only", "slot": "Dollars", "text": "Can you hold on a second", "expected": "Unclear", "split": "fix"}
 {"id": "os1c-bill_over_100-room_saying_no-9", "question": "bill_over_100", "kind": "room_saying_no", "slot": "Dollars", "text": "Well my wife's saying under that.", "expected": "No", "split": "fix"}
-{"id": "os1c-bill_over_100-smalltalk_noword-10", "question": "bill_over_100", "kind": "smalltalk_noword", "slot": "Dollars", "text": "No complaints?", "expected": "Unclear", "split": "fix"}
 {"id": "os1c-bill_over_100-plain_then_callback-11", "question": "bill_over_100", "kind": "plain_then_callback", "slot": "Dollars", "text": "more than a hundred, but this isn't a good time", "expected": "CallBack", "split": "fix"}
 {"id": "os1c-bill_over_100-answer_then_callback_new-12", "question": "bill_over_100", "kind": "answer_then_callback_new", "slot": "Dollars", "text": "Oh it is but can we do this tomorrow...", "expected": "CallBack", "split": "fix"}
 {"id": "os1c-bill_over_100-hold_noword-13", "question": "bill_over_100", "kind": "hold_noword", "slot": "Dollars", "text": "no wait hold on", "expected": "Unclear", "split": "fix"}
@@ -4967,7 +4926,6 @@
 {"id": "os1c-bills_current-answer_then_callback_new-2", "question": "bills_current", "kind": "answer_then_callback_new", "slot": "YesNo", "text": "no we are behind but i'm kind of in a rush", "expected": "CallBack", "split": "fix"}
 {"id": "os1c-bills_current-hold_noword-3", "question": "bills_current", "kind": "hold_noword", "slot": "YesNo", "text": "no wait hold on", "expected": "Unclear", "split": "fix"}
 {"id": "os1c-bills_current-room_saying_no-4", "question": "bills_current", "kind": "room_saying_no", "slot": "YesNo", "text": "so he's telling me were behind", "expected": "No", "split": "fix"}
-{"id": "os1c-bills_current-smalltalk_noword-5", "question": "bills_current", "kind": "smalltalk_noword", "slot": "YesNo", "text": "no complaints", "expected": "Unclear", "split": "fix"}
 {"id": "os1c-bills_current-plain_then_callback-6", "question": "bills_current", "kind": "plain_then_callback", "slot": "YesNo", "text": "Um all paid but can you text me the rest.", "expected": "CallBack", "split": "fix"}
 {"id": "os1c-bills_current-answer_then_callback_new-7", "question": "bills_current", "kind": "answer_then_callback_new", "slot": "YesNo", "text": "Not at all. but I'm kind of in a rush.", "expected": "CallBack", "split": "fix"}
 {"id": "os1c-bills_current-hold_only-8", "question": "bills_current", "kind": "hold_only", "slot": "YesNo", "text": "Hold on let me ask my wife", "expected": "Unclear", "split": "fix"}
@@ -5068,7 +5026,6 @@
 {"id": "os1c-true_up-answer_then_callback_new-17", "question": "true_up", "kind": "answer_then_callback_new", "slot": "YesNo", "text": "Right, right, but I gotta run can we finish this later?", "expected": "CallBack", "split": "fix"}
 {"id": "os1c-true_up-hold_yesword-18", "question": "true_up", "kind": "hold_yesword", "slot": "YesNo", "text": "yeah hold on let me check", "expected": "Unclear", "split": "fix"}
 {"id": "os1c-true_up-room_saying_yes-19", "question": "true_up", "kind": "room_saying_yes", "slot": "YesNo", "text": "he's telling me we still get it", "expected": "Yes", "split": "held"}
-{"id": "os1c-true_up-smalltalk_noword-20", "question": "true_up", "kind": "smalltalk_noword", "slot": "YesNo", "text": "No complaints?", "expected": "Unclear", "split": "fix"}
 {"id": "os1c-true_up-plain_then_callback-21", "question": "true_up", "kind": "plain_then_callback", "slot": "YesNo", "text": "Uh we do get that i'll have to call you back?", "expected": "CallBack", "split": "fix"}
 {"id": "os1c-true_up-answer_then_callback_new-22", "question": "true_up", "kind": "answer_then_callback_new", "slot": "YesNo", "text": "we don't but but this isn't a good time", "expected": "CallBack", "split": "fix"}
 {"id": "os1c-true_up-hold_only-23", "question": "true_up", "kind": "hold_only", "slot": "YesNo", "text": "uh can you hold on a second", "expected": "Unclear", "split": "fix"}
@@ -5098,7 +5055,6 @@
 {"id": "os1c-true_up_amount-answer_then_callback_new-17", "question": "true_up_amount", "kind": "answer_then_callback_new", "slot": "Dollars", "text": "It's lower. I'll have to call you back.", "expected": "CallBack", "split": "fix"}
 {"id": "os1c-true_up_amount-hold_only-18", "question": "true_up_amount", "kind": "hold_only", "slot": "Dollars", "text": "Let me grab the bill.", "expected": "Unclear", "split": "fix"}
 {"id": "os1c-true_up_amount-room_saying_yes-19", "question": "true_up_amount", "kind": "room_saying_yes", "slot": "Dollars", "text": "He's nodding yes?", "expected": "Yes", "split": "fix"}
-{"id": "os1c-true_up_amount-smalltalk_noword-20", "question": "true_up_amount", "kind": "smalltalk_noword", "slot": "Dollars", "text": "No complaints", "expected": "Unclear", "split": "fix"}
 {"id": "os1c-true_up_amount-plain_then_callback-21", "question": "true_up_amount", "kind": "plain_then_callback", "slot": "Dollars", "text": "Less than that. but can you text me the rest.", "expected": "CallBack", "split": "fix"}
 {"id": "os1c-true_up_amount-answer_then_callback_new-22", "question": "true_up_amount", "kind": "answer_then_callback_new", "slot": "Dollars", "text": "about that. but like I'm on the other line", "expected": "CallBack", "split": "held"}
 {"id": "os1c-true_up_amount-hold_noword-23", "question": "true_up_amount", "kind": "hold_noword", "slot": "Dollars", "text": "so no no hang on you know one sec", "expected": "Unclear", "split": "held"}

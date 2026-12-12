@@ -2,8 +2,10 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from homeowner_sim import select_rows
+from utterance_split import fingerprint, utterance_key, write_rows
 
 
 class HomeownerSplitTests(unittest.TestCase):
@@ -18,17 +20,39 @@ class HomeownerSplitTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             corpus = Path(directory) / "corpus.jsonl"
             corpus.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
-            self.assertEqual(select_rows(corpus, "fix"), rows[2:4])
+            self.assertEqual(select_rows(corpus, "fix"), rows[3:4])
             self.assertEqual(select_rows(corpus, "held"), rows[:1])
+            self.assertEqual(select_rows(corpus, "all"), [rows[0], rows[3]])
+
+    def test_needle_test_rows_cannot_be_written_or_selected(self):
+        rows = [
+            {"id": "test", "split": "fix", "question": "solar", "text": "Thats a coral fixture!"},
+            {"id": "held", "split": "held", "question": "identity", "text": "That's a coral fixture"},
+            {"id": "allowed", "split": "fix", "question": "solar", "text": "A separate amber fixture"},
+        ]
+        hashes = {fingerprint(utterance_key("  THAT’S a coral fixture. "))}
+        with tempfile.TemporaryDirectory() as directory, patch("utterance_split.exclusion_hashes", return_value=hashes):
+            corpus = Path(directory) / "corpus.jsonl"
+            corpus.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+            self.assertEqual(select_rows(corpus, "fix"), rows[2:])
+            self.assertEqual(select_rows(corpus, "held"), [])
+            self.assertEqual(select_rows(corpus, "all"), rows[2:])
+            self.assertEqual(write_rows(corpus, rows), rows[2:])
+            self.assertEqual(json.loads(corpus.read_text(encoding="utf-8")), rows[2])
 
 
 class PinnedHeldTests(unittest.TestCase):
     def test_held_lines_pinned_by_checks_are_not_scored(self):
-        from homeowner_sim import check_texts
-        pinned = check_texts()
-        self.assertIn("tama na ang tawag", pinned)
-        row = {"id": "x", "split": "held", "question": "solar", "text": "Tama na ang tawag!"}
-        with tempfile.TemporaryDirectory() as directory:
+        row = {"id": "x", "split": "held", "question": "solar", "text": "A new example with copper trim!"}
+        with tempfile.TemporaryDirectory() as directory, patch("homeowner_sim.check_texts", return_value={utterance_key(row["text"])}):
+            corpus = Path(directory) / "corpus.jsonl"
+            corpus.write_text(json.dumps(row) + "\n", encoding="utf-8")
+            self.assertEqual(select_rows(corpus, "held"), [])
+            self.assertEqual(select_rows(corpus, "all"), [])
+
+    def test_replacing_a_check_does_not_restore_exposed_held_rows(self):
+        row = {"id": "x", "split": "held", "question": "solar", "text": "A different example with bronze trim"}
+        with tempfile.TemporaryDirectory() as directory, patch("homeowner_sim.exclusion_hashes", return_value={fingerprint(utterance_key(row["text"]))}):
             corpus = Path(directory) / "corpus.jsonl"
             corpus.write_text(json.dumps(row) + "\n", encoding="utf-8")
             self.assertEqual(select_rows(corpus, "held"), [])

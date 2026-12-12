@@ -759,7 +759,6 @@
 {"id": "asr-r3-00758", "question": "solar", "kind": "answer_word_typo", "slot": "YesNo", "text": "yaeh", "expected": "Yes", "split": "fix"}
 {"id": "asr-r3-00759", "question": "solar", "kind": "answer_word_typo", "slot": "YesNo", "text": "yse", "expected": "Yes", "split": "fix"}
 {"id": "asr-r3-00760", "question": "solar", "kind": "answer_word_typo", "slot": "YesNo", "text": "yeqh we have solar", "expected": "Yes", "split": "fix"}
-{"id": "asr-r3-00761", "question": "solar", "kind": "answer_word_typo", "slot": "YesNo", "text": "nope[", "expected": "No", "split": "fix"}
 {"id": "asr-r3-00762", "question": "solar", "kind": "answer_word_typo", "slot": "YesNo", "text": "noep", "expected": "No", "split": "fix"}
 {"id": "asr-r3-00763", "question": "solar", "kind": "answer_word_typo", "slot": "YesNo", "text": "npoe", "expected": "No", "split": "fix"}
 {"id": "asr-r3-00764", "question": "solar", "kind": "answer_word_typo", "slot": "YesNo", "text": "bope", "expected": "No", "split": "fix"}
@@ -800,7 +799,6 @@
 {"id": "asr-r3-00799", "question": "shade", "kind": "answer_word_typo", "slot": "YesNo", "text": "yeqh", "expected": "Yes", "split": "fix"}
 {"id": "asr-r3-00800", "question": "shade", "kind": "answer_word_typo", "slot": "YesNo", "text": "yesa", "expected": "Yes", "split": "fix"}
 {"id": "asr-r3-00801", "question": "shade", "kind": "answer_word_typo", "slot": "YesNo", "text": "yaeh", "expected": "Yes", "split": "fix"}
-{"id": "asr-r3-00802", "question": "shade", "kind": "answer_word_typo", "slot": "YesNo", "text": "yup[", "expected": "Yes", "split": "held"}
 {"id": "asr-r3-00803", "question": "shade", "kind": "answer_word_typo", "slot": "YesNo", "text": "bope", "expected": "No", "split": "fix"}
 {"id": "asr-r3-00804", "question": "shade", "kind": "answer_word_typo", "slot": "YesNo", "text": "noe full sun", "expected": "No", "split": "fix"}
 {"id": "asr-r3-00805", "question": "shade", "kind": "answer_word_typo", "slot": "YesNo", "text": "nop", "expected": "No", "split": "fix"}
@@ -1891,11 +1889,9 @@
 {"id": "asr-r3-01890", "question": "bill_over_100", "kind": "number_r3", "slot": "Dollars", "text": "like one hundred-twenty", "expected": "Number:120", "split": "fix"}
 {"id": "asr-r3-01891", "question": "bill_over_100", "kind": "number_r3", "slot": "Dollars", "text": "id say one hundred-twenty", "expected": "Number:120", "split": "fix"}
 {"id": "asr-r3-01892", "question": "bill_over_100", "kind": "number_r3", "slot": "Dollars", "text": "its ninety-ish", "expected": "Number:90", "split": "fix"}
-{"id": "asr-r3-01893", "question": "bill_over_100", "kind": "number_r3", "slot": "Dollars", "text": "ninety-ish", "expected": "Number:90", "split": "fix"}
 {"id": "asr-r3-01894", "question": "bill_over_100", "kind": "number_r3", "slot": "Dollars", "text": "uh its eighty-ish", "expected": "Number:80", "split": "fix"}
 {"id": "asr-r3-01895", "question": "bill_over_100", "kind": "number_r3", "slot": "Dollars", "text": "probably eighty-ish i think", "expected": "Number:80", "split": "fix"}
 {"id": "asr-r3-01896", "question": "bill_over_100", "kind": "number_r3", "slot": "Dollars", "text": "uh its eighty-something", "expected": "Number:80", "split": "fix"}
-{"id": "asr-r3-01897", "question": "bill_over_100", "kind": "number_r3", "slot": "Dollars", "text": "eighty-something i think", "expected": "Number:80", "split": "fix"}
 {"id": "asr-r3-01898", "question": "bill_over_100", "kind": "number_r3", "slot": "Dollars", "text": "uh its seventy-ish bucks", "expected": "Number:70", "split": "fix"}
 {"id": "asr-r3-01899", "question": "bill_over_100", "kind": "number_r3", "slot": "Dollars", "text": "oh seventy-ish bucks", "expected": "Number:70", "split": "fix"}
 {"id": "asr-r3-01900", "question": "bill_over_100", "kind": "number_r3", "slot": "Dollars", "text": "sixty-five", "expected": "Number:65", "split": "fix"}
@@ -1951,7 +1947,6 @@
 {"id": "asr-r3-01950", "question": "bill_over_100", "kind": "number_r3", "slot": "Dollars", "text": "around one 30 a month", "expected": "Number:130", "split": "fix"}
 {"id": "asr-r3-01951", "question": "bill_over_100", "kind": "number_r3", "slot": "Dollars", "text": "one 30 i think", "expected": "Number:130", "split": "fix"}
 {"id": "asr-r3-01952", "question": "bill_over_100", "kind": "number_r3", "slot": "Dollars", "text": "oh 2 hundred-ish i think", "expected": "Number:200", "split": "fix"}
-{"id": "asr-r3-01953", "question": "bill_over_100", "kind": "number_r3", "slot": "Dollars", "text": "2 hundred-ish", "expected": "Number:200", "split": "fix"}
 {"id": "asr-r3-01954", "question": "bill_over_100", "kind": "number_r3", "slot": "Dollars", "text": "one five zero monthly", "expected": "Number:150", "split": "fix"}
 {"id": "asr-r3-01955", "question": "bill_over_100", "kind": "number_r3", "slot": "Dollars", "text": "about seven five", "expected": "Number:75", "split": "fix"}
 {"id": "asr-r3-01956", "question": "bill_over_100", "kind": "number_r3", "slot": "Dollars", "text": "seven five", "expected": "Number:75", "split": "fix"}
@@ -2555,8 +2550,6 @@
 {"id": "asr-r3-02554", "question": "panels_enough", "kind": "emoji_global", "slot": "YesNo", "text": "take me off your list 🙄", "expected": "Stop", "split": "held"}
 {"id": "asr-r3-02555", "question": "panels_enough", "kind": "emoji_global", "slot": "YesNo", "text": "can i talk to a human 🤖❌", "expected": "Human", "split": "fix"}
 {"id": "asr-r3-02556", "question": "solar", "kind": "dropped_first", "slot": "YesNo", "text": "dont have any", "expected": "No", "split": "fix"}
-{"id": "asr-r3-02557", "question": "solar", "kind": "dropped_first", "slot": "YesNo", "text": "dont have it", "expected": "No", "split": "fix"}
-{"id": "asr-r3-02558", "question": "solar", "kind": "dropped_first", "slot": "YesNo", "text": "DONT HAVE IT", "expected": "No", "split": "fix"}
 {"id": "asr-r3-02559", "question": "solar", "kind": "dropped_first", "slot": "YesNo", "text": "aint got any", "expected": "No", "split": "fix"}
 {"id": "asr-r3-02560", "question": "solar", "kind": "dropped_first", "slot": "YesNo", "text": "got em on the roof", "expected": "Yes", "split": "held"}
 {"id": "asr-r3-02561", "question": "identity", "kind": "dropped_first", "slot": "YesNo", "text": "is sam", "expected": "Yes", "split": "fix"}

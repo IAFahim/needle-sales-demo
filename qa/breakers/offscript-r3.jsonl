@@ -446,7 +446,6 @@
 {"id": "offscript-r3-00445", "question": "utility", "kind": "preempt_disqualifier", "slot": "YesNo", "text": "Heads up were a few months behind on the electric.", "expected": "Disqualified:bills_behind", "split": "fix"}
 {"id": "offscript-r3-00446", "question": "utility", "kind": "name_again", "slot": "YesNo", "text": "oh and your uh name", "expected": "IdentityQuestion", "split": "held"}
 {"id": "offscript-r3-00447", "question": "utility", "kind": "rehear_no_repeat", "slot": "YesNo", "text": "rewind that", "expected": "Repeat", "split": "held"}
-{"id": "offscript-r3-00448", "question": "utility", "kind": "purpose_r3_words", "slot": "YesNo", "text": "is this a survey or a sales thing", "expected": "Purpose", "split": "fix"}
 {"id": "offscript-r3-00449", "question": "utility", "kind": "identity_r3_words", "slot": "YesNo", "text": "sorry what's your company's address", "expected": "IdentityQuestion", "split": "held"}
 {"id": "offscript-r3-00450", "question": "utility", "kind": "callback_r3_situation", "slot": "YesNo", "text": "Oh shoot call me during the commercial.", "expected": "CallBack", "split": "held"}
 {"id": "offscript-r3-00451", "question": "utility", "kind": "named_side_only", "slot": "YesNo", "text": "um Marcus take out the trash", "expected": "Unclear", "split": "fix"}
@@ -491,7 +490,6 @@
 {"id": "offscript-r3-00490", "question": "utility", "kind": "send_info", "slot": "YesNo", "text": "Honestly send me something in the mail.", "expected": "CallBack", "split": "fix"}
 {"id": "offscript-r3-00491", "question": "utility", "kind": "spanish_request", "slot": "YesNo", "text": "oh spanish please", "expected": "Human", "split": "held"}
 {"id": "offscript-r3-00492", "question": "utility", "kind": "spanish_yes", "slot": "YesNo", "text": "Sí señora...", "expected": "Yes", "split": "held"}
-{"id": "offscript-r3-00493", "question": "utility", "kind": "spanish_no", "slot": "YesNo", "text": "No, no?", "expected": "No", "split": "fix"}
 {"id": "offscript-r3-00494", "question": "utility", "kind": "relay_gesture_no", "slot": "YesNo", "text": "uh let me ask my wife ... he's giving me a thumbs down", "expected": "No", "split": "held"}
 {"id": "offscript-r3-00495", "question": "utility", "kind": "relay_gesture_yes", "slot": "YesNo", "text": "so he's yelling yep from the garage", "expected": "Yes", "split": "held"}
 {"id": "offscript-r3-00496", "question": "utility", "kind": "robot_new_words", "slot": "YesNo", "text": "wait are you even real", "expected": "IdentityQuestion", "split": "fix"}
@@ -520,7 +518,6 @@
 {"id": "offscript-r3-00519", "question": "utility", "kind": "send_info", "slot": "YesNo", "text": "just email it to me", "expected": "CallBack", "split": "fix"}
 {"id": "offscript-r3-00520", "question": "utility", "kind": "spanish_request", "slot": "YesNo", "text": "Uh no english?", "expected": "Human", "split": "fix"}
 {"id": "offscript-r3-00521", "question": "utility", "kind": "spanish_yes", "slot": "YesNo", "text": "um sí señora", "expected": "Yes", "split": "held"}
-{"id": "offscript-r3-00522", "question": "utility", "kind": "spanish_no", "slot": "YesNo", "text": "No no...", "expected": "No", "split": "fix"}
 {"id": "offscript-r3-00523", "question": "utility", "kind": "relay_gesture_no", "slot": "YesNo", "text": "one sec let me ask him ... my husband's yelling no from the other room", "expected": "No", "split": "fix"}
 {"id": "offscript-r3-00524", "question": "utility", "kind": "relay_gesture_yes", "slot": "YesNo", "text": "Uh babe? he says you bet...", "expected": "Yes", "split": "fix"}
 {"id": "offscript-r3-00525", "question": "utility", "kind": "robot_new_words", "slot": "YesNo", "text": "well wait are you ai", "expected": "IdentityQuestion", "split": "fix"}
@@ -549,7 +546,6 @@
 {"id": "offscript-r3-00548", "question": "utility", "kind": "send_info", "slot": "YesNo", "text": "well sorry email me the um details and I'll look", "expected": "CallBack", "split": "fix"}
 {"id": "offscript-r3-00549", "question": "utility", "kind": "spanish_request", "slot": "YesNo", "text": "can i get someone who speaks spanish", "expected": "Human", "split": "fix"}
 {"id": "offscript-r3-00550", "question": "utility", "kind": "spanish_yes", "slot": "YesNo", "text": "sí señora", "expected": "Yes", "split": "held"}
-{"id": "offscript-r3-00551", "question": "utility", "kind": "spanish_no", "slot": "YesNo", "text": "Uh no no.", "expected": "No", "split": "fix"}
 {"id": "offscript-r3-00552", "question": "utility", "kind": "relay_gesture_no", "slot": "YesNo", "text": "So he's shaking his head no...", "expected": "No", "split": "fix"}
 {"id": "offscript-r3-00553", "question": "utility", "kind": "relay_gesture_yes", "slot": "YesNo", "text": "Babe? shes giving me the okay sign.", "expected": "Yes", "split": "held"}
 {"id": "offscript-r3-00554", "question": "utility", "kind": "robot_new_words", "slot": "YesNo", "text": "Um are you a recording or what?", "expected": "IdentityQuestion", "split": "held"}
@@ -570,7 +566,6 @@
 {"id": "offscript-r3-00569", "question": "solar", "kind": "send_info", "slot": "YesNo", "text": "just send me the details", "expected": "CallBack", "split": "fix"}
 {"id": "offscript-r3-00570", "question": "solar", "kind": "spanish_request", "slot": "YesNo", "text": "Hello español?...", "expected": "Human", "split": "fix"}
 {"id": "offscript-r3-00571", "question": "solar", "kind": "spanish_yes", "slot": "YesNo", "text": "well sí claro", "expected": "Yes", "split": "held"}
-{"id": "offscript-r3-00572", "question": "solar", "kind": "spanish_no", "slot": "YesNo", "text": "No no.", "expected": "No", "split": "fix"}
 {"id": "offscript-r3-00573", "question": "solar", "kind": "relay_gesture_no", "slot": "YesNo", "text": "So let me ask ask my wife ... she says nah.", "expected": "No", "split": "fix"}
 {"id": "offscript-r3-00574", "question": "solar", "kind": "relay_gesture_yes", "slot": "YesNo", "text": "So she's nodding.", "expected": "Yes", "split": "fix"}
 {"id": "offscript-r3-00575", "question": "solar", "kind": "robot_new_words", "slot": "YesNo", "text": "Oh sorry be honest are you so a real person.", "expected": "IdentityQuestion", "split": "fix"}
@@ -707,7 +702,6 @@
 {"id": "offscript-r3-00706", "question": "solar", "kind": "send_info", "slot": "YesNo", "text": "Um send me something in the mail.", "expected": "CallBack", "split": "fix"}
 {"id": "offscript-r3-00707", "question": "solar", "kind": "spanish_request", "slot": "YesNo", "text": "Español.", "expected": "Human", "split": "fix"}
 {"id": "offscript-r3-00708", "question": "solar", "kind": "spanish_yes", "slot": "YesNo", "text": "sí correcto", "expected": "Yes", "split": "held"}
-{"id": "offscript-r3-00709", "question": "solar", "kind": "spanish_no", "slot": "YesNo", "text": "No, no?", "expected": "No", "split": "fix"}
 {"id": "offscript-r3-00710", "question": "solar", "kind": "relay_gesture_no", "slot": "YesNo", "text": "hold on let me ask, he's giving me a thumbs down", "expected": "No", "split": "held"}
 {"id": "offscript-r3-00711", "question": "solar", "kind": "relay_gesture_yes", "slot": "YesNo", "text": "Babe? shes nodding her head?", "expected": "Yes", "split": "fix"}
 {"id": "offscript-r3-00712", "question": "solar", "kind": "robot_new_words", "slot": "YesNo", "text": "well um you sound like a robot", "expected": "IdentityQuestion", "split": "fix"}
@@ -1177,7 +1171,6 @@
 {"id": "offscript-r3-01176", "question": "roof_type", "kind": "send_info", "slot": "YesNo", "text": "oh oh uh can you mail me a brochure", "expected": "CallBack", "split": "fix"}
 {"id": "offscript-r3-01177", "question": "roof_type", "kind": "spanish_request", "slot": "YesNo", "text": "hello like I don't speak English good good", "expected": "Human", "split": "fix"}
 {"id": "offscript-r3-01178", "question": "roof_type", "kind": "spanish_yes", "slot": "YesNo", "text": "sí señor", "expected": "Yes", "split": "held"}
-{"id": "offscript-r3-01179", "question": "roof_type", "kind": "spanish_no", "slot": "YesNo", "text": "No, no...", "expected": "No", "split": "fix"}
 {"id": "offscript-r3-01180", "question": "roof_type", "kind": "relay_gesture_no", "slot": "YesNo", "text": "hold on let me ask, he's giving me a thumbs down", "expected": "No", "split": "held"}
 {"id": "offscript-r3-01181", "question": "roof_type", "kind": "relay_gesture_yes", "slot": "YesNo", "text": "let um me ask my wife  he's yelling yep from the garage", "expected": "Yes", "split": "held"}
 {"id": "offscript-r3-01182", "question": "roof_type", "kind": "robot_new_words", "slot": "YesNo", "text": "Hold hold on you sound like a um robot...", "expected": "IdentityQuestion", "split": "fix"}
@@ -1504,7 +1497,6 @@
 {"id": "offscript-r3-01503", "question": "shade", "kind": "send_info", "slot": "YesNo", "text": "um do you have a brochure you can send", "expected": "CallBack", "split": "fix"}
 {"id": "offscript-r3-01504", "question": "shade", "kind": "spanish_request", "slot": "YesNo", "text": "Uh do you speak Spanish.", "expected": "Human", "split": "held"}
 {"id": "offscript-r3-01505", "question": "shade", "kind": "spanish_yes", "slot": "YesNo", "text": "oh you know sí así es", "expected": "Yes", "split": "fix"}
-{"id": "offscript-r3-01506", "question": "shade", "kind": "spanish_no", "slot": "YesNo", "text": "uh no no", "expected": "No", "split": "fix"}
 {"id": "offscript-r3-01507", "question": "shade", "kind": "relay_gesture_no", "slot": "YesNo", "text": "Uh babe he's giving me a thumbs thumbs down...", "expected": "No", "split": "held"}
 {"id": "offscript-r3-01508", "question": "shade", "kind": "relay_gesture_yes", "slot": "YesNo", "text": "Babe? he's shaking his head yes?", "expected": "Yes", "split": "fix"}
 {"id": "offscript-r3-01509", "question": "shade", "kind": "robot_new_words", "slot": "YesNo", "text": "is this one of those AI calls", "expected": "IdentityQuestion", "split": "held"}
@@ -1561,7 +1553,6 @@
 {"id": "offscript-r3-01560", "question": "bills_current", "kind": "send_info", "slot": "YesNo", "text": "so can you send me some info", "expected": "CallBack", "split": "fix"}
 {"id": "offscript-r3-01561", "question": "bills_current", "kind": "spanish_request", "slot": "YesNo", "text": "Oh uh habla usted español.", "expected": "Human", "split": "fix"}
 {"id": "offscript-r3-01562", "question": "bills_current", "kind": "spanish_yes", "slot": "YesNo", "text": "Sí.", "expected": "Yes", "split": "fix"}
-{"id": "offscript-r3-01563", "question": "bills_current", "kind": "spanish_no", "slot": "YesNo", "text": "no no", "expected": "No", "split": "fix"}
 {"id": "offscript-r3-01564", "question": "bills_current", "kind": "relay_gesture_no", "slot": "YesNo", "text": "one sec let me ask him ... she says nah", "expected": "No", "split": "fix"}
 {"id": "offscript-r3-01565", "question": "bills_current", "kind": "relay_gesture_yes", "slot": "YesNo", "text": "Let me ask my wife ... he's yelling yep from the garage?", "expected": "Yes", "split": "held"}
 {"id": "offscript-r3-01566", "question": "bills_current", "kind": "robot_new_words", "slot": "YesNo", "text": "so is this a robocall", "expected": "IdentityQuestion", "split": "held"}
@@ -2086,7 +2077,6 @@
 {"id": "offscript-r3-02085", "question": "true_up", "kind": "send_info", "slot": "YesNo", "text": "Look just send me the details", "expected": "CallBack", "split": "fix"}
 {"id": "offscript-r3-02086", "question": "true_up", "kind": "spanish_request", "slot": "YesNo", "text": "can I get like someone who speaks Spanish", "expected": "Human", "split": "fix"}
 {"id": "offscript-r3-02087", "question": "true_up", "kind": "spanish_yes", "slot": "YesNo", "text": "sí", "expected": "Yes", "split": "fix"}
-{"id": "offscript-r3-02088", "question": "true_up", "kind": "spanish_no", "slot": "YesNo", "text": "No, no?", "expected": "No", "split": "fix"}
 {"id": "offscript-r3-02089", "question": "true_up", "kind": "relay_gesture_no", "slot": "YesNo", "text": "Hold on let me ask, he's giving me a thumbs down?", "expected": "No", "split": "held"}
 {"id": "offscript-r3-02090", "question": "true_up", "kind": "relay_gesture_yes", "slot": "YesNo", "text": "honey  the wife says absolutely", "expected": "Yes", "split": "held"}
 {"id": "offscript-r3-02091", "question": "true_up", "kind": "robot_new_words", "slot": "YesNo", "text": "oh are you a recording or what", "expected": "IdentityQuestion", "split": "held"}
@@ -2384,7 +2374,6 @@
 {"id": "offscript-r3-02383", "question": "battery", "kind": "send_info", "slot": "YesNo", "text": "uh do you have a brochure you can send", "expected": "CallBack", "split": "fix"}
 {"id": "offscript-r3-02384", "question": "battery", "kind": "spanish_request", "slot": "YesNo", "text": "sorry no hablo uh hablo inglés", "expected": "Human", "split": "held"}
 {"id": "offscript-r3-02385", "question": "battery", "kind": "spanish_yes", "slot": "YesNo", "text": "um sí correcto", "expected": "Yes", "split": "held"}
-{"id": "offscript-r3-02386", "question": "battery", "kind": "spanish_no", "slot": "YesNo", "text": "no, no", "expected": "No", "split": "fix"}
 {"id": "offscript-r3-02387", "question": "battery", "kind": "relay_gesture_no", "slot": "YesNo", "text": "Um my wifes shaking her head?", "expected": "No", "split": "held"}
 {"id": "offscript-r3-02388", "question": "battery", "kind": "relay_gesture_yes", "slot": "YesNo", "text": "Let me ask my wife ... he says you bet...", "expected": "Yes", "split": "fix"}
 {"id": "offscript-r3-02389", "question": "battery", "kind": "robot_new_words", "slot": "YesNo", "text": "be honest are you a real person", "expected": "IdentityQuestion", "split": "fix"}
@@ -2447,7 +2436,6 @@
 {"id": "offscript-r3-02446", "question": "battery", "kind": "preempt_disqualifier", "slot": "YesNo", "text": "Um before you ask, ask, we're behind on PG&E.", "expected": "Disqualified:bills_behind", "split": "fix"}
 {"id": "offscript-r3-02447", "question": "battery", "kind": "name_again", "slot": "YesNo", "text": "so sorry what name did you say", "expected": "IdentityQuestion", "split": "fix"}
 {"id": "offscript-r3-02448", "question": "battery", "kind": "rehear_no_repeat", "slot": "YesNo", "text": "So so sorry my mind wandered.", "expected": "Repeat", "split": "fix"}
-{"id": "offscript-r3-02449", "question": "battery", "kind": "purpose_r3_words", "slot": "YesNo", "text": "Is this a survey or a sales thing.", "expected": "Purpose", "split": "fix"}
 {"id": "offscript-r3-02450", "question": "battery", "kind": "identity_r3_words", "slot": "YesNo", "text": "Sorry who's your companny again?", "expected": "IdentityQuestion", "split": "fix"}
 {"id": "offscript-r3-02451", "question": "battery", "kind": "callback_r3_situation", "slot": "YesNo", "text": "sorry I'm at the DMV", "expected": "CallBack", "split": "fix"}
 {"id": "offscript-r3-02452", "question": "battery", "kind": "named_side_only", "slot": "YesNo", "text": "Owen do not open that...", "expected": "Unclear", "split": "held"}
@@ -2945,7 +2933,6 @@
 {"id": "offscript-r3-02944", "question": "panels_enough", "kind": "send_info", "slot": "YesNo", "text": "Uh do you have a brochure you can send.", "expected": "CallBack", "split": "fix"}
 {"id": "offscript-r3-02945", "question": "panels_enough", "kind": "spanish_request", "slot": "YesNo", "text": "um uh I don't speak English good", "expected": "Human", "split": "fix"}
 {"id": "offscript-r3-02946", "question": "panels_enough", "kind": "spanish_yes", "slot": "YesNo", "text": "sí, así es", "expected": "Yes", "split": "fix"}
-{"id": "offscript-r3-02947", "question": "panels_enough", "kind": "spanish_no", "slot": "YesNo", "text": "No no...", "expected": "No", "split": "fix"}
 {"id": "offscript-r3-02948", "question": "panels_enough", "kind": "relay_gesture_no", "slot": "YesNo", "text": "Let me ask my wife ... my husband's yelling no from the other room.", "expected": "No", "split": "fix"}
 {"id": "offscript-r3-02949", "question": "panels_enough", "kind": "relay_gesture_yes", "slot": "YesNo", "text": "Honey? ... she's nodding her head.", "expected": "Yes", "split": "fix"}
 {"id": "offscript-r3-02950", "question": "panels_enough", "kind": "robot_new_words", "slot": "YesNo", "text": "is this a robocall", "expected": "IdentityQuestion", "split": "held"}
@@ -3081,7 +3068,6 @@
 {"id": "offscript-r3-03080", "question": "panels_enough", "kind": "send_info", "slot": "YesNo", "text": "So mail me the information", "expected": "CallBack", "split": "fix"}
 {"id": "offscript-r3-03081", "question": "panels_enough", "kind": "spanish_request", "slot": "YesNo", "text": "My English not so good, Spanish?", "expected": "Human", "split": "held"}
 {"id": "offscript-r3-03082", "question": "panels_enough", "kind": "spanish_yes", "slot": "YesNo", "text": "um sí señor", "expected": "Yes", "split": "held"}
-{"id": "offscript-r3-03083", "question": "panels_enough", "kind": "spanish_no", "slot": "YesNo", "text": "No no.", "expected": "No", "split": "fix"}
 {"id": "offscript-r3-03084", "question": "panels_enough", "kind": "relay_gesture_no", "slot": "YesNo", "text": "one sec let me ask him ... my you know wife's wife's shaking her head", "expected": "No", "split": "held"}
 {"id": "offscript-r3-03085", "question": "panels_enough", "kind": "relay_gesture_yes", "slot": "YesNo", "text": "honey? ... he's yelling yep from the garage", "expected": "Yes", "split": "held"}
 {"id": "offscript-r3-03086", "question": "panels_enough", "kind": "robot_new_words", "slot": "YesNo", "text": "um is this a machine talking", "expected": "IdentityQuestion", "split": "fix"}

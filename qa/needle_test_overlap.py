@@ -1,69 +1,58 @@
-#!/usr/bin/env python3
-"""List the Needle test rows whose words this branch has already seen, so a score of these rules on them can leave them out.
-
-A test row counts as seen when its text, ignoring case, spacing and punctuation, equals a `fix` row of any set here
-(`qa/homeowner-sim/lines.jsonl`, `qa/breakers/*.jsonl`) or a quoted line in the checks. The question is not compared: a rule
-tuned on the words at one question has still seen them.
-
-    python3 qa/needle_test_overlap.py --rows path/to/needle-training/data/rows-test.jsonl --out qa/needle-test-overlap.jsonl
-    python3 qa/needle_test_overlap.py --rows ... --check qa/needle-test-overlap.jsonl   # fails if the saved list is out of date
-"""
-import argparse, glob, json, re, sys, unicodedata
+import argparse
+import json
+import re
 from pathlib import Path
 
-QA = Path(__file__).resolve().parent
-CHECKS = sorted((QA.parent / "checks").glob("*.cs")) + [QA.parent / "voice/Checks.cs"]
+from homeowner_sim import corpus_held_keys, read_rows
+from utterance_split import QA, exclusion_hashes, fingerprint, needle_test_keys, utterance_key
 
 
-def norm(text):
-    text = "".join(" " if unicodedata.category(c).startswith("P") else c for c in text.casefold())
-    return " ".join(text.split())
+def reader_fixtures(path):
+    for n, source in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        line = source.strip()
+        if line.startswith("//"):
+            continue
+        if re.match(r'\("RP\d+",', line):
+            strings = re.findall(r'"(?:[^"\\]|\\.)*"', line)[2:3]
+        else:
+            line = re.sub(r'\b(?:Answers|Needle)\("[^"\\]*"\)|, "(?:yes|no)"\)', "", line)
+            strings = re.findall(r'"(?:[^"\\]|\\.)*"', line)
+        for literal in strings:
+            try:
+                yield n, utterance_key(json.loads(literal))
+            except json.JSONDecodeError:
+                continue
 
 
-def seen():
-    out = {}
-    for path in [QA / "homeowner-sim/lines.jsonl", *sorted((QA / "breakers").glob("*.jsonl"))]:
-        with open(path, encoding="utf-8") as f:
-            for line in f:
-                row = json.loads(line)
-                if row["split"] == "fix":
-                    out.setdefault(norm(row["text"]), f"{path.relative_to(QA.parent)}:{row['id']}")
-    for path in CHECKS:
-        # string literals, one source line at a time, so a stray quote mark cannot pair strings across lines
-        for line_no, source in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-            for m in re.finditer(r'"((?:[^"\\]|\\.)+)"', source.replace("'\"'", "")):
-                raw = m.group(1)
-                if "\\u" in raw:
-                    raw = raw.encode().decode("unicode_escape")
-                out.setdefault(norm(raw), f"{path.relative_to(QA.parent)}:{line_no}")
-    out.pop("", None)
-    return out
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--rows", type=Path)
+    args = parser.parse_args()
+    test = exclusion_hashes("needle-test.sha256")
+    if args.rows:
+        rows = read_rows(args.rows)
+        if len(rows) != 4412 or needle_test_keys(rows) != test:
+            parser.error("the fingerprints do not match the pinned 4,412-row test set")
 
-
-def overlap(rows_path):
-    known = seen()
-    rows = []
-    with open(rows_path, encoding="utf-8") as f:
-        for line in f:
-            row = json.loads(line)
-            hit = known.get(norm(row["text"]))
-            if hit:
-                rows.append({"id": row["id"], "split": row.get("split"), "text": row["text"], "seen_in": hit})
-    return rows
+    bench = QA / "bench/lines.jsonl"
+    corpora = [QA / "homeowner-sim/lines.jsonl", *sorted((QA / "breakers").glob("*.jsonl"))]
+    held = corpus_held_keys()
+    failures = 0
+    for path in [*corpora, bench]:
+        keys = [utterance_key(row["text"]) for row in read_rows(path)]
+        overlap = sum(fingerprint(key) in test or path == bench and key in held for key in keys)
+        if overlap:
+            print(f"{path.relative_to(QA)}: {overlap} overlapping rows")
+            failures += overlap
+    for path in (QA.parent / "checks/RolePlayChecks.cs", QA.parent / "voice/Checks.cs"):
+        for line, key in reader_fixtures(path):
+            if fingerprint(key) in test:
+                print(f"{path.relative_to(QA.parent)}:{line}: overlapping fixture")
+                failures += 1
+    if failures == 0:
+        print(f"No overlaps across {len(corpora)} corpora, the benchmark and the answer-reader fixtures")
+    return int(failures != 0)
 
 
 if __name__ == "__main__":
-    a = argparse.ArgumentParser()
-    a.add_argument("--rows", required=True)
-    a.add_argument("--out")
-    a.add_argument("--check")
-    o = a.parse_args()
-    rows = overlap(o.rows)
-    text = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows)
-    if o.check:
-        same = Path(o.check).read_text(encoding="utf-8") == text
-        print(f"{len(rows)} test rows seen here; saved list {'up to date' if same else 'OUT OF DATE'}")
-        sys.exit(0 if same else 1)
-    if o.out:
-        Path(o.out).write_text(text, encoding="utf-8")
-    print(f"{len(rows)} of the test rows were seen here")
+    raise SystemExit(main())
