@@ -146,7 +146,7 @@ namespace SalesVoice
                 if (text.Contains('@') || AnswerReading.HasPrivateIdentifier(cueWords, hasDigits) ||
                     hasDigits && (AnswerReading.PrivateDigits(text, cueWords) || !AnswerReader.NumbersPlaced(text, topic, slot)))
                     return new(VoiceEvent.Unclear, "private_or_numeric_turn");
-                VoiceDecision? reading = !wordRules ? null : ReadAnswer(text, words, modelText, number, slot, topic, indirect);
+                VoiceDecision? reading = !wordRules ? null : ReadAnswer(text, words, slot, topic, indirect);
                 if (reading.HasValue) return reading.Value;
                 if (hasDigits) return new(VoiceEvent.Unclear, "private_or_numeric_turn");
                 if (words.Length < 3) return new(VoiceEvent.Unclear, "no_words");
@@ -310,7 +310,7 @@ namespace SalesVoice
             }
             int? number = null;
             string modelText = text;
-            if ((slot == AnswerSlot.Dollars || slot == AnswerSlot.TimeOfDay) && AnswerReading.TryNumber(text, cueWords, slot, out int read, out string masked))
+            if (slot == AnswerSlot.TimeOfDay && AnswerReading.TryClock(text, cueWords, out int read, out string masked))
             {
                 number = read;
                 modelText = masked;
@@ -386,19 +386,16 @@ namespace SalesVoice
             return false;
         }
 
-        static VoiceDecision? ReadAnswer(string text, string words, string modelText, int? number, AnswerSlot slot, AnswerTopic topic, bool indirect)
+        static VoiceDecision? ReadAnswer(string text, string words, AnswerSlot slot, AnswerTopic topic, bool indirect)
         {
             string w = AnswerReading.Repaired(words, slot);
             if ((!indirect || AnswerReader.OwnStop(text, topic)) && AnswerReader.StopsCall(text, topic)) return new(VoiceEvent.Stop, "direct_stop");
             string sense = AnswerReader.WithoutOthersStops(AnswerReader.WithoutAnswerSense(w, topic == AnswerTopic.None && slot == AnswerSlot.PanelOwnership ? AnswerTopic.Ownership : topic));
             if (GlobalWords(sense)) return null;
             if (WithdrawalCue(AnswerReader.WithoutOthersStops(w))) return null;
-            if (MaskedAny(sense) || Marked(AnswerReading.WithoutPge(AnswerReading.WithoutMoneySigns(modelText))))
+            if (MaskedAny(sense) || Marked(AnswerReading.WithoutPge(AnswerReading.WithoutMoneySigns(text))))
                 return new(VoiceEvent.Unclear, "ambiguous_context");
-            VoiceDecision? read = AnswerReader.Read(text, words, topic, slot, indirect);
-            if (read.HasValue) return read;
-            if (number != null) return new(VoiceEvent.Number, "answer", number.Value);
-            return null;
+            return AnswerReader.Read(text, words, topic, slot, indirect);
         }
 
         static readonly VoicePass[] LocalPasses = { VoicePass.Global, VoicePass.Local };
@@ -1119,9 +1116,7 @@ namespace SalesVoice
         static readonly Regex LeasedPhrase = new Regex(
             " (?:(?:i|we) (?:don't|do not) own (?:them|those|the panels|the system|it)|(?:they're|they are|it's|it is|they were|it was) leased|" +
             "(?:i|we) lease (?:them|those|the panels|the system|it)|leased|on a lease|a lease|a ppa|power purchase agreement) ", Options);
-        static readonly Regex MoneyWord = new Regex(" (?:dollars?|bucks|hundred|thousand|grand) ", Options);
         static readonly Regex DigitToken = new Regex(@"\$?[0-9][0-9,]*(?:\.[0-9]{1,2})?(?::[0-9]{2})?", Options);
-        static readonly Regex DollarShape = new Regex(@"\A(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]{1,2})?\z", Options);
         static readonly Regex AfterAm = new Regex(@"\A\s*a\.? ?m\b", RegexOptions.IgnoreCase | Options);
         static readonly Regex AfterPm = new Regex(@"\A\s*p\.? ?m\b", RegexOptions.IgnoreCase | Options);
 
@@ -1341,12 +1336,10 @@ namespace SalesVoice
             return !Boundary.IsMasked(rest) && !HasStrongYes(Without(rest, NoWords));
         }
 
-        // One bounded number for a Dollars or TimeOfDay question, or false. On success the digits are masked for Needle.
-        public static bool TryNumber(string text, string words, AnswerSlot slot, out int value, out string masked)
+        public static bool TryClock(string text, string words, out int value, out string masked)
         {
             value = 0;
             masked = text;
-            if (slot != AnswerSlot.Dollars && slot != AnswerSlot.TimeOfDay) return false;
             if (text.IndexOf('@') >= 0 || PrivateCue.IsMatch(words) || NotMoney.IsMatch(words)) return false;
             int digits = 0, ascii = 0;
             foreach (char c in text)
@@ -1355,7 +1348,7 @@ namespace SalesVoice
                 if (c >= '0' && c <= '9') ascii++;
             }
             if (digits != ascii || digits > 5) return false;
-            if (digits == 0) return slot == AnswerSlot.Dollars ? SpokenDollars(words, out value) : SpokenClock(words, out value);
+            if (digits == 0) return SpokenClock(words, out value);
             var tokens = DigitToken.Matches(text);
             if (tokens.Count != 1) return false;
             Match token = tokens[0];
@@ -1364,20 +1357,9 @@ namespace SalesVoice
             if (inside != digits) return false;
             string after = text.Substring(token.Index + token.Length);
             string read = token.Value.TrimEnd(',');
-            bool ok = slot == AnswerSlot.Dollars ? Dollars(read, out value) : Clock(read, after, words, out value);
-            if (!ok) { value = 0; return false; }
-            masked = text.Substring(0, token.Index) + (slot == AnswerSlot.Dollars ? " some " : " then ") + after;
+            if (!Clock(read, after, words, out value)) { value = 0; return false; }
+            masked = text.Substring(0, token.Index) + " then " + after;
             return true;
-        }
-
-        static bool Dollars(string token, out int value)
-        {
-            value = 0;
-            string t = token.StartsWith("$", StringComparison.Ordinal) ? token.Substring(1) : token;
-            if (!DollarShape.IsMatch(t)) return false;
-            int dot = t.IndexOf('.');
-            string whole = (dot < 0 ? t : t.Substring(0, dot)).Replace(",", "", StringComparison.Ordinal);
-            return int.TryParse(whole, NumberStyles.None, CultureInfo.InvariantCulture, out value) && value <= MaxDollars;
         }
 
         static bool Clock(string token, string after, string words, out int value)
@@ -1447,20 +1429,6 @@ namespace SalesVoice
                 else current += Small[word];
             }
             return total + current;
-        }
-
-        static bool SpokenDollars(string words, out int value)
-        {
-            value = 0;
-            if (!OneRun(words, out List<string> run)) return false;
-            bool scaled = run.Exists(Scale);
-            // "one fifty" is said for 150, "two twenty five" for 225
-            int head = 0, tail = 0;
-            bool colloquial = !scaled && run.Count >= 2 && Small.TryGetValue(run[0], out head) && head >= 1 && head <= 9 &&
-                Small.TryGetValue(run[1], out tail) && tail >= 10;
-            if (!scaled && !colloquial && !MoneyWord.IsMatch(words)) return false;
-            value = colloquial ? head * 100 + Standard(run, 1) : Standard(run, 0);
-            return value >= 1 && value <= MaxDollars;
         }
 
         static bool SpokenClock(string words, out int value)

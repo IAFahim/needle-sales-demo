@@ -104,15 +104,15 @@ public static class CandidateMindChecks
         bool threw = false;
         try { model.Classify("hello", "upsell"); } catch (ArgumentException) { threw = true; }
         Check(threw, "unknown purpose is rejected");
-        Check(model.Classify("Please stop calling me", null) == model.Classify("Please stop calling me", "none"), "null purpose means none");
+        Check(model.Classify("Please stop calling my house", null) == model.Classify("Please stop calling my house", "none"), "null purpose means none");
         foreach (string? text in new[] { null, "", "   ", "...", "éè", new string('a', CandidateMind.MaxChars + 1) })
         {
             var d = model.Classify(text, "none");
             Check(d.Abstained && d.Intent == CandidateMind.NoCall && d.Reason == "unusable", "unusable input abstains");
         }
-        Check(model.Classify("DON'T CALL ME AGAIN", "none") == model.Classify("don’t call me again", "none"),
+        Check(model.Classify("DON'T CALL MY HOME AGAIN", "none") == model.Classify("don’t call my home again", "none"),
             "case and curly apostrophe do not change the decision");
-        Check(model.Classify("stop calling me", "none") == model.Classify("  stop,  calling... me ", "none"),
+        Check(model.Classify("stop calling my home", "none") == model.Classify("  stop,  calling... my home ", "none"),
             "punctuation and spacing do not change the decision");
         Check(model.Classify("S-T-O-P", "none") == model.Classify("stop", "none") &&
               model.Classify("p-l-e-a-s-e, stop calling", "callback") == model.Classify("please stop calling", "callback"),
@@ -122,7 +122,7 @@ public static class CandidateMindChecks
         var longest = model.Classify(string.Concat(Enumerable.Repeat("\"a? ", CandidateMind.MaxChars / 4)), "callback");
         Check(longest.Reason is "model" or "low_confidence" or "stop_confidence" or "protected_guard" or "end_guard" or "end_cue" or "withdrawal_cue", "quote-dense maximum input is handled");
 
-        foreach (var d in new[] { model.Classify("stop calling me", "none"), model.Classify("there is smoke pouring out of the inverter", "none") })
+        foreach (var d in new[] { model.Classify("stop calling my home", "none"), model.Classify("there is smoke pouring out of the inverter", "none") })
             Check(d.Abstained || Array.IndexOf(CandidateMind.Labels, d.Intent) >= 0, "decision intent is a known label");
 
         model.Classify("warm up the pool", "full_assessment");
@@ -130,7 +130,7 @@ public static class CandidateMindChecks
         for (int i = 0; i < 200; ++i)
         {
             model.Classify("I'm busy right now, can you call me back tomorrow?", "battery_inspection");
-            model.Classify("Take me off your list.", "callback");
+            model.Classify("Take me off your sales list.", "callback");
         }
         Check(GC.GetAllocatedBytesForCurrentThread() - before == 0, "classification does not allocate after warm-up");
 

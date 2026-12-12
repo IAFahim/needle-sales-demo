@@ -7,7 +7,26 @@ from homeowner_sim import corpus_held_keys, read_rows
 from utterance_split import QA, exclusion_hashes, fingerprint, needle_test_keys, utterance_key
 
 
+CHECK_CONSTANTS = {
+    "checks/CallRuntime.cs": {"agent"},
+    "checks/ConversationFlow.cs": {"YES", "NO", "NOT_INTERESTED"},
+    "checks/MachineRound2Checks.cs": {"NOT_INTERESTED"},
+    "checks/OfflineSalesPath.cs": {"yes"},
+    "checks/OfflineSalesPathChecks.cs": {"yes", "yes?"},
+}
+
+
+def check_files(root):
+    for path in sorted(root.rglob("*.cs")):
+        relative = path.relative_to(root)
+        if {"bin", "obj"} & set(relative.parts):
+            continue
+        if relative.parts[0] == "checks" or path.stem.endswith("Checks"):
+            yield path
+
+
 def reader_fixtures(path):
+    constants = CHECK_CONSTANTS.get(path.relative_to(QA.parent).as_posix(), ())
     for n, source in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         line = source.strip()
         if line.startswith("//"):
@@ -19,9 +38,11 @@ def reader_fixtures(path):
             strings = re.findall(r'"(?:[^"\\]|\\.)*"', line)
         for literal in strings:
             try:
-                yield n, utterance_key(json.loads(literal))
+                value = json.loads(literal)
             except json.JSONDecodeError:
                 continue
+            if value not in constants:
+                yield n, utterance_key(value)
 
 
 def main():
@@ -44,13 +65,14 @@ def main():
         if overlap:
             print(f"{path.relative_to(QA)}: {overlap} overlapping rows")
             failures += overlap
-    for path in (QA.parent / "checks/RolePlayChecks.cs", QA.parent / "voice/Checks.cs"):
+    checks = list(check_files(QA.parent))
+    for path in checks:
         for line, key in reader_fixtures(path):
             if fingerprint(key) in test:
                 print(f"{path.relative_to(QA.parent)}:{line}: overlapping fixture")
                 failures += 1
     if failures == 0:
-        print(f"No overlaps across {len(corpora)} corpora, the benchmark and the answer-reader fixtures")
+        print(f"No overlaps across {len(corpora)} corpora, the benchmark and fixtures in {len(checks)} check files")
     return int(failures != 0)
 
 
