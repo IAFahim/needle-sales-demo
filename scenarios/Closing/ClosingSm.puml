@@ -70,8 +70,9 @@ state Closing {
             AcknowledgingStop : enter / offerPending = false; stopRequested = true; callBack = false; appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; humanCallback = false;
             AcknowledgingStop : (STOP, BYE)
             AcknowledgingStop : QUESTION / stopQuestion = true;
+            AcknowledgingStop : (CALLEE_YES, HUMAN_ASKED, OTHER_TIME) / stopQuestion = true;
             state AnsweringAfterStop
-            AnsweringAfterStop : (STOP, QUESTION, BYE)
+            AnsweringAfterStop : (STOP, QUESTION, BYE, CALLEE_YES, HUMAN_ASKED, OTHER_TIME, CALLEE_NO, NOT_INTERESTED)
             state AnsweringLastQuestion
             state FinalGoodbye
             FinalGoodbye : QUESTION
@@ -104,7 +105,7 @@ state Closing {
         WaitingForBye : SILENCE_TICK [relayMode] / relayWaits += 1;
         WaitingForBye --> HangingUp : SILENCE_TICK [!relayMode || relayWaits > maxRelayWaits]
     }
-    Goodbye : HUMAN_ASKED [stopRequested]
+    Goodbye : HUMAN_ASKED [stopRequested && stopAnswered]
     Goodbye --> GoodbyeHold : HOLD_ASKED [!stopRequested] / holdTicks = 0;
 
     state TransferOk <<choice>>
@@ -172,7 +173,12 @@ StillHere --> ListeningAgain : SPEECH_DONE
 ' a decline at the offer, then a clear yes in the goodbye: a change of mind, so offer the visit again (the middle asks once more)
 Goodbye --> BackToBooking : CALLEE_YES [lastAsked == 0 && notInterested && !appointmentConfirmed && !appointmentTentative && !callbackConfirmed && !stopRequested && reschedules < maxReschedules] / notInterested = false; reschedules += 1;
 Goodbye --> BackToBooking : CALLEE_YES [lastAsked == 1 && notInterested && !appointmentConfirmed && !appointmentTentative && !stopRequested && reschedules < maxReschedules] / notInterested = false; reschedules += 1;
+' a yes after the offer can't be reopened again: say goodbye out loud instead of hanging up in silence
+Goodbye --> FinalGoodbye : CALLEE_YES [notInterested && lastAsked <= 1 && reschedules >= maxReschedules && !stopRequested && !appointmentConfirmed && !appointmentTentative && !callbackConfirmed && !finalSaid] / finalSaid = true;
 AnsweringAfterStop --> HangingUp : SPEECH_DONE
+' after a stop, a yes, a "keep me on" or a request for a person gets one line saying they stay off the list
+Goodbye --> AnsweringAfterStop : CALLEE_YES [stopRequested && !stopAnswered] / stopAnswered = true;
+Goodbye --> AnsweringAfterStop : HUMAN_ASKED [stopRequested && !stopAnswered] / stopAnswered = true;
 AcknowledgingStop --> AnsweringAfterStop : SPEECH_DONE [stopQuestion]
 Goodbye --> HangingUp : BYE
 Goodbye --> AnsweringAfterStop : QUESTION [stopRequested]
@@ -240,6 +246,8 @@ AutoExpandedVars = """
     public bool callbackForSpecialist;
     public bool offerPending;
     public bool stopQuestion;
+    public bool stopAnswered;
+    public bool finalSaid;
     // the runtime sends SILENCE_TICK after waitMs of quiet in the current state
     public int waitMs;
     // counters and limits

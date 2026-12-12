@@ -14,6 +14,8 @@ Vertex: AcknowledgingStop
 
     QUESTION / { stopQuestion = true; }
 
+    (CALLEE_YES, HUMAN_ASKED, OTHER_TIME) / { stopQuestion = true; }
+
     SPEECH_DONE [stopQuestion] TransitionTo(AnsweringAfterStop)
 
 
@@ -47,7 +49,7 @@ Vertex: AnsweringAfterStop
 - Diagram Id: AnsweringAfterStop
 
 ### Behaviors
-    (STOP, QUESTION, BYE)
+    (STOP, QUESTION, BYE, CALLEE_YES, HUMAN_ASKED, OTHER_TIME, CALLEE_NO, NOT_INTERESTED)
 
     SPEECH_DONE TransitionTo(HangingUp)
 
@@ -209,7 +211,7 @@ Vertex: Goodbye
 - Diagram Id: Goodbye
 
 ### Behaviors
-    HUMAN_ASKED [stopRequested]
+    HUMAN_ASKED [stopRequested && stopAnswered]
 
     CALLEE_YES [lastAsked == 1 && appointmentTentative] / { appointmentTentative = false; appointmentConfirmed = true; callBack = false; }
 
@@ -220,6 +222,12 @@ Vertex: Goodbye
     CALLEE_YES [lastAsked == 0 && notInterested && !appointmentConfirmed && !appointmentTentative && !callbackConfirmed && !stopRequested && reschedules < maxReschedules] / { notInterested = false; reschedules += 1; } TransitionTo(BackToBooking)
 
     CALLEE_YES [lastAsked == 1 && notInterested && !appointmentConfirmed && !appointmentTentative && !stopRequested && reschedules < maxReschedules] / { notInterested = false; reschedules += 1; } TransitionTo(BackToBooking)
+
+    CALLEE_YES [notInterested && lastAsked <= 1 && reschedules >= maxReschedules && !stopRequested && !appointmentConfirmed && !appointmentTentative && !callbackConfirmed && !finalSaid] / { finalSaid = true; } TransitionTo(FinalGoodbye)
+
+    CALLEE_YES [stopRequested && !stopAnswered] / { stopAnswered = true; } TransitionTo(AnsweringAfterStop)
+
+    HUMAN_ASKED [stopRequested && !stopAnswered] / { stopAnswered = true; } TransitionTo(AnsweringAfterStop)
 
     BYE TransitionTo(HangingUp)
 

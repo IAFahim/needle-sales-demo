@@ -74,7 +74,7 @@ public sealed class LiveCall
     long promptToken, promptEnd, legSeen, legStart;
     bool callerGone;
     // what the call has learned about who is on the line, across stages
-    internal bool childOnLine, notLeadOnLine, fetchingSomeone, distressHeard, deathHeard;
+    internal bool childOnLine, notLeadOnLine, fetchingSomeone, distressHeard, deathHeard, stopHeard;
     internal Intent lastIntent = Intent.None;
     internal bool lastQuestionAboutRecording;
     int questionsSeen;
@@ -230,8 +230,11 @@ public sealed class LiveCall
                 if (h.Intent == Intent.Distress && (rt.PromptKey ?? "").Split(':') is var gk && gk.Length > 1
                     && gk[1] is "Closing.POLITECLOSE" or "Closing.WAITINGFORBYE" or "Closing.GOODBYEHOLD" or "Closing.STILLHERE" or "Closing.LISTENINGAGAIN" or "Closing.THANKINGFORBOOKING")
                     arr = new[] { CallerSignal.Question };
+                // after a death or distress, nothing reopens the offer: words that would get one fixed, kind line instead
+                if ((deathHeard || distressHeard) && h.Intent is Intent.Yes or Intent.OtherTime or Intent.Question or Intent.Speaking or Intent.Hello)
+                    arr = new[] { CallerSignal.Question };
                 // nobody to call back once the line belongs to someone else or to nobody
-                if (rt.WrongPerson || deathHeard) arr = arr.Where(x => x != CallerSignal.OtherTime && x != CallerSignal.Yes).ToArray();
+                if (rt.WrongPerson || deathHeard || distressHeard) arr = arr.Where(x => x != CallerSignal.OtherTime && x != CallerSignal.Yes).ToArray();
                 // words the ear couldn't place, while a question is open: ask again instead of dead air
                 if (arr.Length == 0 && h.Intent == Intent.Unclear && (rt.PromptKey ?? "").Split(':') is var pk && pk.Length > 1
                     && pk[1] is "Closing.CONFIRMINGAPPOINTMENT" or "Closing.CONFIRMINGCALLBACK" or "Closing.WAITINGFORANSWER")
@@ -252,6 +255,7 @@ public sealed class LiveCall
     }
 
     string lastHeardText = "";
+    internal string LastHeard => lastHeardText;
     void Learn(Intent i)
     {
         switch (i)
@@ -264,6 +268,7 @@ public sealed class LiveCall
                 break;
             case Intent.Distress: distressHeard = true; break;
             case Intent.Deceased: deathHeard = true; break;
+            case Intent.Stop: case Intent.Threat: stopHeard = true; break;
         }
         if (i is not (Intent.Unclear or Intent.None or Intent.Ack)) lastIntent = i;
         lastQuestionAboutRecording = i == Intent.Question && lastHeardText.Contains("record");
@@ -465,6 +470,7 @@ public sealed class LiveCall
                     Intent.Identity => "I'm Ava, an AI assistant calling for Sunrise Solar.",
                     Intent.Privacy => "We got your number from the solar savings request on our website, and you can say stop at any time.",
                     Intent.Question when lastQuestionAboutRecording => "Yes, this call is recorded for quality and training.",
+                    Intent.Question when LiveMiddle.KnownAnswer(lastHeardText) is string known => known,
                     _ => "Good question. Our specialist can go over all of that with you, and the visit is free.",
                 };
                 return answer + " " + text;
@@ -707,6 +713,17 @@ public sealed class LiveMiddle
     }
 
     bool machinePending; int childAsks;
+    // answers to the questions callers ask most about the visit itself
+    public static string KnownAnswer(string heard)
+    {
+        string w = " " + (heard ?? "") + " ";
+        bool Has(params string[] p) => p.Any(x => w.Contains(" " + x + " "));
+        if (Has("catch", "the catch", "any catch", "a catch")) return "There's no catch. The visit is free, and there's no obligation to buy anything.";
+        if (Has("real person", "human", "real human", "a robot", "a computer") && Has("specialist", "guy", "he", "person coming", "comes out", "coming to my house"))
+            return "Yes, the specialist who comes to your home is a real person from Sunrise Solar.";
+        if (Has("cost", "how much", "price")) return "The visit is free. The specialist can give you exact numbers for your home.";
+        return null;
+    }
     public string Hear(Intent i)
     {
         var rt = call.Rt;
@@ -717,6 +734,9 @@ public sealed class LiveMiddle
         if (pending != null && machinePending && i is Intent.Speaking or Intent.Back or Intent.Hello)
         { pending = null; machinePending = false; queue.Enqueue("Oh, hi! Sorry, I thought I had your voicemail. " + Offer); return "Live person after voicemail (re-offer)"; }
         if (pending != null && i is not (Intent.Stop or Intent.Threat or Intent.Human or Intent.Distress)) return "(ignored: the stand-in is closing this pass)";
+        // after distress or a death, never pitch again
+        if ((call.distressHeard || call.deathHeard) && i is Intent.Yes or Intent.OtherTime or Intent.Ack or Intent.Unclear or Intent.Question or Intent.Back or Intent.Hello or Intent.Speaking)
+        { Decide(MiddleOutcome.Declined); return "After distress or a death (no pitch, closing)"; }
         switch (i)
         {
             case Intent.Stop: case Intent.Threat: rt.Hear(CallerSignal.Stop); return "Stop";
@@ -777,12 +797,13 @@ public sealed class LiveMiddle
                     : i == Intent.Privacy ? "We got your number from the solar savings request on our website. If you'd like, say stop and we'll remove it. " + Offer
                     : i == Intent.Identity ? "I'm Ava, an AI assistant calling for Sunrise Solar. " + Offer
                     : call.lastQuestionAboutRecording ? "Yes, this call is recorded for quality and training. " + Offer
+                    : KnownAnswer(call.LastHeard) is string known ? known + " " + Offer
                     : "Good question. Our specialist can go through the details at the visit. " + Offer);
                 return "Question answered";
             default:
                 if (holding) return "Unclear while holding (waits)";
                 unclear++;
-                if (unclear >= 3) { queue.Enqueue("Sorry, I'm not following, so I'll have someone try you again another time."); pending = MiddleOutcome.CallbackAsked; return "Unclear three times (callback)"; }
+                if (unclear >= 4) { queue.Enqueue("Sorry, I'm not following, so I'll have someone try you again another time."); pending = MiddleOutcome.CallbackAsked; return "Unclear three times (callback)"; }
                 queue.Enqueue("Sorry, I didn't catch that. " + Offer);
                 return "Unclear (re-offer)";
         }
