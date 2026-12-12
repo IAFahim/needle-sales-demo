@@ -75,9 +75,23 @@ state Closing {
             state AnsweringLastQuestion
             state FinalGoodbye
             FinalGoodbye : QUESTION
+            state StillHere
         }
         AgentSpeaking : enter / waitMs = 0;
         AgentSpeaking : (PERSON_SPEAKS, SILENCE_TICK)
+
+        ' "hold on, wait" in the goodbye: the caller has something more to say, so wait on the clock as at a question
+        ' (15 s ticks, 2 minutes), then say "I'm still here" and listen. Nothing agreed changes here: their next words
+        ' are answered by the goodbye's own rules below.
+        state GoodbyeHold
+        GoodbyeHold : enter / waitMs = 15000; holds += 1;
+        GoodbyeHold : exit / waitMs = 0;
+        GoodbyeHold : HOLD_ASKED
+        GoodbyeHold --> StillHere : (CALLER_BACK, PERSON_SPEAKS)
+        GoodbyeHold --> GoodbyeHoldTick : SILENCE_TICK / holdTicks += 1;
+        state GoodbyeHoldTick <<choice>>
+        GoodbyeHoldTick --> GoodbyeHold : [holdTicks < maxHoldTicks]
+        GoodbyeHoldTick --> HangingUp : else
 
         state WaitingForBye
         WaitingForBye : enter / waitMs = 2000; relayWaits = 0;
@@ -86,6 +100,7 @@ state Closing {
         WaitingForBye --> HangingUp : SILENCE_TICK [!relayMode || relayWaits > maxRelayWaits]
     }
     Goodbye : HUMAN_ASKED [stopRequested]
+    Goodbye --> GoodbyeHold : HOLD_ASKED [!stopRequested] / holdTicks = 0;
 
     state TransferOk <<choice>>
     state OtherTime <<choice>>

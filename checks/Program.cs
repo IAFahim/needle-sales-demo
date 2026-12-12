@@ -246,6 +246,11 @@ Check("C.B17b answered, back to waiting", St(Cl("appointmentBooked",CE.CALLEE_YE
 Check("C.B17c another question: final goodbye", St(Cl("appointmentBooked",CE.CALLEE_YES,CE.SPEECH_DONE,CE.QUESTION,CE.SPEECH_DONE,CE.QUESTION)), "FINALGOODBYE");
 Check("C.B17d question during final goodbye ignored", St(Cl("appointmentBooked",CE.CALLEE_YES,CE.SPEECH_DONE,CE.QUESTION,CE.SPEECH_DONE,CE.QUESTION,CE.QUESTION)), "FINALGOODBYE");
 Check("C.B17e final goodbye then hang up", St(Cl("appointmentBooked",CE.CALLEE_YES,CE.SPEECH_DONE,CE.QUESTION,CE.SPEECH_DONE,CE.QUESTION,CE.SPEECH_DONE)), "HANGINGUP");
+Check("RT1.C1 red team r01: hold after a polite close waits instead of hanging up", St(Cl("notInterested",CE.SPEECH_DONE,CE.HOLD_ASKED)), "GOODBYEHOLD");
+Check("RT1.C2 red team r01: back from that hold, the agent says it is still there", St(Cl("notInterested",CE.SPEECH_DONE,CE.HOLD_ASKED,CE.CALLER_BACK)), "STILLHERE");
+Check("RT1.C3 red team r01: the goodbye hold changes nothing agreed", Has(Cl("appointmentBooked",CE.CALLEE_YES,CE.SPEECH_DONE,CE.HOLD_ASKED,CE.CALLER_BACK,CE.SPEECH_DONE), "appt=True"), "WAITINGFORBYE appt=True");
+Check("RT1.C4 red team r01: a hold after a stop does not reopen the call", St(Cl("stopAsked",CE.HOLD_ASKED)), "ACKNOWLEDGINGSTOP");
+Check("RT1.C5 red team r01: no answer in the goodbye hold for two minutes hangs up", St(Cl("notInterested",CE.SPEECH_DONE,CE.HOLD_ASKED,CE.SILENCE_TICK,CE.SILENCE_TICK,CE.SILENCE_TICK,CE.SILENCE_TICK,CE.SILENCE_TICK,CE.SILENCE_TICK,CE.SILENCE_TICK,CE.SILENCE_TICK)), "HANGINGUP");
 Check("C.B18 bye while agent is still talking", St(Cl("appointmentBooked",CE.CALLEE_YES,CE.BYE)), "HANGINGUP");
 Check("C.B19 changes mind after confirming", Has(Cl("appointmentBooked",CE.CALLEE_YES,CE.SPEECH_DONE,CE.NOT_INTERESTED), "appt=False"), "POLITECLOSE appt=False");
 Check("C.B20 other time after confirming", Has(Cl("appointmentBooked",CE.CALLEE_YES,CE.SPEECH_DONE,CE.OTHER_TIME), "appt=False"), "BACKTOBOOKING appt=False");
@@ -380,7 +385,7 @@ Check("C.Z3c a person asked for before: 'not interested' there turns off the off
         if (x.stopRequested && !(s==ClosingSm.StateId.ACKNOWLEDGINGSTOP||s==ClosingSm.StateId.ANSWERINGAFTERSTOP||s==ClosingSm.StateId.WAITINGFORBYE||s==ClosingSm.StateId.HANGINGUP||IsEnd(s))) return "a line other than the stop acknowledgement after a stop";
         if (x.transferred && (x.callBack||x.callbackConfirmed||x.humanCallback||x.cancelTransfer)) return "transferred with a callback or a cancel";
         if (x.appointmentConfirmed && x.appointmentTentative) return "visit both confirmed and unconfirmed";
-        if (x.waitMs!=0 && (s==ClosingSm.StateId.THANKINGFORBOOKING||s==ClosingSm.StateId.POLITECLOSE||s==ClosingSm.StateId.ACKNOWLEDGINGSTOP||s==ClosingSm.StateId.ANSWERINGLASTQUESTION||s==ClosingSm.StateId.FINALGOODBYE||s==ClosingSm.StateId.STILLCONNECTING)) return "timer running while the agent speaks";
+        if (x.waitMs!=0 && (s==ClosingSm.StateId.THANKINGFORBOOKING||s==ClosingSm.StateId.POLITECLOSE||s==ClosingSm.StateId.ACKNOWLEDGINGSTOP||s==ClosingSm.StateId.ANSWERINGLASTQUESTION||s==ClosingSm.StateId.FINALGOODBYE||s==ClosingSm.StateId.STILLHERE||s==ClosingSm.StateId.STILLCONNECTING)) return "timer running while the agent speaks";
         if (s==ClosingSm.StateId.BACKTOBOOKING) return (x.callbackConfirmed||x.humanCallback)? "back to booking with a callback agreed" : null;
         if (!IsEnd(s) && s!=ClosingSm.StateId.HANGINGUP || s==ClosingSm.StateId.TRANSFERRED) return null;
         if (x.callbackConfirmed && !x.callBack) return "callback agreed but callBack off";

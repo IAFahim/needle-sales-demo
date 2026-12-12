@@ -176,6 +176,22 @@ public sealed class LiveCall
     void Turn(Clip clip, Hearing h, string meant, JsonObject action)
     {
         bool ended = rt.Stage == RuntimeStage.Ended;
+        // A short "uh huh" or "okay" while the agent talks is a backchannel, not a barge-in: the agent keeps going,
+        // the way a person on the phone does. Only words that mean nothing more qualify.
+        bool agentTalking = mid.Playing || rt.PlaybackToken != 0;
+        if (!ended && agentTalking && h.Intent == Intent.Ack && h.DurationMs <= 1500 && clip.NoiseMs == 0
+            && CallTurns.Normalize(h.Text ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Length <= 3)
+        {
+            Pump(rt.Now + h.DurationMs, stopAtLineEnd: false);
+            var b = Event("caller");
+            b["said"] = clip.Text; b["speaker"] = clip.Speaker.ToString(); b["voice"] = clip.Voice; b["effect"] = clip.Effect;
+            b["stage"] = rt.Stage.ToString(); b["whistle"] = h.Text; b["quality"] = Math.Round(h.Quality, 3); b["asrFailure"] = h.Failure;
+            b["needle"] = h.Intent.ToString(); b["reason"] = h.Reason; b["signals"] = "(backchannel: the agent keeps talking)";
+            b["meant"] = meant; b["action"] = action;
+            Log.Add(b);
+            Collect();
+            return;
+        }
         mid.CallerStarts();
         if (!ended) rt.Hear(CallerSignal.StartsTalking);
         Pump(rt.Now + h.DurationMs, stopAtLineEnd: false, callerTalking: true);
@@ -396,7 +412,7 @@ public sealed class LiveCall
             return state switch
             {
                 "CONFIRMINGAPPOINTMENT" => confirm <= 1 ? "So that's a free home visit with our specialist, Tuesday at 5 PM at your home. Does that work?" : "Sorry, just to confirm: Tuesday at 5 PM. Does that work for you?",
-                "CONFIRMINGCALLBACK" => callback <= 1 ? "No problem. I'll call you back Tuesday afternoon. Does that work?" : "Would another time be better for a call back?",
+                "CONFIRMINGCALLBACK" => callback <= 1 ? "No problem. We'll call you back at a better time. Does that work?" : "Would another time be better for a call back?",
                 "WAITINGFORANSWER" => still <= 1 ? "Are you still there?" : "Hello? Are you still with me?",
                 "TRANSFERRING" => "One moment, I'll connect you with a person.",
                 "STILLCONNECTING" => "Still connecting you, thanks for holding.",
@@ -405,6 +421,7 @@ public sealed class LiveCall
                 "ACKNOWLEDGINGSTOP" => "Understood. I've taken your number off our list, and you won't hear from us again. Goodbye.",
                 "ANSWERINGAFTERSTOP" => "This was the solar team at Sunrise Solar. Your number is off our list. Goodbye.",
                 "ANSWERINGLASTQUESTION" => "Sure. This was Sunrise Solar, and you can find us at sunrisesolar dot com. Anything else?",
+                "STILLHERE" => "Of course, I'm still here. Go ahead.",
                 "FINALGOODBYE" => "I'll have to leave it there. Thanks for your time. Goodbye.",
                 "BACKTOBOOKING" => "Welcome back. Where were we?",
                 "CALLERHOLDING" or "ONHOLD" => "Sure, take your time.",
@@ -493,14 +510,16 @@ public sealed class LiveMiddle
     public long LineEnd;
     public string Current;
     readonly Queue<string> queue = new();
-    bool offered, holding, minor, decided;
-    int unclear, questions, silences;
+    bool offered, holding, minor, decided, notLead, fetchingAdult, callbackOffered;
+    int unclear, questions, silences, acks;
+    MiddleOutcome? pending;
     long listenFrom;
     public LiveMiddle(LiveCall call) { this.call = call; }
     public bool HasQueued => queue.Count > 0;
 
     const string Pitch = "We're helping homeowners in your area cut their power bill with solar, with no upfront cost.";
-    const string Offer = "Would you be open to a free 20-minute home visit with our specialist?";
+    const string Offer = "Would you be open to a free 20-minute home visit with our specialist on Tuesday at 5 PM?";
+    const string CallbackOffer = "Would it help if our specialist called you back to go over the details?";
 
     void Enter()
     {
@@ -524,6 +543,17 @@ public sealed class LiveMiddle
         var rt = call.Rt;
         if (rt.Stage != RuntimeStage.UnbuiltMiddle) return;
         if (!Entered) Enter();
+        // Closing can send the call back to a fresh middle (the caller asked to move the visit). The stand-in
+        // starts that pass over instead of treating the call as still decided.
+        if (decided && rt.MiddleState == UnbuiltMiddleStub.State.Waiting && !Playing && queue.Count == 0)
+        {
+            decided = false; offered = false; callbackOffered = false; unclear = 0; questions = 0; silences = 0; acks = 0;
+            call.Note("system", "stand-in middle re-entered after Closing");
+            queue.Enqueue("No problem. I'll have our specialist call you to find a time that suits you better.");
+            pending = MiddleOutcome.CallbackAsked;
+            listenFrom = rt.Now;
+            return;
+        }
         if (Playing)
         {
             long t = Math.Min(LineEnd, until);
@@ -531,6 +561,7 @@ public sealed class LiveMiddle
             if (rt.Now >= LineEnd) { Playing = false; call.EndMiddleLine("said"); listenFrom = rt.Now; if (Current == Offer) offered = true; }
             return;
         }
+        if (queue.Count == 0 && pending is MiddleOutcome p) { pending = null; Decide(p); return; }
         if (queue.Count > 0 && !callerTalking)
         {
             Current = queue.Dequeue();
@@ -549,7 +580,7 @@ public sealed class LiveMiddle
         if (rt.Now >= deadline && rt.Stage == RuntimeStage.UnbuiltMiddle)
         {
             silences++;
-            if (silences >= 2) Decide(MiddleOutcome.RanCourse);
+            if (silences >= 2) { queue.Enqueue("I'll try you again another time."); pending = MiddleOutcome.CallbackAsked; }
             else { holding = false; queue.Enqueue("Are you still there? " + Offer); }
         }
     }
@@ -568,6 +599,7 @@ public sealed class LiveMiddle
         listenFrom = rt.Now;
         silences = 0;
         if (decided) return "(ignored: the middle already decided)";
+        if (pending != null && i is not (Intent.Stop or Intent.Threat or Intent.Human or Intent.Distress)) return "(ignored: the stand-in is closing this pass)";
         switch (i)
         {
             case Intent.Stop: case Intent.Threat: rt.Hear(CallerSignal.Stop); return "Stop";
@@ -578,20 +610,41 @@ public sealed class LiveMiddle
             case Intent.WrongNumber: case Intent.Deceased: case Intent.Business: case Intent.Bot: case Intent.Machine:
                 Decide(MiddleOutcome.Declined); return "Declined (not the homeowner)";
             case Intent.Bye: case Intent.No: Decide(MiddleOutcome.Declined); return "Declined";
-            case Intent.Hold: case Intent.Fetching: case Intent.Away:
+            case Intent.Hold:
                 holding = true; queue.Enqueue("Sure, take your time."); return "Hold (stand-in waits)";
+            case Intent.Fetching:
+                holding = true; fetchingAdult = true; queue.Enqueue("Sure, I'll wait."); return "Fetching (stand-in waits for the lead)";
+            case Intent.Away:
+                // Someone other than Mike: no offer to them. Ask to call back for Mike.
+                notLead = true; rt.Hear(CallerSignal.OtherTime); return "Away (callback for the lead)";
             case Intent.Minor:
                 minor = true; queue.Enqueue("Could you please put your mom or dad on the phone?"); return "Minor (stand-in asks for an adult)";
             case Intent.Back: case Intent.Hello: case Intent.Speaking:
-                if (holding || minor) { holding = false; if (i == Intent.Speaking || i == Intent.Back) minor = false; queue.Enqueue("Thanks for coming back. " + Offer); return "Back"; }
+                if (holding || minor)
+                {
+                    holding = false;
+                    // only someone fetched to the phone replaces the child; a child saying "this is Mike" does not
+                    if (fetchingAdult && (i == Intent.Back || i == Intent.Hello || i == Intent.Speaking)) { minor = false; notLead = false; }
+                    fetchingAdult = false;
+                    if (minor) { queue.Enqueue("Could you please put your mom or dad on the phone?"); return "Still a child (asks for an adult)"; }
+                    queue.Enqueue("Thanks for coming back. " + Offer); return "Back";
+                }
                 queue.Enqueue(Offer); return "Re-offer";
             case Intent.Yes:
                 if (minor) { queue.Enqueue("I'd need to speak with the homeowner for that. Could you get them for me?"); return "Yes ignored (minor)"; }
+                if (notLead) { rt.Hear(CallerSignal.OtherTime); return "Yes from someone who is not the lead (callback)"; }
+                if (callbackOffered) { Decide(MiddleOutcome.CallbackAsked); return "Callback accepted"; }
                 if (!offered) { queue.Enqueue(Offer); return "Yes before the offer (re-offer)"; }
                 Decide(MiddleOutcome.ReachedBooking); return "ReachedBooking";
+            case Intent.Ack:
+                acks++;
+                if (offered && acks <= 2) { queue.Enqueue("Just to check, is that a yes to the free visit on Tuesday at 5 PM?"); return "Ack after the offer (asks plainly)"; }
+                if (!offered) return "Ack (stand-in keeps going)";
+                goto default;
             case Intent.Question: case Intent.Identity: case Intent.Privacy: case Intent.Repeat:
                 questions++;
-                if (questions > 4) { Decide(MiddleOutcome.RanCourse); return "Too many questions (ran course)"; }
+                if (questions >= 4 && !callbackOffered) { callbackOffered = true; queue.Enqueue("Our specialist can answer all of that properly. " + CallbackOffer); return "Many questions (offers a specialist callback)"; }
+                if (questions > 6) { Decide(MiddleOutcome.RanCourse); return "Too many questions (ran course)"; }
                 queue.Enqueue(i == Intent.Repeat ? Pitch + " " + Offer
                     : i == Intent.Privacy ? "We got your number from the solar savings request on our website. If you'd like, say stop and we'll remove it. " + Offer
                     : i == Intent.Identity ? "I'm Ava, an AI assistant calling for Sunrise Solar. " + Offer
@@ -599,7 +652,7 @@ public sealed class LiveMiddle
                 return "Question answered";
             default:
                 unclear++;
-                if (unclear >= 3) { Decide(MiddleOutcome.RanCourse); return "Unclear three times (ran course)"; }
+                if (unclear >= 3) { queue.Enqueue("I'm having trouble hearing you, so I'll try you again another time."); pending = MiddleOutcome.CallbackAsked; return "Unclear three times (callback)"; }
                 queue.Enqueue("Sorry, I didn't catch that. " + Offer);
                 return "Unclear (re-offer)";
         }

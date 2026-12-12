@@ -215,6 +215,8 @@ Vertex: Goodbye
 
     CALLEE_YES [lastAsked == 2 && callBack] / { offerPending = false; callbackOpen = false; callbackConfirmed = true; callbackForSpecialist = humanCallback; }
 
+    HOLD_ASKED [!stopRequested] / { holdTicks = 0; } TransitionTo(GoodbyeHold)
+
     BYE TransitionTo(HangingUp)
 
     QUESTION [stopRequested] TransitionTo(AnsweringAfterStop)
@@ -238,6 +240,36 @@ Vertex: Goodbye
     OTHER_TIME [lastAsked < 2 && (appointmentConfirmed || appointmentTentative)] TransitionTo(Closing.<ChoicePoint>(OtherTime))
 
     OTHER_TIME [!stopRequested && (callbackConfirmed || callbackAsks < maxCallbackAsks)] / { callbackConfirmed = false; } TransitionTo(ConfirmingCallback)
+
+
+Vertex: GoodbyeHold
+-----------------------------------------
+- Parent: Goodbye
+- Type: State
+- Diagram Id: GoodbyeHold
+
+### Behaviors
+    enter / { waitMs = 15000; holds += 1; }
+
+    exit / { waitMs = 0; }
+
+    HOLD_ASKED
+
+    (CALLER_BACK, PERSON_SPEAKS) TransitionTo(StillHere)
+
+    SILENCE_TICK / { holdTicks += 1; } TransitionTo(Goodbye.<ChoicePoint>(GoodbyeHoldTick))
+
+
+Vertex: Goodbye.\<ChoicePoint>(GoodbyeHoldTick)
+-----------------------------------------
+- Parent: Goodbye
+- Type: ChoicePoint
+- Diagram Id: GoodbyeHoldTick
+
+### Behaviors
+    [holdTicks < maxHoldTicks] TransitionTo(GoodbyeHold)
+
+    else TransitionTo(HangingUp)
 
 
 Vertex: HangingUp
@@ -390,6 +422,15 @@ Vertex: StillConnecting
     (PERSON_SPEAKS, QUESTION)
 
     SPEECH_DONE TransitionTo(OnHold)
+
+
+Vertex: StillHere
+-----------------------------------------
+- Parent: AgentSpeaking
+- Type: State
+- Diagram Id: StillHere
+
+### Behaviors
 
 
 Vertex: ThankingForBooking

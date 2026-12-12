@@ -48,47 +48,51 @@ namespace Machines
             ANSWERINGLASTQUESTION = 10,
             FINALGOODBYE = 11,
             POLITECLOSE = 12,
-            THANKINGFORBOOKING = 13,
-            WAITINGFORBYE = 14,
-            HANGINGUP = 15,
-            TRANSFERRING = 16,
-            ONHOLD = 17,
-            STILLCONNECTING = 18,
-            WAITINGFORANSWER = 19,
-            CONFIRMINGAPPOINTMENT = 20,
-            CONFIRMINGCALLBACK = 21,
-            LINEDROPPED = 22,
-            TRANSFERRED = 23,
+            STILLHERE = 13,
+            THANKINGFORBOOKING = 14,
+            GOODBYEHOLD = 15,
+            WAITINGFORBYE = 16,
+            HANGINGUP = 17,
+            TRANSFERRING = 18,
+            ONHOLD = 19,
+            STILLCONNECTING = 20,
+            WAITINGFORANSWER = 21,
+            CONFIRMINGAPPOINTMENT = 22,
+            CONFIRMINGCALLBACK = 23,
+            LINEDROPPED = 24,
+            TRANSFERRED = 25,
         }
 
-        public const int StateIdCount = 24;
+        public const int StateIdCount = 26;
 
         // Subtree meta data generation can be disabled in settings.
         // Details: https://github.com/StateSmith/StateSmith/issues/538
-        public const int ROOT_SubtreeEndId = 23;  // State 'ClosingSm' subtree extends from itself (id: 0) to state 'Transferred' (id: 23)
+        public const int ROOT_SubtreeEndId = 25;  // State 'ClosingSm' subtree extends from itself (id: 0) to state 'Transferred' (id: 25)
         public const int AGENTHUNGUP_SubtreeEndId = 1;  // State 'AgentHungUp' subtree extends from itself (id: 1) to state 'AgentHungUp' (id: 1)
         public const int BACKTOBOOKING_SubtreeEndId = 2;  // State 'BackToBooking' subtree extends from itself (id: 2) to state 'BackToBooking' (id: 2)
         public const int CALLERHUNGUP_SubtreeEndId = 3;  // State 'CallerHungUp' subtree extends from itself (id: 3) to state 'CallerHungUp' (id: 3)
-        public const int CLOSING_SubtreeEndId = 21;  // State 'Closing' subtree extends from itself (id: 4) to state 'ConfirmingCallback' (id: 21)
+        public const int CLOSING_SubtreeEndId = 23;  // State 'Closing' subtree extends from itself (id: 4) to state 'ConfirmingCallback' (id: 23)
         public const int CALLERHOLDING_SubtreeEndId = 5;  // State 'CallerHolding' subtree extends from itself (id: 5) to state 'CallerHolding' (id: 5)
-        public const int GOODBYE_SubtreeEndId = 14;  // State 'Goodbye' subtree extends from itself (id: 6) to state 'WaitingForBye' (id: 14)
-        public const int AGENTSPEAKING_SubtreeEndId = 13;  // State 'AgentSpeaking' subtree extends from itself (id: 7) to state 'ThankingForBooking' (id: 13)
+        public const int GOODBYE_SubtreeEndId = 16;  // State 'Goodbye' subtree extends from itself (id: 6) to state 'WaitingForBye' (id: 16)
+        public const int AGENTSPEAKING_SubtreeEndId = 14;  // State 'AgentSpeaking' subtree extends from itself (id: 7) to state 'ThankingForBooking' (id: 14)
         public const int ACKNOWLEDGINGSTOP_SubtreeEndId = 8;  // State 'AcknowledgingStop' subtree extends from itself (id: 8) to state 'AcknowledgingStop' (id: 8)
         public const int ANSWERINGAFTERSTOP_SubtreeEndId = 9;  // State 'AnsweringAfterStop' subtree extends from itself (id: 9) to state 'AnsweringAfterStop' (id: 9)
         public const int ANSWERINGLASTQUESTION_SubtreeEndId = 10;  // State 'AnsweringLastQuestion' subtree extends from itself (id: 10) to state 'AnsweringLastQuestion' (id: 10)
         public const int FINALGOODBYE_SubtreeEndId = 11;  // State 'FinalGoodbye' subtree extends from itself (id: 11) to state 'FinalGoodbye' (id: 11)
         public const int POLITECLOSE_SubtreeEndId = 12;  // State 'PoliteClose' subtree extends from itself (id: 12) to state 'PoliteClose' (id: 12)
-        public const int THANKINGFORBOOKING_SubtreeEndId = 13;  // State 'ThankingForBooking' subtree extends from itself (id: 13) to state 'ThankingForBooking' (id: 13)
-        public const int WAITINGFORBYE_SubtreeEndId = 14;  // State 'WaitingForBye' subtree extends from itself (id: 14) to state 'WaitingForBye' (id: 14)
-        public const int HANGINGUP_SubtreeEndId = 15;  // State 'HangingUp' subtree extends from itself (id: 15) to state 'HangingUp' (id: 15)
-        public const int TRANSFERRING_SubtreeEndId = 18;  // State 'Transferring' subtree extends from itself (id: 16) to state 'StillConnecting' (id: 18)
-        public const int ONHOLD_SubtreeEndId = 17;  // State 'OnHold' subtree extends from itself (id: 17) to state 'OnHold' (id: 17)
-        public const int STILLCONNECTING_SubtreeEndId = 18;  // State 'StillConnecting' subtree extends from itself (id: 18) to state 'StillConnecting' (id: 18)
-        public const int WAITINGFORANSWER_SubtreeEndId = 21;  // State 'WaitingForAnswer' subtree extends from itself (id: 19) to state 'ConfirmingCallback' (id: 21)
-        public const int CONFIRMINGAPPOINTMENT_SubtreeEndId = 20;  // State 'ConfirmingAppointment' subtree extends from itself (id: 20) to state 'ConfirmingAppointment' (id: 20)
-        public const int CONFIRMINGCALLBACK_SubtreeEndId = 21;  // State 'ConfirmingCallback' subtree extends from itself (id: 21) to state 'ConfirmingCallback' (id: 21)
-        public const int LINEDROPPED_SubtreeEndId = 22;  // State 'LineDropped' subtree extends from itself (id: 22) to state 'LineDropped' (id: 22)
-        public const int TRANSFERRED_SubtreeEndId = 23;  // State 'Transferred' subtree extends from itself (id: 23) to state 'Transferred' (id: 23)
+        public const int STILLHERE_SubtreeEndId = 13;  // State 'StillHere' subtree extends from itself (id: 13) to state 'StillHere' (id: 13)
+        public const int THANKINGFORBOOKING_SubtreeEndId = 14;  // State 'ThankingForBooking' subtree extends from itself (id: 14) to state 'ThankingForBooking' (id: 14)
+        public const int GOODBYEHOLD_SubtreeEndId = 15;  // State 'GoodbyeHold' subtree extends from itself (id: 15) to state 'GoodbyeHold' (id: 15)
+        public const int WAITINGFORBYE_SubtreeEndId = 16;  // State 'WaitingForBye' subtree extends from itself (id: 16) to state 'WaitingForBye' (id: 16)
+        public const int HANGINGUP_SubtreeEndId = 17;  // State 'HangingUp' subtree extends from itself (id: 17) to state 'HangingUp' (id: 17)
+        public const int TRANSFERRING_SubtreeEndId = 20;  // State 'Transferring' subtree extends from itself (id: 18) to state 'StillConnecting' (id: 20)
+        public const int ONHOLD_SubtreeEndId = 19;  // State 'OnHold' subtree extends from itself (id: 19) to state 'OnHold' (id: 19)
+        public const int STILLCONNECTING_SubtreeEndId = 20;  // State 'StillConnecting' subtree extends from itself (id: 20) to state 'StillConnecting' (id: 20)
+        public const int WAITINGFORANSWER_SubtreeEndId = 23;  // State 'WaitingForAnswer' subtree extends from itself (id: 21) to state 'ConfirmingCallback' (id: 23)
+        public const int CONFIRMINGAPPOINTMENT_SubtreeEndId = 22;  // State 'ConfirmingAppointment' subtree extends from itself (id: 22) to state 'ConfirmingAppointment' (id: 22)
+        public const int CONFIRMINGCALLBACK_SubtreeEndId = 23;  // State 'ConfirmingCallback' subtree extends from itself (id: 23) to state 'ConfirmingCallback' (id: 23)
+        public const int LINEDROPPED_SubtreeEndId = 24;  // State 'LineDropped' subtree extends from itself (id: 24) to state 'LineDropped' (id: 24)
+        public const int TRANSFERRED_SubtreeEndId = 25;  // State 'Transferred' subtree extends from itself (id: 25) to state 'Transferred' (id: 25)
 
         // Used internally by state machine. Feel free to inspect, but don't modify.
         public StateId stateId;
@@ -385,6 +389,7 @@ namespace Machines
                     {
                         case EventId.HUMAN_ASKED: GOODBYE_human_asked(); break;
                         case EventId.CALLEE_YES: GOODBYE_callee_yes(); break;
+                        case EventId.HOLD_ASKED: GOODBYE_hold_asked(); break;
                         case EventId.BYE: GOODBYE_bye(); break;
                         case EventId.QUESTION: GOODBYE_question(); break;
                         case EventId.CALLEE_NO: GOODBYE_callee_no(); break;
@@ -416,6 +421,7 @@ namespace Machines
                         case EventId.CALL_ENDED: CLOSING_call_ended(); break; // First ancestor handler for this event
                         case EventId.TRANSFER_CONNECTED: CLOSING_transfer_connected(); break; // First ancestor handler for this event
                         case EventId.BYE: GOODBYE_bye(); break; // First ancestor handler for this event
+                        case EventId.HOLD_ASKED: GOODBYE_hold_asked(); break; // First ancestor handler for this event
                         case EventId.CALLEE_YES: GOODBYE_callee_yes(); break; // First ancestor handler for this event
                         case EventId.CALLEE_NO: GOODBYE_callee_no(); break; // First ancestor handler for this event
                     }
@@ -437,6 +443,7 @@ namespace Machines
                         case EventId.LINE_DROPPED: CLOSING_line_dropped(); break; // First ancestor handler for this event
                         case EventId.CALL_ENDED: CLOSING_call_ended(); break; // First ancestor handler for this event
                         case EventId.TRANSFER_CONNECTED: CLOSING_transfer_connected(); break; // First ancestor handler for this event
+                        case EventId.HOLD_ASKED: GOODBYE_hold_asked(); break; // First ancestor handler for this event
                         case EventId.PERSON_SPEAKS: AGENTSPEAKING_person_speaks(); break; // First ancestor handler for this event
                         case EventId.CALLEE_YES: GOODBYE_callee_yes(); break; // First ancestor handler for this event
                         case EventId.CALLEE_NO: GOODBYE_callee_no(); break; // First ancestor handler for this event
@@ -459,6 +466,7 @@ namespace Machines
                         case EventId.LINE_DROPPED: CLOSING_line_dropped(); break; // First ancestor handler for this event
                         case EventId.CALL_ENDED: CLOSING_call_ended(); break; // First ancestor handler for this event
                         case EventId.TRANSFER_CONNECTED: CLOSING_transfer_connected(); break; // First ancestor handler for this event
+                        case EventId.HOLD_ASKED: GOODBYE_hold_asked(); break; // First ancestor handler for this event
                         case EventId.PERSON_SPEAKS: AGENTSPEAKING_person_speaks(); break; // First ancestor handler for this event
                         case EventId.CALLEE_YES: GOODBYE_callee_yes(); break; // First ancestor handler for this event
                         case EventId.CALLEE_NO: GOODBYE_callee_no(); break; // First ancestor handler for this event
@@ -481,6 +489,7 @@ namespace Machines
                         case EventId.TRANSFER_CONNECTED: CLOSING_transfer_connected(); break; // First ancestor handler for this event
                         case EventId.SPEECH_DONE: AGENTSPEAKING_speech_done(); break; // First ancestor handler for this event
                         case EventId.BYE: GOODBYE_bye(); break; // First ancestor handler for this event
+                        case EventId.HOLD_ASKED: GOODBYE_hold_asked(); break; // First ancestor handler for this event
                         case EventId.PERSON_SPEAKS: AGENTSPEAKING_person_speaks(); break; // First ancestor handler for this event
                         case EventId.CALLEE_YES: GOODBYE_callee_yes(); break; // First ancestor handler for this event
                         case EventId.CALLEE_NO: GOODBYE_callee_no(); break; // First ancestor handler for this event
@@ -503,6 +512,7 @@ namespace Machines
                         case EventId.CALL_ENDED: CLOSING_call_ended(); break; // First ancestor handler for this event
                         case EventId.TRANSFER_CONNECTED: CLOSING_transfer_connected(); break; // First ancestor handler for this event
                         case EventId.BYE: GOODBYE_bye(); break; // First ancestor handler for this event
+                        case EventId.HOLD_ASKED: GOODBYE_hold_asked(); break; // First ancestor handler for this event
                         case EventId.PERSON_SPEAKS: AGENTSPEAKING_person_speaks(); break; // First ancestor handler for this event
                         case EventId.CALLEE_YES: GOODBYE_callee_yes(); break; // First ancestor handler for this event
                         case EventId.CALLEE_NO: GOODBYE_callee_no(); break; // First ancestor handler for this event
@@ -525,6 +535,30 @@ namespace Machines
                         case EventId.TRANSFER_CONNECTED: CLOSING_transfer_connected(); break; // First ancestor handler for this event
                         case EventId.SPEECH_DONE: AGENTSPEAKING_speech_done(); break; // First ancestor handler for this event
                         case EventId.BYE: GOODBYE_bye(); break; // First ancestor handler for this event
+                        case EventId.HOLD_ASKED: GOODBYE_hold_asked(); break; // First ancestor handler for this event
+                        case EventId.PERSON_SPEAKS: AGENTSPEAKING_person_speaks(); break; // First ancestor handler for this event
+                        case EventId.CALLEE_YES: GOODBYE_callee_yes(); break; // First ancestor handler for this event
+                        case EventId.CALLEE_NO: GOODBYE_callee_no(); break; // First ancestor handler for this event
+                    }
+                    break;
+
+                // STATE: StillHere
+                case StateId.STILLHERE:
+                    switch (eventId)
+                    {
+                        case EventId.NOT_INTERESTED: GOODBYE_not_interested(); break; // First ancestor handler for this event
+                        case EventId.OTHER_TIME: GOODBYE_other_time(); break; // First ancestor handler for this event
+                        case EventId.QUESTION: GOODBYE_question(); break; // First ancestor handler for this event
+                        case EventId.STOP: CLOSING_stop(); break; // First ancestor handler for this event
+                        case EventId.HUMAN_ASKED: GOODBYE_human_asked(); break; // First ancestor handler for this event
+                        case EventId.SILENCE_TICK: AGENTSPEAKING_silence_tick(); break; // First ancestor handler for this event
+                        case EventId.HANGUP: CLOSING_hangup(); break; // First ancestor handler for this event
+                        case EventId.LINE_DROPPED: CLOSING_line_dropped(); break; // First ancestor handler for this event
+                        case EventId.CALL_ENDED: CLOSING_call_ended(); break; // First ancestor handler for this event
+                        case EventId.TRANSFER_CONNECTED: CLOSING_transfer_connected(); break; // First ancestor handler for this event
+                        case EventId.SPEECH_DONE: AGENTSPEAKING_speech_done(); break; // First ancestor handler for this event
+                        case EventId.BYE: GOODBYE_bye(); break; // First ancestor handler for this event
+                        case EventId.HOLD_ASKED: GOODBYE_hold_asked(); break; // First ancestor handler for this event
                         case EventId.PERSON_SPEAKS: AGENTSPEAKING_person_speaks(); break; // First ancestor handler for this event
                         case EventId.CALLEE_YES: GOODBYE_callee_yes(); break; // First ancestor handler for this event
                         case EventId.CALLEE_NO: GOODBYE_callee_no(); break; // First ancestor handler for this event
@@ -547,7 +581,31 @@ namespace Machines
                         case EventId.TRANSFER_CONNECTED: CLOSING_transfer_connected(); break; // First ancestor handler for this event
                         case EventId.SPEECH_DONE: AGENTSPEAKING_speech_done(); break; // First ancestor handler for this event
                         case EventId.BYE: GOODBYE_bye(); break; // First ancestor handler for this event
+                        case EventId.HOLD_ASKED: GOODBYE_hold_asked(); break; // First ancestor handler for this event
                         case EventId.PERSON_SPEAKS: AGENTSPEAKING_person_speaks(); break; // First ancestor handler for this event
+                        case EventId.CALLEE_YES: GOODBYE_callee_yes(); break; // First ancestor handler for this event
+                        case EventId.CALLEE_NO: GOODBYE_callee_no(); break; // First ancestor handler for this event
+                    }
+                    break;
+
+                // STATE: GoodbyeHold
+                case StateId.GOODBYEHOLD:
+                    switch (eventId)
+                    {
+                        case EventId.HOLD_ASKED: GOODBYEHOLD_hold_asked(); break;
+                        case EventId.CALLER_BACK: GOODBYEHOLD_caller_back(); break;
+                        case EventId.PERSON_SPEAKS: GOODBYEHOLD_person_speaks(); break;
+                        case EventId.SILENCE_TICK: GOODBYEHOLD_silence_tick(); break;
+                        case EventId.NOT_INTERESTED: GOODBYE_not_interested(); break; // First ancestor handler for this event
+                        case EventId.OTHER_TIME: GOODBYE_other_time(); break; // First ancestor handler for this event
+                        case EventId.QUESTION: GOODBYE_question(); break; // First ancestor handler for this event
+                        case EventId.STOP: CLOSING_stop(); break; // First ancestor handler for this event
+                        case EventId.HUMAN_ASKED: GOODBYE_human_asked(); break; // First ancestor handler for this event
+                        case EventId.HANGUP: CLOSING_hangup(); break; // First ancestor handler for this event
+                        case EventId.LINE_DROPPED: CLOSING_line_dropped(); break; // First ancestor handler for this event
+                        case EventId.CALL_ENDED: CLOSING_call_ended(); break; // First ancestor handler for this event
+                        case EventId.TRANSFER_CONNECTED: CLOSING_transfer_connected(); break; // First ancestor handler for this event
+                        case EventId.BYE: GOODBYE_bye(); break; // First ancestor handler for this event
                         case EventId.CALLEE_YES: GOODBYE_callee_yes(); break; // First ancestor handler for this event
                         case EventId.CALLEE_NO: GOODBYE_callee_no(); break; // First ancestor handler for this event
                     }
@@ -569,6 +627,7 @@ namespace Machines
                         case EventId.CALL_ENDED: CLOSING_call_ended(); break; // First ancestor handler for this event
                         case EventId.TRANSFER_CONNECTED: CLOSING_transfer_connected(); break; // First ancestor handler for this event
                         case EventId.BYE: GOODBYE_bye(); break; // First ancestor handler for this event
+                        case EventId.HOLD_ASKED: GOODBYE_hold_asked(); break; // First ancestor handler for this event
                         case EventId.CALLEE_YES: GOODBYE_callee_yes(); break; // First ancestor handler for this event
                         case EventId.CALLEE_NO: GOODBYE_callee_no(); break; // First ancestor handler for this event
                     }
@@ -765,7 +824,11 @@ namespace Machines
 
                     case StateId.POLITECLOSE: POLITECLOSE_exit(); break;
 
+                    case StateId.STILLHERE: STILLHERE_exit(); break;
+
                     case StateId.THANKINGFORBOOKING: THANKINGFORBOOKING_exit(); break;
+
+                    case StateId.GOODBYEHOLD: GOODBYEHOLD_exit(); break;
 
                     case StateId.WAITINGFORBYE: WAITINGFORBYE_exit(); break;
 
@@ -1666,6 +1729,28 @@ namespace Machines
             // No ancestor handles this event.
         }
 
+        private void GOODBYE_hold_asked()
+        {
+            // Goodbye behavior
+            // uml: HOLD_ASKED [!stopRequested] / { holdTicks = 0; } TransitionTo(GoodbyeHold)
+            if (!this.vars.stopRequested)
+            {
+                // Step 1: Exit states until we reach `Goodbye` state (Least Common Ancestor for transition).
+                ExitUpToStateHandler(StateId.GOODBYE);
+
+                // Step 2: Transition action: `holdTicks = 0;`.
+                this.vars.holdTicks = 0;
+
+                // Step 3: Enter/move towards transition target `GoodbyeHold`.
+                GOODBYEHOLD_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for Goodbye
+
+            // No ancestor handles this event.
+        }
+
         private void GOODBYE_human_asked()
         {
             bool consume_event = false;
@@ -2257,6 +2342,21 @@ namespace Machines
 
 
         ////////////////////////////////////////////////////////////////////////////////
+        // event handlers for state STILLHERE
+        ////////////////////////////////////////////////////////////////////////////////
+
+        private void STILLHERE_enter()
+        {
+            this.stateId = StateId.STILLHERE;
+        }
+
+        private void STILLHERE_exit()
+        {
+            this.stateId = StateId.AGENTSPEAKING;
+        }
+
+
+        ////////////////////////////////////////////////////////////////////////////////
         // event handlers for state THANKINGFORBOOKING
         ////////////////////////////////////////////////////////////////////////////////
 
@@ -2268,6 +2368,150 @@ namespace Machines
         private void THANKINGFORBOOKING_exit()
         {
             this.stateId = StateId.AGENTSPEAKING;
+        }
+
+
+        ////////////////////////////////////////////////////////////////////////////////
+        // event handlers for state GOODBYEHOLD
+        ////////////////////////////////////////////////////////////////////////////////
+
+        private void GOODBYEHOLD_enter()
+        {
+            this.stateId = StateId.GOODBYEHOLD;
+
+            // GoodbyeHold behavior
+            // uml: enter / { waitMs = 15000; holds += 1; }
+            {
+                // Step 1: execute action `waitMs = 15000; holds += 1;`
+                this.vars.waitMs = 15000; this.vars.holds += 1;
+            } // end of behavior for GoodbyeHold
+        }
+
+        private void GOODBYEHOLD_exit()
+        {
+            // GoodbyeHold behavior
+            // uml: exit / { waitMs = 0; }
+            {
+                // Step 1: execute action `waitMs = 0;`
+                this.vars.waitMs = 0;
+            } // end of behavior for GoodbyeHold
+
+            this.stateId = StateId.GOODBYE;
+        }
+
+        private void GOODBYEHOLD_caller_back()
+        {
+            // GoodbyeHold behavior
+            // uml: (CALLER_BACK, PERSON_SPEAKS) TransitionTo(StillHere)
+            {
+                // Step 1: Exit states until we reach `Goodbye` state (Least Common Ancestor for transition).
+                GOODBYEHOLD_exit();
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `StillHere`.
+                AGENTSPEAKING_enter();
+                STILLHERE_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for GoodbyeHold
+
+            // No ancestor handles this event.
+        }
+
+        private void GOODBYEHOLD_hold_asked()
+        {
+            bool consume_event = false;
+
+            // GoodbyeHold behavior
+            // uml: HOLD_ASKED
+            {
+                // Consume event `hold_asked`.
+                consume_event = true;
+                // Step 1: execute action ``
+            } // end of behavior for GoodbyeHold
+
+            // Check if event has been consumed before calling ancestor handler.
+            if (!consume_event)
+            {
+                GOODBYE_hold_asked();
+            }
+        }
+
+        private void GOODBYEHOLD_person_speaks()
+        {
+            // GoodbyeHold behavior
+            // uml: (CALLER_BACK, PERSON_SPEAKS) TransitionTo(StillHere)
+            {
+                // Step 1: Exit states until we reach `Goodbye` state (Least Common Ancestor for transition).
+                GOODBYEHOLD_exit();
+
+                // Step 2: Transition action: ``.
+
+                // Step 3: Enter/move towards transition target `StillHere`.
+                AGENTSPEAKING_enter();
+                STILLHERE_enter();
+
+                // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                return;
+            } // end of behavior for GoodbyeHold
+
+            // No ancestor handles this event.
+        }
+
+        private void GOODBYEHOLD_silence_tick()
+        {
+            bool consume_event = false;
+
+            // GoodbyeHold behavior
+            // uml: SILENCE_TICK / { holdTicks += 1; } TransitionTo(Goodbye.<ChoicePoint>(GoodbyeHoldTick))
+            {
+                // Step 1: Exit states until we reach `Goodbye` state (Least Common Ancestor for transition).
+                GOODBYEHOLD_exit();
+
+                // Step 2: Transition action: `holdTicks += 1;`.
+                this.vars.holdTicks += 1;
+
+                // Step 3: Enter/move towards transition target `Goodbye.<ChoicePoint>(GoodbyeHoldTick)`.
+                // Goodbye.<ChoicePoint>(GoodbyeHoldTick) is a pseudo state and cannot have an `enter` trigger.
+
+                // Goodbye.<ChoicePoint>(GoodbyeHoldTick) behavior
+                // uml: [holdTicks < maxHoldTicks] TransitionTo(GoodbyeHold)
+                if (this.vars.holdTicks < this.vars.maxHoldTicks)
+                {
+                    // Step 1: Exit states until we reach `Goodbye` state (Least Common Ancestor for transition). Already at LCA, no exiting required.
+
+                    // Step 2: Transition action: ``.
+
+                    // Step 3: Enter/move towards transition target `GoodbyeHold`.
+                    GOODBYEHOLD_enter();
+
+                    // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                    return;
+                } // end of behavior for Goodbye.<ChoicePoint>(GoodbyeHoldTick)
+
+                // Goodbye.<ChoicePoint>(GoodbyeHoldTick) behavior
+                // uml: else TransitionTo(HangingUp)
+                {
+                    // Step 1: Exit states until we reach `Closing` state (Least Common Ancestor for transition).
+                    ExitUpToStateHandler(StateId.CLOSING);
+
+                    // Step 2: Transition action: ``.
+
+                    // Step 3: Enter/move towards transition target `HangingUp`.
+                    HANGINGUP_enter();
+
+                    // Step 4: complete transition. Ends event dispatch. No other behaviors are checked.
+                    return;
+                } // end of behavior for Goodbye.<ChoicePoint>(GoodbyeHoldTick)
+            } // end of behavior for GoodbyeHold
+
+            // Check if event has been consumed before calling ancestor handler.
+            if (!consume_event)
+            {
+                CLOSING_silence_tick();
+            }
         }
 
 
@@ -3473,7 +3717,9 @@ namespace Machines
                 case StateId.ANSWERINGLASTQUESTION: return "ANSWERINGLASTQUESTION";
                 case StateId.FINALGOODBYE: return "FINALGOODBYE";
                 case StateId.POLITECLOSE: return "POLITECLOSE";
+                case StateId.STILLHERE: return "STILLHERE";
                 case StateId.THANKINGFORBOOKING: return "THANKINGFORBOOKING";
+                case StateId.GOODBYEHOLD: return "GOODBYEHOLD";
                 case StateId.WAITINGFORBYE: return "WAITINGFORBYE";
                 case StateId.HANGINGUP: return "HANGINGUP";
                 case StateId.TRANSFERRING: return "TRANSFERRING";
@@ -3534,7 +3780,9 @@ namespace Machines
                 case StateId.ANSWERINGLASTQUESTION: return StateId.AGENTSPEAKING;
                 case StateId.FINALGOODBYE: return StateId.AGENTSPEAKING;
                 case StateId.POLITECLOSE: return StateId.AGENTSPEAKING;
+                case StateId.STILLHERE: return StateId.AGENTSPEAKING;
                 case StateId.THANKINGFORBOOKING: return StateId.AGENTSPEAKING;
+                case StateId.GOODBYEHOLD: return StateId.GOODBYE;
                 case StateId.WAITINGFORBYE: return StateId.GOODBYE;
                 case StateId.HANGINGUP: return StateId.CLOSING;
                 case StateId.TRANSFERRING: return StateId.CLOSING;

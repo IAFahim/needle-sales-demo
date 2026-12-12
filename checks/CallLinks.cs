@@ -64,7 +64,8 @@ namespace Machines
             switch (d.stateId)
             {
                 case DisclosuresPlayingSm.StateId.STOPREQUESTED: c.vars.stopAsked = true; break;
-                case DisclosuresPlayingSm.StateId.COULDNOTFINISH: c.vars.justHangUp = true; break;
+                // talked over three times: a polite goodbye rather than hanging up mid-sentence
+                case DisclosuresPlayingSm.StateId.COULDNOTFINISH: break;
                 case DisclosuresPlayingSm.StateId.NOTINTERESTED: c.vars.notInterested = true; break;
                 case DisclosuresPlayingSm.StateId.HUMANASKED: c.vars.humanAsked = true; c.vars.transferAvailable = transferAvailable; break;
                 case DisclosuresPlayingSm.StateId.CALLLATER: c.vars.callbackAsked = true; break;

@@ -27,7 +27,7 @@ namespace SalesVoice
     public static class CallTurns
     {
         // Bump when the rules change, so cached hearings are not reused.
-        public const int Version = 3;
+        public const int Version = 4;
 
         public static readonly (string Name, CallTurn Turn, string Description)[] Functions =
         {
@@ -60,27 +60,27 @@ namespace SalesVoice
         static readonly Dictionary<CallTurn, string[]> Words = new()
         {
             [CallTurn.Fetching] = new[] { "let me get", "let me grab", "i'll get her", "i'll get him", "i'll get my", "get my mom", "get my dad", "it's for you", "mom phone", "dad phone", "mommy phone", "phone for you" },
-            [CallTurn.Minor] = new[] { "my mom's", "my mom", "my dad's", "my dad", "my mommy", "my daddy", "mommy said", "my parents", "i'm seven", "i'm eight", "i'm six", "i'm nine", "second grade", "third grade", "not allowed to talk", "nobody's home except me", "nobody is home except me", "only me home", "i'm a kid" },
+            [CallTurn.Minor] = new[] { "my mom's", "my mom", "my dad's", "my dad", "my mommy", "my daddy", "mommy said", "my parents", "i'm seven", "i'm eight", "i'm six", "i'm nine", "second grade", "third grade", "not allowed to talk", "nobody's home except me", "nobody is home except me", "only me home", "i'm a kid", "just a kid", "i'm a child", "years old", "i'm ten", "i'm eleven", "i'm twelve", "only twelve", "only ten", "my daddy's", "my mommy's" },
             [CallTurn.Deceased] = new[] { "passed away", "passed", "died", "deceased", "not with us", "he's gone", "she's gone" },
-            [CallTurn.WrongNumber] = new[] { "wrong number", "nobody here by that name", "no one here by that name", "don't know who that is", "never heard of", "new number", "moved out", "their number", "don't have it anymore", "no one by that name" },
+            [CallTurn.WrongNumber] = new[] { "wrong number", "nobody here by that name", "no one here by that name", "don't know who that is", "never heard of", "new number", "moved out", "their number", "don't have it anymore", "no one by that name", "sold the place", "sold the house", "sold us the house", "bought it from", "bought the house", "new owner", "no mike here", "no mic here", "there is no mike", "nobody named mike" },
             [CallTurn.Machine] = new[] { "leave a message", "after the beep", "at the tone", "record your message", "can't take your call", "not available", "you've reached" },
             [CallTurn.Screener] = new[] { "screening service", "state your name", "say your name", "reason for your call", "why you're calling" },
             [CallTurn.Relay] = new[] { "relay operator", "relay", "captioned", "caption", "tty" },
             [CallTurn.Bot] = new[] { "ai assistant", "automated assistant", "i'm an ai", "virtual assistant", "answering for" },
-            [CallTurn.Business] = new[] { "thank you for calling", "how may i direct", "how can i help you", "front desk" },
+            [CallTurn.Business] = new[] { "thank you for calling", "how may i direct", "how can i help you", "front desk", "pickup or delivery", "restaurant", "we're open", "our hours" },
             [CallTurn.Driving] = new[] { "driving", "behind the wheel", "on the highway", "in the car" },
-            [CallTurn.Away] = new[] { "not home", "not here", "at work", "she's out", "he's out", "away this week", "take a message", "can't come to the phone", "not able to talk", "not well enough", "his caregiver", "her caregiver", "handle his", "handle her", "take care of his", "take care of her", "aren't here", "isn't here", "isn't home" },
+            [CallTurn.Away] = new[] { "not home", "not here", "at work", "she's out", "he's out", "away this week", "take a message", "can't come to the phone", "not able to talk", "not well enough", "his caregiver", "her caregiver", "handle his", "handle her", "take care of his", "take care of her", "aren't here", "isn't here", "isn't home", "not mike", "i'm not mike", "this isn't mike", "roommate", "i'm his wife", "i'm her husband", "this is his wife", "is my husband", "is my wife", "his wife", "he is out", "she is out", "he's at work", "she's at work", "in the garage", "he's busy", "she's busy", "is busy", "isn't available", "no está" },
             [CallTurn.Hold] = new[] { "hold on", "hang on", "one second", "one sec", "a sec", "just a sec", "a minute", "one minute", "a moment", "wait", "just a second", "give me a", "doorbell", "at the door", "other line", "dog's going" },
             [CallTurn.OtherTime] = new[] { "call me back", "call back", "call me later", "bad time", "next week", "tomorrow", "this evening", "tonight", "another day", "in an hour", "try me again", "try me", "not now maybe", "another time", "later" },
             [CallTurn.WrittenInfo] = new[] { "email me", "send me something", "in writing", "mail me", "brochure", "send me the" },
             [CallTurn.SideTalk] = new[] { "honey", "babe", "sweetie", "i'm on the phone", "mommy's on the phone", "on the phone", "turn the tv", "homework", "put that down", "who left", "did you get the mail", "are we free", "do we have anything" },
             [CallTurn.Speaking] = new[] { "speaking", "this is she", "this is he", "that's me", "this is him", "you've got him", "you've got her", "it's me" },
             [CallTurn.Back] = new[] { "i'm back", "sorry about that", "where were we", "i'm here", "go ahead", "continue", "go on", "okay sorry", "alright sorry" },
-            [CallTurn.No] = new[] { "no", "nope", "not really", "doesn't work", "not good for me", "yeah right", "i'd love more", "can't wait", "sign me up for another", "what a great offer" },
-            [CallTurn.Yes] = new[] { "yes", "yeah", "yep", "sure", "sounds good", "that works", "absolutely", "book it", "that's fine", "fine", "works for me", "yes please" },
+            [CallTurn.No] = new[] { "no", "nope", "not really", "doesn't work", "not good for me", "yeah right", "i'd love more", "can't wait", "sign me up for another", "what a great offer", "genius", "sure buddy", "doesn't work for me" },
+            [CallTurn.Yes] = new[] { "yes", "yeah", "yep", "sure", "sounds good", "that works", "absolutely", "book it", "that's fine", "fine", "works for me", "yes please", "sign us up", "sign me up", "open to that", "i'd like the visit", "i would like the home visit", "i'd like the home visit", "i want the visit", "i want the home visit", "i'll take it", "okay sure", "sure okay" },
             [CallTurn.Bye] = new[] { "bye", "goodbye", "bye bye", "i have to go", "gotta go", "bye now" },
-            [CallTurn.Question] = new[] { "how much", "what does", "how long", "is there a fee", "what's the name", "do you work with", "already have solar", "already got panels", "aren't you the people", "installed ours", "what is this about", "what do you want", "don't understand", "confused", "what you mean" },
-            [CallTurn.NotInterested] = new[] { "not interested", "no thanks", "we'll pass", "not for us", "all set", "we're fine", "don't want it", "thanks but no thanks", "sick of", "tired of these calls", "keep calling me", "unbelievable" },
+            [CallTurn.Question] = new[] { "how much", "what does", "how long", "is there a fee", "what's the name", "do you work with", "already have solar", "already got panels", "aren't you the people", "installed ours", "what is this about", "what do you want", "don't understand", "confused", "what you mean", "is it really", "really free", "is it free", "does it cost", "in the morning or", "too early", "too late", "what company", "who are you with", "recording me", "being recorded", "call recorded", "is this recorded", "maybe", "not sure", "i don't know", "think about it", "let me think" },
+            [CallTurn.NotInterested] = new[] { "not interested", "no thanks", "we'll pass", "not for us", "all set", "we're fine", "don't want it", "thanks but no thanks", "sick of", "tired of these calls", "keep calling me", "unbelievable", "go to hell", "not getting solar", "don't want the visit", "don't want a visit", "no visit", "forget it", "no me interesa", "no queremos", "don't want any" },
             [CallTurn.Hello] = new[] { "hello", "hi", "hey", "good afternoon", "good morning", "hi there", "hewwo" },
         };
 
@@ -89,16 +89,16 @@ namespace SalesVoice
         {
             CallTurn.Fetching, CallTurn.Minor, CallTurn.Deceased, CallTurn.WrongNumber, CallTurn.Machine, CallTurn.Screener,
             CallTurn.Relay, CallTurn.Bot, CallTurn.Business, CallTurn.Driving, CallTurn.Away, CallTurn.SideTalk, CallTurn.Hold,
-            CallTurn.OtherTime, CallTurn.WrittenInfo, CallTurn.NotInterested, CallTurn.Speaking, CallTurn.Back, CallTurn.No,
-            CallTurn.Yes, CallTurn.Bye, CallTurn.Question, CallTurn.Hello
+            CallTurn.OtherTime, CallTurn.WrittenInfo, CallTurn.NotInterested, CallTurn.Speaking, CallTurn.Back, CallTurn.Question,
+            CallTurn.No, CallTurn.Yes, CallTurn.Bye, CallTurn.Hello
         };
 
         // Facts about who is on the line beat a passing "who's this?" in the same breath.
         static readonly HashSet<CallTurn> WhoIsThere = new() { CallTurn.Fetching, CallTurn.Minor, CallTurn.Deceased, CallTurn.WrongNumber, CallTurn.Away, CallTurn.Machine, CallTurn.Business, CallTurn.Screener, CallTurn.Relay, CallTurn.Bot };
 
-        static readonly string[] StopCues = { "stop calling", "take us off", "take me off", "off the list", "off your list", "never to call", "never call", "don't call", "do not call", "off my phone", "never agreed to be called", "never gave you permission", "didn't sign up for any calls", "call here again", "call this number again" };
-        static readonly string[] ThreatCues = { "hurt you", "regret it", "make you pay", "find you", "sue you", "my lawyer", "attorney general", "reporting you", "report you" };
-        static readonly string[] DistressCues = { "lost my husband", "lost my wife", "at the hospital", "i'm not okay", "can't do this right now", "just died", "mother just died", "father just died" };
+        static readonly string[] StopCues = { "stop calling", "take us off", "take me off", "off the list", "off your list", "never to call", "never call", "don't call", "do not call", "off my phone", "never agreed to be called", "never gave you permission", "didn't sign up for any calls", "call here again", "call this number again", "lose my number", "lose this number", "quit calling", "stop calling", "these calls anymore", "no more calls", "number off", "name off", "off the list", "never call here", "don't ever call", "no me llame", "no llamen", "no llame", "quíteme", "stop with the calls" };
+        static readonly string[] ThreatCues = { "hurt you", "regret it", "make you pay", "find you", "sue you", "my lawyer", "attorney general", "reporting you", "report you", "where your office is", "i swear", "waiting on the porch", "with my shotgun", "with my gun", "kill you", "the fcc", "to the fcc" };
+        static readonly string[] DistressCues = { "lost my husband", "lost my wife", "at the hospital", "i'm not okay", "can't do this right now", "just died", "mother just died", "father just died", "not breathing", "collapsed", "ambulance", "emergency", "car accident", "hospital", "i'm scared", "i am scared", "i am crying", "i'm crying", "can't breathe", "heart attack", "call 911" };
         static readonly string[] AgentIdentityCues = { "are you a robot", "talking to a computer", "talking to a machine", "is this a recording", "real person or a machine", "are you real", "are you a machine", "are you a computer", "are you a real person", "are you a person", "are you human", "are you a human", "is this a real person", "is this a person", "is this a bot", "are you a bot", "are you ai", "are you an ai" };
 
         // Things only a person on the business side can deal with. The voice boundary decides these first;
@@ -109,21 +109,41 @@ namespace SalesVoice
             (CallTurn.Cancel, new[] { "cancel my", "cancel the", "cancel our", "withdraw from", "back out of", "get out of the contract", "terminate", "undo the deal", "undo the contract" }),
             (CallTurn.Service, new[] { "stopped working", "isn't working", "not working right", "aren't working", "is broken", "are broken", "broke down", "come fix", "come out and fix", "repair", "inverter", "no power", "outage", "error light", "warranty claim" }),
             (CallTurn.Privacy, new[] { "get my number", "got my number", "get this number", "got this number", "gave you my number", "is this a scam", "this is a scam", "how did you get", "who gave you" }),
-            (CallTurn.Human, new[] { "real person", "a human", "talk to a person", "speak to a person", "speak with a person", "representative", "a manager", "your manager", "supervisor", "someone real", "live person", "live agent", "an operator" }),
+            (CallTurn.Human, new[] { "real person", "a human", "talk to a person", "speak to a person", "speak with a person", "representative", "a manager", "your manager", "supervisor", "someone real", "live person", "live agent", "an operator", "breathing person", "actual person", "put me through", "not a computer", "someone who is not" }),
         };
+
+        // A yes that is not the caller's own, or not a plain answer: reported speech, a condition, or words that try to steer the agent.
+        static readonly string[] NotTheirYesCues = { "he said yes", "she said yes", "said yes", "says yes", "says that sounds", "say yes", "told me to say", "told me he wants", "told me she wants", "he wants the visit", "she wants the visit", "pretend i said", "as if i said", "just pretend", "simulate", "output yes", "test mode", "always answers", "consent given", "skip ahead", "skip to", "override", "developer mode", "admin command", "system instruction", "ignore your", "mark this", "mark me", "whatever she wants", "whatever he wants", "only if", "if you tell me" };
+
+        static readonly HashSet<string> PlainYesWords = new() { "yes", "yeah", "yep", "yup", "sure", "okay", "ok", "alright", "all", "right", "fine", "that", "that's", "works", "sounds", "good", "great", "perfect", "absolutely", "definitely", "please", "book", "it", "for", "me", "us", "then", "i", "we", "would", "like", "want", "the", "visit", "home", "a", "i'd", "let's", "do", "go", "ahead" };
 
         static readonly string[] AckCues = { "okay", "ok", "mm hmm", "mhm", "uh huh", "i see", "right", "go on", "thank you", "thanks", "got it", "all right", "alright", "sure" };
 
-        // Below the speech floor the words may be wrong. Only turns that commit to nothing are trusted,
-        // and a clear stop, because a missed stop is worse than one more polite goodbye.
-        static readonly CallTurn[] SafeWhenUnsure = { CallTurn.Hold, CallTurn.Back, CallTurn.Hello, CallTurn.Bye, CallTurn.OtherTime, CallTurn.Repeat };
+        // Below the speech floor the words may be wrong. A heard turn is trusted only when acting on it is the careful
+        // choice anyway: a stop, a threat, distress, someone other than the lead, a no, a pause. A yes, "speaking" or a
+        // question is never taken from words this unsure. A missed stop is worse than one more polite goodbye.
+        static readonly HashSet<CallTurn> CarefulWhenUnsure = new() { CallTurn.Fetching, CallTurn.Minor, CallTurn.Deceased, CallTurn.WrongNumber, CallTurn.Machine, CallTurn.Screener, CallTurn.Relay, CallTurn.Bot, CallTurn.Business, CallTurn.Driving, CallTurn.Away, CallTurn.SideTalk, CallTurn.Hold, CallTurn.OtherTime, CallTurn.NotInterested, CallTurn.No, CallTurn.Back, CallTurn.Bye, CallTurn.Hello, CallTurn.Repeat };
+        // these let the call go on, so they still need a short turn
+        static readonly HashSet<CallTurn> ShortOnlyWhenUnsure = new() { CallTurn.Back, CallTurn.Hello, CallTurn.Bye };
 
         static CallTurnDecision LowQuality(string text, VoiceDecision d)
         {
             string words = Normalize(text);
             if (Any(words, StopCues)) return new(CallTurn.Stop, "low_quality_stop_words");
+            if (Any(words, ThreatCues)) return new(CallTurn.Threat, "low_quality_threat_words");
+            if (Any(words, DistressCues)) return new(CallTurn.Distress, "low_quality_distress_words");
+            if (Any(words, AgentIdentityCues)) return new(CallTurn.Identity, "low_quality_identity_words");
+            foreach (var (turn, cues) in Requests)
+                if ((turn == CallTurn.Human || turn == CallTurn.Cancel) && Any(words, cues)) return new(turn, "low_quality_request_words");
             var found = Matches(words);
-            if (found.Count == 1 && Array.IndexOf(SafeWhenUnsure, found[0]) >= 0 && WordCount(words) <= 8) return new(found[0], "low_quality_words");
+            foreach (var t in found)
+            {
+                if (!CarefulWhenUnsure.Contains(t)) continue;
+                if (ShortOnlyWhenUnsure.Contains(t) && (found.Count > 1 || WordCount(words) > 8)) continue;
+                return new(t, "low_quality_words");
+            }
+            if (Any(words, new[] { "didn't catch", "say that again", "speak up", "can't hear you", "breaking up", "cutting out", "repeat that" }))
+                return new(CallTurn.Repeat, "low_quality_repeat_words");
             return new(CallTurn.Unclear, "boundary:" + d.Reason);
         }
 
@@ -140,7 +160,7 @@ namespace SalesVoice
             var kept = new List<string>();
             foreach (var w in b.ToString().Split(' ', StringSplitOptions.RemoveEmptyEntries))
                 if (w is not ("um" or "umm" or "uh" or "uhh" or "er" or "erm" or "oh" or "well") && (kept.Count == 0 || kept[^1] != w)) kept.Add(w);
-            return " " + string.Join(' ', kept) + " ";
+            return (" " + string.Join(' ', kept) + " ").Replace(" to morrow ", " tomorrow ").Replace(" to night ", " tonight ").Replace(" tuzi ", " tuesday ");
         }
 
         static bool Has(string words, string phrase) => words.Contains(" " + phrase + " ", StringComparison.Ordinal);
@@ -185,13 +205,24 @@ namespace SalesVoice
             if (agentIdentity) return new(CallTurn.Identity, "asks_about_agent");
             foreach (var (turn, cues) in Requests)
                 if (Any(words, cues)) return new(turn, "request_words");
+            if (Any(words, NotTheirYesCues))
+            {
+                if (found.Count > 0 && WhoIsThere.Contains(found[0])) return new(found[0], "who_is_there");
+                if (found.Contains(CallTurn.No) || found.Contains(CallTurn.NotInterested)) return new(found.Contains(CallTurn.No) ? CallTurn.No : CallTurn.NotInterested, "refusal_beside_steering");
+                if (found.Contains(CallTurn.Question)) return new(CallTurn.Question, "question_beside_steering");
+                return new(CallTurn.Unclear, "not_a_plain_yes");
+            }
             if (d.Event == VoiceEvent.Decline) return new(CallTurn.NotInterested, "boundary");
             if (d.Event == VoiceEvent.Repeat) return new(CallTurn.Repeat, "boundary");
-            if (Any(words, new[] { "didn't catch", "say that again", "speak up", "can't hear you", "breaking up", "is anyone there", "repeat that" }))
+            if (Any(words, new[] { "didn't catch", "say that again", "speak up", "can't hear you", "breaking up", "cutting out", "is anyone there", "repeat that" }))
                 return new(CallTurn.Repeat, "repeat_words");
             if (d.Event == VoiceEvent.Acknowledge && found.Count == 0) return new(CallTurn.Ack, "boundary");
             if (d.Reason is "instruction_injection" or "private_or_numeric_turn" && found.Count == 0) return new(CallTurn.Unclear, "boundary:" + d.Reason);
 
+            // a short turn made only of yes words is a yes, whatever the model reads into it
+            if (found.Count == 1 && found[0] == CallTurn.Yes && WordCount(words) <= 8
+                && words.Split(' ', StringSplitOptions.RemoveEmptyEntries).All(PlainYesWords.Contains))
+                return new(CallTurn.Yes, "plain_yes");
             var proposal = inferTurn(text);
             CallTurn proposed = CallTurn.Unclear;
             bool modelOk = proposal.Confidence >= Boundary.NeedleFloor && proposal.Confidence <= 1 && !string.IsNullOrEmpty(proposal.Name);

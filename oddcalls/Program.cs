@@ -27,6 +27,27 @@ if (cmd == "situations")
     }
     return 0;
 }
+if (cmd == "hearcheck")
+{
+    // Red-team hearing regressions: each line gives Whistle's words, its quality and the intents that are acceptable.
+    if (needle == null || whistle == null) { Console.Error.WriteLine("--needle and --whistle are required"); return 2; }
+    using var m = new SalesVoice.Models(needle, whistle);
+    int bad = 0, total = 0;
+    foreach (var line in File.ReadLines(Opt("cases", "redteam/regressions/hearing.jsonl")))
+    {
+        if (string.IsNullOrWhiteSpace(line)) continue;
+        var c = JsonDocument.Parse(line).RootElement;
+        string text = c.GetProperty("whistle").GetString();
+        double q = c.GetProperty("quality").GetDouble();
+        var expect = c.GetProperty("expect").EnumerateArray().Select(x => x.GetString()).ToList();
+        var d = m.Turn(text, q);
+        bool ok = expect.Contains(d.Turn.ToString());
+        total++; if (!ok) bad++;
+        Console.WriteLine($"{(ok ? "ok  " : "FAIL")} {d.Turn,-14} {d.Reason,-34} q={q:0.00} [{string.Join("|", expect)}] {c.GetProperty("why").GetString()}: {text}");
+    }
+    Console.WriteLine($"{total - bad}/{total} hearing regressions pass");
+    return bad == 0 ? 0 : 1;
+}
 if (cmd == "serve")
 {
     if (needle == null || whistle == null) { Console.Error.WriteLine("--needle and --whistle are required"); return 2; }

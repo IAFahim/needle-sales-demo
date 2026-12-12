@@ -503,6 +503,9 @@ namespace Machines
             Apply(rt, "noisy");
             check("RT.C1b endless noise in the disclosures ends through the interruption budget", Broken(rt, true) ?? rt.Outcome().End + " " + rt.Outcome().Answer, "Closing.AGENTHUNGUP NoCallBack");
 
+            check("RT1.R1 red team r01: talked over three times, the agent says goodbye instead of hanging up mid-sentence",
+                rt.Trace.Any(x => x.Kind == StepKind.Play && x.What.Contains("Closing.POLITECLOSE")) ? "polite close" : "silent hang-up", "polite close");
+
             rt = new CallRuntime(new CallSetup());
             Ops(rt, "s:BotDetected s:StartsTalking s:ScreenerPrompt a:15000 s:SpeechAtPickup a:15000");
             check("RT.C2 a cut-off turn never tells Pickup the caller finished", rt.Trace.Count(x => x.Kind == StepKind.Dispatch && x.What == "P.CALLER_DONE").ToString(), "0");
