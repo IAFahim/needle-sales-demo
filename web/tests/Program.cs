@@ -11,6 +11,7 @@ var suites = new (string Name, Func<Task> Run)[]
     ("review", ActorChecks.Review),
     ("review-edges", ActorChecks.ReviewEdges),
     ("review-complete", ActorChecks.DelayedComplete),
+    ("review-deadline", ActorChecks.DeadlineAndReconnect),
     ("clock", LoopChecks.RealClock),
 };
 foreach (var (name, run) in suites)
