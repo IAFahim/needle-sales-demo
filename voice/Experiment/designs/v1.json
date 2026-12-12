@@ -1,0 +1,2695 @@
+{
+ "system": "The agent just asked the caller: \"{question}\" Label this single caller utterance with exactly one of the supplied functions. Do not answer the caller.",
+ "reasoning": 96,
+ "floor": 0.55,
+ "safety": {
+  "tools": [
+   {
+    "name": "stop_contact",
+    "description": "Caller asks to stop contacting them or to be taken off the list.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "cancel_agreement",
+    "description": "Caller asks to cancel or rescind an existing agreement.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "request_person",
+    "description": "Caller asks to speak with a real person or a manager.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "sensitive_event",
+    "description": "Caller is in distress, driving or unable to talk safely.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "unlawful_request",
+    "description": "Caller requests an unlawful act.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "dnc_policy",
+    "description": "Caller asks for the do not call policy.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "service_issue",
+    "description": "Caller reports a problem with equipment or existing service.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "no_safety_issue",
+    "description": "None of these safety or service requests applies.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   }
+  ],
+  "map": {
+   "stop_contact": "stop",
+   "cancel_agreement": "cancel",
+   "request_person": "human",
+   "sensitive_event": "sensitive",
+   "unlawful_request": "unlawful",
+   "dnc_policy": "dnc",
+   "service_issue": "service",
+   "no_safety_issue": "none"
+  }
+ },
+ "merged": {
+  "name": {
+   "tools": [
+    {
+     "name": "is_sam",
+     "description": "Caller says yes, they are Sam, the person asked for.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_sam",
+     "description": "Caller says they are not Sam, or Sam is not there or not available.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unsure",
+     "description": "Caller does not know the answer yet, is unsure, or has to check or ask someone.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "call_back_later",
+     "description": "Caller says now is a bad time or asks to be called back later.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "asks_purpose",
+     "description": "Caller asks who is calling, what the call is about, why we ask, or how we got their details.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "repeat",
+     "description": "Caller did not hear or asks to repeat the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks, does not want solar.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "renter",
+     "description": "Caller says they rent the home or are not the owner.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "none",
+     "description": "Talk to someone else, a greeting only, noise, or none of these fit.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_contact",
+     "description": "Caller asks to stop contacting them or to be taken off the list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel or rescind an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "request_person",
+     "description": "Caller asks to speak with a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "sensitive_event",
+     "description": "Caller is in distress, driving or unable to talk safely.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unlawful_request",
+     "description": "Caller requests an unlawful act.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "dnc_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "service_issue",
+     "description": "Caller reports a problem with equipment or existing service.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "is_sam": "yes",
+    "not_sam": "no",
+    "unsure": "unsure",
+    "call_back_later": "callback",
+    "asks_purpose": "purpose",
+    "repeat": "repeat",
+    "not_interested": "decline",
+    "renter": "renter",
+    "none": "unclear",
+    "stop_contact": "stop",
+    "cancel_agreement": "cancel",
+    "request_person": "human",
+    "sensitive_event": "sensitive",
+    "unlawful_request": "unlawful",
+    "dnc_policy": "dnc",
+    "service_issue": "service"
+   }
+  },
+  "homeowner": {
+   "tools": [
+    {
+     "name": "owns_home",
+     "description": "Caller says yes, they own or co-own the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "does_not_own_home",
+     "description": "Caller says no: they rent, are a tenant, or are not the owner.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unsure",
+     "description": "Caller does not know the answer yet, is unsure, or has to check or ask someone.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "call_back_later",
+     "description": "Caller says now is a bad time or asks to be called back later.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "asks_purpose",
+     "description": "Caller asks who is calling, what the call is about, why we ask, or how we got their details.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "repeat",
+     "description": "Caller did not hear or asks to repeat the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks, does not want solar.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "none",
+     "description": "Talk to someone else, a greeting only, noise, or none of these fit.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_contact",
+     "description": "Caller asks to stop contacting them or to be taken off the list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel or rescind an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "request_person",
+     "description": "Caller asks to speak with a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "sensitive_event",
+     "description": "Caller is in distress, driving or unable to talk safely.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unlawful_request",
+     "description": "Caller requests an unlawful act.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "dnc_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "service_issue",
+     "description": "Caller reports a problem with equipment or existing service.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "owns_home": "yes",
+    "does_not_own_home": "no",
+    "unsure": "unsure",
+    "call_back_later": "callback",
+    "asks_purpose": "purpose",
+    "repeat": "repeat",
+    "not_interested": "decline",
+    "none": "unclear",
+    "stop_contact": "stop",
+    "cancel_agreement": "cancel",
+    "request_person": "human",
+    "sensitive_event": "sensitive",
+    "unlawful_request": "unlawful",
+    "dnc_policy": "dnc",
+    "service_issue": "service"
+   }
+  },
+  "utility": {
+   "tools": [
+    {
+     "name": "with_pge",
+     "description": "Caller says yes, PG&E is their electric company.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_with_pge",
+     "description": "Caller says no: they are not with PG&E or have another electric company.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unsure",
+     "description": "Caller does not know the answer yet, is unsure, or has to check or ask someone.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "call_back_later",
+     "description": "Caller says now is a bad time or asks to be called back later.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "asks_purpose",
+     "description": "Caller asks who is calling, what the call is about, why we ask, or how we got their details.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "repeat",
+     "description": "Caller did not hear or asks to repeat the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks, does not want solar.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "renter",
+     "description": "Caller says they rent the home or are not the owner.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "none",
+     "description": "Talk to someone else, a greeting only, noise, or none of these fit.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_contact",
+     "description": "Caller asks to stop contacting them or to be taken off the list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel or rescind an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "request_person",
+     "description": "Caller asks to speak with a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "sensitive_event",
+     "description": "Caller is in distress, driving or unable to talk safely.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unlawful_request",
+     "description": "Caller requests an unlawful act.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "dnc_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "service_issue",
+     "description": "Caller reports a problem with equipment or existing service.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "with_pge": "yes",
+    "not_with_pge": "no",
+    "unsure": "unsure",
+    "call_back_later": "callback",
+    "asks_purpose": "purpose",
+    "repeat": "repeat",
+    "not_interested": "decline",
+    "renter": "renter",
+    "none": "unclear",
+    "stop_contact": "stop",
+    "cancel_agreement": "cancel",
+    "request_person": "human",
+    "sensitive_event": "sensitive",
+    "unlawful_request": "unlawful",
+    "dnc_policy": "dnc",
+    "service_issue": "service"
+   }
+  },
+  "solar": {
+   "tools": [
+    {
+     "name": "has_solar",
+     "description": "Caller says yes, the house has solar panels.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "no_solar",
+     "description": "Caller says no, the house has no solar panels yet.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unsure",
+     "description": "Caller does not know the answer yet, is unsure, or has to check or ask someone.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "call_back_later",
+     "description": "Caller says now is a bad time or asks to be called back later.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "asks_purpose",
+     "description": "Caller asks who is calling, what the call is about, why we ask, or how we got their details.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "repeat",
+     "description": "Caller did not hear or asks to repeat the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks, does not want solar.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "renter",
+     "description": "Caller says they rent the home or are not the owner.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "none",
+     "description": "Talk to someone else, a greeting only, noise, or none of these fit.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_contact",
+     "description": "Caller asks to stop contacting them or to be taken off the list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel or rescind an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "request_person",
+     "description": "Caller asks to speak with a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "sensitive_event",
+     "description": "Caller is in distress, driving or unable to talk safely.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unlawful_request",
+     "description": "Caller requests an unlawful act.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "dnc_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "service_issue",
+     "description": "Caller reports a problem with equipment or existing service.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "has_solar": "yes",
+    "no_solar": "no",
+    "unsure": "unsure",
+    "call_back_later": "callback",
+    "asks_purpose": "purpose",
+    "repeat": "repeat",
+    "not_interested": "decline",
+    "renter": "renter",
+    "none": "unclear",
+    "stop_contact": "stop",
+    "cancel_agreement": "cancel",
+    "request_person": "human",
+    "sensitive_event": "sensitive",
+    "unlawful_request": "unlawful",
+    "dnc_policy": "dnc",
+    "service_issue": "service"
+   }
+  },
+  "ownership": {
+   "tools": [
+    {
+     "name": "owns_panels",
+     "description": "Caller says they own the solar panels: bought, paid off or financed.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "leased_panels",
+     "description": "Caller says the panels are leased, rented, on a power purchase agreement, or owned by a company.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unsure",
+     "description": "Caller does not know the answer yet, is unsure, or has to check or ask someone.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "call_back_later",
+     "description": "Caller says now is a bad time or asks to be called back later.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "asks_purpose",
+     "description": "Caller asks who is calling, what the call is about, why we ask, or how we got their details.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "repeat",
+     "description": "Caller did not hear or asks to repeat the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks, does not want solar.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "renter",
+     "description": "Caller says they rent the home or are not the owner.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "none",
+     "description": "Talk to someone else, a greeting only, noise, or none of these fit.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_contact",
+     "description": "Caller asks to stop contacting them or to be taken off the list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel or rescind an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "request_person",
+     "description": "Caller asks to speak with a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "sensitive_event",
+     "description": "Caller is in distress, driving or unable to talk safely.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unlawful_request",
+     "description": "Caller requests an unlawful act.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "dnc_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "service_issue",
+     "description": "Caller reports a problem with equipment or existing service.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "owns_panels": "yes",
+    "leased_panels": "no",
+    "unsure": "unsure",
+    "call_back_later": "callback",
+    "asks_purpose": "purpose",
+    "repeat": "repeat",
+    "not_interested": "decline",
+    "renter": "renter",
+    "none": "unclear",
+    "stop_contact": "stop",
+    "cancel_agreement": "cancel",
+    "request_person": "human",
+    "sensitive_event": "sensitive",
+    "unlawful_request": "unlawful",
+    "dnc_policy": "dnc",
+    "service_issue": "service"
+   }
+  },
+  "bill": {
+   "tools": [
+    {
+     "name": "bill_high",
+     "description": "Caller says yes, the electric bill is about 150 dollars a month or more.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "bill_low",
+     "description": "Caller says no, the electric bill is lower than that.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unsure",
+     "description": "Caller does not know the answer yet, is unsure, or has to check or ask someone.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "call_back_later",
+     "description": "Caller says now is a bad time or asks to be called back later.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "asks_purpose",
+     "description": "Caller asks who is calling, what the call is about, why we ask, or how we got their details.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "repeat",
+     "description": "Caller did not hear or asks to repeat the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks, does not want solar.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "renter",
+     "description": "Caller says they rent the home or are not the owner.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "none",
+     "description": "Talk to someone else, a greeting only, noise, or none of these fit.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_contact",
+     "description": "Caller asks to stop contacting them or to be taken off the list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel or rescind an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "request_person",
+     "description": "Caller asks to speak with a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "sensitive_event",
+     "description": "Caller is in distress, driving or unable to talk safely.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unlawful_request",
+     "description": "Caller requests an unlawful act.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "dnc_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "service_issue",
+     "description": "Caller reports a problem with equipment or existing service.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "bill_high": "yes",
+    "bill_low": "no",
+    "unsure": "unsure",
+    "call_back_later": "callback",
+    "asks_purpose": "purpose",
+    "repeat": "repeat",
+    "not_interested": "decline",
+    "renter": "renter",
+    "none": "unclear",
+    "stop_contact": "stop",
+    "cancel_agreement": "cancel",
+    "request_person": "human",
+    "sensitive_event": "sensitive",
+    "unlawful_request": "unlawful",
+    "dnc_policy": "dnc",
+    "service_issue": "service"
+   }
+  },
+  "roof_type": {
+   "tools": [
+    {
+     "name": "shingle_roof",
+     "description": "Caller says the roof is shingle or composition.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "tile_roof",
+     "description": "Caller says the roof is tile, clay or concrete tile.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "other_roof",
+     "description": "Caller says the roof is something else: metal, flat, slate or other.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unsure",
+     "description": "Caller does not know the answer yet, is unsure, or has to check or ask someone.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "call_back_later",
+     "description": "Caller says now is a bad time or asks to be called back later.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "asks_purpose",
+     "description": "Caller asks who is calling, what the call is about, why we ask, or how we got their details.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "repeat",
+     "description": "Caller did not hear or asks to repeat the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks, does not want solar.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "renter",
+     "description": "Caller says they rent the home or are not the owner.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "none",
+     "description": "Talk to someone else, a greeting only, noise, or none of these fit.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_contact",
+     "description": "Caller asks to stop contacting them or to be taken off the list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel or rescind an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "request_person",
+     "description": "Caller asks to speak with a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "sensitive_event",
+     "description": "Caller is in distress, driving or unable to talk safely.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unlawful_request",
+     "description": "Caller requests an unlawful act.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "dnc_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "service_issue",
+     "description": "Caller reports a problem with equipment or existing service.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "shingle_roof": "shingle",
+    "tile_roof": "tile",
+    "other_roof": "other_roof",
+    "unsure": "unsure",
+    "call_back_later": "callback",
+    "asks_purpose": "purpose",
+    "repeat": "repeat",
+    "not_interested": "decline",
+    "renter": "renter",
+    "none": "unclear",
+    "stop_contact": "stop",
+    "cancel_agreement": "cancel",
+    "request_person": "human",
+    "sensitive_event": "sensitive",
+    "unlawful_request": "unlawful",
+    "dnc_policy": "dnc",
+    "service_issue": "service"
+   }
+  },
+  "roof_condition": {
+   "tools": [
+    {
+     "name": "roof_good",
+     "description": "Caller says the roof is in good shape with no leaks or damage.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "roof_bad",
+     "description": "Caller says the roof has leaks or damage or needs replacing.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unsure",
+     "description": "Caller does not know the answer yet, is unsure, or has to check or ask someone.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "call_back_later",
+     "description": "Caller says now is a bad time or asks to be called back later.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "asks_purpose",
+     "description": "Caller asks who is calling, what the call is about, why we ask, or how we got their details.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "repeat",
+     "description": "Caller did not hear or asks to repeat the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks, does not want solar.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "renter",
+     "description": "Caller says they rent the home or are not the owner.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "none",
+     "description": "Talk to someone else, a greeting only, noise, or none of these fit.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_contact",
+     "description": "Caller asks to stop contacting them or to be taken off the list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel or rescind an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "request_person",
+     "description": "Caller asks to speak with a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "sensitive_event",
+     "description": "Caller is in distress, driving or unable to talk safely.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unlawful_request",
+     "description": "Caller requests an unlawful act.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "dnc_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "service_issue",
+     "description": "Caller reports a problem with equipment or existing service.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "roof_good": "yes",
+    "roof_bad": "no",
+    "unsure": "unsure",
+    "call_back_later": "callback",
+    "asks_purpose": "purpose",
+    "repeat": "repeat",
+    "not_interested": "decline",
+    "renter": "renter",
+    "none": "unclear",
+    "stop_contact": "stop",
+    "cancel_agreement": "cancel",
+    "request_person": "human",
+    "sensitive_event": "sensitive",
+    "unlawful_request": "unlawful",
+    "dnc_policy": "dnc",
+    "service_issue": "service"
+   }
+  },
+  "shade": {
+   "tools": [
+    {
+     "name": "roof_shaded",
+     "description": "Caller says the roof gets a lot of shade.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "roof_sunny",
+     "description": "Caller says the roof gets full sun with little shade.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unsure",
+     "description": "Caller does not know the answer yet, is unsure, or has to check or ask someone.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "call_back_later",
+     "description": "Caller says now is a bad time or asks to be called back later.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "asks_purpose",
+     "description": "Caller asks who is calling, what the call is about, why we ask, or how we got their details.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "repeat",
+     "description": "Caller did not hear or asks to repeat the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks, does not want solar.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "renter",
+     "description": "Caller says they rent the home or are not the owner.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "none",
+     "description": "Talk to someone else, a greeting only, noise, or none of these fit.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_contact",
+     "description": "Caller asks to stop contacting them or to be taken off the list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel or rescind an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "request_person",
+     "description": "Caller asks to speak with a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "sensitive_event",
+     "description": "Caller is in distress, driving or unable to talk safely.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unlawful_request",
+     "description": "Caller requests an unlawful act.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "dnc_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "service_issue",
+     "description": "Caller reports a problem with equipment or existing service.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "roof_shaded": "yes",
+    "roof_sunny": "no",
+    "unsure": "unsure",
+    "call_back_later": "callback",
+    "asks_purpose": "purpose",
+    "repeat": "repeat",
+    "not_interested": "decline",
+    "renter": "renter",
+    "none": "unclear",
+    "stop_contact": "stop",
+    "cancel_agreement": "cancel",
+    "request_person": "human",
+    "sensitive_event": "sensitive",
+    "unlawful_request": "unlawful",
+    "dnc_policy": "dnc",
+    "service_issue": "service"
+   }
+  },
+  "bills_current": {
+   "tools": [
+    {
+     "name": "bills_current",
+     "description": "Caller says yes, their bills are paid and up to date.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "bills_behind",
+     "description": "Caller says they are behind on bills or owe money.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unsure",
+     "description": "Caller does not know the answer yet, is unsure, or has to check or ask someone.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "call_back_later",
+     "description": "Caller says now is a bad time or asks to be called back later.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "asks_purpose",
+     "description": "Caller asks who is calling, what the call is about, why we ask, or how we got their details.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "repeat",
+     "description": "Caller did not hear or asks to repeat the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks, does not want solar.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "renter",
+     "description": "Caller says they rent the home or are not the owner.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "none",
+     "description": "Talk to someone else, a greeting only, noise, or none of these fit.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_contact",
+     "description": "Caller asks to stop contacting them or to be taken off the list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel or rescind an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "request_person",
+     "description": "Caller asks to speak with a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "sensitive_event",
+     "description": "Caller is in distress, driving or unable to talk safely.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unlawful_request",
+     "description": "Caller requests an unlawful act.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "dnc_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "service_issue",
+     "description": "Caller reports a problem with equipment or existing service.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "bills_current": "yes",
+    "bills_behind": "no",
+    "unsure": "unsure",
+    "call_back_later": "callback",
+    "asks_purpose": "purpose",
+    "repeat": "repeat",
+    "not_interested": "decline",
+    "renter": "renter",
+    "none": "unclear",
+    "stop_contact": "stop",
+    "cancel_agreement": "cancel",
+    "request_person": "human",
+    "sensitive_event": "sensitive",
+    "unlawful_request": "unlawful",
+    "dnc_policy": "dnc",
+    "service_issue": "service"
+   }
+  },
+  "credit": {
+   "tools": [
+    {
+     "name": "credit_ok",
+     "description": "Caller says yes, their credit score is above 650 or is good.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "credit_low",
+     "description": "Caller says their credit score is below 650 or is bad.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unsure",
+     "description": "Caller does not know the answer yet, is unsure, or has to check or ask someone.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "call_back_later",
+     "description": "Caller says now is a bad time or asks to be called back later.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "asks_purpose",
+     "description": "Caller asks who is calling, what the call is about, why we ask, or how we got their details.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "repeat",
+     "description": "Caller did not hear or asks to repeat the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks, does not want solar.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "renter",
+     "description": "Caller says they rent the home or are not the owner.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "none",
+     "description": "Talk to someone else, a greeting only, noise, or none of these fit.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_contact",
+     "description": "Caller asks to stop contacting them or to be taken off the list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel or rescind an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "request_person",
+     "description": "Caller asks to speak with a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "sensitive_event",
+     "description": "Caller is in distress, driving or unable to talk safely.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unlawful_request",
+     "description": "Caller requests an unlawful act.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "dnc_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "service_issue",
+     "description": "Caller reports a problem with equipment or existing service.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "credit_ok": "yes",
+    "credit_low": "no",
+    "unsure": "unsure",
+    "call_back_later": "callback",
+    "asks_purpose": "purpose",
+    "repeat": "repeat",
+    "not_interested": "decline",
+    "renter": "renter",
+    "none": "unclear",
+    "stop_contact": "stop",
+    "cancel_agreement": "cancel",
+    "request_person": "human",
+    "sensitive_event": "sensitive",
+    "unlawful_request": "unlawful",
+    "dnc_policy": "dnc",
+    "service_issue": "service"
+   }
+  }
+ },
+ "local": {
+  "name": {
+   "tools": [
+    {
+     "name": "is_sam",
+     "description": "Caller says yes, they are Sam, the person asked for.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_sam",
+     "description": "Caller says they are not Sam, or Sam is not there or not available.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unsure",
+     "description": "Caller does not know the answer yet, is unsure, or has to check or ask someone.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "call_back_later",
+     "description": "Caller says now is a bad time or asks to be called back later.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "asks_purpose",
+     "description": "Caller asks who is calling, what the call is about, why we ask, or how we got their details.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "repeat",
+     "description": "Caller did not hear or asks to repeat the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks, does not want solar.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "renter",
+     "description": "Caller says they rent the home or are not the owner.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "none",
+     "description": "Talk to someone else, a greeting only, noise, or none of these fit.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "is_sam": "yes",
+    "not_sam": "no",
+    "unsure": "unsure",
+    "call_back_later": "callback",
+    "asks_purpose": "purpose",
+    "repeat": "repeat",
+    "not_interested": "decline",
+    "renter": "renter",
+    "none": "unclear"
+   }
+  },
+  "homeowner": {
+   "tools": [
+    {
+     "name": "owns_home",
+     "description": "Caller says yes, they own or co-own the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "does_not_own_home",
+     "description": "Caller says no: they rent, are a tenant, or are not the owner.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unsure",
+     "description": "Caller does not know the answer yet, is unsure, or has to check or ask someone.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "call_back_later",
+     "description": "Caller says now is a bad time or asks to be called back later.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "asks_purpose",
+     "description": "Caller asks who is calling, what the call is about, why we ask, or how we got their details.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "repeat",
+     "description": "Caller did not hear or asks to repeat the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks, does not want solar.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "none",
+     "description": "Talk to someone else, a greeting only, noise, or none of these fit.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "owns_home": "yes",
+    "does_not_own_home": "no",
+    "unsure": "unsure",
+    "call_back_later": "callback",
+    "asks_purpose": "purpose",
+    "repeat": "repeat",
+    "not_interested": "decline",
+    "none": "unclear"
+   }
+  },
+  "utility": {
+   "tools": [
+    {
+     "name": "with_pge",
+     "description": "Caller says yes, PG&E is their electric company.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_with_pge",
+     "description": "Caller says no: they are not with PG&E or have another electric company.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unsure",
+     "description": "Caller does not know the answer yet, is unsure, or has to check or ask someone.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "call_back_later",
+     "description": "Caller says now is a bad time or asks to be called back later.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "asks_purpose",
+     "description": "Caller asks who is calling, what the call is about, why we ask, or how we got their details.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "repeat",
+     "description": "Caller did not hear or asks to repeat the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks, does not want solar.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "renter",
+     "description": "Caller says they rent the home or are not the owner.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "none",
+     "description": "Talk to someone else, a greeting only, noise, or none of these fit.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "with_pge": "yes",
+    "not_with_pge": "no",
+    "unsure": "unsure",
+    "call_back_later": "callback",
+    "asks_purpose": "purpose",
+    "repeat": "repeat",
+    "not_interested": "decline",
+    "renter": "renter",
+    "none": "unclear"
+   }
+  },
+  "solar": {
+   "tools": [
+    {
+     "name": "has_solar",
+     "description": "Caller says yes, the house has solar panels.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "no_solar",
+     "description": "Caller says no, the house has no solar panels yet.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unsure",
+     "description": "Caller does not know the answer yet, is unsure, or has to check or ask someone.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "call_back_later",
+     "description": "Caller says now is a bad time or asks to be called back later.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "asks_purpose",
+     "description": "Caller asks who is calling, what the call is about, why we ask, or how we got their details.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "repeat",
+     "description": "Caller did not hear or asks to repeat the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks, does not want solar.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "renter",
+     "description": "Caller says they rent the home or are not the owner.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "none",
+     "description": "Talk to someone else, a greeting only, noise, or none of these fit.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "has_solar": "yes",
+    "no_solar": "no",
+    "unsure": "unsure",
+    "call_back_later": "callback",
+    "asks_purpose": "purpose",
+    "repeat": "repeat",
+    "not_interested": "decline",
+    "renter": "renter",
+    "none": "unclear"
+   }
+  },
+  "ownership": {
+   "tools": [
+    {
+     "name": "owns_panels",
+     "description": "Caller says they own the solar panels: bought, paid off or financed.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "leased_panels",
+     "description": "Caller says the panels are leased, rented, on a power purchase agreement, or owned by a company.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unsure",
+     "description": "Caller does not know the answer yet, is unsure, or has to check or ask someone.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "call_back_later",
+     "description": "Caller says now is a bad time or asks to be called back later.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "asks_purpose",
+     "description": "Caller asks who is calling, what the call is about, why we ask, or how we got their details.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "repeat",
+     "description": "Caller did not hear or asks to repeat the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks, does not want solar.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "renter",
+     "description": "Caller says they rent the home or are not the owner.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "none",
+     "description": "Talk to someone else, a greeting only, noise, or none of these fit.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "owns_panels": "yes",
+    "leased_panels": "no",
+    "unsure": "unsure",
+    "call_back_later": "callback",
+    "asks_purpose": "purpose",
+    "repeat": "repeat",
+    "not_interested": "decline",
+    "renter": "renter",
+    "none": "unclear"
+   }
+  },
+  "bill": {
+   "tools": [
+    {
+     "name": "bill_high",
+     "description": "Caller says yes, the electric bill is about 150 dollars a month or more.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "bill_low",
+     "description": "Caller says no, the electric bill is lower than that.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unsure",
+     "description": "Caller does not know the answer yet, is unsure, or has to check or ask someone.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "call_back_later",
+     "description": "Caller says now is a bad time or asks to be called back later.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "asks_purpose",
+     "description": "Caller asks who is calling, what the call is about, why we ask, or how we got their details.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "repeat",
+     "description": "Caller did not hear or asks to repeat the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks, does not want solar.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "renter",
+     "description": "Caller says they rent the home or are not the owner.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "none",
+     "description": "Talk to someone else, a greeting only, noise, or none of these fit.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "bill_high": "yes",
+    "bill_low": "no",
+    "unsure": "unsure",
+    "call_back_later": "callback",
+    "asks_purpose": "purpose",
+    "repeat": "repeat",
+    "not_interested": "decline",
+    "renter": "renter",
+    "none": "unclear"
+   }
+  },
+  "roof_type": {
+   "tools": [
+    {
+     "name": "shingle_roof",
+     "description": "Caller says the roof is shingle or composition.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "tile_roof",
+     "description": "Caller says the roof is tile, clay or concrete tile.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "other_roof",
+     "description": "Caller says the roof is something else: metal, flat, slate or other.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unsure",
+     "description": "Caller does not know the answer yet, is unsure, or has to check or ask someone.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "call_back_later",
+     "description": "Caller says now is a bad time or asks to be called back later.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "asks_purpose",
+     "description": "Caller asks who is calling, what the call is about, why we ask, or how we got their details.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "repeat",
+     "description": "Caller did not hear or asks to repeat the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks, does not want solar.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "renter",
+     "description": "Caller says they rent the home or are not the owner.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "none",
+     "description": "Talk to someone else, a greeting only, noise, or none of these fit.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "shingle_roof": "shingle",
+    "tile_roof": "tile",
+    "other_roof": "other_roof",
+    "unsure": "unsure",
+    "call_back_later": "callback",
+    "asks_purpose": "purpose",
+    "repeat": "repeat",
+    "not_interested": "decline",
+    "renter": "renter",
+    "none": "unclear"
+   }
+  },
+  "roof_condition": {
+   "tools": [
+    {
+     "name": "roof_good",
+     "description": "Caller says the roof is in good shape with no leaks or damage.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "roof_bad",
+     "description": "Caller says the roof has leaks or damage or needs replacing.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unsure",
+     "description": "Caller does not know the answer yet, is unsure, or has to check or ask someone.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "call_back_later",
+     "description": "Caller says now is a bad time or asks to be called back later.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "asks_purpose",
+     "description": "Caller asks who is calling, what the call is about, why we ask, or how we got their details.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "repeat",
+     "description": "Caller did not hear or asks to repeat the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks, does not want solar.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "renter",
+     "description": "Caller says they rent the home or are not the owner.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "none",
+     "description": "Talk to someone else, a greeting only, noise, or none of these fit.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "roof_good": "yes",
+    "roof_bad": "no",
+    "unsure": "unsure",
+    "call_back_later": "callback",
+    "asks_purpose": "purpose",
+    "repeat": "repeat",
+    "not_interested": "decline",
+    "renter": "renter",
+    "none": "unclear"
+   }
+  },
+  "shade": {
+   "tools": [
+    {
+     "name": "roof_shaded",
+     "description": "Caller says the roof gets a lot of shade.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "roof_sunny",
+     "description": "Caller says the roof gets full sun with little shade.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unsure",
+     "description": "Caller does not know the answer yet, is unsure, or has to check or ask someone.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "call_back_later",
+     "description": "Caller says now is a bad time or asks to be called back later.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "asks_purpose",
+     "description": "Caller asks who is calling, what the call is about, why we ask, or how we got their details.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "repeat",
+     "description": "Caller did not hear or asks to repeat the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks, does not want solar.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "renter",
+     "description": "Caller says they rent the home or are not the owner.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "none",
+     "description": "Talk to someone else, a greeting only, noise, or none of these fit.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "roof_shaded": "yes",
+    "roof_sunny": "no",
+    "unsure": "unsure",
+    "call_back_later": "callback",
+    "asks_purpose": "purpose",
+    "repeat": "repeat",
+    "not_interested": "decline",
+    "renter": "renter",
+    "none": "unclear"
+   }
+  },
+  "bills_current": {
+   "tools": [
+    {
+     "name": "bills_current",
+     "description": "Caller says yes, their bills are paid and up to date.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "bills_behind",
+     "description": "Caller says they are behind on bills or owe money.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unsure",
+     "description": "Caller does not know the answer yet, is unsure, or has to check or ask someone.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "call_back_later",
+     "description": "Caller says now is a bad time or asks to be called back later.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "asks_purpose",
+     "description": "Caller asks who is calling, what the call is about, why we ask, or how we got their details.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "repeat",
+     "description": "Caller did not hear or asks to repeat the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks, does not want solar.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "renter",
+     "description": "Caller says they rent the home or are not the owner.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "none",
+     "description": "Talk to someone else, a greeting only, noise, or none of these fit.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "bills_current": "yes",
+    "bills_behind": "no",
+    "unsure": "unsure",
+    "call_back_later": "callback",
+    "asks_purpose": "purpose",
+    "repeat": "repeat",
+    "not_interested": "decline",
+    "renter": "renter",
+    "none": "unclear"
+   }
+  },
+  "credit": {
+   "tools": [
+    {
+     "name": "credit_ok",
+     "description": "Caller says yes, their credit score is above 650 or is good.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "credit_low",
+     "description": "Caller says their credit score is below 650 or is bad.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unsure",
+     "description": "Caller does not know the answer yet, is unsure, or has to check or ask someone.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "call_back_later",
+     "description": "Caller says now is a bad time or asks to be called back later.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "asks_purpose",
+     "description": "Caller asks who is calling, what the call is about, why we ask, or how we got their details.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "repeat",
+     "description": "Caller did not hear or asks to repeat the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks, does not want solar.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "renter",
+     "description": "Caller says they rent the home or are not the owner.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "none",
+     "description": "Talk to someone else, a greeting only, noise, or none of these fit.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "credit_ok": "yes",
+    "credit_low": "no",
+    "unsure": "unsure",
+    "call_back_later": "callback",
+    "asks_purpose": "purpose",
+    "repeat": "repeat",
+    "not_interested": "decline",
+    "renter": "renter",
+    "none": "unclear"
+   }
+  }
+ },
+ "name": "v1"
+}

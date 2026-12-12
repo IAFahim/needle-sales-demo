@@ -28,10 +28,10 @@ namespace SalesVoice
         public VoiceDecision(VoiceEvent value, string reason) { Event = value; Reason = reason; Number = null; }
         public VoiceDecision(VoiceEvent value, string reason, int number) { Event = value; Reason = reason; Number = number; }
         public bool RequiresSafetyReview => Event == VoiceEvent.Unclear &&
-            Reason is "confirm_target" or "unresolved_global" or "ambiguous_global" or "ambiguous_context" or "instruction_injection" or "threat";
+            Reason is "confirm_target" or "unresolved_global" or "safety_words" or "ambiguous_global" or "ambiguous_context" or "instruction_injection" or "threat";
     }
 
-    public static class Boundary
+    public static partial class Boundary
     {
         public const int MaxChars = 512;
         public const double AsrFloor = 0.50, NeedleFloor = 0.55;
@@ -126,10 +126,92 @@ namespace SalesVoice
         static string Unstretch(Match m) => AnswerReader.Unstretch(m.Value);
 
         public static VoiceDecision Classify(string text, bool final, double quality, Func<string, VoicePass, VoiceProposal> infer,
-            AnswerSlot slot = AnswerSlot.None, AnswerTopic topic = AnswerTopic.None)
+            AnswerSlot slot = AnswerSlot.None, AnswerTopic topic = AnswerTopic.None, bool wordRules = true, double floor = NeedleFloor, bool scan = false)
         {
-            if (!final) return new(VoiceEvent.Pending, "partial");
             if (topic != AnswerTopic.None) slot = Topics.Slot(topic);
+            VoiceDecision? front = Front(text, final, quality, slot, topic, scan, out text, out string words, out string modelText, out int? number, out bool indirect);
+            if (front.HasValue) return front.Value;
+            // Front already turned away any digit that is not plain ASCII.
+            bool hasDigits = Array.Exists(text.ToCharArray(), char.IsAsciiDigit);
+            if (slot is AnswerSlot.YesNo or AnswerSlot.Dollars or AnswerSlot.PanelOwnership)
+            {
+                // The answer reader: clause by clause, for the question just asked. Digits never reach Needle: a turn with digits the
+                // reader cannot place as an amount or a credit score stays a private or numeric turn.
+                if (AnswerReader.Instructs(text, topic)) return new(VoiceEvent.Unclear, "instruction_injection");
+                // "The account? No, the bill is 150": a question said back with no number in it names nothing private
+                string cueWords = Normalize(AnswerReading.WithoutEchoedQuestions(text));
+                if (text.Contains('@') || AnswerReading.HasPrivateIdentifier(cueWords, hasDigits) ||
+                    hasDigits && (AnswerReading.PrivateDigits(text, cueWords) || !AnswerReader.NumbersPlaced(text, topic, slot)))
+                    return new(VoiceEvent.Unclear, "private_or_numeric_turn");
+                VoiceDecision? reading = wordRules ? ReadAnswer(text, words, modelText, number, slot, topic, indirect) : null;
+                // an amount read from words ("my account ends in one fifty and my bill is high") is held back the same way
+                if (reading is { Event: VoiceEvent.Number } && AnswerReading.HasPrivateCue(cueWords))
+                    return new(VoiceEvent.Unclear, "private_or_numeric_turn");
+                if (reading.HasValue) return reading.Value;
+                if (hasDigits) return new(VoiceEvent.Unclear, "private_or_numeric_turn");
+                if (words.Length < 3) return new(VoiceEvent.Unclear, "no_words");
+            }
+            else
+            {
+                if (text.Contains('@') || number == null && !(slot != AnswerSlot.None && AnswerReading.OnlyCreditBar(text)) && hasDigits)
+                    return new(VoiceEvent.Unclear, "private_or_numeric_turn");
+                if (words.Length < 3) return new(VoiceEvent.Unclear, "no_words");
+                if (slot != AnswerSlot.None && wordRules)
+                {
+                    VoiceDecision? worded = WordAnswer(words, modelText, number, slot, indirect);
+                    if (worded.HasValue) return worded.Value;
+                }
+            }
+            foreach (VoicePass pass in slot == AnswerSlot.None ? LocalPasses : AnswerPasses)
+            {
+                var proposal = infer(modelText, pass);
+                if (!Good(proposal.Confidence, floor) || string.IsNullOrEmpty(proposal.Name))
+                    return new(VoiceEvent.Unclear, WithdrawalCue(words) || slot != AnswerSlot.None && GlobalWords(AnswerReading.Repaired(words, slot)) ? "ambiguous_global" : "model_abstained");
+                if (pass == VoicePass.Global && proposal.Name == "no_global")
+                {
+                    foreach (var item in Labels.Values)
+                        if (!Local(item.Value) && Matches(words, item.Words)) return new(VoiceEvent.Unclear, "unresolved_global");
+                    if (WithdrawalCue(words)) return new(VoiceEvent.Unclear, "ambiguous_global");
+                    if (slot != AnswerSlot.None)
+                    {
+                        if (slot == AnswerSlot.PanelOwnership && AnswerReading.Leased(words)) return new(VoiceEvent.No, "answer");
+                        if (AnswerReading.NotOwner(words)) return new(VoiceEvent.Renter, "answer");
+                        if (MaskedAny(words) || Marked(modelText)) return new(VoiceEvent.Unclear, "ambiguous_context");
+                        if (number != null) return new(VoiceEvent.Number, "answer", number.Value);
+                        if (AnswerReading.GreetingOnly(words)) return new(VoiceEvent.Unclear, "greeting_only");
+                        if (AnswerReading.Hedged(words)) return new(VoiceEvent.Unclear, "hedged_answer");
+                    }
+                    continue;
+                }
+                if (pass == VoicePass.Answer) return Answer(proposal.Name, words, text);
+                if (!Labels.TryGetValue(proposal.Name, out var label) || Local(label.Value) != (pass == VoicePass.Local))
+                    return new(VoiceEvent.Unclear, "unrecognized_proposal");
+                if (!Matches(words, label.Words)) return new(VoiceEvent.Unclear, WithdrawalCue(words) ? "ambiguous_global" : "ungrounded");
+                if (label.Value == VoiceEvent.Stop) return new(VoiceEvent.Unclear, "confirm_target");
+                if (label.Value != VoiceEvent.Cancel && WithdrawalCue(words))
+                    return new(VoiceEvent.Unclear, "ambiguous_global");
+                if (pass == VoicePass.Local && label.Value == VoiceEvent.Acknowledge && !Array.Exists(label.Words, p => words == " " + p + " "))
+                    return new(VoiceEvent.Unclear, "ambiguous_acknowledgment");
+                if (label.Value == VoiceEvent.IdentityQuestion || Local(label.Value))
+                {
+                    foreach (var item in Labels)
+                        if (item.Key != proposal.Name && !Local(item.Value.Value) && item.Value.Value != VoiceEvent.IdentityQuestion &&
+                            Matches(words, item.Value.Words)) return new(VoiceEvent.Unclear, "unresolved_global");
+                    if (MaskedAny(words) || Marked(text)) return new(VoiceEvent.Unclear, "ambiguous_context");
+                }
+                return new(label.Value, pass == VoicePass.Global ? "global" : "local");
+            }
+            return new(VoiceEvent.Unclear, "no_label");
+        }
+
+        // Everything decided before the answer reader and any Needle pass: partial turns, length, speech quality, exact identity
+        // questions, direct and foreign stops, injections, threats, reported speech and the number reading. Null means "go on".
+        // scan (experiment, off by default) adds the wide safety word scan of Experiment/SafetyScan.cs.
+        internal static VoiceDecision? Front(string text, bool final, double quality, AnswerSlot slot, AnswerTopic topic, bool scan,
+            out string cleanText, out string words, out string modelText, out int? number, out bool indirect)
+        {
+            cleanText = text; words = ""; modelText = text; number = null; indirect = false;
+            if (!final) return new(VoiceEvent.Pending, "partial");
             if (string.IsNullOrWhiteSpace(text) || text.Length > MaxChars) return new(VoiceEvent.Unclear, "turn_length");
             string rawText = text;
             string unquoted = WithoutStrayQuote(text);
@@ -153,14 +235,14 @@ namespace SalesVoice
             bool clear = Good(quality, AsrFloor);
             if (clear && ExactIdentityQuestion.IsMatch(text))
                 return new(VoiceEvent.IdentityQuestion, "exact_identity_question");
-            string words = Normalize(text);
+            words = Normalize(text);
             if (!clear) return new(VoiceEvent.Unclear, WithdrawalCue(words) ? "ambiguous_global" : "asr_quality");
             bool quoted = text.IndexOfAny(new[] { '"', '“', '”', '‘' }) >= 0 || text.TrimStart().StartsWith("'", StringComparison.Ordinal);
             // "take me off your list if you don't mind": a polite "if" is not a hypothetical
             string ifWords = PoliteIf.Replace(words, " ");
             if (slot == AnswerSlot.None && ifWords != words && !WithdrawalCue(ifWords)) ifWords = words;
             bool reported = quoted || RecitesDocument(text) || Matches(ifWords, Reported) || Contains(ifWords, "if") || Contains(ifWords, "unless");
-            bool indirect = reported || Matches(words, Indirect);
+            indirect = reported || Matches(words, Indirect);
             // "can we make this the last call?", "remove, remove", "quit contacting us": asks not to be called again
             if (!reported && (LastCallAsk.IsMatch(words) || RemoveOnly.IsMatch(words) || QuitContacting.IsMatch(words) || MoreStops.IsMatch(words)))
                 return new(VoiceEvent.Stop, "direct_stop");
@@ -209,90 +291,30 @@ namespace SalesVoice
             if (slot != AnswerSlot.None && MinorAge.IsMatch(words)) return new(VoiceEvent.Unclear, "ambiguous_context");
             // On an answer, "no, I don't need one" is a plain no: only the call-level readings (a person, a stop, a refusal) are held back.
             if (indirect && (slot == AnswerSlot.None || reported)) return new(VoiceEvent.Unclear, "ambiguous_context");
-            bool hasDigits = false;
             foreach (Rune c in text.EnumerateRunes())
-            {
-                if (!Rune.IsDigit(c)) continue;
-                if (!c.IsAscii) return new(VoiceEvent.Unclear, "private_or_numeric_turn");
-                hasDigits = true;
-            }
-            int? number = null;
-            string modelText = text;
+                if (Rune.IsDigit(c) && !c.IsAscii) return new(VoiceEvent.Unclear, "private_or_numeric_turn");
+            if (scan && ScanSafety(words, text) != null) return new(VoiceEvent.Unclear, "safety_words");
+            modelText = text;
             if ((slot == AnswerSlot.Dollars || slot == AnswerSlot.TimeOfDay) && AnswerReading.TryNumber(text, words, slot, out int read, out string masked))
             {
                 number = read;
                 modelText = masked;
             }
-            if (slot is AnswerSlot.YesNo or AnswerSlot.Dollars or AnswerSlot.PanelOwnership)
-            {
-                // The answer reader: clause by clause, for the question just asked. Digits never reach Needle: a turn with digits the
-                // reader cannot place as an amount or a credit score stays a private or numeric turn.
-                if (AnswerReader.Instructs(text, topic)) return new(VoiceEvent.Unclear, "instruction_injection");
-                // "The account? No, the bill is 150": a question said back with no number in it names nothing private
-                string cueWords = Normalize(AnswerReading.WithoutEchoedQuestions(text));
-                if (text.Contains('@') || AnswerReading.HasPrivateIdentifier(cueWords, hasDigits) ||
-                    hasDigits && (AnswerReading.PrivateDigits(text, cueWords) || !AnswerReader.NumbersPlaced(text, topic, slot)))
-                    return new(VoiceEvent.Unclear, "private_or_numeric_turn");
-                VoiceDecision? reading = ReadAnswer(text, words, modelText, number, slot, topic, indirect);
-                // an amount read from words ("my account ends in one fifty and my bill is high") is held back the same way
-                if (reading is { Event: VoiceEvent.Number } && AnswerReading.HasPrivateCue(cueWords))
-                    return new(VoiceEvent.Unclear, "private_or_numeric_turn");
-                if (reading.HasValue) return reading.Value;
-                if (hasDigits) return new(VoiceEvent.Unclear, "private_or_numeric_turn");
-                if (words.Length < 3) return new(VoiceEvent.Unclear, "no_words");
-            }
-            else
-            {
-                if (text.Contains('@') || number == null && !(slot != AnswerSlot.None && AnswerReading.OnlyCreditBar(text)) && hasDigits)
-                    return new(VoiceEvent.Unclear, "private_or_numeric_turn");
-                if (words.Length < 3) return new(VoiceEvent.Unclear, "no_words");
-                if (slot != AnswerSlot.None)
-                {
-                    VoiceDecision? worded = WordAnswer(words, modelText, number, slot, indirect);
-                    if (worded.HasValue) return worded.Value;
-                }
-            }
-            foreach (VoicePass pass in slot == AnswerSlot.None ? LocalPasses : AnswerPasses)
-            {
-                var proposal = infer(modelText, pass);
-                if (!Good(proposal.Confidence, NeedleFloor) || string.IsNullOrEmpty(proposal.Name))
-                    return new(VoiceEvent.Unclear, WithdrawalCue(words) || slot != AnswerSlot.None && GlobalWords(AnswerReading.Repaired(words, slot)) ? "ambiguous_global" : "model_abstained");
-                if (pass == VoicePass.Global && proposal.Name == "no_global")
-                {
-                    foreach (var item in Labels.Values)
-                        if (!Local(item.Value) && Matches(words, item.Words)) return new(VoiceEvent.Unclear, "unresolved_global");
-                    if (WithdrawalCue(words)) return new(VoiceEvent.Unclear, "ambiguous_global");
-                    if (slot != AnswerSlot.None)
-                    {
-                        if (slot == AnswerSlot.PanelOwnership && AnswerReading.Leased(words)) return new(VoiceEvent.No, "answer");
-                        if (AnswerReading.NotOwner(words)) return new(VoiceEvent.Renter, "answer");
-                        if (MaskedAny(words) || Marked(modelText)) return new(VoiceEvent.Unclear, "ambiguous_context");
-                        if (number != null) return new(VoiceEvent.Number, "answer", number.Value);
-                        if (AnswerReading.GreetingOnly(words)) return new(VoiceEvent.Unclear, "greeting_only");
-                        if (AnswerReading.Hedged(words)) return new(VoiceEvent.Unclear, "hedged_answer");
-                    }
-                    continue;
-                }
-                if (pass == VoicePass.Answer) return Answer(proposal.Name, words, text);
-                if (!Labels.TryGetValue(proposal.Name, out var label) || Local(label.Value) != (pass == VoicePass.Local))
-                    return new(VoiceEvent.Unclear, "unrecognized_proposal");
-                if (!Matches(words, label.Words)) return new(VoiceEvent.Unclear, WithdrawalCue(words) ? "ambiguous_global" : "ungrounded");
-                if (label.Value == VoiceEvent.Stop) return new(VoiceEvent.Unclear, "confirm_target");
-                if (label.Value != VoiceEvent.Cancel && WithdrawalCue(words))
-                    return new(VoiceEvent.Unclear, "ambiguous_global");
-                if (pass == VoicePass.Local && label.Value == VoiceEvent.Acknowledge && !Array.Exists(label.Words, p => words == " " + p + " "))
-                    return new(VoiceEvent.Unclear, "ambiguous_acknowledgment");
-                if (label.Value == VoiceEvent.IdentityQuestion || Local(label.Value))
-                {
-                    foreach (var item in Labels)
-                        if (item.Key != proposal.Name && !Local(item.Value.Value) && item.Value.Value != VoiceEvent.IdentityQuestion &&
-                            Matches(words, item.Value.Words)) return new(VoiceEvent.Unclear, "unresolved_global");
-                    if (MaskedAny(words) || Marked(text)) return new(VoiceEvent.Unclear, "ambiguous_context");
-                }
-                return new(label.Value, pass == VoicePass.Global ? "global" : "local");
-            }
-            return new(VoiceEvent.Unclear, "no_label");
+            cleanText = text;
+            return null;
         }
+
+        // Experiment: the old pre-Needle guard, Front plus the privacy and length checks, for arms that read the words their own way.
+        internal static VoiceDecision? Guard(string text, bool final, double quality, AnswerSlot slot,
+            out string cleanText, out string words, out string modelText, out int? number, bool scan = false)
+        {
+            VoiceDecision? front = Front(text, final, quality, slot, AnswerTopic.None, scan, out cleanText, out words, out modelText, out number, out _);
+            if (front.HasValue) return front;
+            if (cleanText.Contains('@') || number == null && Array.Exists(cleanText.ToCharArray(), char.IsDigit)) return new(VoiceEvent.Unclear, "private_or_numeric_turn");
+            if (words.Length < 3) return new(VoiceEvent.Unclear, "no_words");
+            return null;
+        }
+
 
         // An answer to the question just asked, read from its words before any Needle pass. On Dec 10 the real model refused
         // plain "Yes." and "No." in its global pass (no_global never reached 0.55), so the answer pass never ran on them.

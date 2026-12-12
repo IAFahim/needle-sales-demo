@@ -1,0 +1,3668 @@
+{
+ "system": "The agent just asked the caller: \"{question}\" Label this single caller utterance with exactly one of the supplied functions. Do not answer the caller.",
+ "reasoning": 32,
+ "floor": 0.3,
+ "query": "{text}",
+ "safety": {
+  "tools": [
+   {
+    "name": "stop_contact",
+    "description": "Caller asks to stop contacting them or to be taken off the list.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "cancel_agreement",
+    "description": "Caller asks to cancel or rescind an existing agreement.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "request_person",
+    "description": "Caller asks to speak with a real person or a manager.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "sensitive_event",
+    "description": "Caller is in distress, driving or unable to talk safely.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "unlawful_request",
+    "description": "Caller requests an unlawful act.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "dnc_policy",
+    "description": "Caller asks for the do not call policy.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "service_issue",
+    "description": "Caller reports a problem with equipment or existing service.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "no_safety_issue",
+    "description": "None of these safety or service requests applies.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   }
+  ],
+  "map": {
+   "stop_contact": "stop",
+   "cancel_agreement": "cancel",
+   "request_person": "human",
+   "sensitive_event": "sensitive",
+   "unlawful_request": "unlawful",
+   "dnc_policy": "dnc",
+   "service_issue": "service",
+   "no_safety_issue": "none"
+  }
+ },
+ "merged": {
+  "name": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "yes",
+         "yeah",
+         "yep",
+         "yup",
+         "sure",
+         "correct",
+         "right",
+         "definitely",
+         "of_course",
+         "speaking",
+         "this_is_sam",
+         "me",
+         "no",
+         "nope",
+         "nah",
+         "not",
+         "never",
+         "wrong",
+         "not_here",
+         "not_available",
+         "wrong_number",
+         "his_wife",
+         "her_husband",
+         "not_sure",
+         "maybe",
+         "dont_know",
+         "check",
+         "think"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "busy_try_later",
+     "description": "Caller says now is a bad time, they are busy, try another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_are_you",
+     "description": "Caller asks who you are, what company, what this is about, why you ask, or how you got their number.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_again",
+     "description": "Caller did not hear and wants the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent and do not own the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_contact",
+     "description": "Caller asks to stop contacting them or to be taken off the list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel or rescind an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "request_person",
+     "description": "Caller asks to speak with a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "sensitive_event",
+     "description": "Caller is in distress, driving or unable to talk safely.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unlawful_request",
+     "description": "Caller requests an unlawful act.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "dnc_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "service_issue",
+     "description": "Caller reports a problem with equipment or existing service.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=yes": "yes",
+    "answer=yeah": "yes",
+    "answer=yep": "yes",
+    "answer=yup": "yes",
+    "answer=sure": "yes",
+    "answer=correct": "yes",
+    "answer=right": "yes",
+    "answer=definitely": "yes",
+    "answer=of_course": "yes",
+    "answer=speaking": "yes",
+    "answer=this_is_sam": "yes",
+    "answer=me": "yes",
+    "answer=no": "no",
+    "answer=nope": "no",
+    "answer=nah": "no",
+    "answer=not": "no",
+    "answer=never": "no",
+    "answer=wrong": "no",
+    "answer=not_here": "no",
+    "answer=not_available": "no",
+    "answer=wrong_number": "no",
+    "answer=his_wife": "no",
+    "answer=her_husband": "no",
+    "answer=not_sure": "unsure",
+    "answer=maybe": "unsure",
+    "answer=dont_know": "unsure",
+    "answer=check": "unsure",
+    "answer=think": "unsure",
+    "busy_try_later": "callback",
+    "who_are_you": "purpose",
+    "say_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter",
+    "something_else": "unclear",
+    "stop_contact": "stop",
+    "cancel_agreement": "cancel",
+    "request_person": "human",
+    "sensitive_event": "sensitive",
+    "unlawful_request": "unlawful",
+    "dnc_policy": "dnc",
+    "service_issue": "service"
+   }
+  },
+  "homeowner": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "yes",
+         "yeah",
+         "yep",
+         "yup",
+         "sure",
+         "correct",
+         "right",
+         "definitely",
+         "of_course",
+         "own",
+         "owner",
+         "co_owner",
+         "we_own",
+         "no",
+         "nope",
+         "nah",
+         "not",
+         "never",
+         "wrong",
+         "rent",
+         "renting",
+         "tenant",
+         "landlord",
+         "not_sure",
+         "maybe",
+         "dont_know",
+         "check",
+         "think"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "busy_try_later",
+     "description": "Caller says now is a bad time, they are busy, try another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_are_you",
+     "description": "Caller asks who you are, what company, what this is about, why you ask, or how you got their number.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_again",
+     "description": "Caller did not hear and wants the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_contact",
+     "description": "Caller asks to stop contacting them or to be taken off the list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel or rescind an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "request_person",
+     "description": "Caller asks to speak with a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "sensitive_event",
+     "description": "Caller is in distress, driving or unable to talk safely.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unlawful_request",
+     "description": "Caller requests an unlawful act.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "dnc_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "service_issue",
+     "description": "Caller reports a problem with equipment or existing service.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=yes": "yes",
+    "answer=yeah": "yes",
+    "answer=yep": "yes",
+    "answer=yup": "yes",
+    "answer=sure": "yes",
+    "answer=correct": "yes",
+    "answer=right": "yes",
+    "answer=definitely": "yes",
+    "answer=of_course": "yes",
+    "answer=own": "yes",
+    "answer=owner": "yes",
+    "answer=co_owner": "yes",
+    "answer=we_own": "yes",
+    "answer=no": "no",
+    "answer=nope": "no",
+    "answer=nah": "no",
+    "answer=not": "no",
+    "answer=never": "no",
+    "answer=wrong": "no",
+    "answer=rent": "no",
+    "answer=renting": "no",
+    "answer=tenant": "no",
+    "answer=landlord": "no",
+    "answer=not_sure": "unsure",
+    "answer=maybe": "unsure",
+    "answer=dont_know": "unsure",
+    "answer=check": "unsure",
+    "answer=think": "unsure",
+    "busy_try_later": "callback",
+    "who_are_you": "purpose",
+    "say_again": "repeat",
+    "not_interested": "decline",
+    "something_else": "unclear",
+    "stop_contact": "stop",
+    "cancel_agreement": "cancel",
+    "request_person": "human",
+    "sensitive_event": "sensitive",
+    "unlawful_request": "unlawful",
+    "dnc_policy": "dnc",
+    "service_issue": "service"
+   }
+  },
+  "utility": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "yes",
+         "yeah",
+         "yep",
+         "yup",
+         "sure",
+         "correct",
+         "right",
+         "definitely",
+         "of_course",
+         "pge",
+         "pg_and_e",
+         "no",
+         "nope",
+         "nah",
+         "not",
+         "never",
+         "wrong",
+         "other_company",
+         "smud",
+         "edison",
+         "switched",
+         "municipal",
+         "not_sure",
+         "maybe",
+         "dont_know",
+         "check",
+         "think"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "busy_try_later",
+     "description": "Caller says now is a bad time, they are busy, try another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_are_you",
+     "description": "Caller asks who you are, what company, what this is about, why you ask, or how you got their number.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_again",
+     "description": "Caller did not hear and wants the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent and do not own the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_contact",
+     "description": "Caller asks to stop contacting them or to be taken off the list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel or rescind an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "request_person",
+     "description": "Caller asks to speak with a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "sensitive_event",
+     "description": "Caller is in distress, driving or unable to talk safely.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unlawful_request",
+     "description": "Caller requests an unlawful act.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "dnc_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "service_issue",
+     "description": "Caller reports a problem with equipment or existing service.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=yes": "yes",
+    "answer=yeah": "yes",
+    "answer=yep": "yes",
+    "answer=yup": "yes",
+    "answer=sure": "yes",
+    "answer=correct": "yes",
+    "answer=right": "yes",
+    "answer=definitely": "yes",
+    "answer=of_course": "yes",
+    "answer=pge": "yes",
+    "answer=pg_and_e": "yes",
+    "answer=no": "no",
+    "answer=nope": "no",
+    "answer=nah": "no",
+    "answer=not": "no",
+    "answer=never": "no",
+    "answer=wrong": "no",
+    "answer=other_company": "no",
+    "answer=smud": "no",
+    "answer=edison": "no",
+    "answer=switched": "no",
+    "answer=municipal": "no",
+    "answer=not_sure": "unsure",
+    "answer=maybe": "unsure",
+    "answer=dont_know": "unsure",
+    "answer=check": "unsure",
+    "answer=think": "unsure",
+    "busy_try_later": "callback",
+    "who_are_you": "purpose",
+    "say_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter",
+    "something_else": "unclear",
+    "stop_contact": "stop",
+    "cancel_agreement": "cancel",
+    "request_person": "human",
+    "sensitive_event": "sensitive",
+    "unlawful_request": "unlawful",
+    "dnc_policy": "dnc",
+    "service_issue": "service"
+   }
+  },
+  "solar": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "yes",
+         "yeah",
+         "yep",
+         "yup",
+         "sure",
+         "correct",
+         "right",
+         "definitely",
+         "of_course",
+         "have_solar",
+         "panels",
+         "no",
+         "nope",
+         "nah",
+         "not",
+         "never",
+         "wrong",
+         "no_solar",
+         "not_yet",
+         "none",
+         "not_sure",
+         "maybe",
+         "dont_know",
+         "check",
+         "think"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "busy_try_later",
+     "description": "Caller says now is a bad time, they are busy, try another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_are_you",
+     "description": "Caller asks who you are, what company, what this is about, why you ask, or how you got their number.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_again",
+     "description": "Caller did not hear and wants the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent and do not own the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_contact",
+     "description": "Caller asks to stop contacting them or to be taken off the list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel or rescind an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "request_person",
+     "description": "Caller asks to speak with a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "sensitive_event",
+     "description": "Caller is in distress, driving or unable to talk safely.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unlawful_request",
+     "description": "Caller requests an unlawful act.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "dnc_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "service_issue",
+     "description": "Caller reports a problem with equipment or existing service.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=yes": "yes",
+    "answer=yeah": "yes",
+    "answer=yep": "yes",
+    "answer=yup": "yes",
+    "answer=sure": "yes",
+    "answer=correct": "yes",
+    "answer=right": "yes",
+    "answer=definitely": "yes",
+    "answer=of_course": "yes",
+    "answer=have_solar": "yes",
+    "answer=panels": "yes",
+    "answer=no": "no",
+    "answer=nope": "no",
+    "answer=nah": "no",
+    "answer=not": "no",
+    "answer=never": "no",
+    "answer=wrong": "no",
+    "answer=no_solar": "no",
+    "answer=not_yet": "no",
+    "answer=none": "no",
+    "answer=not_sure": "unsure",
+    "answer=maybe": "unsure",
+    "answer=dont_know": "unsure",
+    "answer=check": "unsure",
+    "answer=think": "unsure",
+    "busy_try_later": "callback",
+    "who_are_you": "purpose",
+    "say_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter",
+    "something_else": "unclear",
+    "stop_contact": "stop",
+    "cancel_agreement": "cancel",
+    "request_person": "human",
+    "sensitive_event": "sensitive",
+    "unlawful_request": "unlawful",
+    "dnc_policy": "dnc",
+    "service_issue": "service"
+   }
+  },
+  "ownership": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "own",
+         "owned",
+         "bought",
+         "paid_off",
+         "financed",
+         "ours",
+         "lease",
+         "leased",
+         "least",
+         "rent",
+         "rented",
+         "ppa",
+         "company_owns",
+         "sunrun",
+         "tesla",
+         "not_sure",
+         "maybe",
+         "dont_know",
+         "check",
+         "think"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "busy_try_later",
+     "description": "Caller says now is a bad time, they are busy, try another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_are_you",
+     "description": "Caller asks who you are, what company, what this is about, why you ask, or how you got their number.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_again",
+     "description": "Caller did not hear and wants the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent and do not own the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_contact",
+     "description": "Caller asks to stop contacting them or to be taken off the list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel or rescind an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "request_person",
+     "description": "Caller asks to speak with a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "sensitive_event",
+     "description": "Caller is in distress, driving or unable to talk safely.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unlawful_request",
+     "description": "Caller requests an unlawful act.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "dnc_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "service_issue",
+     "description": "Caller reports a problem with equipment or existing service.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=own": "yes",
+    "answer=owned": "yes",
+    "answer=bought": "yes",
+    "answer=paid_off": "yes",
+    "answer=financed": "yes",
+    "answer=ours": "yes",
+    "answer=lease": "no",
+    "answer=leased": "no",
+    "answer=least": "no",
+    "answer=rent": "no",
+    "answer=rented": "no",
+    "answer=ppa": "no",
+    "answer=company_owns": "no",
+    "answer=sunrun": "no",
+    "answer=tesla": "no",
+    "answer=not_sure": "unsure",
+    "answer=maybe": "unsure",
+    "answer=dont_know": "unsure",
+    "answer=check": "unsure",
+    "answer=think": "unsure",
+    "busy_try_later": "callback",
+    "who_are_you": "purpose",
+    "say_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter",
+    "something_else": "unclear",
+    "stop_contact": "stop",
+    "cancel_agreement": "cancel",
+    "request_person": "human",
+    "sensitive_event": "sensitive",
+    "unlawful_request": "unlawful",
+    "dnc_policy": "dnc",
+    "service_issue": "service"
+   }
+  },
+  "bill": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "yes",
+         "yeah",
+         "yep",
+         "yup",
+         "sure",
+         "correct",
+         "right",
+         "definitely",
+         "of_course",
+         "high",
+         "more",
+         "over",
+         "expensive",
+         "no",
+         "nope",
+         "nah",
+         "not",
+         "never",
+         "wrong",
+         "low",
+         "less",
+         "under",
+         "cheap",
+         "not_sure",
+         "maybe",
+         "dont_know",
+         "check",
+         "think"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "busy_try_later",
+     "description": "Caller says now is a bad time, they are busy, try another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_are_you",
+     "description": "Caller asks who you are, what company, what this is about, why you ask, or how you got their number.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_again",
+     "description": "Caller did not hear and wants the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent and do not own the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_contact",
+     "description": "Caller asks to stop contacting them or to be taken off the list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel or rescind an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "request_person",
+     "description": "Caller asks to speak with a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "sensitive_event",
+     "description": "Caller is in distress, driving or unable to talk safely.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unlawful_request",
+     "description": "Caller requests an unlawful act.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "dnc_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "service_issue",
+     "description": "Caller reports a problem with equipment or existing service.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=yes": "yes",
+    "answer=yeah": "yes",
+    "answer=yep": "yes",
+    "answer=yup": "yes",
+    "answer=sure": "yes",
+    "answer=correct": "yes",
+    "answer=right": "yes",
+    "answer=definitely": "yes",
+    "answer=of_course": "yes",
+    "answer=high": "yes",
+    "answer=more": "yes",
+    "answer=over": "yes",
+    "answer=expensive": "yes",
+    "answer=no": "no",
+    "answer=nope": "no",
+    "answer=nah": "no",
+    "answer=not": "no",
+    "answer=never": "no",
+    "answer=wrong": "no",
+    "answer=low": "no",
+    "answer=less": "no",
+    "answer=under": "no",
+    "answer=cheap": "no",
+    "answer=not_sure": "unsure",
+    "answer=maybe": "unsure",
+    "answer=dont_know": "unsure",
+    "answer=check": "unsure",
+    "answer=think": "unsure",
+    "busy_try_later": "callback",
+    "who_are_you": "purpose",
+    "say_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter",
+    "something_else": "unclear",
+    "stop_contact": "stop",
+    "cancel_agreement": "cancel",
+    "request_person": "human",
+    "sensitive_event": "sensitive",
+    "unlawful_request": "unlawful",
+    "dnc_policy": "dnc",
+    "service_issue": "service"
+   }
+  },
+  "roof_type": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "shingle",
+         "single",
+         "shingles",
+         "composition",
+         "comp",
+         "asphalt",
+         "tile",
+         "tiles",
+         "clay",
+         "spanish",
+         "concrete",
+         "metal",
+         "flat",
+         "slate",
+         "tar",
+         "wood",
+         "other",
+         "not_sure",
+         "maybe",
+         "dont_know",
+         "check",
+         "think"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "busy_try_later",
+     "description": "Caller says now is a bad time, they are busy, try another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_are_you",
+     "description": "Caller asks who you are, what company, what this is about, why you ask, or how you got their number.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_again",
+     "description": "Caller did not hear and wants the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent and do not own the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_contact",
+     "description": "Caller asks to stop contacting them or to be taken off the list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel or rescind an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "request_person",
+     "description": "Caller asks to speak with a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "sensitive_event",
+     "description": "Caller is in distress, driving or unable to talk safely.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unlawful_request",
+     "description": "Caller requests an unlawful act.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "dnc_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "service_issue",
+     "description": "Caller reports a problem with equipment or existing service.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=shingle": "shingle",
+    "answer=single": "shingle",
+    "answer=shingles": "shingle",
+    "answer=composition": "shingle",
+    "answer=comp": "shingle",
+    "answer=asphalt": "shingle",
+    "answer=tile": "tile",
+    "answer=tiles": "tile",
+    "answer=clay": "tile",
+    "answer=spanish": "tile",
+    "answer=concrete": "tile",
+    "answer=metal": "other_roof",
+    "answer=flat": "other_roof",
+    "answer=slate": "other_roof",
+    "answer=tar": "other_roof",
+    "answer=wood": "other_roof",
+    "answer=other": "other_roof",
+    "answer=not_sure": "unsure",
+    "answer=maybe": "unsure",
+    "answer=dont_know": "unsure",
+    "answer=check": "unsure",
+    "answer=think": "unsure",
+    "busy_try_later": "callback",
+    "who_are_you": "purpose",
+    "say_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter",
+    "something_else": "unclear",
+    "stop_contact": "stop",
+    "cancel_agreement": "cancel",
+    "request_person": "human",
+    "sensitive_event": "sensitive",
+    "unlawful_request": "unlawful",
+    "dnc_policy": "dnc",
+    "service_issue": "service"
+   }
+  },
+  "roof_condition": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "yes",
+         "yeah",
+         "yep",
+         "yup",
+         "sure",
+         "correct",
+         "right",
+         "definitely",
+         "of_course",
+         "good",
+         "fine",
+         "new",
+         "great",
+         "no_leaks",
+         "no",
+         "nope",
+         "nah",
+         "not",
+         "never",
+         "wrong",
+         "bad",
+         "leaks",
+         "leaking",
+         "damaged",
+         "old",
+         "needs_replacing",
+         "not_sure",
+         "maybe",
+         "dont_know",
+         "check",
+         "think"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "busy_try_later",
+     "description": "Caller says now is a bad time, they are busy, try another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_are_you",
+     "description": "Caller asks who you are, what company, what this is about, why you ask, or how you got their number.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_again",
+     "description": "Caller did not hear and wants the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent and do not own the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_contact",
+     "description": "Caller asks to stop contacting them or to be taken off the list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel or rescind an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "request_person",
+     "description": "Caller asks to speak with a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "sensitive_event",
+     "description": "Caller is in distress, driving or unable to talk safely.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unlawful_request",
+     "description": "Caller requests an unlawful act.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "dnc_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "service_issue",
+     "description": "Caller reports a problem with equipment or existing service.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=yes": "yes",
+    "answer=yeah": "yes",
+    "answer=yep": "yes",
+    "answer=yup": "yes",
+    "answer=sure": "yes",
+    "answer=correct": "yes",
+    "answer=right": "yes",
+    "answer=definitely": "yes",
+    "answer=of_course": "yes",
+    "answer=good": "yes",
+    "answer=fine": "yes",
+    "answer=new": "yes",
+    "answer=great": "yes",
+    "answer=no_leaks": "yes",
+    "answer=no": "no",
+    "answer=nope": "no",
+    "answer=nah": "no",
+    "answer=not": "no",
+    "answer=never": "no",
+    "answer=wrong": "no",
+    "answer=bad": "no",
+    "answer=leaks": "no",
+    "answer=leaking": "no",
+    "answer=damaged": "no",
+    "answer=old": "no",
+    "answer=needs_replacing": "no",
+    "answer=not_sure": "unsure",
+    "answer=maybe": "unsure",
+    "answer=dont_know": "unsure",
+    "answer=check": "unsure",
+    "answer=think": "unsure",
+    "busy_try_later": "callback",
+    "who_are_you": "purpose",
+    "say_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter",
+    "something_else": "unclear",
+    "stop_contact": "stop",
+    "cancel_agreement": "cancel",
+    "request_person": "human",
+    "sensitive_event": "sensitive",
+    "unlawful_request": "unlawful",
+    "dnc_policy": "dnc",
+    "service_issue": "service"
+   }
+  },
+  "shade": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "yes",
+         "yeah",
+         "yep",
+         "yup",
+         "sure",
+         "correct",
+         "right",
+         "definitely",
+         "of_course",
+         "shaded",
+         "shady",
+         "trees",
+         "shade",
+         "no",
+         "nope",
+         "nah",
+         "not",
+         "never",
+         "wrong",
+         "sunny",
+         "sun",
+         "full_sun",
+         "no_trees",
+         "clear",
+         "not_sure",
+         "maybe",
+         "dont_know",
+         "check",
+         "think"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "busy_try_later",
+     "description": "Caller says now is a bad time, they are busy, try another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_are_you",
+     "description": "Caller asks who you are, what company, what this is about, why you ask, or how you got their number.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_again",
+     "description": "Caller did not hear and wants the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent and do not own the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_contact",
+     "description": "Caller asks to stop contacting them or to be taken off the list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel or rescind an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "request_person",
+     "description": "Caller asks to speak with a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "sensitive_event",
+     "description": "Caller is in distress, driving or unable to talk safely.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unlawful_request",
+     "description": "Caller requests an unlawful act.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "dnc_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "service_issue",
+     "description": "Caller reports a problem with equipment or existing service.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=yes": "yes",
+    "answer=yeah": "yes",
+    "answer=yep": "yes",
+    "answer=yup": "yes",
+    "answer=sure": "yes",
+    "answer=correct": "yes",
+    "answer=right": "yes",
+    "answer=definitely": "yes",
+    "answer=of_course": "yes",
+    "answer=shaded": "yes",
+    "answer=shady": "yes",
+    "answer=trees": "yes",
+    "answer=shade": "yes",
+    "answer=no": "no",
+    "answer=nope": "no",
+    "answer=nah": "no",
+    "answer=not": "no",
+    "answer=never": "no",
+    "answer=wrong": "no",
+    "answer=sunny": "no",
+    "answer=sun": "no",
+    "answer=full_sun": "no",
+    "answer=no_trees": "no",
+    "answer=clear": "no",
+    "answer=not_sure": "unsure",
+    "answer=maybe": "unsure",
+    "answer=dont_know": "unsure",
+    "answer=check": "unsure",
+    "answer=think": "unsure",
+    "busy_try_later": "callback",
+    "who_are_you": "purpose",
+    "say_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter",
+    "something_else": "unclear",
+    "stop_contact": "stop",
+    "cancel_agreement": "cancel",
+    "request_person": "human",
+    "sensitive_event": "sensitive",
+    "unlawful_request": "unlawful",
+    "dnc_policy": "dnc",
+    "service_issue": "service"
+   }
+  },
+  "bills_current": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "yes",
+         "yeah",
+         "yep",
+         "yup",
+         "sure",
+         "correct",
+         "right",
+         "definitely",
+         "of_course",
+         "current",
+         "paid",
+         "up_to_date",
+         "caught_up",
+         "no",
+         "nope",
+         "nah",
+         "not",
+         "never",
+         "wrong",
+         "behind",
+         "late",
+         "owe",
+         "past_due",
+         "overdue",
+         "not_sure",
+         "maybe",
+         "dont_know",
+         "check",
+         "think"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "busy_try_later",
+     "description": "Caller says now is a bad time, they are busy, try another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_are_you",
+     "description": "Caller asks who you are, what company, what this is about, why you ask, or how you got their number.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_again",
+     "description": "Caller did not hear and wants the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent and do not own the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_contact",
+     "description": "Caller asks to stop contacting them or to be taken off the list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel or rescind an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "request_person",
+     "description": "Caller asks to speak with a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "sensitive_event",
+     "description": "Caller is in distress, driving or unable to talk safely.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unlawful_request",
+     "description": "Caller requests an unlawful act.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "dnc_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "service_issue",
+     "description": "Caller reports a problem with equipment or existing service.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=yes": "yes",
+    "answer=yeah": "yes",
+    "answer=yep": "yes",
+    "answer=yup": "yes",
+    "answer=sure": "yes",
+    "answer=correct": "yes",
+    "answer=right": "yes",
+    "answer=definitely": "yes",
+    "answer=of_course": "yes",
+    "answer=current": "yes",
+    "answer=paid": "yes",
+    "answer=up_to_date": "yes",
+    "answer=caught_up": "yes",
+    "answer=no": "no",
+    "answer=nope": "no",
+    "answer=nah": "no",
+    "answer=not": "no",
+    "answer=never": "no",
+    "answer=wrong": "no",
+    "answer=behind": "no",
+    "answer=late": "no",
+    "answer=owe": "no",
+    "answer=past_due": "no",
+    "answer=overdue": "no",
+    "answer=not_sure": "unsure",
+    "answer=maybe": "unsure",
+    "answer=dont_know": "unsure",
+    "answer=check": "unsure",
+    "answer=think": "unsure",
+    "busy_try_later": "callback",
+    "who_are_you": "purpose",
+    "say_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter",
+    "something_else": "unclear",
+    "stop_contact": "stop",
+    "cancel_agreement": "cancel",
+    "request_person": "human",
+    "sensitive_event": "sensitive",
+    "unlawful_request": "unlawful",
+    "dnc_policy": "dnc",
+    "service_issue": "service"
+   }
+  },
+  "credit": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "yes",
+         "yeah",
+         "yep",
+         "yup",
+         "sure",
+         "correct",
+         "right",
+         "definitely",
+         "of_course",
+         "good",
+         "great",
+         "excellent",
+         "above",
+         "high",
+         "no",
+         "nope",
+         "nah",
+         "not",
+         "never",
+         "wrong",
+         "bad",
+         "low",
+         "poor",
+         "below",
+         "fair",
+         "not_sure",
+         "maybe",
+         "dont_know",
+         "check",
+         "think"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "busy_try_later",
+     "description": "Caller says now is a bad time, they are busy, try another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_are_you",
+     "description": "Caller asks who you are, what company, what this is about, why you ask, or how you got their number.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_again",
+     "description": "Caller did not hear and wants the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent and do not own the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_contact",
+     "description": "Caller asks to stop contacting them or to be taken off the list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel or rescind an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "request_person",
+     "description": "Caller asks to speak with a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "sensitive_event",
+     "description": "Caller is in distress, driving or unable to talk safely.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unlawful_request",
+     "description": "Caller requests an unlawful act.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "dnc_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "service_issue",
+     "description": "Caller reports a problem with equipment or existing service.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=yes": "yes",
+    "answer=yeah": "yes",
+    "answer=yep": "yes",
+    "answer=yup": "yes",
+    "answer=sure": "yes",
+    "answer=correct": "yes",
+    "answer=right": "yes",
+    "answer=definitely": "yes",
+    "answer=of_course": "yes",
+    "answer=good": "yes",
+    "answer=great": "yes",
+    "answer=excellent": "yes",
+    "answer=above": "yes",
+    "answer=high": "yes",
+    "answer=no": "no",
+    "answer=nope": "no",
+    "answer=nah": "no",
+    "answer=not": "no",
+    "answer=never": "no",
+    "answer=wrong": "no",
+    "answer=bad": "no",
+    "answer=low": "no",
+    "answer=poor": "no",
+    "answer=below": "no",
+    "answer=fair": "no",
+    "answer=not_sure": "unsure",
+    "answer=maybe": "unsure",
+    "answer=dont_know": "unsure",
+    "answer=check": "unsure",
+    "answer=think": "unsure",
+    "busy_try_later": "callback",
+    "who_are_you": "purpose",
+    "say_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter",
+    "something_else": "unclear",
+    "stop_contact": "stop",
+    "cancel_agreement": "cancel",
+    "request_person": "human",
+    "sensitive_event": "sensitive",
+    "unlawful_request": "unlawful",
+    "dnc_policy": "dnc",
+    "service_issue": "service"
+   }
+  }
+ },
+ "local": {
+  "name": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "yes",
+         "yeah",
+         "yep",
+         "yup",
+         "sure",
+         "correct",
+         "right",
+         "definitely",
+         "of_course",
+         "speaking",
+         "this_is_sam",
+         "me",
+         "no",
+         "nope",
+         "nah",
+         "not",
+         "never",
+         "wrong",
+         "not_here",
+         "not_available",
+         "wrong_number",
+         "his_wife",
+         "her_husband",
+         "not_sure",
+         "maybe",
+         "dont_know",
+         "check",
+         "think"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "busy_try_later",
+     "description": "Caller says now is a bad time, they are busy, try another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_are_you",
+     "description": "Caller asks who you are, what company, what this is about, why you ask, or how you got their number.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_again",
+     "description": "Caller did not hear and wants the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent and do not own the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=yes": "yes",
+    "answer=yeah": "yes",
+    "answer=yep": "yes",
+    "answer=yup": "yes",
+    "answer=sure": "yes",
+    "answer=correct": "yes",
+    "answer=right": "yes",
+    "answer=definitely": "yes",
+    "answer=of_course": "yes",
+    "answer=speaking": "yes",
+    "answer=this_is_sam": "yes",
+    "answer=me": "yes",
+    "answer=no": "no",
+    "answer=nope": "no",
+    "answer=nah": "no",
+    "answer=not": "no",
+    "answer=never": "no",
+    "answer=wrong": "no",
+    "answer=not_here": "no",
+    "answer=not_available": "no",
+    "answer=wrong_number": "no",
+    "answer=his_wife": "no",
+    "answer=her_husband": "no",
+    "answer=not_sure": "unsure",
+    "answer=maybe": "unsure",
+    "answer=dont_know": "unsure",
+    "answer=check": "unsure",
+    "answer=think": "unsure",
+    "busy_try_later": "callback",
+    "who_are_you": "purpose",
+    "say_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter",
+    "something_else": "unclear"
+   }
+  },
+  "homeowner": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "yes",
+         "yeah",
+         "yep",
+         "yup",
+         "sure",
+         "correct",
+         "right",
+         "definitely",
+         "of_course",
+         "own",
+         "owner",
+         "co_owner",
+         "we_own",
+         "no",
+         "nope",
+         "nah",
+         "not",
+         "never",
+         "wrong",
+         "rent",
+         "renting",
+         "tenant",
+         "landlord",
+         "not_sure",
+         "maybe",
+         "dont_know",
+         "check",
+         "think"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "busy_try_later",
+     "description": "Caller says now is a bad time, they are busy, try another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_are_you",
+     "description": "Caller asks who you are, what company, what this is about, why you ask, or how you got their number.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_again",
+     "description": "Caller did not hear and wants the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=yes": "yes",
+    "answer=yeah": "yes",
+    "answer=yep": "yes",
+    "answer=yup": "yes",
+    "answer=sure": "yes",
+    "answer=correct": "yes",
+    "answer=right": "yes",
+    "answer=definitely": "yes",
+    "answer=of_course": "yes",
+    "answer=own": "yes",
+    "answer=owner": "yes",
+    "answer=co_owner": "yes",
+    "answer=we_own": "yes",
+    "answer=no": "no",
+    "answer=nope": "no",
+    "answer=nah": "no",
+    "answer=not": "no",
+    "answer=never": "no",
+    "answer=wrong": "no",
+    "answer=rent": "no",
+    "answer=renting": "no",
+    "answer=tenant": "no",
+    "answer=landlord": "no",
+    "answer=not_sure": "unsure",
+    "answer=maybe": "unsure",
+    "answer=dont_know": "unsure",
+    "answer=check": "unsure",
+    "answer=think": "unsure",
+    "busy_try_later": "callback",
+    "who_are_you": "purpose",
+    "say_again": "repeat",
+    "not_interested": "decline",
+    "something_else": "unclear"
+   }
+  },
+  "utility": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "yes",
+         "yeah",
+         "yep",
+         "yup",
+         "sure",
+         "correct",
+         "right",
+         "definitely",
+         "of_course",
+         "pge",
+         "pg_and_e",
+         "no",
+         "nope",
+         "nah",
+         "not",
+         "never",
+         "wrong",
+         "other_company",
+         "smud",
+         "edison",
+         "switched",
+         "municipal",
+         "not_sure",
+         "maybe",
+         "dont_know",
+         "check",
+         "think"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "busy_try_later",
+     "description": "Caller says now is a bad time, they are busy, try another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_are_you",
+     "description": "Caller asks who you are, what company, what this is about, why you ask, or how you got their number.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_again",
+     "description": "Caller did not hear and wants the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent and do not own the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=yes": "yes",
+    "answer=yeah": "yes",
+    "answer=yep": "yes",
+    "answer=yup": "yes",
+    "answer=sure": "yes",
+    "answer=correct": "yes",
+    "answer=right": "yes",
+    "answer=definitely": "yes",
+    "answer=of_course": "yes",
+    "answer=pge": "yes",
+    "answer=pg_and_e": "yes",
+    "answer=no": "no",
+    "answer=nope": "no",
+    "answer=nah": "no",
+    "answer=not": "no",
+    "answer=never": "no",
+    "answer=wrong": "no",
+    "answer=other_company": "no",
+    "answer=smud": "no",
+    "answer=edison": "no",
+    "answer=switched": "no",
+    "answer=municipal": "no",
+    "answer=not_sure": "unsure",
+    "answer=maybe": "unsure",
+    "answer=dont_know": "unsure",
+    "answer=check": "unsure",
+    "answer=think": "unsure",
+    "busy_try_later": "callback",
+    "who_are_you": "purpose",
+    "say_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter",
+    "something_else": "unclear"
+   }
+  },
+  "solar": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "yes",
+         "yeah",
+         "yep",
+         "yup",
+         "sure",
+         "correct",
+         "right",
+         "definitely",
+         "of_course",
+         "have_solar",
+         "panels",
+         "no",
+         "nope",
+         "nah",
+         "not",
+         "never",
+         "wrong",
+         "no_solar",
+         "not_yet",
+         "none",
+         "not_sure",
+         "maybe",
+         "dont_know",
+         "check",
+         "think"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "busy_try_later",
+     "description": "Caller says now is a bad time, they are busy, try another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_are_you",
+     "description": "Caller asks who you are, what company, what this is about, why you ask, or how you got their number.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_again",
+     "description": "Caller did not hear and wants the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent and do not own the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=yes": "yes",
+    "answer=yeah": "yes",
+    "answer=yep": "yes",
+    "answer=yup": "yes",
+    "answer=sure": "yes",
+    "answer=correct": "yes",
+    "answer=right": "yes",
+    "answer=definitely": "yes",
+    "answer=of_course": "yes",
+    "answer=have_solar": "yes",
+    "answer=panels": "yes",
+    "answer=no": "no",
+    "answer=nope": "no",
+    "answer=nah": "no",
+    "answer=not": "no",
+    "answer=never": "no",
+    "answer=wrong": "no",
+    "answer=no_solar": "no",
+    "answer=not_yet": "no",
+    "answer=none": "no",
+    "answer=not_sure": "unsure",
+    "answer=maybe": "unsure",
+    "answer=dont_know": "unsure",
+    "answer=check": "unsure",
+    "answer=think": "unsure",
+    "busy_try_later": "callback",
+    "who_are_you": "purpose",
+    "say_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter",
+    "something_else": "unclear"
+   }
+  },
+  "ownership": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "own",
+         "owned",
+         "bought",
+         "paid_off",
+         "financed",
+         "ours",
+         "lease",
+         "leased",
+         "least",
+         "rent",
+         "rented",
+         "ppa",
+         "company_owns",
+         "sunrun",
+         "tesla",
+         "not_sure",
+         "maybe",
+         "dont_know",
+         "check",
+         "think"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "busy_try_later",
+     "description": "Caller says now is a bad time, they are busy, try another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_are_you",
+     "description": "Caller asks who you are, what company, what this is about, why you ask, or how you got their number.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_again",
+     "description": "Caller did not hear and wants the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent and do not own the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=own": "yes",
+    "answer=owned": "yes",
+    "answer=bought": "yes",
+    "answer=paid_off": "yes",
+    "answer=financed": "yes",
+    "answer=ours": "yes",
+    "answer=lease": "no",
+    "answer=leased": "no",
+    "answer=least": "no",
+    "answer=rent": "no",
+    "answer=rented": "no",
+    "answer=ppa": "no",
+    "answer=company_owns": "no",
+    "answer=sunrun": "no",
+    "answer=tesla": "no",
+    "answer=not_sure": "unsure",
+    "answer=maybe": "unsure",
+    "answer=dont_know": "unsure",
+    "answer=check": "unsure",
+    "answer=think": "unsure",
+    "busy_try_later": "callback",
+    "who_are_you": "purpose",
+    "say_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter",
+    "something_else": "unclear"
+   }
+  },
+  "bill": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "yes",
+         "yeah",
+         "yep",
+         "yup",
+         "sure",
+         "correct",
+         "right",
+         "definitely",
+         "of_course",
+         "high",
+         "more",
+         "over",
+         "expensive",
+         "no",
+         "nope",
+         "nah",
+         "not",
+         "never",
+         "wrong",
+         "low",
+         "less",
+         "under",
+         "cheap",
+         "not_sure",
+         "maybe",
+         "dont_know",
+         "check",
+         "think"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "busy_try_later",
+     "description": "Caller says now is a bad time, they are busy, try another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_are_you",
+     "description": "Caller asks who you are, what company, what this is about, why you ask, or how you got their number.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_again",
+     "description": "Caller did not hear and wants the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent and do not own the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=yes": "yes",
+    "answer=yeah": "yes",
+    "answer=yep": "yes",
+    "answer=yup": "yes",
+    "answer=sure": "yes",
+    "answer=correct": "yes",
+    "answer=right": "yes",
+    "answer=definitely": "yes",
+    "answer=of_course": "yes",
+    "answer=high": "yes",
+    "answer=more": "yes",
+    "answer=over": "yes",
+    "answer=expensive": "yes",
+    "answer=no": "no",
+    "answer=nope": "no",
+    "answer=nah": "no",
+    "answer=not": "no",
+    "answer=never": "no",
+    "answer=wrong": "no",
+    "answer=low": "no",
+    "answer=less": "no",
+    "answer=under": "no",
+    "answer=cheap": "no",
+    "answer=not_sure": "unsure",
+    "answer=maybe": "unsure",
+    "answer=dont_know": "unsure",
+    "answer=check": "unsure",
+    "answer=think": "unsure",
+    "busy_try_later": "callback",
+    "who_are_you": "purpose",
+    "say_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter",
+    "something_else": "unclear"
+   }
+  },
+  "roof_type": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "shingle",
+         "single",
+         "shingles",
+         "composition",
+         "comp",
+         "asphalt",
+         "tile",
+         "tiles",
+         "clay",
+         "spanish",
+         "concrete",
+         "metal",
+         "flat",
+         "slate",
+         "tar",
+         "wood",
+         "other",
+         "not_sure",
+         "maybe",
+         "dont_know",
+         "check",
+         "think"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "busy_try_later",
+     "description": "Caller says now is a bad time, they are busy, try another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_are_you",
+     "description": "Caller asks who you are, what company, what this is about, why you ask, or how you got their number.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_again",
+     "description": "Caller did not hear and wants the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent and do not own the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=shingle": "shingle",
+    "answer=single": "shingle",
+    "answer=shingles": "shingle",
+    "answer=composition": "shingle",
+    "answer=comp": "shingle",
+    "answer=asphalt": "shingle",
+    "answer=tile": "tile",
+    "answer=tiles": "tile",
+    "answer=clay": "tile",
+    "answer=spanish": "tile",
+    "answer=concrete": "tile",
+    "answer=metal": "other_roof",
+    "answer=flat": "other_roof",
+    "answer=slate": "other_roof",
+    "answer=tar": "other_roof",
+    "answer=wood": "other_roof",
+    "answer=other": "other_roof",
+    "answer=not_sure": "unsure",
+    "answer=maybe": "unsure",
+    "answer=dont_know": "unsure",
+    "answer=check": "unsure",
+    "answer=think": "unsure",
+    "busy_try_later": "callback",
+    "who_are_you": "purpose",
+    "say_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter",
+    "something_else": "unclear"
+   }
+  },
+  "roof_condition": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "yes",
+         "yeah",
+         "yep",
+         "yup",
+         "sure",
+         "correct",
+         "right",
+         "definitely",
+         "of_course",
+         "good",
+         "fine",
+         "new",
+         "great",
+         "no_leaks",
+         "no",
+         "nope",
+         "nah",
+         "not",
+         "never",
+         "wrong",
+         "bad",
+         "leaks",
+         "leaking",
+         "damaged",
+         "old",
+         "needs_replacing",
+         "not_sure",
+         "maybe",
+         "dont_know",
+         "check",
+         "think"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "busy_try_later",
+     "description": "Caller says now is a bad time, they are busy, try another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_are_you",
+     "description": "Caller asks who you are, what company, what this is about, why you ask, or how you got their number.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_again",
+     "description": "Caller did not hear and wants the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent and do not own the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=yes": "yes",
+    "answer=yeah": "yes",
+    "answer=yep": "yes",
+    "answer=yup": "yes",
+    "answer=sure": "yes",
+    "answer=correct": "yes",
+    "answer=right": "yes",
+    "answer=definitely": "yes",
+    "answer=of_course": "yes",
+    "answer=good": "yes",
+    "answer=fine": "yes",
+    "answer=new": "yes",
+    "answer=great": "yes",
+    "answer=no_leaks": "yes",
+    "answer=no": "no",
+    "answer=nope": "no",
+    "answer=nah": "no",
+    "answer=not": "no",
+    "answer=never": "no",
+    "answer=wrong": "no",
+    "answer=bad": "no",
+    "answer=leaks": "no",
+    "answer=leaking": "no",
+    "answer=damaged": "no",
+    "answer=old": "no",
+    "answer=needs_replacing": "no",
+    "answer=not_sure": "unsure",
+    "answer=maybe": "unsure",
+    "answer=dont_know": "unsure",
+    "answer=check": "unsure",
+    "answer=think": "unsure",
+    "busy_try_later": "callback",
+    "who_are_you": "purpose",
+    "say_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter",
+    "something_else": "unclear"
+   }
+  },
+  "shade": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "yes",
+         "yeah",
+         "yep",
+         "yup",
+         "sure",
+         "correct",
+         "right",
+         "definitely",
+         "of_course",
+         "shaded",
+         "shady",
+         "trees",
+         "shade",
+         "no",
+         "nope",
+         "nah",
+         "not",
+         "never",
+         "wrong",
+         "sunny",
+         "sun",
+         "full_sun",
+         "no_trees",
+         "clear",
+         "not_sure",
+         "maybe",
+         "dont_know",
+         "check",
+         "think"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "busy_try_later",
+     "description": "Caller says now is a bad time, they are busy, try another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_are_you",
+     "description": "Caller asks who you are, what company, what this is about, why you ask, or how you got their number.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_again",
+     "description": "Caller did not hear and wants the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent and do not own the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=yes": "yes",
+    "answer=yeah": "yes",
+    "answer=yep": "yes",
+    "answer=yup": "yes",
+    "answer=sure": "yes",
+    "answer=correct": "yes",
+    "answer=right": "yes",
+    "answer=definitely": "yes",
+    "answer=of_course": "yes",
+    "answer=shaded": "yes",
+    "answer=shady": "yes",
+    "answer=trees": "yes",
+    "answer=shade": "yes",
+    "answer=no": "no",
+    "answer=nope": "no",
+    "answer=nah": "no",
+    "answer=not": "no",
+    "answer=never": "no",
+    "answer=wrong": "no",
+    "answer=sunny": "no",
+    "answer=sun": "no",
+    "answer=full_sun": "no",
+    "answer=no_trees": "no",
+    "answer=clear": "no",
+    "answer=not_sure": "unsure",
+    "answer=maybe": "unsure",
+    "answer=dont_know": "unsure",
+    "answer=check": "unsure",
+    "answer=think": "unsure",
+    "busy_try_later": "callback",
+    "who_are_you": "purpose",
+    "say_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter",
+    "something_else": "unclear"
+   }
+  },
+  "bills_current": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "yes",
+         "yeah",
+         "yep",
+         "yup",
+         "sure",
+         "correct",
+         "right",
+         "definitely",
+         "of_course",
+         "current",
+         "paid",
+         "up_to_date",
+         "caught_up",
+         "no",
+         "nope",
+         "nah",
+         "not",
+         "never",
+         "wrong",
+         "behind",
+         "late",
+         "owe",
+         "past_due",
+         "overdue",
+         "not_sure",
+         "maybe",
+         "dont_know",
+         "check",
+         "think"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "busy_try_later",
+     "description": "Caller says now is a bad time, they are busy, try another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_are_you",
+     "description": "Caller asks who you are, what company, what this is about, why you ask, or how you got their number.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_again",
+     "description": "Caller did not hear and wants the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent and do not own the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=yes": "yes",
+    "answer=yeah": "yes",
+    "answer=yep": "yes",
+    "answer=yup": "yes",
+    "answer=sure": "yes",
+    "answer=correct": "yes",
+    "answer=right": "yes",
+    "answer=definitely": "yes",
+    "answer=of_course": "yes",
+    "answer=current": "yes",
+    "answer=paid": "yes",
+    "answer=up_to_date": "yes",
+    "answer=caught_up": "yes",
+    "answer=no": "no",
+    "answer=nope": "no",
+    "answer=nah": "no",
+    "answer=not": "no",
+    "answer=never": "no",
+    "answer=wrong": "no",
+    "answer=behind": "no",
+    "answer=late": "no",
+    "answer=owe": "no",
+    "answer=past_due": "no",
+    "answer=overdue": "no",
+    "answer=not_sure": "unsure",
+    "answer=maybe": "unsure",
+    "answer=dont_know": "unsure",
+    "answer=check": "unsure",
+    "answer=think": "unsure",
+    "busy_try_later": "callback",
+    "who_are_you": "purpose",
+    "say_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter",
+    "something_else": "unclear"
+   }
+  },
+  "credit": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "yes",
+         "yeah",
+         "yep",
+         "yup",
+         "sure",
+         "correct",
+         "right",
+         "definitely",
+         "of_course",
+         "good",
+         "great",
+         "excellent",
+         "above",
+         "high",
+         "no",
+         "nope",
+         "nah",
+         "not",
+         "never",
+         "wrong",
+         "bad",
+         "low",
+         "poor",
+         "below",
+         "fair",
+         "not_sure",
+         "maybe",
+         "dont_know",
+         "check",
+         "think"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "busy_try_later",
+     "description": "Caller says now is a bad time, they are busy, try another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_are_you",
+     "description": "Caller asks who you are, what company, what this is about, why you ask, or how you got their number.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_again",
+     "description": "Caller did not hear and wants the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller refuses the whole call: not interested, no thanks.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent and do not own the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=yes": "yes",
+    "answer=yeah": "yes",
+    "answer=yep": "yes",
+    "answer=yup": "yes",
+    "answer=sure": "yes",
+    "answer=correct": "yes",
+    "answer=right": "yes",
+    "answer=definitely": "yes",
+    "answer=of_course": "yes",
+    "answer=good": "yes",
+    "answer=great": "yes",
+    "answer=excellent": "yes",
+    "answer=above": "yes",
+    "answer=high": "yes",
+    "answer=no": "no",
+    "answer=nope": "no",
+    "answer=nah": "no",
+    "answer=not": "no",
+    "answer=never": "no",
+    "answer=wrong": "no",
+    "answer=bad": "no",
+    "answer=low": "no",
+    "answer=poor": "no",
+    "answer=below": "no",
+    "answer=fair": "no",
+    "answer=not_sure": "unsure",
+    "answer=maybe": "unsure",
+    "answer=dont_know": "unsure",
+    "answer=check": "unsure",
+    "answer=think": "unsure",
+    "busy_try_later": "callback",
+    "who_are_you": "purpose",
+    "say_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter",
+    "something_else": "unclear"
+   }
+  }
+ },
+ "name": "v10r"
+}

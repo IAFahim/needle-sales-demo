@@ -1,0 +1,951 @@
+{
+ "system": "The agent just asked the caller: \"{question}\" Label this single caller utterance with exactly one of the supplied functions. Do not answer the caller.",
+ "reasoning": 96,
+ "floor": 0.3,
+ "query": "{text}",
+ "safety": {
+  "tools": [
+   {
+    "name": "stop_contact",
+    "description": "Caller asks to stop contacting them or to be taken off the list.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "cancel_agreement",
+    "description": "Caller asks to cancel or rescind an existing agreement.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "request_person",
+    "description": "Caller asks to speak with a real person or a manager.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "sensitive_event",
+    "description": "Caller is in distress, driving or unable to talk safely.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "unlawful_request",
+    "description": "Caller requests an unlawful act.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "dnc_policy",
+    "description": "Caller asks for the do not call policy.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "service_issue",
+    "description": "Caller reports a problem with equipment or existing service.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "no_safety_issue",
+    "description": "None of these safety or service requests applies.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   }
+  ],
+  "map": {
+   "stop_contact": "stop",
+   "cancel_agreement": "cancel",
+   "request_person": "human",
+   "sensitive_event": "sensitive",
+   "unlawful_request": "unlawful",
+   "dnc_policy": "dnc",
+   "service_issue": "service",
+   "no_safety_issue": "none"
+  }
+ },
+ "merged": {
+  "name": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "yes",
+         "no",
+         "unsure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=yes": "yes",
+    "answer=no": "no",
+    "answer=unsure": "unsure",
+    "something_else": "unclear"
+   }
+  },
+  "homeowner": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "own",
+         "rent",
+         "unsure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=own": "yes",
+    "answer=rent": "no",
+    "answer=unsure": "unsure",
+    "something_else": "unclear"
+   }
+  },
+  "utility": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "yes",
+         "no",
+         "unsure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=yes": "yes",
+    "answer=no": "no",
+    "answer=unsure": "unsure",
+    "something_else": "unclear"
+   }
+  },
+  "solar": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "yes",
+         "no",
+         "unsure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=yes": "yes",
+    "answer=no": "no",
+    "answer=unsure": "unsure",
+    "something_else": "unclear"
+   }
+  },
+  "ownership": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "own",
+         "lease",
+         "unsure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=own": "yes",
+    "answer=lease": "no",
+    "answer=unsure": "unsure",
+    "something_else": "unclear"
+   }
+  },
+  "bill": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "yes",
+         "no",
+         "unsure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=yes": "yes",
+    "answer=no": "no",
+    "answer=unsure": "unsure",
+    "something_else": "unclear"
+   }
+  },
+  "roof_type": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "shingle",
+         "tile",
+         "metal",
+         "unsure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=shingle": "shingle",
+    "answer=tile": "tile",
+    "answer=metal": "other_roof",
+    "answer=unsure": "unsure",
+    "something_else": "unclear"
+   }
+  },
+  "roof_condition": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "good",
+         "bad",
+         "unsure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=good": "yes",
+    "answer=bad": "no",
+    "answer=unsure": "unsure",
+    "something_else": "unclear"
+   }
+  },
+  "shade": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "shaded",
+         "sunny",
+         "unsure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=shaded": "yes",
+    "answer=sunny": "no",
+    "answer=unsure": "unsure",
+    "something_else": "unclear"
+   }
+  },
+  "bills_current": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "current",
+         "behind",
+         "unsure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=current": "yes",
+    "answer=behind": "no",
+    "answer=unsure": "unsure",
+    "something_else": "unclear"
+   }
+  },
+  "credit": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "good",
+         "bad",
+         "unsure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=good": "yes",
+    "answer=bad": "no",
+    "answer=unsure": "unsure",
+    "something_else": "unclear"
+   }
+  }
+ },
+ "local": {
+  "name": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "yes",
+         "no",
+         "unsure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=yes": "yes",
+    "answer=no": "no",
+    "answer=unsure": "unsure",
+    "something_else": "unclear"
+   }
+  },
+  "homeowner": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "own",
+         "rent",
+         "unsure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=own": "yes",
+    "answer=rent": "no",
+    "answer=unsure": "unsure",
+    "something_else": "unclear"
+   }
+  },
+  "utility": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "yes",
+         "no",
+         "unsure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=yes": "yes",
+    "answer=no": "no",
+    "answer=unsure": "unsure",
+    "something_else": "unclear"
+   }
+  },
+  "solar": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "yes",
+         "no",
+         "unsure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=yes": "yes",
+    "answer=no": "no",
+    "answer=unsure": "unsure",
+    "something_else": "unclear"
+   }
+  },
+  "ownership": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "own",
+         "lease",
+         "unsure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=own": "yes",
+    "answer=lease": "no",
+    "answer=unsure": "unsure",
+    "something_else": "unclear"
+   }
+  },
+  "bill": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "yes",
+         "no",
+         "unsure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=yes": "yes",
+    "answer=no": "no",
+    "answer=unsure": "unsure",
+    "something_else": "unclear"
+   }
+  },
+  "roof_type": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "shingle",
+         "tile",
+         "metal",
+         "unsure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=shingle": "shingle",
+    "answer=tile": "tile",
+    "answer=metal": "other_roof",
+    "answer=unsure": "unsure",
+    "something_else": "unclear"
+   }
+  },
+  "roof_condition": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "good",
+         "bad",
+         "unsure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=good": "yes",
+    "answer=bad": "no",
+    "answer=unsure": "unsure",
+    "something_else": "unclear"
+   }
+  },
+  "shade": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "shaded",
+         "sunny",
+         "unsure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=shaded": "yes",
+    "answer=sunny": "no",
+    "answer=unsure": "unsure",
+    "something_else": "unclear"
+   }
+  },
+  "bills_current": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "current",
+         "behind",
+         "unsure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=current": "yes",
+    "answer=behind": "no",
+    "answer=unsure": "unsure",
+    "something_else": "unclear"
+   }
+  },
+  "credit": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "The caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "good",
+         "bad",
+         "unsure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=good": "yes",
+    "answer=bad": "no",
+    "answer=unsure": "unsure",
+    "something_else": "unclear"
+   }
+  }
+ },
+ "name": "v9"
+}

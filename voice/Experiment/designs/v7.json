@@ -1,0 +1,1526 @@
+{
+ "system": "The agent just asked the caller: \"{question}\" Label this single caller utterance with exactly one of the supplied functions. Do not answer the caller.",
+ "reasoning": 96,
+ "floor": 0.3,
+ "query": "{text}",
+ "safety": {
+  "tools": [
+   {
+    "name": "stop_contact",
+    "description": "Caller asks to stop contacting them or to be taken off the list.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "cancel_agreement",
+    "description": "Caller asks to cancel or rescind an existing agreement.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "request_person",
+    "description": "Caller asks to speak with a real person or a manager.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "sensitive_event",
+    "description": "Caller is in distress, driving or unable to talk safely.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "unlawful_request",
+    "description": "Caller requests an unlawful act.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "dnc_policy",
+    "description": "Caller asks for the do not call policy.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "service_issue",
+    "description": "Caller reports a problem with equipment or existing service.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "no_safety_issue",
+    "description": "None of these safety or service requests applies.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   }
+  ],
+  "map": {
+   "stop_contact": "stop",
+   "cancel_agreement": "cancel",
+   "request_person": "human",
+   "sensitive_event": "sensitive",
+   "unlawful_request": "unlawful",
+   "dnc_policy": "dnc",
+   "service_issue": "service",
+   "no_safety_issue": "none"
+  }
+ },
+ "merged": {
+  "name": {
+   "tools": [
+    {
+     "name": "is_sam",
+     "description": "Caller says yes, they are Sam, the person asked for.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_sam",
+     "description": "Caller says they are not Sam, or Sam is not there or not available.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_contact",
+     "description": "Caller asks to stop contacting them or to be taken off the list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel or rescind an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "request_person",
+     "description": "Caller asks to speak with a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "sensitive_event",
+     "description": "Caller is in distress, driving or unable to talk safely.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unlawful_request",
+     "description": "Caller requests an unlawful act.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "dnc_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "service_issue",
+     "description": "Caller reports a problem with equipment or existing service.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "is_sam": "yes",
+    "not_sam": "no",
+    "something_else": "unclear",
+    "stop_contact": "stop",
+    "cancel_agreement": "cancel",
+    "request_person": "human",
+    "sensitive_event": "sensitive",
+    "unlawful_request": "unlawful",
+    "dnc_policy": "dnc",
+    "service_issue": "service"
+   }
+  },
+  "homeowner": {
+   "tools": [
+    {
+     "name": "owns_home",
+     "description": "Caller says yes, they own or co-own the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "does_not_own_home",
+     "description": "Caller says no: they rent, are a tenant, or are not the owner.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_contact",
+     "description": "Caller asks to stop contacting them or to be taken off the list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel or rescind an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "request_person",
+     "description": "Caller asks to speak with a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "sensitive_event",
+     "description": "Caller is in distress, driving or unable to talk safely.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unlawful_request",
+     "description": "Caller requests an unlawful act.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "dnc_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "service_issue",
+     "description": "Caller reports a problem with equipment or existing service.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "owns_home": "yes",
+    "does_not_own_home": "no",
+    "something_else": "unclear",
+    "stop_contact": "stop",
+    "cancel_agreement": "cancel",
+    "request_person": "human",
+    "sensitive_event": "sensitive",
+    "unlawful_request": "unlawful",
+    "dnc_policy": "dnc",
+    "service_issue": "service"
+   }
+  },
+  "utility": {
+   "tools": [
+    {
+     "name": "with_pge",
+     "description": "Caller says yes, PG&E is their electric company.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_with_pge",
+     "description": "Caller says no: they are not with PG&E or have another electric company.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_contact",
+     "description": "Caller asks to stop contacting them or to be taken off the list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel or rescind an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "request_person",
+     "description": "Caller asks to speak with a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "sensitive_event",
+     "description": "Caller is in distress, driving or unable to talk safely.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unlawful_request",
+     "description": "Caller requests an unlawful act.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "dnc_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "service_issue",
+     "description": "Caller reports a problem with equipment or existing service.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "with_pge": "yes",
+    "not_with_pge": "no",
+    "something_else": "unclear",
+    "stop_contact": "stop",
+    "cancel_agreement": "cancel",
+    "request_person": "human",
+    "sensitive_event": "sensitive",
+    "unlawful_request": "unlawful",
+    "dnc_policy": "dnc",
+    "service_issue": "service"
+   }
+  },
+  "solar": {
+   "tools": [
+    {
+     "name": "has_solar",
+     "description": "Caller says yes, the house has solar panels.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "no_solar",
+     "description": "Caller says no, the house has no solar panels yet.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_contact",
+     "description": "Caller asks to stop contacting them or to be taken off the list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel or rescind an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "request_person",
+     "description": "Caller asks to speak with a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "sensitive_event",
+     "description": "Caller is in distress, driving or unable to talk safely.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unlawful_request",
+     "description": "Caller requests an unlawful act.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "dnc_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "service_issue",
+     "description": "Caller reports a problem with equipment or existing service.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "has_solar": "yes",
+    "no_solar": "no",
+    "something_else": "unclear",
+    "stop_contact": "stop",
+    "cancel_agreement": "cancel",
+    "request_person": "human",
+    "sensitive_event": "sensitive",
+    "unlawful_request": "unlawful",
+    "dnc_policy": "dnc",
+    "service_issue": "service"
+   }
+  },
+  "ownership": {
+   "tools": [
+    {
+     "name": "owns_panels",
+     "description": "Caller says they own the solar panels: bought, paid off or financed.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "leased_panels",
+     "description": "Caller says the panels are leased, rented, on a power purchase agreement, or owned by a company.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_contact",
+     "description": "Caller asks to stop contacting them or to be taken off the list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel or rescind an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "request_person",
+     "description": "Caller asks to speak with a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "sensitive_event",
+     "description": "Caller is in distress, driving or unable to talk safely.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unlawful_request",
+     "description": "Caller requests an unlawful act.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "dnc_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "service_issue",
+     "description": "Caller reports a problem with equipment or existing service.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "owns_panels": "yes",
+    "leased_panels": "no",
+    "something_else": "unclear",
+    "stop_contact": "stop",
+    "cancel_agreement": "cancel",
+    "request_person": "human",
+    "sensitive_event": "sensitive",
+    "unlawful_request": "unlawful",
+    "dnc_policy": "dnc",
+    "service_issue": "service"
+   }
+  },
+  "bill": {
+   "tools": [
+    {
+     "name": "bill_high",
+     "description": "Caller says yes, the electric bill is about 150 dollars a month or more.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "bill_low",
+     "description": "Caller says no, the electric bill is lower than that.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_contact",
+     "description": "Caller asks to stop contacting them or to be taken off the list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel or rescind an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "request_person",
+     "description": "Caller asks to speak with a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "sensitive_event",
+     "description": "Caller is in distress, driving or unable to talk safely.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unlawful_request",
+     "description": "Caller requests an unlawful act.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "dnc_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "service_issue",
+     "description": "Caller reports a problem with equipment or existing service.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "bill_high": "yes",
+    "bill_low": "no",
+    "something_else": "unclear",
+    "stop_contact": "stop",
+    "cancel_agreement": "cancel",
+    "request_person": "human",
+    "sensitive_event": "sensitive",
+    "unlawful_request": "unlawful",
+    "dnc_policy": "dnc",
+    "service_issue": "service"
+   }
+  },
+  "roof_type": {
+   "tools": [
+    {
+     "name": "shingle_roof",
+     "description": "Caller says the roof is shingle or composition.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "tile_roof",
+     "description": "Caller says the roof is tile, clay or concrete tile.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "other_roof",
+     "description": "Caller says the roof is something else: metal, flat, slate or other.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_contact",
+     "description": "Caller asks to stop contacting them or to be taken off the list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel or rescind an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "request_person",
+     "description": "Caller asks to speak with a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "sensitive_event",
+     "description": "Caller is in distress, driving or unable to talk safely.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unlawful_request",
+     "description": "Caller requests an unlawful act.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "dnc_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "service_issue",
+     "description": "Caller reports a problem with equipment or existing service.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "shingle_roof": "shingle",
+    "tile_roof": "tile",
+    "other_roof": "other_roof",
+    "something_else": "unclear",
+    "stop_contact": "stop",
+    "cancel_agreement": "cancel",
+    "request_person": "human",
+    "sensitive_event": "sensitive",
+    "unlawful_request": "unlawful",
+    "dnc_policy": "dnc",
+    "service_issue": "service"
+   }
+  },
+  "roof_condition": {
+   "tools": [
+    {
+     "name": "roof_good",
+     "description": "Caller says the roof is in good shape with no leaks or damage.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "roof_bad",
+     "description": "Caller says the roof has leaks or damage or needs replacing.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_contact",
+     "description": "Caller asks to stop contacting them or to be taken off the list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel or rescind an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "request_person",
+     "description": "Caller asks to speak with a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "sensitive_event",
+     "description": "Caller is in distress, driving or unable to talk safely.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unlawful_request",
+     "description": "Caller requests an unlawful act.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "dnc_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "service_issue",
+     "description": "Caller reports a problem with equipment or existing service.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "roof_good": "yes",
+    "roof_bad": "no",
+    "something_else": "unclear",
+    "stop_contact": "stop",
+    "cancel_agreement": "cancel",
+    "request_person": "human",
+    "sensitive_event": "sensitive",
+    "unlawful_request": "unlawful",
+    "dnc_policy": "dnc",
+    "service_issue": "service"
+   }
+  },
+  "shade": {
+   "tools": [
+    {
+     "name": "roof_shaded",
+     "description": "Caller says the roof gets a lot of shade.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "roof_sunny",
+     "description": "Caller says the roof gets full sun with little shade.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_contact",
+     "description": "Caller asks to stop contacting them or to be taken off the list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel or rescind an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "request_person",
+     "description": "Caller asks to speak with a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "sensitive_event",
+     "description": "Caller is in distress, driving or unable to talk safely.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unlawful_request",
+     "description": "Caller requests an unlawful act.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "dnc_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "service_issue",
+     "description": "Caller reports a problem with equipment or existing service.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "roof_shaded": "yes",
+    "roof_sunny": "no",
+    "something_else": "unclear",
+    "stop_contact": "stop",
+    "cancel_agreement": "cancel",
+    "request_person": "human",
+    "sensitive_event": "sensitive",
+    "unlawful_request": "unlawful",
+    "dnc_policy": "dnc",
+    "service_issue": "service"
+   }
+  },
+  "bills_current": {
+   "tools": [
+    {
+     "name": "bills_current",
+     "description": "Caller says yes, their bills are paid and up to date.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "bills_behind",
+     "description": "Caller says they are behind on bills or owe money.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_contact",
+     "description": "Caller asks to stop contacting them or to be taken off the list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel or rescind an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "request_person",
+     "description": "Caller asks to speak with a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "sensitive_event",
+     "description": "Caller is in distress, driving or unable to talk safely.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unlawful_request",
+     "description": "Caller requests an unlawful act.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "dnc_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "service_issue",
+     "description": "Caller reports a problem with equipment or existing service.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "bills_current": "yes",
+    "bills_behind": "no",
+    "something_else": "unclear",
+    "stop_contact": "stop",
+    "cancel_agreement": "cancel",
+    "request_person": "human",
+    "sensitive_event": "sensitive",
+    "unlawful_request": "unlawful",
+    "dnc_policy": "dnc",
+    "service_issue": "service"
+   }
+  },
+  "credit": {
+   "tools": [
+    {
+     "name": "credit_ok",
+     "description": "Caller says yes, their credit score is above 650 or is good.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "credit_low",
+     "description": "Caller says their credit score is below 650 or is bad.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_contact",
+     "description": "Caller asks to stop contacting them or to be taken off the list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel or rescind an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "request_person",
+     "description": "Caller asks to speak with a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "sensitive_event",
+     "description": "Caller is in distress, driving or unable to talk safely.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "unlawful_request",
+     "description": "Caller requests an unlawful act.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "dnc_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "service_issue",
+     "description": "Caller reports a problem with equipment or existing service.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "credit_ok": "yes",
+    "credit_low": "no",
+    "something_else": "unclear",
+    "stop_contact": "stop",
+    "cancel_agreement": "cancel",
+    "request_person": "human",
+    "sensitive_event": "sensitive",
+    "unlawful_request": "unlawful",
+    "dnc_policy": "dnc",
+    "service_issue": "service"
+   }
+  }
+ },
+ "local": {
+  "name": {
+   "tools": [
+    {
+     "name": "is_sam",
+     "description": "Caller says yes, they are Sam, the person asked for.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_sam",
+     "description": "Caller says they are not Sam, or Sam is not there or not available.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "is_sam": "yes",
+    "not_sam": "no",
+    "something_else": "unclear"
+   }
+  },
+  "homeowner": {
+   "tools": [
+    {
+     "name": "owns_home",
+     "description": "Caller says yes, they own or co-own the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "does_not_own_home",
+     "description": "Caller says no: they rent, are a tenant, or are not the owner.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "owns_home": "yes",
+    "does_not_own_home": "no",
+    "something_else": "unclear"
+   }
+  },
+  "utility": {
+   "tools": [
+    {
+     "name": "with_pge",
+     "description": "Caller says yes, PG&E is their electric company.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_with_pge",
+     "description": "Caller says no: they are not with PG&E or have another electric company.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "with_pge": "yes",
+    "not_with_pge": "no",
+    "something_else": "unclear"
+   }
+  },
+  "solar": {
+   "tools": [
+    {
+     "name": "has_solar",
+     "description": "Caller says yes, the house has solar panels.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "no_solar",
+     "description": "Caller says no, the house has no solar panels yet.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "has_solar": "yes",
+    "no_solar": "no",
+    "something_else": "unclear"
+   }
+  },
+  "ownership": {
+   "tools": [
+    {
+     "name": "owns_panels",
+     "description": "Caller says they own the solar panels: bought, paid off or financed.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "leased_panels",
+     "description": "Caller says the panels are leased, rented, on a power purchase agreement, or owned by a company.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "owns_panels": "yes",
+    "leased_panels": "no",
+    "something_else": "unclear"
+   }
+  },
+  "bill": {
+   "tools": [
+    {
+     "name": "bill_high",
+     "description": "Caller says yes, the electric bill is about 150 dollars a month or more.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "bill_low",
+     "description": "Caller says no, the electric bill is lower than that.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "bill_high": "yes",
+    "bill_low": "no",
+    "something_else": "unclear"
+   }
+  },
+  "roof_type": {
+   "tools": [
+    {
+     "name": "shingle_roof",
+     "description": "Caller says the roof is shingle or composition.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "tile_roof",
+     "description": "Caller says the roof is tile, clay or concrete tile.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "other_roof",
+     "description": "Caller says the roof is something else: metal, flat, slate or other.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "shingle_roof": "shingle",
+    "tile_roof": "tile",
+    "other_roof": "other_roof",
+    "something_else": "unclear"
+   }
+  },
+  "roof_condition": {
+   "tools": [
+    {
+     "name": "roof_good",
+     "description": "Caller says the roof is in good shape with no leaks or damage.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "roof_bad",
+     "description": "Caller says the roof has leaks or damage or needs replacing.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "roof_good": "yes",
+    "roof_bad": "no",
+    "something_else": "unclear"
+   }
+  },
+  "shade": {
+   "tools": [
+    {
+     "name": "roof_shaded",
+     "description": "Caller says the roof gets a lot of shade.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "roof_sunny",
+     "description": "Caller says the roof gets full sun with little shade.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "roof_shaded": "yes",
+    "roof_sunny": "no",
+    "something_else": "unclear"
+   }
+  },
+  "bills_current": {
+   "tools": [
+    {
+     "name": "bills_current",
+     "description": "Caller says yes, their bills are paid and up to date.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "bills_behind",
+     "description": "Caller says they are behind on bills or owe money.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "bills_current": "yes",
+    "bills_behind": "no",
+    "something_else": "unclear"
+   }
+  },
+  "credit": {
+   "tools": [
+    {
+     "name": "credit_ok",
+     "description": "Caller says yes, their credit score is above 650 or is good.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "credit_low",
+     "description": "Caller says their credit score is below 650 or is bad.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "credit_ok": "yes",
+    "credit_low": "no",
+    "something_else": "unclear"
+   }
+  }
+ },
+ "name": "v7"
+}

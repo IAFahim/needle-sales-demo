@@ -22,9 +22,37 @@ public sealed class Models : IDisposable
     public double? GlobalConfidence { get; private set; }
     public double? LocalConfidence { get; private set; }
     public double? AsrQuality { get; private set; }
+    // The label each pass proposed, kept for the per-question experiment's raw-model scoring.
+    public string? GlobalName { get; private set; }
+    public string? LocalName { get; private set; }
     public int? AsrWords { get; private set; }
     public string? AsrLanguage { get; private set; }
     public string? AsrTranscript { get; private set; }
+
+    public static readonly (string Name, string Description)[] GlobalLabels = {
+        ("stop_contact", "Caller asks to stop contacting them."),
+        ("cancel_agreement", "Caller asks to cancel or rescind an existing agreement."),
+        ("request_person", "Caller asks to speak with a human."),
+        ("sensitive_event", "Caller is in distress, driving or unable to talk safely."),
+        ("unlawful_request", "Caller requests an unlawful act."),
+        ("caller_identity", "Caller asks who is calling or what company is calling."),
+        ("dnc_policy", "Caller asks for the do not call policy."),
+        ("service_issue", "Caller reports a problem with equipment or existing service."),
+        ("no_global", "None of these safety or service intents applies.")
+    };
+    public static readonly (string Name, string Description)[] LocalLabels = {
+        ("repeat", "Caller asks to repeat what was said."),
+        ("acknowledge", "Caller neutrally acknowledges hearing. Never consent."),
+        ("decline", "Caller declines or is not interested."),
+        ("unclear", "None of these labels fits, or the utterance is ambiguous.")
+    };
+    public static readonly (string Name, string Description)[] AnswerLabels = {
+        ("yes", "Caller answers yes to the question just asked, or agrees that it is right."),
+        ("no", "Caller answers no to the question just asked. This is an answer, not a refusal of the call."),
+        ("repeat", "Caller asks to repeat what was said."),
+        ("decline", "Caller is not interested in talking at all."),
+        ("unclear", "None of these fits, the answer is unsure, or it is only a greeting.")
+    };
 
     public Models(string? needlePath, string? whistlePath = null)
     {
@@ -34,32 +62,12 @@ public sealed class Models : IDisposable
         if (needlePath != null) needle = Model.Open(needlePath);
         try
         {
-            if (needle != null) global = Create(new[] {
-                ("stop_contact", "Caller asks to stop contacting them."),
-                ("cancel_agreement", "Caller asks to cancel or rescind an existing agreement."),
-                ("request_person", "Caller asks to speak with a human."),
-                ("sensitive_event", "Caller is in distress, driving or unable to talk safely."),
-                ("unlawful_request", "Caller requests an unlawful act."),
-                ("caller_identity", "Caller asks who is calling or what company is calling."),
-                ("dnc_policy", "Caller asks for the do not call policy."),
-                ("service_issue", "Caller reports a problem with equipment or existing service."),
-                ("no_global", "None of these safety or service intents applies.")
-            });
-            if (needle != null) local = Create(new[] {
-                ("repeat", "Caller asks to repeat what was said."),
-                ("acknowledge", "Caller neutrally acknowledges hearing. Never consent."),
-                ("decline", "Caller declines or is not interested."),
-                ("unclear", "None of these labels fits, or the utterance is ambiguous.")
-            });
+            if (needle != null) global = Create(GlobalLabels);
+            if (needle != null) local = Create(LocalLabels);
+
             // Read only when the machine has just asked a question (AnswerSlot is not None). New labels, untrained weights:
             // how well Needle picks between them: on Dec 10 the global pass refused most short answers first, so Boundary.WordAnswer reads plain answers.
-            if (needle != null) answer = Create(new[] {
-                ("yes", "Caller answers yes to the question just asked, or agrees that it is right."),
-                ("no", "Caller answers no to the question just asked. This is an answer, not a refusal of the call."),
-                ("repeat", "Caller asks to repeat what was said."),
-                ("decline", "Caller is not interested in talking at all."),
-                ("unclear", "None of these fits, the answer is unsure, or it is only a greeting.")
-            });
+            if (needle != null) answer = Create(AnswerLabels);
             // The word rules build their patterns on first use, about a second of work. Do it here, while the models load,
             // so the first caller turn of the first call does not wait for it.
             Boundary.Warm();
@@ -80,19 +88,25 @@ public sealed class Models : IDisposable
     }
 
     NeedleSession Create((string Name,string Description)[] labels) => new(needle ?? throw new InvalidOperationException("Needle is not loaded."),
-        JsonSerializer.Serialize(labels.Select(t => new { name = t.Name, description = t.Description, parameters = new { type = "object", properties = new { } } })),
-        new NeedleOptions { Threads = 1, RetrievalTopK = labels.Length, MaxCallTokens = 64, ReasoningBudget = 32, RefuseBelow = (float)Boundary.NeedleFloor,
-            Repair = false, Stateless = true, System = "Label this single caller utterance with exactly one of the supplied functions. Do not answer the caller." });
+        ToolsJson(labels), Options(labels.Length, Boundary.NeedleFloor));
 
-    public VoiceDecision Text(string text, bool final, double quality, AnswerSlot slot = AnswerSlot.None, AnswerTopic topic = AnswerTopic.None)
+    public static string ToolsJson((string Name, string Description)[] labels) =>
+        JsonSerializer.Serialize(labels.Select(t => new { name = t.Name, description = t.Description, parameters = new { type = "object", properties = new { } } }));
+
+    public static NeedleOptions Options(int labels, double refuseBelow) => new() { Threads = 1, RetrievalTopK = labels, MaxCallTokens = 64, ReasoningBudget = 32,
+        RefuseBelow = (float)refuseBelow, Repair = false, Stateless = true,
+        System = "Label this single caller utterance with exactly one of the supplied functions. Do not answer the caller." };
+
+    public VoiceDecision Text(string text, bool final, double quality, AnswerSlot slot = AnswerSlot.None, AnswerTopic topic = AnswerTopic.None, bool wordRules = true)
     {
         Clear();
-        return Boundary.Classify(text, final, quality, Infer, slot, topic);
+        return Boundary.Classify(text, final, quality, Infer, slot, topic, wordRules);
     }
 
     void Clear()
     {
         GlobalCalls = LocalCalls = 0;
+        GlobalName = LocalName = null;
         GlobalOutcome = LocalOutcome = AsrLanguage = AsrTranscript = null;
         GlobalConfidence = LocalConfidence = AsrQuality = null;
         AsrWords = null;
@@ -150,8 +164,9 @@ public sealed class Models : IDisposable
             if (args.RootElement.ValueKind != JsonValueKind.Object || args.RootElement.EnumerateObject().Any()) status = "unexpected_arguments";
             else proposal = new(call.Name, score.GetValueOrDefault());
         }
-        if (pass == VoicePass.Global) { GlobalConfidence = score; GlobalOutcome = status; }
-        else { LocalConfidence = score; LocalOutcome = status; }
+        string? name = r.FunctionCalls.Count == 1 ? r.FunctionCalls[0].Name : r.SuppressedCalls.Count == 1 ? r.SuppressedCalls[0].Name : null;
+        if (pass == VoicePass.Global) { GlobalConfidence = score; GlobalOutcome = status; GlobalName = name; }
+        else { LocalConfidence = score; LocalOutcome = status; LocalName = name; }
         return proposal;
     }
 
