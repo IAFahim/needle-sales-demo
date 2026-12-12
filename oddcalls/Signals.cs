@@ -18,7 +18,7 @@ public static class Signals
             case Intent.Fetching: return One(pickup || stage == RuntimeStage.Disclosures ? CallerSignal.LeadFetching : stage == RuntimeStage.Closing ? CallerSignal.HoldAsked : CallerSignal.PersonSpeaks);
             case Intent.Away: return One(stage == RuntimeStage.Closing ? CallerSignal.OtherTime : CallerSignal.LeadUnavailable);
             // A child on the line: pause the notice and wait for an adult; in Closing it is never an answer.
-            case Intent.Minor: return One(stage == RuntimeStage.Disclosures ? CallerSignal.HoldAsked : stage == RuntimeStage.Closing ? CallerSignal.OtherTime : CallerSignal.PersonSpeaks);
+            case Intent.Minor: return One(stage == RuntimeStage.Disclosures ? CallerSignal.HoldAsked : stage == RuntimeStage.Closing ? CallerSignal.OtherTime : pickup ? CallerSignal.LeadFetching : CallerSignal.PersonSpeaks);
             case Intent.WrongNumber: case Intent.Deceased: return One(CallerSignal.WrongNumber);
             case Intent.Business: return One(pickup ? CallerSignal.BusinessGreeting : CallerSignal.WrongNumber);
             // a greeting is not the beep: wait for the beep or the quiet after it before leaving a message
