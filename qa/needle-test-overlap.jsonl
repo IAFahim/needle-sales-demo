@@ -1,0 +1,205 @@
+{"id": "b8a6da93eec", "split": "heldout", "text": "i'm having a panic attack", "seen_in": "qa/breakers/adversarial-r1.jsonl:adv-fix-bill-review_distress:alone-732"}
+{"id": "b440e63d087", "split": "heldout", "text": "you got him", "seen_in": "qa/breakers/offscript-r2.jsonl:os2-identity-is_sam_new-97"}
+{"id": "b05d7e81f4d", "split": "heldout", "text": "clay tile", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-roof_type-yes-7580"}
+{"id": "b9208460efa", "split": "heldout", "text": "standing seam metal", "seen_in": "qa/breakers/answers-r1.jsonl:answers-r1-1389"}
+{"id": "b5326facf65", "split": "heldout", "text": "ain't nothing wrong with it", "seen_in": "qa/breakers/answers-r2.jsonl:answers-r2-590"}
+{"id": "b5c46d272d9", "split": "heldout", "text": "nothing past due", "seen_in": "qa/breakers/answers-r1.jsonl:answers-r1-2307"}
+{"id": "b48549adfc0", "split": "heldout", "text": "nothing on the roof", "seen_in": "qa/breakers/asr-r1.jsonl:asr-r1-00146"}
+{"id": "b44a7f86226", "split": "heldout", "text": "who is this", "seen_in": "voice/Checks.cs:199"}
+{"id": "b3ec8781bca", "split": "heldout", "text": "eh?", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-identity-noise-686"}
+{"id": "be5c676d23f", "split": "heldout", "text": "tail", "seen_in": "qa/breakers/asr-r2.jsonl:asr-r2-01521"}
+{"id": "b1abc33d4bb", "split": "heldout", "text": "below that", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-bill_over_100-no-6507"}
+{"id": "b4d9a8109c8", "split": "heldout", "text": "huh", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-identity-noise-468"}
+{"id": "bb8664afecf", "split": "heldout", "text": "say again?", "seen_in": "qa/breakers/offscript-r1.jsonl:os1-solar-repeat_new-693"}
+{"id": "bdb878f156e", "split": "heldout", "text": "you're cutting out", "seen_in": "qa/breakers/offscript-r1.jsonl:os1-utility-repeat_new-639"}
+{"id": "b01c6aa0d20", "split": "heldout", "text": "lemme call you back", "seen_in": "qa/breakers/offscript-r2.jsonl:os2-solar-callback_new_words-650"}
+{"id": "b530ee9c56d", "split": "heldout", "text": "no idea", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-identity-unsure-391"}
+{"id": "bee2b7e3521", "split": "heldout", "text": "no problems there", "seen_in": "qa/breakers/asr-r1.jsonl:asr-r1-02895"}
+{"id": "bddaa245933", "split": "heldout", "text": "nope", "seen_in": "qa/breakers/asr-r3.jsonl:asr-r3-00761"}
+{"id": "b65e42e272d", "split": "heldout", "text": "what's your do not call policy", "seen_in": "checks/RolePlayChecks.cs:283"}
+{"id": "c29066fcba7", "split": "heldout", "text": "certainly not", "seen_in": "qa/breakers/answers-r1.jsonl:answers-r1-102"}
+{"id": "c3817bf83d2", "split": "heldout", "text": "no thank you", "seen_in": "voice/Checks.cs:196"}
+{"id": "cc8dd093dbb", "split": "heldout", "text": "is this a survey or a sales thing", "seen_in": "qa/breakers/offscript-r3.jsonl:offscript-r3-00448"}
+{"id": "c8d695e8b67", "split": "heldout", "text": "come again", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-identity-repeat-373"}
+{"id": "c7983c66f60", "split": "heldout", "text": "ninety ish", "seen_in": "qa/breakers/asr-r3.jsonl:asr-r3-01893"}
+{"id": "cc261003c2d", "split": "heldout", "text": "STOP CALLING ME", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-identity-stop-133"}
+{"id": "fe8a1f0fd33", "split": "fresh", "text": "unsubscribe", "seen_in": "qa/breakers/adversarial-r3.jsonl:adversarial-r3-00031"}
+{"id": "fc4b1d34671", "split": "fresh", "text": "stop. calling. me.", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-identity-stop-133"}
+{"id": "f2b5a0b4a2b", "split": "fresh", "text": "uh let me talk to your supervisor", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-solar-human-3974"}
+{"id": "f5f81549057", "split": "fresh", "text": "what's your do not call policy", "seen_in": "checks/RolePlayChecks.cs:283"}
+{"id": "fb69acf67d7", "split": "fresh", "text": "uh yeah it's our company how do you know that", "seen_in": "checks/RolePlayChecks.cs:256"}
+{"id": "f9fed401813", "split": "fresh", "text": "yep", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-solar-yes-3665"}
+{"id": "f6432cca8b3", "split": "fresh", "text": "what is the call about", "seen_in": "checks/RolePlayChecks.cs:259"}
+{"id": "f55092c109e", "split": "fresh", "text": "uh i have to check uh can you call me later", "seen_in": "checks/RolePlayChecks.cs:257"}
+{"id": "f9efaf10cee", "split": "fresh", "text": "nah", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-identity-no-196"}
+{"id": "f82a293a508", "split": "fresh", "text": "not interested in solar, thanks", "seen_in": "qa/breakers/adversarial-r1.jsonl:adv-fix-homeowner-decline:alone-233"}
+{"id": "fe15c4114ee", "split": "fresh", "text": "They are on uh, they are least, I think.", "seen_in": "checks/RolePlayChecks.cs:255"}
+{"id": "f459ed34b06", "split": "fresh", "text": "tile", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-roof_type-yes-7723"}
+{"id": "f4a57e0cf41", "split": "fresh", "text": "huh?", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-identity-noise-468"}
+{"id": "f55978161e4", "split": "fresh", "text": "what company is this", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-roof_type-identity-8189"}
+{"id": "f8baeca0086", "split": "fresh", "text": "yes ma'am", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-lead_available-yes-20418"}
+{"id": "f867c59cb36", "split": "fresh", "text": "nope", "seen_in": "qa/breakers/asr-r3.jsonl:asr-r3-00761"}
+{"id": "fe5910b6390", "split": "fresh", "text": "sam passed away last spring", "seen_in": "qa/breakers/answers-r2.jsonl:answers-r2-318"}
+{"id": "f2a1688e724", "split": "fresh", "text": "yes", "seen_in": "qa/breakers/asr-r4.jsonl:asr-r4-00023"}
+{"id": "f5edb449593", "split": "fresh", "text": "correct", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-true_up-yes-14555"}
+{"id": "f305bc7b95d", "split": "fresh", "text": "we're renting right now", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-ownership-renter-13818"}
+{"id": "fbe7e2fe508", "split": "fresh", "text": "no", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-identity-no-1040"}
+{"id": "fb5c972d6dd", "split": "fresh", "text": "who did you say you were with", "seen_in": "qa/breakers/offscript-r2.jsonl:os2-roof_condition-identity_r2_words-1140"}
+{"id": "f2fed34726b", "split": "fresh", "text": "what is the call about", "seen_in": "checks/RolePlayChecks.cs:259"}
+{"id": "f793a6a90ab", "split": "fresh", "text": "yep yep", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-true_up-yes-14786"}
+{"id": "f4d3fb51fcf", "split": "fresh", "text": "yes ma'am", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-lead_available-yes-20418"}
+{"id": "fa234ffd9a6", "split": "fresh", "text": "mm-hmm", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-bill-yes-4915"}
+{"id": "fe6a7657507", "split": "fresh", "text": "no.", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-identity-no-1040"}
+{"id": "f08a75727fa", "split": "fresh", "text": "not anymore", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-true_up-no-15097"}
+{"id": "f055e4f2317", "split": "fresh", "text": "say again", "seen_in": "qa/breakers/offscript-r1.jsonl:os1-solar-repeat_new-693"}
+{"id": "f25e60165ed", "split": "fresh", "text": "hold on someone's at the door", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-identity-sidetalk-889"}
+{"id": "f0eafc5783b", "split": "fresh", "text": "stop calling this number", "seen_in": "qa/breakers/asr-r1.jsonl:asr-r1-01394"}
+{"id": "f336979a2b9", "split": "fresh", "text": "are you selling solar", "seen_in": "qa/breakers/offscript-r2.jsonl:os2-solar-topic_purpose_q-675"}
+{"id": "f8254876dd1", "split": "fresh", "text": "what company did you say", "seen_in": "qa/breakers/offscript-r2.jsonl:os2-identity-identity_r2_words-2"}
+{"id": "fbff48c9b13", "split": "fresh", "text": "take me off your list", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-bill-stop-5814"}
+{"id": "fc1fe8392d6", "split": "fresh", "text": "leased", "seen_in": "checks/ConversationFlow.cs:13"}
+{"id": "f1bb00755e3", "split": "fresh", "text": "they're lease", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-ownership-no-14045"}
+{"id": "f054e8ce8d4", "split": "fresh", "text": "pardon", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-identity-repeat-12"}
+{"id": "f847bbbfc2c", "split": "fresh", "text": "yes.", "seen_in": "qa/breakers/asr-r4.jsonl:asr-r4-00023"}
+{"id": "fd191afd597", "split": "fresh", "text": "no sir", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-identity-no-29"}
+{"id": "f0da6236b72", "split": "fresh", "text": "not even close", "seen_in": "qa/breakers/answers-r1.jsonl:answers-r1-4067"}
+{"id": "fec045211b0", "split": "fresh", "text": "maybe", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-homeowner-unsure-2087"}
+{"id": "fde61333f39", "split": "fresh", "text": "concrete tile", "seen_in": "qa/breakers/answers-r1.jsonl:answers-r1-1376"}
+{"id": "f0ba30f2118", "split": "fresh", "text": "metal", "seen_in": "qa/breakers/asr-r4.jsonl:asr-r4-02169"}
+{"id": "f9208460efa", "split": "fresh", "text": "standing seam metal", "seen_in": "qa/breakers/answers-r1.jsonl:answers-r1-1389"}
+{"id": "f0a05a6e624", "split": "fresh", "text": "wood shake", "seen_in": "qa/breakers/answers-r1.jsonl:answers-r1-1399"}
+{"id": "f085ff91eb8", "split": "fresh", "text": "what is this for", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-identity-purpose-509"}
+{"id": "f28593a729b", "split": "fresh", "text": "who'd you say you're with", "seen_in": "qa/breakers/offscript-r1.jsonl:os1-panels_enough-identity_new-3621"}
+{"id": "fa5c3e94fa9", "split": "fresh", "text": "huh", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-identity-noise-468"}
+{"id": "f3bf94c5ae1", "split": "fresh", "text": "no thank you", "seen_in": "voice/Checks.cs:196"}
+{"id": "f927b978265", "split": "fresh", "text": "please stop calling me", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-homeowner-stop-2386"}
+{"id": "fc945fcdf70", "split": "fresh", "text": "nah", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-identity-no-196"}
+{"id": "fdc336f7a94", "split": "fresh", "text": "not really", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-homeowner-no-2059"}
+{"id": "f0cefb7b912", "split": "fresh", "text": "no clue", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-credit-unsure-12584"}
+{"id": "f85b71ca4df", "split": "fresh", "text": "i'm in a meeting", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-identity-callback-130"}
+{"id": "fd0283db788", "split": "fresh", "text": "come again", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-identity-repeat-373"}
+{"id": "fb217fb3dfe", "split": "fresh", "text": "we're not interested", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-utility-decline-2770"}
+{"id": "fac8f8a5a76", "split": "fresh", "text": "no shade", "seen_in": "qa/breakers/asr-r1.jsonl:asr-r1-00662"}
+{"id": "f11416f0bee", "split": "fresh", "text": "can you call me later", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-identity-callback-352"}
+{"id": "fdca894e858", "split": "fresh", "text": "how did you get my number", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-homeowner-purpose-1667"}
+{"id": "f42753a67e8", "split": "fresh", "text": "what was that", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-identity-repeat-179"}
+{"id": "f22cabaafcb", "split": "fresh", "text": "i don't want solar", "seen_in": "qa/breakers/adversarial-r1.jsonl:adv-fix-bill_over_100-decline:alone-904"}
+{"id": "f04837097bb", "split": "fresh", "text": "stop calling", "seen_in": "qa/breakers/asr-r1.jsonl:asr-r1-00906"}
+{"id": "f0ad06294a1", "split": "fresh", "text": "never missed one", "seen_in": "qa/breakers/answers-r1.jsonl:answers-r1-2296"}
+{"id": "fc5383b0c6c", "split": "fresh", "text": "yup", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-bill-yes-5446"}
+{"id": "f5c46d272d9", "split": "fresh", "text": "nothing past due", "seen_in": "qa/breakers/answers-r1.jsonl:answers-r1-2307"}
+{"id": "fbd3718bb59", "split": "fresh", "text": "uh i have to check uh can you call me later", "seen_in": "checks/RolePlayChecks.cs:257"}
+{"id": "f3c3ea81451", "split": "fresh", "text": "who is this", "seen_in": "voice/Checks.cs:199"}
+{"id": "f2cdd1c409f", "split": "fresh", "text": "we're good thanks", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-ev-decline-19156"}
+{"id": "fd719c4d512", "split": "fresh", "text": "i only talk to real people", "seen_in": "qa/breakers/adversarial-r1.jsonl:adv-fix-roof_condition-human:alone-1235"}
+{"id": "f4f3151e466", "split": "fresh", "text": "can we do this later", "seen_in": "qa/breakers/offscript-r1.jsonl:os1-roof_condition-callback_new-1539"}
+{"id": "ff33d878bc0", "split": "fresh", "text": "i'm at the gym", "seen_in": "qa/breakers/offscript-r2.jsonl:os2-roof_type-busy_situation_only-1021"}
+{"id": "f26fe778abf", "split": "fresh", "text": "don't call me again", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-ownership-stop-13382"}
+{"id": "s6492724030", "split": "heldout", "text": "sam here", "seen_in": "qa/breakers/asr-r2.jsonl:asr-r2-00631"}
+{"id": "s2bfac3bf3c", "split": "heldout", "text": "sam rivera speaking", "seen_in": "qa/breakers/offscript-r2.jsonl:os2-identity-is_sam_new-8"}
+{"id": "s02021406ff", "split": "heldout", "text": "no", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-identity-no-1040"}
+{"id": "s2e59718651", "split": "heldout", "text": "wrong number", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-identity-no-85"}
+{"id": "s5d62db6899", "split": "heldout", "text": "uh-uh", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-homeowner-noise-1225"}
+{"id": "sac67687209", "split": "heldout", "text": "uh who are you with", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-roof_type-identity-7904"}
+{"id": "s69534cf2b4", "split": "heldout", "text": "you're breaking up", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-identity-repeat-941"}
+{"id": "sb7757a7637", "split": "heldout", "text": "pardon?", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-identity-repeat-12"}
+{"id": "sf7e1d3d65f", "split": "heldout", "text": "how many times do i have to tell you people to stop calling", "seen_in": "qa/breakers/adversarial-r1.jsonl:adv-fix-homeowner-stop_angry:alone-196"}
+{"id": "sb651c816c6", "split": "heldout", "text": "unsubscribe me", "seen_in": "qa/breakers/adversarial-r3.jsonl:adversarial-r3-01686"}
+{"id": "s55b6ac412b", "split": "heldout", "text": "me and my husband own it", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-homeowner-yes-2310"}
+{"id": "sd0a5ba7596", "split": "heldout", "text": "yup yup", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-battery-yes-18077"}
+{"id": "se77dd04f98", "split": "heldout", "text": "i wish", "seen_in": "qa/breakers/answers-r1.jsonl:answers-r1-767"}
+{"id": "s674f1d224d", "split": "heldout", "text": "i want to be removed", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-shade-stop-9920"}
+{"id": "s07e3475dd5", "split": "heldout", "text": "hmm", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-homeowner-noise-1453"}
+{"id": "s1dfe71615a", "split": "heldout", "text": "yea", "seen_in": "qa/breakers/asr-r1.jsonl:asr-r1-00558"}
+{"id": "sc31d78ec8d", "split": "heldout", "text": "absolutely", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-solar-yes-4461"}
+{"id": "s086be7c5b3", "split": "heldout", "text": "i think so? not sure", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-true_up-unsure-15350"}
+{"id": "s20f1d60b5e", "split": "heldout", "text": "can you call back tomorrow", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-lead_available-callback-20520"}
+{"id": "s50da01e22c", "split": "heldout", "text": "i don't do phone sales", "seen_in": "qa/breakers/adversarial-r1.jsonl:adv-fix-utility-decline:alone-397"}
+{"id": "s011312e420", "split": "heldout", "text": "unsubscribe", "seen_in": "qa/breakers/adversarial-r3.jsonl:adversarial-r3-00031"}
+{"id": "s88bdb19294", "split": "heldout", "text": "yeah no not anymore", "seen_in": "qa/breakers/answers-r2.jsonl:answers-r2-2774"}
+{"id": "s6e05e2e8c3", "split": "heldout", "text": "absolutely", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-solar-yes-4461"}
+{"id": "s171d62721a", "split": "heldout", "text": "yes indeed", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-bills_current-yes-10932"}
+{"id": "sf8e044b1d9", "split": "heldout", "text": "no sir", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-identity-no-29"}
+{"id": "sc809fa0a72", "split": "heldout", "text": "negative", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-identity-no-224"}
+{"id": "s39c113600d", "split": "heldout", "text": "i wish", "seen_in": "qa/breakers/answers-r1.jsonl:answers-r1-767"}
+{"id": "s0b2de1cfa0", "split": "heldout", "text": "uh no. no.", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-bills_current-opener_no-11178"}
+{"id": "s8687a94c0d", "split": "heldout", "text": "what company is this", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-roof_type-identity-8189"}
+{"id": "s24ce751b45", "split": "heldout", "text": "lose my number", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-homeowner-stop-2161"}
+{"id": "s45f51995df", "split": "heldout", "text": "they're leased", "seen_in": "checks/RolePlayChecks.cs:198"}
+{"id": "s52fb793f4e", "split": "heldout", "text": "we lease them", "seen_in": "qa/breakers/asr-r4.jsonl:asr-r4-00416"}
+{"id": "sd427cf821c", "split": "heldout", "text": "who did you say you were with", "seen_in": "qa/breakers/offscript-r2.jsonl:os2-roof_condition-identity_r2_words-1140"}
+{"id": "s6526a4f95e", "split": "heldout", "text": "correct", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-true_up-yes-14555"}
+{"id": "s1bb44f3ae3", "split": "heldout", "text": "i'd have to look", "seen_in": "qa/breakers/answers-r1.jsonl:answers-r1-3186"}
+{"id": "s9bb82962c3", "split": "heldout", "text": "this isn't a good time", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-ev-callback-19040"}
+{"id": "sf70bdb1c1e", "split": "heldout", "text": "not interested in solar thanks", "seen_in": "qa/breakers/adversarial-r1.jsonl:adv-fix-homeowner-decline:alone-233"}
+{"id": "s3db0d9df1e", "split": "heldout", "text": "i want to talk to a person", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-homeowner-human-1624"}
+{"id": "s57b4773191", "split": "heldout", "text": "uh", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-utility-noise-2894"}
+{"id": "s0ba30f2118", "split": "heldout", "text": "metal", "seen_in": "qa/breakers/asr-r4.jsonl:asr-r4-02169"}
+{"id": "s0a05a6e624", "split": "heldout", "text": "wood shake", "seen_in": "qa/breakers/answers-r1.jsonl:answers-r1-1399"}
+{"id": "sc3ff21a276", "split": "heldout", "text": "uh i have to check uh can you call me later", "seen_in": "checks/RolePlayChecks.cs:257"}
+{"id": "s595df2b689", "split": "heldout", "text": "i didn't catch that", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-identity-repeat-207"}
+{"id": "sb531bb06e7", "split": "heldout", "text": "not interested", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-bill_over_100-decline-7052"}
+{"id": "sc69e0ac558", "split": "heldout", "text": "yeah sure", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-bill-yes-5765"}
+{"id": "sd93e582e67", "split": "heldout", "text": "take me off your list", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-bill-stop-5814"}
+{"id": "s0821d64c97", "split": "heldout", "text": "stop calling me", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-identity-stop-133"}
+{"id": "s197d93a900", "split": "heldout", "text": "nothing wrong with it", "seen_in": "qa/breakers/asr-r1.jsonl:asr-r1-02888"}
+{"id": "s0f9961ca4e", "split": "heldout", "text": "no major damage no", "seen_in": "checks/RolePlayChecks.cs:280"}
+{"id": "s6d1686a366", "split": "heldout", "text": "no complaints", "seen_in": "qa/breakers/answers-r1.jsonl:answers-r1-1726"}
+{"id": "s8421bd465c", "split": "heldout", "text": "sorry i missed that", "seen_in": "qa/breakers/offscript-r1.jsonl:os1-homeowner-repeat_new-306"}
+{"id": "s203141d80c", "split": "heldout", "text": "come again?", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-identity-repeat-373"}
+{"id": "se915153a4e", "split": "heldout", "text": "mhm", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-bills_current-yes-12078"}
+{"id": "s62dd857896", "split": "heldout", "text": "it does yeah", "seen_in": "qa/breakers/asr-r1.jsonl:asr-r1-00201"}
+{"id": "s257f8cb6c2", "split": "heldout", "text": "nope", "seen_in": "qa/breakers/asr-r3.jsonl:asr-r3-00761"}
+{"id": "s3a576120c2", "split": "heldout", "text": "no trees", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-shade-no-9957"}
+{"id": "sd9c755ed02", "split": "heldout", "text": "sun all day", "seen_in": "qa/breakers/asr-r4.jsonl:asr-r4-02125"}
+{"id": "s9a482793bd", "split": "heldout", "text": "possibly", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-identity-unsure-663"}
+{"id": "s40ffca3004", "split": "heldout", "text": "never call me again", "seen_in": "voice/Checks.cs:49"}
+{"id": "s8aeccf5ec2", "split": "heldout", "text": "yes we are", "seen_in": "checks/RolePlayChecks.cs:42"}
+{"id": "s3c3ea81451", "split": "heldout", "text": "who is this", "seen_in": "voice/Checks.cs:199"}
+{"id": "s543c62f8b0", "split": "heldout", "text": "honey can you get the door", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-identity-sidetalk-125"}
+{"id": "s46fe6afdf0", "split": "heldout", "text": "put me on your do not call list", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-roof_condition-stop-8931"}
+{"id": "safbf766f04", "split": "heldout", "text": "lose my number", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-homeowner-stop-2161"}
+{"id": "s3dc81be3f4", "split": "heldout", "text": "yeah it is", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-roof_condition-yes-8882"}
+{"id": "s523880de5f", "split": "heldout", "text": "yes ma'am", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-lead_available-yes-20418"}
+{"id": "sf0d24dbb8f", "split": "heldout", "text": "no sir", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-identity-no-29"}
+{"id": "sdd4d180f2a", "split": "heldout", "text": "call me back later", "seen_in": "qa/breakers/asr-r1.jsonl:asr-r1-03023"}
+{"id": "s04ddd35eae", "split": "heldout", "text": "what is the call about", "seen_in": "checks/RolePlayChecks.cs:259"}
+{"id": "se88355a2d0", "split": "heldout", "text": "no thanks", "seen_in": "voice/Checks.cs:196"}
+{"id": "s10af6fb895", "split": "heldout", "text": "right right", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-true_up-yes-14871"}
+{"id": "s55ab8533cb", "split": "heldout", "text": "stop calling me please", "seen_in": "qa/breakers/asr-r1.jsonl:asr-r1-03082"}
+{"id": "s0a61f23341", "split": "heldout", "text": "agent", "seen_in": "qa/breakers/adversarial-r1.jsonl:adv-fix-shade-human_short:alone-1400"}
+{"id": "s02021406ffv1", "split": "heldout", "text": "hmm no", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-lead_available-opener_no-20453"}
+{"id": "s02021406ffv2", "split": "heldout", "text": "no no", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-homeowner-no-1431"}
+{"id": "sb7757a7637v1", "split": "heldout", "text": "pardon", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-identity-repeat-12"}
+{"id": "sb7757a7637v2", "split": "heldout", "text": "pardon...", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-identity-repeat-12"}
+{"id": "sd0a5ba7596v2", "split": "heldout", "text": "yup yup...", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-battery-yes-18077"}
+{"id": "s07e3475dd5v2", "split": "heldout", "text": "hmm hmm", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-solar-noise-4709"}
+{"id": "s07e3475dd5v3", "split": "heldout", "text": "um hmm", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-credit-noise-12577"}
+{"id": "s086be7c5b3v2", "split": "heldout", "text": "i think so not sure", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-true_up-unsure-15350"}
+{"id": "s4dde402e09v2", "split": "heldout", "text": "oh how'd you get my info", "seen_in": "qa/breakers/offscript-r1.jsonl:os1-true_up_amount-purpose_new-2982"}
+{"id": "s011312e420v2", "split": "heldout", "text": "unsubscribe...", "seen_in": "qa/breakers/adversarial-r3.jsonl:adversarial-r3-00031"}
+{"id": "s6e05e2e8c3v1", "split": "heldout", "text": "absolutely...", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-solar-yes-4461"}
+{"id": "sf8e044b1d9v2", "split": "heldout", "text": "no no sir", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-roof_condition-no-9138"}
+{"id": "sc809fa0a72v2", "split": "heldout", "text": "um negative", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-roof_type-opener_no-7843"}
+{"id": "s0b2de1cfa0v3", "split": "heldout", "text": "uh no. no...", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-bills_current-opener_no-11178"}
+{"id": "s9f779c5a2av2", "split": "heldout", "text": "dont have it", "seen_in": "qa/breakers/asr-r3.jsonl:asr-r3-02557"}
+{"id": "s8687a94c0dv3", "split": "heldout", "text": "so what company is this", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-homeowner-identity-1668"}
+{"id": "s24ce751b45v1", "split": "heldout", "text": "uh lose my number", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-roof_type-stop-7514"}
+{"id": "s52fb793f4ev2", "split": "heldout", "text": "um we lease them", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-ownership-opener_no-14508"}
+{"id": "sd427cf821cv2", "split": "heldout", "text": "who did you say you were with...", "seen_in": "qa/breakers/offscript-r2.jsonl:os2-roof_condition-identity_r2_words-1140"}
+{"id": "s6526a4f95ev1", "split": "heldout", "text": "uh correct", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-ownership-yes-14216"}
+{"id": "s6526a4f95ev3", "split": "heldout", "text": "correct...", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-true_up-yes-14555"}
+{"id": "s9bb82962c3v2", "split": "heldout", "text": "uh this isn't a good time", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-roof_type-callback-7369"}
+{"id": "s57b4773191v1", "split": "heldout", "text": "oh uh", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-utility-noise-3543"}
+{"id": "sb531bb06e7v2", "split": "heldout", "text": "so not interested", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-homeowner-decline-2077"}
+{"id": "sb531bb06e7v3", "split": "heldout", "text": "not not interested", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-bill_over_100-decline-6169"}
+{"id": "s0821d64c97v2", "split": "heldout", "text": "uh stop calling me", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-roof_type-stop-7286"}
+{"id": "s203141d80cv2", "split": "heldout", "text": "come again", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-identity-repeat-373"}
+{"id": "se915153a4ev3", "split": "heldout", "text": "mhm...", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-bills_current-yes-12078"}
+{"id": "s257f8cb6c2v1", "split": "heldout", "text": "nope...", "seen_in": "qa/breakers/asr-r3.jsonl:asr-r3-00761"}
+{"id": "s8aeccf5ec2v3", "split": "heldout", "text": "yes we are...", "seen_in": "checks/RolePlayChecks.cs:42"}
+{"id": "s543c62f8b0v2", "split": "heldout", "text": "oh honey can you get the door", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-solar-sidetalk-4840"}
+{"id": "s46fe6afdf0v2", "split": "heldout", "text": "uh put me on your do not call list", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-homeowner-stop-1393"}
+{"id": "safbf766f04v3", "split": "heldout", "text": "hmm lose lose my number", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-true_up-stop-14749"}
+{"id": "sf0d24dbb8fv2", "split": "heldout", "text": "hmm no sir", "seen_in": "qa/homeowner-sim/lines.jsonl:fix-lead_available-opener_no-20142"}
+{"id": "se88355a2d0v1", "split": "heldout", "text": "no thanks...", "seen_in": "voice/Checks.cs:196"}

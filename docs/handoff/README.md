@@ -63,12 +63,13 @@ The call has four parts: Ear (Whistle, speech to text) -> Mind (Needle 3 plus sm
 ## The short version of where things stand
 
 - Three stages are built in `needle-sales-demo`: **Disclosures playing** (the fixed opening), **Pickup** (the first seconds: who answered) and **Closing** (every way a call ends). They run as one call in the runtime ([11-runtime.md](11-runtime.md)). The middle of the call is a stub.
+- Since 2026-12-10 the call is a synthetic simulation, and two more stages are built and checked: **Opening** and **Qualify**, which replace the disclosures in the linked call. See the role-play fixes in [09-open-items.md](09-open-items.md).
 - Pickup went through five break rounds (27 real holes fixed). Closing went through five (23 fixed), and ends with a check that plays every order of events 8 deep from every hand-off.
 - Dec 7: Closing's three known gaps were fixed, and rounds 6 to 8 found 5 more real holes (4 Closing, 1 Pickup), all fixed. These rounds were played by one session, not separate agents. A second search, `C.X2`, tracks what was agreed. The PNG pictures are from before this work.
 - Dec 7: five workstreams ran in parallel and were merged into `main` at `5c99cc4`: Closing gaps, seams, runtime, extractors and the candidate Mind.
 - The models: Needle 3 and Whistle are mirrored on the needle-cs pre-release `models-2026-12-07`, because Hugging Face can be blocked. Check them against needle-cs `tools/ref.lock` before use ([03-tooling.md](03-tooling.md)).
 - The waits in Closing come from three real calls Fahim attached to release `v0.0.1`.
-- Not built yet: the opening conversation, qualifying, the pitch, quoting, booking. The 96-state list in the learning repo is the map for those.
+- Not built yet: the pitch, quoting, booking (Opening and Qualify are on branch `claude/project-thread-jv98y4`). The 96-state list in the learning repo is the map for those.
 - Not ready for live calls. On the last gate run, the language benchmark matched 6 of 13 text cases and 5 of 13 clean audio cases.
 - One question is open with Fahim: transcribing the recordings ([09-open-items.md](09-open-items.md)).
 

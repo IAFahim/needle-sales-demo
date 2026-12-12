@@ -124,7 +124,8 @@ public static class SeamGate
         "turn_length", "ambiguous_global", "asr_quality", "ambiguous_context", "private_or_numeric_turn", "no_words",
         "model_abstained", "unresolved_global", "unrecognized_proposal", "ungrounded", "confirm_target",
         "ambiguous_acknowledgment", "no_label", "invalid_audio", "no_english_speech", "invalid_observation",
-        "ear_unheard", "no_recorded_proposal", "invalid_proposal", "instruction_injection", "threat"
+        "ear_unheard", "no_recorded_proposal", "invalid_proposal", "instruction_injection", "threat",
+        "greeting_only", "hedged_answer", "mixed_answer", "decline_or_answer", "answer_unclear"
     };
     static readonly HashSet<string> EarFailures = new(StringComparer.Ordinal) { "invalid_audio", "no_english_speech", "invalid_observation" };
     static readonly HashSet<string> Outcomes = new(StringComparer.Ordinal)
@@ -175,8 +176,14 @@ public static class SeamGate
             VoiceEvent.Pending => false,
             VoiceEvent.Unclear => reason != null && UnclearReasons.Contains(reason),
             VoiceEvent.Stop => reason == "direct_stop",
-            VoiceEvent.IdentityQuestion => reason is "exact_identity_question" or "global",
-            VoiceEvent.Repeat or VoiceEvent.Acknowledge or VoiceEvent.Decline => reason == "local",
+            VoiceEvent.IdentityQuestion => reason is "exact_identity_question" or "global" or "answer",
+            VoiceEvent.Repeat or VoiceEvent.Decline => reason is "local" or "answer",
+            VoiceEvent.Human => reason is "global" or "answer",
+            VoiceEvent.Purpose or VoiceEvent.CallBack => reason == "answer",
+            VoiceEvent.Disqualified => reason is "credit_under_650" or "bills_behind" or "no_utility",
+            VoiceEvent.Acknowledge => reason == "local",
+            VoiceEvent.Yes or VoiceEvent.No => reason is "answer" or "answer_and_purpose",
+            VoiceEvent.Number or VoiceEvent.Renter => reason == "answer",
             _ => reason == "global"
         };
         if (!paired) return false;
