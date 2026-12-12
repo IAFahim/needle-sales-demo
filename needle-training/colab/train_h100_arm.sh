@@ -1,5 +1,9 @@
 set -euo pipefail
 
+if [ "$#" -ne 8 ]; then
+    printf '%s\n' 'Usage: train_h100_arm.sh SESSION GPU MODE STEPS LR RANK DATA BASE' >&2
+    exit 2
+fi
 session=$1
 gpu=$2
 mode=$3
@@ -8,6 +12,10 @@ lr=$5
 rank=$6
 data=$7
 base=$8
+if [[ ! "$session" =~ ^[a-zA-Z0-9][a-zA-Z0-9_-]*$ || ! "$rank" =~ ^[1-9][0-9]*$ || ! "$steps" =~ ^[1-9][0-9]*$ ]]; then
+    printf '%s\n' 'Supply a valid session name, rank, and step count' >&2
+    exit 2
+fi
 colab=${COLAB_CLI:-$HOME/.local/bin/colab}
 key=${COLAB_KEY:-$HOME/.ssh/id_ed25519_colab}
 dest=${CKPT_ROOT:-$HOME/train/colab/ckpt}/$session
