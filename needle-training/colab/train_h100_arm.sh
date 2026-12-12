@@ -59,7 +59,7 @@ finish() {
         fi
     fi
     rm -f "$stage/input.tar" "$stage/train.jsonl.gz" "$stage/train_needle.py" \
-        "$stage/finetune_shipped_bits.py" "$stage/requirements.txt"
+        "$stage/finetune_shipped_bits.py" "$stage/requirements.txt" "$stage/check_resume.py"
     rmdir "$stage" 2>/dev/null || true
     exit "$rc"
 }
@@ -139,7 +139,12 @@ else
     fi
     cp "$tools/train_needle.py" "$tools/finetune_shipped_bits.py" "$here/requirements.txt" "$stage/"
     gzip -c "$data" > "$stage/train.jsonl.gz"
-    tar -cf "$stage/input.tar" -C "$stage" train.jsonl.gz train_needle.py finetune_shipped_bits.py requirements.txt
+    inputs=(train.jsonl.gz train_needle.py finetune_shipped_bits.py requirements.txt)
+    if [ "${NEEDLE_RESUME_SMOKE:-0}" = 1 ]; then
+        cp "$here/check_resume.py" "$stage/"
+        inputs+=(check_resume.py)
+    fi
+    tar -cf "$stage/input.tar" -C "$stage" "${inputs[@]}"
     base_sha=$(sha256sum < "$base" | cut -d ' ' -f 1)
     data_sha=$(sha256sum < "$data" | cut -d ' ' -f 1)
     if "$colab" status -s "$session" >/dev/null 2>&1; then
@@ -161,7 +166,13 @@ else
         train_needle.py --base base.safetensors --train-jsonl train.jsonl --run-id "$session" --run-dir fit \
         --mode "$mode" --max-steps "$steps" --lr "$lr" --lora-rank "$rank" --lora-alpha "$((rank * 2))" \
         --batch-size 8 --max-len 1024 --save-every 400 --save-seconds 720 --no-early-stop
-    printf -v launch '%q ' bash -c "$train; rc=\$?; echo '$session end rc='\$rc >> chain.log; exit \$rc"
+    work=$train
+    if [ "${NEEDLE_RESUME_SMOKE:-0}" = 1 ]; then
+        printf -v smoke '%q ' env NEEDLE_TELEMETRY=0 DO_NOT_TRACK=1 /content/venv/bin/python \
+            check_resume.py --trainer train_needle.py --data train.jsonl --base base.safetensors --out fit/resume-smoke
+        work="$smoke && printf 'verified\\n' > fit/resume-verified.txt && sha256sum fit/resume-verified.txt > fit/resume-verified.txt.partial && mv fit/resume-verified.txt.partial fit/resume-verified.txt.sha256 && $train"
+    fi
+    printf -v launch '%q ' bash -c "$work; rc=\$?; echo '$session end rc='\$rc >> chain.log; exit \$rc"
     q "cd $remote_root && mkdir fit && touch '$session-train.log' && (setsid nohup $launch >> '$session-train.log' 2>&1 < /dev/null &)" </dev/null
 fi
 
