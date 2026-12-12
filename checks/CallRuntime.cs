@@ -352,6 +352,17 @@ namespace Machines
         }
 
         // the lead can't be reached at this number: Pickup or the notice heard it, or the middle or Closing did later
+        // A talk-over during the notice that turned out to be the caller engaging (a question, a yes, "say again")
+        // is not the talk-over the give-up limit guards against. The voice layer knows the words before the
+        // caller finishes, so it can take that talk-over back, a few times per call.
+        int bargeForgiven;
+        public bool ForgiveBargeIn()
+        {
+            if (Stage != RuntimeStage.Disclosures || bargeForgiven >= 6 || disclosures.vars.bargeInCount <= 0) return false;
+            disclosures.vars.bargeInCount -= 1; bargeForgiven += 1;
+            return true;
+        }
+
         public bool WrongPerson => pickupEnd == PickupSm.StateId.DONOTCALLBACK.ToString() || (disclosures.vars.wrongPerson) || wrongPersonLater;
 
         public CallOutcome Outcome()

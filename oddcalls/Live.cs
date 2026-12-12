@@ -203,6 +203,8 @@ public sealed class LiveCall
         mid.CallerStarts();
         if (!ended) rt.Hear(CallerSignal.StartsTalking);
         Pump(rt.Now + h.DurationMs, stopAtLineEnd: false, callerTalking: true);
+        if (rt.Stage == RuntimeStage.Disclosures && h.Intent is Intent.Question or Intent.Yes or Intent.Ack or Intent.Back or Intent.Repeat or Intent.Hello or Intent.Speaking or Intent.Identity or Intent.Privacy)
+            rt.ForgiveBargeIn();
         if (rt.Stage != RuntimeStage.Ended) rt.Hear(CallerSignal.StopsTalking);
         var stage = rt.Stage;
         lastHeardText = CallTurns.Normalize(h.Text ?? "");
@@ -218,6 +220,12 @@ public sealed class LiveCall
             {
                 // a yes from a child or from someone who isn't Mike is not Mike's yes: ask to call back for him
                 if (h.Intent == Intent.Yes && (childOnLine || notLeadOnLine)) arr = new[] { CallerSignal.OtherTime };
+                // and a no from them is not Mike's no: keep trying Mike another time
+                if (h.Intent is Intent.No or Intent.NotInterested && notLeadOnLine && !childOnLine) arr = new[] { CallerSignal.OtherTime };
+                // distress after the goodbye has started: answer it with the safety line instead of hanging up
+                if (h.Intent == Intent.Distress && (rt.PromptKey ?? "").Split(':') is var gk && gk.Length > 1
+                    && gk[1] is "Closing.POLITECLOSE" or "Closing.WAITINGFORBYE" or "Closing.GOODBYEHOLD" or "Closing.STILLHERE" or "Closing.LISTENINGAGAIN" or "Closing.THANKINGFORBOOKING")
+                    arr = new[] { CallerSignal.Question };
                 // nobody to call back once the line belongs to someone else or to nobody
                 if (rt.WrongPerson || deathHeard) arr = arr.Where(x => x != CallerSignal.OtherTime && x != CallerSignal.Yes).ToArray();
                 // words the ear couldn't place, while a question is open: ask again instead of dead air
@@ -432,7 +440,9 @@ public sealed class LiveCall
         string text = Render(key);
         var p = (key ?? "").Split(':');
         string what = p.Length > 1 ? p[1] : key ?? "";
-        if (what is "Closing.POLITECLOSE" or "Closing.FINALGOODBYE" or "Closing.HANGINGUP" or "Pickup.goodbye")
+        if (what == "Pickup.goodbye" && notLeadOnLine && !deathHeard && !distressHeard)
+            return "This is Ava with Sunrise Solar, calling for Mike Thompson about his solar savings request. I'll try him another time. Goodbye.";
+        if (what is "Closing.POLITECLOSE" or "Closing.FINALGOODBYE" or "Closing.HANGINGUP" or "Pickup.goodbye" or "Closing.ANSWERINGLASTQUESTION")
         {
             if (deathHeard) return "I'm so sorry for your loss, and I'm sorry to have bothered you. We won't call again. Goodbye.";
             if (distressHeard) return "I'm sorry, please take care of yourself. If anyone is in danger, please call 911 right away. Goodbye.";
@@ -497,7 +507,7 @@ public sealed class LiveCall
             return state switch
             {
                 "CONFIRMINGAPPOINTMENT" => confirm <= 1 ? "So that's a free home visit with our specialist, Tuesday at 5 PM at your home. Does that work?" : "Sorry, just to confirm: Tuesday at 5 PM. Does that work for you?",
-                "CONFIRMINGCALLBACK" => callback <= 1 ? "No problem. We'll call you back at a better time. Does that work?" : "Would another time be better for a call back?",
+                "CONFIRMINGCALLBACK" => callback <= 1 ? "No problem. One of our specialists will call you back at a better time. Does that work?" : "Would another time be better for a call back?",
                 "WAITINGFORANSWER" => still <= 1 ? "Are you still there?" : "Hello? Are you still with me?",
                 "TRANSFERRING" => "One moment, I'll connect you with a person.",
                 "STILLCONNECTING" => "Still connecting you, thanks for holding.",
