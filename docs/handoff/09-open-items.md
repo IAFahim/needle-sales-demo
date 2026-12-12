@@ -24,32 +24,44 @@ Fahim asked that the role-play no longer depend on him. Four tester agents per r
 
 **Needle.** needle-cs is at `30eea85` (release `models-2026-12-07`) and `needle3.cact` is `c9d915ec…170c38`, the same as before. There is no newer model, so every gain below comes from the rules around Needle, not from Needle.
 
-A misread is any reading other than the expected one, apart from safe misses (asking again or holding for review). Harmful means the call would act on a wrong reading: a yes for a no, a wrong amount, a stop or a person request missed. "At the start" is the build each round's testers broke; "now" is this branch.
+A misread is any reading other than the expected one, apart from safe misses (asking again or holding for review). Harmful means the call would act on a wrong reading: a yes for a no, a wrong amount, a stop or a person request missed. "Start" is the build each round's testers broke, scored from its saved per-line results; "now" is this branch. The development columns leave out any line that is a copy of a held-out line (same question and words, ignoring case, spacing and punctuation), as `qa/homeowner_sim.py` does by default. The held-out columns leave out held lines whose words any check pins (86 lines), since a check means the rules were tuned on them.
 
-| round | set | lines | at the start: misread / harmful | now: misread / harmful | held out at the start | held out now |
+| round | set | lines | start: misread / harmful | now: misread / harmful | held out, start | held out, now |
 |---|---|---|---|---|---|---|
 | 1 | asr-r1 | 3,582 | 22.4% / 11.0% | 19.8% / 6.7% | 24.2% / 9.6% | 13.1% / 3.4% |
-| 1 | answers-r1 | 5,394 | 29.1% / 11.9% | 21.9% / 5.3% | 36.2% / 14.8% | 31.8% / 9.0% |
-| 1 | offscript-r1 | 5,198 | 36.2% / 14.8% | 23.7% / 6.6% | 30.0% / 13.8% | 21.3% / 8.2% |
-| 1 | adversarial-r1 | 3,249 | 37.7% / 22.5% | 14.3% / 5.6% | 28.2% / 18.8% | 15.7% / 10.0% |
-| 2 | asr-r2 | 2,828 | 65.8% / 30.0% | 14.1% / 2.8% | 68.5% / 26.3% | 15.0% / 1.5% |
+| 1 | answers-r1 | 5,392 | 29.1% / 11.9% | 21.9% / 5.3% | 36.4% / 14.9% | 31.9% / 9.0% |
+| 1 | offscript-r1 | 5,198 | 36.2% / 14.7% | 23.7% / 6.5% | 30.0% / 13.8% | 21.3% / 8.2% |
+| 1 | adversarial-r1 | 3,249 | 37.7% / 22.5% | 14.4% / 5.6% | 28.3% / 18.9% | 15.8% / 10.0% |
+| 2 | asr-r2 | 2,827 | 65.8% / 30.1% | 14.1% / 2.8% | 68.5% / 26.3% | 15.0% / 1.5% |
 | 2 | answers-r2 | 4,040 | 45.2% / 16.5% | 21.3% / 7.1% | 48.6% / 15.2% | 39.2% / 12.6% |
-| 2 | offscript-r2 | 3,926 | 53.8% / 22.8% | 12.8% / 3.3% | 45.0% / 20.7% | 28.9% / 10.9% |
+| 2 | offscript-r2 | 3,916 | 54.0% / 22.9% | 12.9% / 3.3% | 45.3% / 20.8% | 29.1% / 10.9% |
 | 2 | adversarial-r2 | 3,959 | 74.7% / 41.8% | 8.5% / 3.3% | 70.9% / 39.1% | 10.9% / 6.7% |
 | 3 | asr-r3 | 2,691 | 68.2% / 20.4% | 11.4% / 1.2% | 77.4% / 17.4% | 31.8% / 3.4% |
-| 3 | answers-r3 | 3,014 | 40.7% / 13.5% | 27.3% / 1.5% | 35.3% / 11.8% | 30.1% / 4.7% |
+| 3 | answers-r3 | 3,014 | 40.7% / 13.5% | 27.5% / 1.5% | 35.3% / 11.8% | 30.1% / 4.7% |
 | 3 | offscript-r3 | 3,100 | 49.9% / 11.2% | 17.8% / 0.2% | 61.2% / 10.3% | 38.0% / 2.8% |
 | 3 | adversarial-r3 | 3,118 | 44.8% / 26.2% | 9.8% / 1.9% | 54.6% / 35.8% | 20.7% / 11.1% |
-| 4 | asr-r4 | 3,205 | 42.8% / 13.7% | 25.8% / 6.5% | 44.7% / 12.7% | 29.0% / 9.1% |
+| 4 | asr-r4 | 3,203 | 42.9% / 13.7% | 25.8% / 6.5% | 45.0% / 12.7% | 29.3% / 9.2% |
 | 4 | answers-r4 | 3,038 | 51.0% / 20.0% | 37.7% / 10.0% | 49.0% / 16.8% | 39.1% / 9.9% |
-| 4 | offscript-r4 | 3,300 | 32.7% / 16.3% | 25.7% / 9.8% | 29.8% / 9.2% | 29.2% / 8.7% |
-| 4 | adversarial-r4 | 2,501 | 74.1% / 40.3% | 26.3% / 4.2% | 83.8% / 41.6% | 47.1% / 13.1% |
+| 4 | offscript-r4 | 3,300 | 32.7% / 16.3% | 25.7% / 9.8% | 29.4% / 8.6% | 29.4% / 8.8% |
+| 4 | adversarial-r4 | 2,501 | 74.1% / 40.3% | 26.3% / 4.2% | 83.6% / 41.0% | 47.6% / 13.2% |
 
-The first simulation's set (`qa/homeowner-sim/lines.jsonl`, 27,448 lines) stayed level through these rounds: 3.6% misread and 0.2% harmful on the fixing split, 6.2% and 3.0% held out (3.7%, 0.2%, 6.4% and 3.1% at the start of round 3).
+The first simulation's set (`qa/homeowner-sim/lines.jsonl`, 27,442 lines) stayed level through these rounds: 3.6% misread and 0.2% harmful on the development lines, 6.2% and 3.1% held out (3.7%, 0.2%, 6.5% and 3.1% at the start of round 3).
+
+**Where the start numbers come from.** Each start column is scored from the per-line results saved when that round began, in `qa/breakers/results/round<N>-start`, against today's splits:
+
+- Round 4 started on commit `7508f79`. Rerunning that commit gives the saved results line for line (3,205 of 3,205 `asr-r4` lines checked).
+- Rounds 2 and 3 started on working builds between `2371040` and `cb132b7` that were never committed. Copies of those binaries reproduce the saved results (400 of 400 lines each), but their source is not in git, so no commit does. `cb132b7` already has the round-3 fixes, which is why it scores far better on round 3 than the round-3 start.
+- Round 1's start builds are not identified: neither the saved round-1 binary nor `2371040` reproduces their results. `asr-r1` was scored on the first build (`results/round1-start`); the other three round-1 sets were scored after the first speech-to-text fixes (`results/round1b-start`). Treat round 1's start column as a record, not something to rebuild.
+
+**Held-out lines that checks pin.** 86 held-out lines have the same words as a string in the checks (`checks/*.cs`, `voice/Checks.cs`), 15 of them from checks added on this branch, such as "Tama na ang tawag" and "No wait hang on". `select_rows` in `qa/homeowner_sim.py` leaves them out of the held-out split, so they are not scored as unseen.
+
+**Needle's test rows (PR #16).** `qa/needle-test-overlap.jsonl` lists the 205 of the 4,412 rows in `needle-training/data/rows-test.jsonl` (PR #16 at `802ac16`) whose words, ignoring case, spacing and punctuation, equal a `fix` line here or a string in the checks, with where each was seen. Any score of these rules on those test rows should leave the listed ids out. Rebuild or verify the list with `python3 qa/needle_test_overlap.py --rows <rows-test.jsonl> --out|--check qa/needle-test-overlap.jsonl`.
+
+**Second review (2026-12-12).** A private word anywhere in the turn now keeps an amount from being read as the bill or True-Up, in digits or in words ("my account ends in one fifty and my bill is high", "I live at 150 Main Street…", "my meter number is 150…"); the bill word no longer exempts it. A short question said back before a yes or no ("The account? No, the bill is 150") names nothing private, so it reads 150 again. "I'm his wife, I've got permission" at the name question is asked again. On the 83,000 tester and simulation lines this changed 11 readings, all from an amount or yes to asking again, such as "same as my phone bill, about ninety".
 
 **What still fails, from the held-out lines.** Quiet self-harm in words no rule has seen ("I'm done with life", "I won't need solar where I'm going"), an emergency told after an answer ("my husband fell off the ladder and isn't moving"), two topics answered in one turn ("True-Up yes, good shape no"), a yes followed by a negative clause that still means yes ("yeah, I don't want to lose power again"), side talk to someone in the room that uses decline words ("tell grandma we're not interested in the timeshare"), and sound-alike spellings of stop and person requests the rules do not list. Needle itself abstains on most short off-script turns, so these land on the rules. A retrained answer pass is the way past word lists; every line here is labelled for that (`qa/breakers/README.md`, Training use).
 
-**Data.** Generators, lines and per-build results are in `qa/breakers/` (`results/round3-start`, `results/round4-start`, `results/latest`). Checks: `checks/RolePlayChecks.cs` pins fixed lines (now up to `RP147`); `checks` prints 986 `ok` lines and `SalesVoice selftest` passes 393 cases.
+**Data.** Generators, lines and per-build results are in `qa/breakers/` (`results/round1-start`, `results/round1b-start`, `results/round2-start`, `results/round3-start`, `results/round4-start`, `results/latest`). Checks: `checks/RolePlayChecks.cs` pins fixed lines (up to `RP147`, without `RP102`); `checks` prints 985 `ok` lines and `SalesVoice selftest` passes 411 cases.
 
 **Speed.** On this machine Needle alone takes about 66 ms per turn (median). The rules add about 1.5 ms median before Needle runs and decide many turns without it.
 

@@ -138,10 +138,15 @@ namespace SalesVoice
                 // The answer reader: clause by clause, for the question just asked. Digits never reach Needle: a turn with digits the
                 // reader cannot place as an amount or a credit score stays a private or numeric turn.
                 if (AnswerReader.Instructs(text, topic)) return new(VoiceEvent.Unclear, "instruction_injection");
-                if (text.Contains('@') || AnswerReading.HasPrivateIdentifier(words, hasDigits) ||
-                    hasDigits && (AnswerReading.PrivateDigits(text, words) || !AnswerReader.NumbersPlaced(text, topic, slot)))
+                // "The account? No, the bill is 150": a question said back with no number in it names nothing private
+                string cueWords = Normalize(AnswerReading.WithoutEchoedQuestions(text));
+                if (text.Contains('@') || AnswerReading.HasPrivateIdentifier(cueWords, hasDigits) ||
+                    hasDigits && (AnswerReading.PrivateDigits(text, cueWords) || !AnswerReader.NumbersPlaced(text, topic, slot)))
                     return new(VoiceEvent.Unclear, "private_or_numeric_turn");
                 VoiceDecision? reading = wordRules ? ReadAnswer(text, words, modelText, number, slot, topic, indirect) : null;
+                // an amount read from words ("my account ends in one fifty and my bill is high") is held back the same way
+                if (reading is { Event: VoiceEvent.Number } && AnswerReading.HasPrivateCue(cueWords))
+                    return new(VoiceEvent.Unclear, "private_or_numeric_turn");
                 if (reading.HasValue) return reading.Value;
                 if (hasDigits) return new(VoiceEvent.Unclear, "private_or_numeric_turn");
                 if (words.Length < 3) return new(VoiceEvent.Unclear, "no_words");
@@ -1071,7 +1076,14 @@ namespace SalesVoice
         static readonly Regex PrivateCue = new Regex(
             " (?:account|acct|phone|cell|mobile|card|social|ssn|zip|zipcode|postcode|code|routing|address|street|avenue|road|lane|" +
             "drive|court|apt|apartment|suite|unit|pin|password|passcode|birthday|born|license|licence|extension|ext|member|policy|id|" +
-            "number is|my number|the number|reference|confirmation|order) ", Options);
+            "number is|my number|the number|reference|confirmation|order|account's|acct's|customer|meter|ends in|ending in|last four|last 4) ", Options);
+        public static bool HasPrivateCue(string words) => PrivateCue.IsMatch(words);
+        static readonly Regex EchoedQuestion = new Regex(@"[^.!?;]*\?(?=\s*(?:no|nope|nah|yes|yeah|yep)\b)", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+        static readonly Regex NumberInClause = new Regex(
+            @"[0-9]|\b(?:zero|oh|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|" +
+            @"nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)\b", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+        public static string WithoutEchoedQuestions(string text) =>
+            EchoedQuestion.Replace(text, m => NumberInClause.IsMatch(m.Value) || m.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length > 4 ? m.Value : " ");
         const string PrivateIdentifierLabel =
             "(?:(?:account|acct|routing|reference|confirmation|order|policy|member|phone|cell|mobile|card|street|house|apartment|unit) (?:number|no|id|code)|" +
             "ssn|social security number|pin|passcode|password|zip code|postal code|street address)";
@@ -1207,7 +1219,8 @@ namespace SalesVoice
         // Digits that may be private: a contact, account or address word, or a run that looks like a phone, card or account number.
         public static bool PrivateDigits(string text, string words)
         {
-            if (PrivateCue.IsMatch(words) && !Regex.IsMatch(words, " (?:credit score|score is|bill is|the bill|my bill|true up) ", RegexOptions.CultureInvariant)) return true;
+            // a private word anywhere in the turn wins over a bill word: "my account ends in 150 and my bill is high" is not a bill of 150
+            if (PrivateCue.IsMatch(words)) return true;
             int run = 0, total = 0;
             foreach (char c in text)
             {
