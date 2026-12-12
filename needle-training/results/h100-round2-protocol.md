@@ -26,3 +26,9 @@ Count a dev gain when an arm advances the qualifying frontier. It must stay with
 The shipped calibration budget of 20 wrong answers selected only scalar adjustments for the first models. The prior calibrated W4 had 22 calibration wrong answers and 68 dev wrong answers. Compare policies fit with calibration budgets of 25 and 30 wrong answers on the prior W4 and the first weighted 2-bit checkpoint. These budgets apply to fitting on the calibration split. Every actual dev result still faces the original wrong and safety limits. Also check the existing grounded safety vocabulary as a review-only backstop on calibration. It must satisfy the same recovery and false-review limits before a dev run.
 
 The grounded vocabulary backstop added one non-safety review and recovered zero safety hits on the prior W4 calibration run. It ended at calibration.
+
+## Error-focused training follow-up
+
+The 2-bit step-400 model fit with 25 calibration wrong answers reached 3,014 correct and 73 wrong on dev. It improved the shipped 2-bit result while matching safety on both panels. It still needs at least 3,044 correct and two more challenge safety hits to qualify. Count the progress against the shipped width when deciding whether to continue.
+
+Run the prior calibrated W4 checkpoint only on the 4,979 unresolved rows of the audited training split. Retain the original full training set and repeat its unresolved safety hits twice, missed safety rows four times, and wrong non-safety rows three times. This arm uses the replay to emphasize missed safety and plausible false answers together. Run it at 2-bit rank 32, learning rate 7e-5, batch 8 and 1,200 steps if another A100 slot is available. Reuse the same calibration split and dev gate.

@@ -1,12 +1,16 @@
 import argparse
 import hashlib
 import json
+import sys
 from collections import Counter
 from pathlib import Path
 
 from prepare_data import SAFETY, load_jsonl
 from prepare_h100_data import write_rows
 from render import render
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "voice" / "Experiment" / "tools"))
+from score import judge
 
 
 def repetitions(arm, row, unresolved, positive_counts):
@@ -22,11 +26,36 @@ def repetitions(arm, row, unresolved, positive_counts):
     return int(hashlib.sha256(row["id"].encode()).digest()[0] < 64)
 
 
+def hard_weights(rows, eligible, path):
+    decisions = {}
+    for record in load_jsonl(path):
+        decision = record["result"]
+        if decision["arm"] != "C1+r@0.4":
+            continue
+        if record["id"] in decisions:
+            raise ValueError("duplicate hard-training replay prediction")
+        decisions[record["id"]] = decision
+    if decisions.keys() != eligible:
+        raise ValueError("hard-training replay must cover precisely the unresolved training rows")
+    weights = {}
+    for row in rows:
+        line_id = row["id"]
+        if line_id not in decisions:
+            continue
+        quality = judge({**row, "expect": row["outcome"]}, decisions[line_id])
+        if row["outcome"] in SAFETY:
+            weights[line_id] = 2 if quality == "correct" else 4
+        elif quality == "wrong":
+            weights[line_id] = 3
+    return weights
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--train", type=Path, required=True)
     parser.add_argument("--rules", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--hard-predictions", type=Path)
     args = parser.parse_args()
     rows = load_jsonl(args.train)
     predictions = load_jsonl(args.rules)
@@ -40,14 +69,21 @@ def main():
     positive_counts = Counter(r["outcome"] for r in rows if r["id"] in eligible and r["outcome"] in SAFETY)
     if not positive_counts or len(eligible) == len(rows):
         raise ValueError("expected both unresolved safety examples and resolved rows")
+    hard = None
+    if args.hard_predictions:
+        summary_path = Path(__file__).resolve().parents[1] / "results" / "h100-split-summary.json"
+        expected = json.loads(summary_path.read_text())["outputs"]["rows-train.jsonl"]
+        if hashlib.sha256(args.train.read_bytes()).hexdigest() != expected:
+            raise ValueError("hard-training replay requires the pinned training split")
+        hard = hard_weights(rows, eligible, args.hard_predictions)
     args.out.mkdir(parents=True, exist_ok=True)
     summary = {}
-    for arm in ("full", "balanced", "fallback"):
+    for arm in ("hard",) if hard is not None else ("full", "balanced", "fallback"):
         counts = Counter()
         examples = []
         for row in rows:
             unresolved = row["id"] in eligible
-            count = repetitions(arm, row, unresolved, positive_counts)
+            count = hard.get(row["id"], 1) if hard is not None else repetitions(arm, row, unresolved, positive_counts)
             if count:
                 counts[row["outcome"]] += count
                 examples.extend([render(row)] * count)
