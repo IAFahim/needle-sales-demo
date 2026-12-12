@@ -282,6 +282,36 @@ def score_predictions(repo_root, rows, pred_lines, floors_list):
     }
 
 
+def reuse_round5_clean_predictions(args, rows, spec, cact_sha):
+    if args.round5_input != "dev":
+        raise ValueError("clean prediction reuse requires round 5 dev inputs")
+    manifest_path = Path(args.repo_root) / "needle-training/results/h100-round5-inputs.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    path = Path(args.reuse_clean_predictions)
+    previous = json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
+    expected = {**spec, "dataset_sha256": manifest["clean_dev_sha256"]}
+    policy_sha = sha256_file(args.calibration) if args.calibration else None
+    if (
+        previous.get("evaluation") != expected or previous["mode"] != args.mode
+        or previous["cact_sha256"] != cact_sha or previous.get("calibration_sha256") != policy_sha
+    ):
+        raise ValueError("clean prediction cache uses different rows, runtime, model or policy")
+    cached_rows = [r for r in rows if r["panel"] in {"core", "challenge"}]
+    fresh_rows = [r for r in rows if r["panel"] == "sealed-challenge"]
+    with path.open(encoding="utf-8") as handle:
+        cached_lines = [line.rstrip("\n") for line in handle if line.strip()]
+    predictions = [json.loads(line) for line in cached_lines]
+    ids = {r["id"] for r in cached_rows}
+    if (
+        len(cached_rows) != 3874 or len(fresh_rows) != manifest["challenge_rows"]
+        or len(predictions) != len(ids) or {p["id"] for p in predictions} != ids
+        or any(p["result"]["arm"] != "C1+r@0.4" for p in predictions)
+        or score_predictions(args.repo_root, cached_rows, cached_lines, ["0.4"])["primary"] != previous["primary"]
+    ):
+        raise ValueError("clean prediction cache does not reproduce its pinned scores")
+    return fresh_rows, cached_lines
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo-root", default="/home/os/train/needle-rebuild")
@@ -301,6 +331,7 @@ def main():
     ap.add_argument("--calibration")
     ap.add_argument("--selection-commit")
     ap.add_argument("--round5-input", choices=("dev", "calibration"))
+    ap.add_argument("--reuse-clean-predictions")
     ap.add_argument("--batch-size", type=int, default=400)
     ap.add_argument("--shards", type=int, default=4)
     args = ap.parse_args()
@@ -318,12 +349,14 @@ def main():
             allowed.add((selection["baseline_model_sha256"], selection.get("baseline_policy_sha256")))
         if (cact_sha, selection["evaluated_policy_sha256"]) not in allowed:
             raise ValueError("model and policy digests do not match the committed selection")
+    inference_rows, pred_lines = rows, []
+    if args.reuse_clean_predictions:
+        inference_rows, pred_lines = reuse_round5_clean_predictions(args, rows, spec, cact_sha)
     slim_lines = [
         json.dumps({"id": r["id"], "q": r["q"], "text": r["text"]}, ensure_ascii=False) + "\n"
-        for r in rows
+        for r in inference_rows
     ]
 
-    pred_lines = []
     for start in range(0, len(slim_lines), args.batch_size):
         chunk = slim_lines[start : start + args.batch_size]
         n_workers = min(args.shards, max(1, len(chunk) // 40)) if len(chunk) >= 40 else 1
@@ -353,6 +386,8 @@ def main():
     metrics["cact_sha256"] = cact_sha
     metrics["dataset"] = args.dataset
     metrics["evaluation"] = spec
+    if args.reuse_clean_predictions:
+        metrics["reused_clean_predictions_sha256"] = sha256_file(args.reuse_clean_predictions)
     if args.calibration:
         metrics["calibration_sha256"] = sha256_file(args.calibration)
 
