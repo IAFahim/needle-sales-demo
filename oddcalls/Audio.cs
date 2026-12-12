@@ -95,7 +95,7 @@ public sealed class AudioBank
         return (tts, sw.Elapsed.TotalSeconds, missing.Count);
     }
 
-    static void Synthesize(Clip c, string path)
+    public static void Synthesize(Clip c, string path)
     {
         string tmp = path + ".tmp.wav";
         var args = new List<string> { "-hide_banner", "-loglevel", "error", "-y" };

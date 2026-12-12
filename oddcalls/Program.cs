@@ -27,6 +27,11 @@ if (cmd == "situations")
     }
     return 0;
 }
+if (cmd == "serve")
+{
+    if (needle == null || whistle == null) { Console.Error.WriteLine("--needle and --whistle are required"); return 2; }
+    return LiveServer.Serve(needle, whistle, Opt("dir", "redteam-live"), int.Parse(Opt("port", "7300")), int.Parse(Opt("pool", "4")));
+}
 if (cmd != "run" && cmd != "replay")
 {
     Console.WriteLine("OddCalls situations | run --n 50000 --mode labels|turn --needle <needle3.cact> --whistle <whistle.cact> --out <dir> [--threads 4] [--phrases main|heldout] | replay --id <n> --mode ... --out <dir> [--trace 1]");

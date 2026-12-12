@@ -326,6 +326,17 @@ namespace Machines
             Settle();
         }
 
+        // A live middle (the red-team harness) decides the stage's outcome itself instead of waiting for MiddleMs.
+        public void MiddleDecided(MiddleOutcome outcome)
+        {
+            if (Stage != RuntimeStage.UnbuiltMiddle) return;
+            middleDeadline = Never;
+            if (outcome == MiddleOutcome.ReachedBooking) scriptedBooking = true;
+            middle.Scripted(outcome);
+            Log(StepKind.MiddleDone, "live " + outcome);
+            Settle();
+        }
+
         public bool DrainQuietly(int maxSteps = 400)
         {
             for (int i = 0; i < maxSteps && Stage != RuntimeStage.Ended; i++)
