@@ -55,13 +55,20 @@ public sealed class TurnManager
         public readonly List<AudioFrame> Frames = new();
         public int Voiced, Silence;
         public long WriteBy = Never, EndToken, EndQueuedAt;
-        public bool StreamEndSent, StreamEndPending, AwaitingFinal, InterimWords, Talking, AwaitingWrite, LateEndpoint, ReplayingHeld, HeldVoice, UnbufferedVoice;
+        public bool StreamEndSent, StreamEndPending, AwaitingFinal, InterimWords, Talking, AwaitingWrite, LateEndpoint, ReplayingHeld, HeldVoice, UnbufferedVoice, FinalAfterWrite;
         public long StreamEndAt = Never, FinalAt = Never, EmptyCommitAt = Never, BargeDeadline = Never, BargeToken, ReplayDeadline = Never;
         public readonly List<string> Finals = new();
         public readonly HashSet<string> Echo = new(StringComparer.Ordinal);
         public readonly SortedSet<string> Reasons = new(StringComparer.Ordinal);
         public string? Invalid;
         public long SquareSum, Samples, Clipped;
+        public bool AudioInvalid;
+
+        public void InvalidateAudio(string reason)
+        {
+            Invalid ??= reason;
+            AudioInvalid = true;
+        }
     }
 
     readonly EarOptions o;
@@ -274,7 +281,7 @@ public sealed class TurnManager
             slow = isSlow;
             commands.Add(new(EarCommandKind.Slow, Flag: isSlow));
         }
-        if (ms > o.InvalidMs && turn != null) turn.Invalid ??= "slow_uplink";
+        if (ms > o.InvalidMs && turn != null) turn.InvalidateAudio("slow_uplink");
     }
 
     static void Measure(Turn t, byte[] pcm)
@@ -338,6 +345,7 @@ public sealed class TurnManager
         turn.StreamEndSent = true;
         turn.StreamEndPending = false;
         turn.AwaitingFinal = true;
+        turn.FinalAfterWrite = false;
         turn.AwaitingWrite = acknowledge;
         turn.LateEndpoint = turn.Silence > streamEndFrames;
         turn.StreamEndAt = acknowledge ? Never : now;
@@ -381,6 +389,7 @@ public sealed class TurnManager
         }
         if (turn.AwaitingFinal)
         {
+            turn.FinalAfterWrite = turn.AwaitingWrite && turn.StreamEndAt != Never && !string.IsNullOrEmpty(text);
             turn.AwaitingFinal = false;
             turn.WriteBy = Never;
             turn.HeldVoice = false;
@@ -453,6 +462,19 @@ public sealed class TurnManager
         Retire(current, now);
     }
 
+    double Quality(Turn turn, int words)
+    {
+        double voicedSeconds = Math.Max(0.2, turn.Voiced * o.FrameMs / 1000.0);
+        if (words / voicedSeconds > o.MaxWordsPerSecond) turn.Reasons.Add("too_fast");
+        if (turn.Samples > 0)
+        {
+            double rms = Math.Sqrt((double)turn.SquareSum / turn.Samples) / 32768.0;
+            if (rms < o.QuietRms) turn.Reasons.Add("too_quiet");
+            if ((double)turn.Clipped / turn.Samples > o.ClippedShare) turn.Reasons.Add("clipping");
+        }
+        return turn.Reasons.Count == 0 ? 1 : 0.3;
+    }
+
     void TryCommit(long now)
     {
         if (turn == null || turn.Silence < commitFrames || turn.StreamEndPending) return;
@@ -476,6 +498,14 @@ public sealed class TurnManager
         }
         if (turn.Invalid != null)
         {
+            if (turn.Invalid == "turn_too_long_to_replay" && !turn.AudioInvalid && turn.FinalAfterWrite && turn.Finals.Count == 1 &&
+                text.Length is > 0 and <= Boundary.MaxChars &&
+                Boundary.Classify(text, true, Quality(turn, EarText.Words(text).Count), static (_, _) => default) is { Event: VoiceEvent.Stop } stop)
+            {
+                turn.Reasons.Add(turn.Invalid);
+                Commit(now, new(stop, true, false, ClosingAnswer.None, null, null), "stop", text);
+                return;
+            }
             turn.Reasons.Add(turn.Invalid);
             Commit(now, MindReading.Unusable(turn.Invalid), turn.Invalid);
             return;
@@ -486,16 +516,8 @@ public sealed class TurnManager
             Commit(now, MindReading.Silent, "no_words");
             return;
         }
-        double voicedSeconds = Math.Max(0.2, turn.Voiced * o.FrameMs / 1000.0);
-        if (words.Count / voicedSeconds > o.MaxWordsPerSecond) turn.Reasons.Add("too_fast");
-        if (turn.Samples > 0)
-        {
-            double rms = Math.Sqrt((double)turn.SquareSum / turn.Samples) / 32768.0;
-            if (rms < o.QuietRms) turn.Reasons.Add("too_quiet");
-            if ((double)turn.Clipped / turn.Samples > o.ClippedShare) turn.Reasons.Add("clipping");
-        }
         bool echo = turn.Echo.Count > 0 && words.Count(w => turn.Echo.Contains(w)) >= o.EchoOverlap * words.Count;
-        double quality = turn.Reasons.Count == 0 ? 1 : 0.3;
+        double quality = Quality(turn, words.Count);
         var reading = CallMind.Read(mind, turn.Number, text, quality);
         if (echo && reading.Decision.Event != VoiceEvent.Stop)
         {
@@ -532,7 +554,7 @@ public sealed class TurnManager
                     bool droppedVoice = false;
                     for (int i = 0; i < drop && !droppedVoice; i++) droppedVoice = outq[i].Voiced;
                     LostSpeech |= droppedVoice;
-                    if (turn.AwaitingFinal || droppedVoice) turn.Invalid ??= "held_audio_limit";
+                    if (turn.AwaitingFinal || droppedVoice) turn.InvalidateAudio("held_audio_limit");
                 }
                 outq.RemoveRange(0, drop);
             }
