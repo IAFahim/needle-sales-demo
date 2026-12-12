@@ -140,10 +140,12 @@ def main():
     parser.add_argument("--candidate", type=Path, required=True)
     parser.add_argument("--reference", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--split-summary", choices=("h100-split-summary.json", "h100-round4-split-summary.json"),
+                        default="h100-round4-split-summary.json")
     parser.add_argument("--wrong-budget-scale", type=float, choices=(1.0, 1.25, 1.5), default=1.0)
     parser.add_argument("--safety-first", action="store_true")
     args = parser.parse_args()
-    split_path = Path(__file__).resolve().parents[1] / "results" / "h100-split-summary.json"
+    split_path = Path(__file__).resolve().parents[1] / "results" / args.split_summary
     digest = sha256_file(args.rows)
     if digest != json.loads(split_path.read_text())["outputs"]["rows-calibration.jsonl"]:
         raise ValueError("calibration requires the pinned calibration split")

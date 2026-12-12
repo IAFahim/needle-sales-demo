@@ -32,6 +32,65 @@ def write_text_atomic(path, text):
     os.replace(tmp, p)
 
 
+def evaluation_spec(args, rows):
+    root = Path(args.repo_root)
+    data = root / "needle-training" / "data"
+    ids = {row["id"] for row in rows}
+
+    def overlaps(path):
+        if not path.is_file():
+            return False
+        with path.open(encoding="utf-8") as source:
+            return any(json.loads(line)["id"] in ids for line in source if line.strip())
+
+    if overlaps(data / "rows-test.jsonl"):
+        raise ValueError("the original 4,412-line test set is closed")
+    declared = {row.get("split") for row in rows}
+    role_play = bool(declared & {"role-play", "roleplay"}) or any(overlaps(data / name) for name in (
+        "rows-test-sim.jsonl", "test-sim-experiment.jsonl",
+    ))
+    stage = "role-play" if role_play else "test" if declared & {"heldout", "fresh", "test"} else "dev"
+    policy_sha = sha256_file(args.calibration) if args.calibration else None
+    dll = Path(args.salesvoice_dll)
+    needle_dll = dll.with_name("Needle.Inference.dll")
+    spec = {
+        "stage": stage,
+        "dataset_sha256": sha256_file(args.dataset),
+        "salesvoice_sha256": sha256_file(dll),
+        "needle_inference_sha256": sha256_file(needle_dll) if needle_dll.is_file() else None,
+        "design_sha256": sha256_file(args.design),
+        "arms": args.arms.split(","),
+        "floors": [f.strip() for f in args.floors.split(",") if f.strip()],
+    }
+    commit = args.selection_commit
+    selection = None
+    if commit is not None:
+        if len(commit) != 40 or any(c not in "0123456789abcdef" for c in commit):
+            raise ValueError("selection commit must be a full Git SHA")
+        try:
+            selection = json.loads(subprocess.check_output(
+                ["git", "-C", str(root), "show", f"{commit}:needle-training/results/h100-heldout-selection.json"],
+                text=True, stderr=subprocess.DEVNULL,
+            ))
+        except subprocess.CalledProcessError as exc:
+            raise ValueError("selection commit lacks the held-out selection manifest") from exc
+        if (
+            selection.get("selection_closed") is not True
+            or spec["dataset_sha256"] not in selection.get("sealed_dataset_sha256", [])
+            or selection.get("salesvoice_sha256") != spec["salesvoice_sha256"]
+            or selection.get("needle_inference_sha256") != spec["needle_inference_sha256"]
+            or selection.get("design_sha256") != spec["design_sha256"]
+            or selection.get("arms") != spec["arms"]
+            or selection.get("floors") != spec["floors"]
+        ):
+            raise ValueError("evaluation does not match the committed selection")
+        selection["evaluated_policy_sha256"] = policy_sha
+        spec["selection_commit"] = commit
+    elif stage in {"role-play", "test"}:
+        raise ValueError(f"{stage} scoring requires a committed, closed dev selection")
+    return spec, selection
+
+
 def export_cact(repo_root, base, adapter, shipped_cact, mode, out_cact):
     tools_dir = Path(repo_root) / "needle-training" / "tools"
     sys.path.insert(0, str(tools_dir))
@@ -218,16 +277,24 @@ def main():
     ap.add_argument("--floors", default="0.4,0.5,0.6,0.7,0.8,0.9,0.95,0.97,0.98,0.99")
     ap.add_argument("--arms", choices=["C1,C1+r", "C1+r"], default="C1,C1+r")
     ap.add_argument("--calibration")
+    ap.add_argument("--selection-commit")
     ap.add_argument("--batch-size", type=int, default=400)
     ap.add_argument("--shards", type=int, default=4)
     args = ap.parse_args()
 
-    cact_path, cact_sha = export_cact(
-        args.repo_root, args.base, args.adapter, args.shipped_cact, args.mode, args.out_cact
-    )
     with open(args.dataset, encoding="utf-8") as f:
         raw_lines = [l for l in f if l.strip()]
     rows = [json.loads(l) for l in raw_lines]
+    spec, selection = evaluation_spec(args, rows)
+    cact_path, cact_sha = export_cact(
+        args.repo_root, args.base, args.adapter, args.shipped_cact, args.mode, args.out_cact
+    )
+    if selection is not None:
+        allowed = {(selection.get("model_sha256"), selection.get("policy_sha256"))}
+        if "baseline_model_sha256" in selection:
+            allowed.add((selection["baseline_model_sha256"], selection.get("baseline_policy_sha256")))
+        if (cact_sha, selection["evaluated_policy_sha256"]) not in allowed:
+            raise ValueError("model and policy digests do not match the committed selection")
     slim_lines = [
         json.dumps({"id": r["id"], "q": r["q"], "text": r["text"]}, ensure_ascii=False) + "\n"
         for r in rows
@@ -262,6 +329,7 @@ def main():
     metrics["cact_path"] = str(cact_path)
     metrics["cact_sha256"] = cact_sha
     metrics["dataset"] = args.dataset
+    metrics["evaluation"] = spec
     if args.calibration:
         metrics["calibration_sha256"] = sha256_file(args.calibration)
 

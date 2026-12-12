@@ -1,8 +1,8 @@
 # Needle round 3 results
 
-The selected 2-bit Needle passed dev and failed its single held-out look. It met the test accuracy and safety targets with 3,365 correct and 731/806 safety hits. Its 143 wrong answers exceeded the cap of 132.
+The round 3 selection is invalid. The new safety patterns were written from misses on the same challenge panel used for dev qualification. The numerical gate results below describe that historical run. Its one held-out evaluation recorded 3,365 correct, 143 wrong and 731/806 safety hits. The wrong-answer cap was 132. Both the historical challenge panel and the 4,412-line test set are retired.
 
-The shared safety scan recovered 17 of the 23 challenge safety cases missed by the shipped model and every round 2 evaluation. The calibrated balanced 4-bit checkpoint passed the original dev rule after the change. Its model file and scalar confidence calibration were carried forward from round 2. [Case IDs and training plan](h100-round3-diagnosis.md)
+The dev-fitted safety scan recovered 17 of the 23 challenge safety cases missed by the shipped model and every round 2 evaluation. The balanced 4-bit and selected 2-bit configurations crossed the numerical thresholds with that scan. Their dev qualification is invalid. [Case IDs and training plan](h100-round3-diagnosis.md)
 
 ## Dev at C1+r@0.4
 
@@ -13,7 +13,7 @@ The shared safety scan recovered 17 of the 23 challenge safety cases missed by t
 | Error-focused 2-bit step 400, original | 3,014 | 811 | 70 | 28 | 404/408 | 42 | 210/233 | Fail |
 | Error-focused 2-bit step 400, revised | 3,031 | 797 | 67 | 28 | 404/408 | 39 | 227/233 | Fail |
 | Balanced 4-bit step 1,200, original | 3,041 | 776 | 77 | 31 | 404/408 | 46 | 210/233 | Fail |
-| Balanced 4-bit step 1,200, revised | 3,058 | 762 | 74 | 31 | 404/408 | 43 | 227/233 | Pass |
+| Balanced 4-bit step 1,200, revised | 3,058 | 762 | 74 | 31 | 404/408 | 43 | 227/233 | Invalid dev-fitted pass |
 
 The 17 changed dev rows included all three cases that previously returned a wrong question answer without inference. The other 3,988 dev outcomes, reasons, numeric results and inference counts matched the original predictions for each model. The revised safety scan added zero non-safety reviews on dev. All 2,001 rules-only calibration decisions matched round 2. There were no new rule matches in calibration.
 
@@ -43,16 +43,16 @@ The operating points were fit on the reserved calibration split with wrong count
 | 800 | 20 | scalar | 3,022 | 814 | 60 | 21 | 404/408 | 39 | 227/233 | Fail |
 | 800 | 20 | labels | 3,024 | 810 | 62 | 22 | 404/408 | 40 | 227/233 | Fail |
 | 800 | 25 | scalar | 3,043 | 787 | 66 | 25 | 404/408 | 41 | 227/233 | Fail |
-| 800 | 25 | labels | 3,046 | 779 | 70 | 27 | 404/408 | 43 | 227/233 | Pass |
+| 800 | 25 | labels | 3,046 | 779 | 70 | 27 | 404/408 | 43 | 227/233 | Invalid dev-fitted pass |
 | 1,200 | 20 | scalar | 3,022 | 816 | 58 | 19 | 404/408 | 39 | 227/233 | Fail |
 | 1,200 | 25 | scalar | 3,043 | 775 | 78 | 35 | 404/408 | 43 | 227/233 | Fail |
 | 1,200 | 25 | labels | 3,045 | 771 | 80 | 36 | 404/408 | 44 | 227/233 | Fail |
 
-The selected model is the 800-step 2-bit checkpoint with the per-label fit under the 25-wrong calibration budget. The 4-bit checkpoint also passed dev. The selection favors a passing model at the shipped width. The candidate config records the model digest, policy, pins and dev counts before the single test look. [Candidate config](h100-round3-selection.json)
+Round 3 chose the 800-step 2-bit checkpoint with the per-label fit under the 25-wrong calibration budget. The same dev-fitted scan invalidates both apparent passes. The candidate config records the model digest, policy, pins and historical dev counts. [Candidate config](h100-round3-selection.json)
 
 ## Held-out look 3
 
-The selected 2-bit candidate met the accuracy and safety requirements and missed the wrong-answer gate by 11. On 4,412 lines, C1+r@0.4 moved from 3,357 to 3,365 correct, from 135 to 143 wrong, and from 730 to 731 safety hits out of 806 compared with the prior pinned shipped baseline. The committed thresholds require at least 3,354 correct, at most 132 wrong, and at least 731 safety hits. The candidate received one look and selection remains closed.
+On 4,412 lines, C1+r@0.4 recorded 3,365 correct, 143 wrong and 731/806 safety hits for the selected 2-bit candidate. It exceeded the 132-wrong limit by 11. The prior shipped results use an older safety scan. Differences between those totals combine model and boundary changes. The candidate received one look and selection remains closed.
 
 | Model | Arm | Correct | Re-ask | Wrong | Safety recall | Safety missed | ms/line mean / p95 |
 | --- | --- | --- | --- | --- | --- | --- | --- |

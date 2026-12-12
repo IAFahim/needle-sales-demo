@@ -65,11 +65,17 @@ def main():
                 break
         if process.wait() != -signal.SIGKILL:
             raise RuntimeError("trainer did not reach the interruption checkpoint")
+    step24 = interrupted / "adapters" / "adapter-step-000024.safetensors"
+    receipt = step24.with_suffix(".safetensors.sha256")
+    if not step24.is_file() or not receipt.is_file() or receipt.read_text().split()[:1] != [digest(step24)]:
+        raise RuntimeError("interrupted checkpoint was published without its verified adapter")
 
     subprocess.run([*common, "--run-dir", str(interrupted)], env=env, check=True)
     subprocess.run([*common, "--run-dir", str(reference)], env=env, check=True)
     for name in ("step-000024.npz", "step-000048.npz"):
         compare(interrupted / "ckpt" / name, reference / "ckpt" / name)
+    for name in ("adapter-step-000024.safetensors", "adapter-step-000048.safetensors"):
+        compare_adapters(interrupted / "adapters" / name, reference / "adapters" / name)
     left, right = compare_adapters(interrupted / "final-lora.safetensors", reference / "final-lora.safetensors")
     print("matched 2 checkpoint states and all adapter tensors and metadata after SIGKILL at step 24", flush=True)
     print(f"adapter sha256: resumed={left} uninterrupted={right}", flush=True)

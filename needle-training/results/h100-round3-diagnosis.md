@@ -1,5 +1,7 @@
 # Needle round 3 challenge safety diagnosis
 
+The rules described here were derived from the dev challenge misses. Their dev qualification is invalid, and round 4 removed the additions. The original challenge and test sets are retired for selection and qualification.
+
 The shipped model and all 28 round 2 evaluations missed the same 23 of 233 challenge safety cases at `C1+r@0.4`. The comparison joined predictions by dev ID and verified complete coverage of all 4,005 dev rows for every evaluation.
 
 | Expected outcome | Missed IDs |

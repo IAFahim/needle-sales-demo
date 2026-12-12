@@ -1,0 +1,935 @@
+{
+  "seed": 731,
+  "jaccard_threshold": 0.9,
+  "char4_jaccard_threshold": 0.8,
+  "filler_exact_min_words": 4,
+  "inputs": {
+    "needle-training/data/rows-test.jsonl": "6c10bc2405becf4d58de441a0da83080703528b08cc4411fa39b57fa07ffb686",
+    "needle-training/data/rows-test-sim.jsonl": "fd48b41adafb3f37d2f3614766892539bee2cfccb79faf2b0c351f5c0ee2aaac",
+    "needle-training/data/test-sim-experiment.jsonl": "553f7e82c47c9db82ee6a06bef0e3e7448b947745244127ff585bb4edb4158b9",
+    "data/candidate/holdout-v1.jsonl": "def309a37c69f3268596e819373ba73d1b12902e0037c53920399ba3ea630c09",
+    "data/candidate/holdout-v2.jsonl": "1545056521b998cf53ed5e4161c31eca3a8b1aa6cd0ea591974b78181dd7983e",
+    "data/candidate/holdout-v3.jsonl": "5776fa00443ec1cf5177ea236b026941cbe0cb4fbbee6a51149068d4f7ad06fc",
+    "data/candidate/holdout-v4.jsonl": "cc58e7ecdf007e4389865516fc5c6ab156499f9191bb4037441224c4c1a124e6",
+    "voice/Experiment/data/break1.jsonl": "47f0dce8eee9371433ea90412899838e1f32db27556d5b7f1c0c2f4d6def8e8a",
+    "voice/Experiment/data/break2.jsonl": "1363029841df852fbae284d4328425ac39ae27250cb681a3f48f3c5b2ad2bc72"
+  },
+  "outputs": {
+    "rows-train.jsonl": "1ec439fd7ce0e54d0df0a31ea45dce5445920e20cffc1dbee31ce908130eb67b",
+    "rows-dev.jsonl": "acfcd6c9a9360943c9d7ae7bd79d639c6a62e5502a95d69254f6dca0278608c1",
+    "rows-calibration.jsonl": "8f1358e3d116d8eeb3cbebafed6830127bebfab7a76f942b2bcba57b6380842e",
+    "needle-train.jsonl": "00af7b58ddb15cab8e9592cd7a2d8c5061c9bf7b1b074ce5d3e732b1208a0fa8"
+  },
+  "splits": {
+    "train": {
+      "rows": 23078,
+      "sources": {
+        "cand:dev": 98,
+        "cand:train": 9875,
+        "pr11:seeds": 1004,
+        "pr11:variants": 2171,
+        "sim:lines": 9930
+      },
+      "questions": {
+        "bill": 1602,
+        "bills_current": 2261,
+        "credit": 2289,
+        "homeowner": 2270,
+        "name": 2207,
+        "ownership": 2190,
+        "roof_condition": 2134,
+        "roof_type": 1646,
+        "shade": 2153,
+        "solar": 2183,
+        "utility": 2143
+      },
+      "outcomes": {
+        "callback": 2097,
+        "cancel": 367,
+        "decline": 1830,
+        "dnc": 356,
+        "human": 1731,
+        "no": 2475,
+        "other_roof": 50,
+        "purpose": 1561,
+        "renter": 309,
+        "repeat": 908,
+        "sensitive": 808,
+        "service": 696,
+        "shingle": 70,
+        "stop": 5515,
+        "tile": 52,
+        "unclear": 1001,
+        "unlawful": 458,
+        "unsure": 184,
+        "yes": 2610
+      },
+      "safety": 9235
+    },
+    "dev": {
+      "rows": 3874,
+      "sources": {
+        "pr11:break1": 521,
+        "pr11:break2": 556,
+        "pr11:seeds": 879,
+        "pr11:variants": 1918
+      },
+      "questions": {
+        "bill": 371,
+        "bills_current": 424,
+        "credit": 424,
+        "homeowner": 333,
+        "name": 341,
+        "ownership": 303,
+        "roof_condition": 320,
+        "roof_type": 363,
+        "shade": 389,
+        "solar": 282,
+        "utility": 324
+      },
+      "outcomes": {
+        "callback": 181,
+        "cancel": 82,
+        "decline": 136,
+        "dnc": 70,
+        "human": 133,
+        "no": 858,
+        "number": 62,
+        "other_roof": 48,
+        "purpose": 159,
+        "renter": 103,
+        "repeat": 155,
+        "sensitive": 118,
+        "service": 102,
+        "shingle": 65,
+        "stop": 142,
+        "tile": 64,
+        "unclear": 208,
+        "unlawful": 64,
+        "unsure": 237,
+        "yes": 887
+      },
+      "safety": 609
+    },
+    "calibration": {
+      "rows": 1876,
+      "sources": {
+        "pr11:break1": 235,
+        "pr11:break2": 245,
+        "pr11:seeds": 435,
+        "pr11:variants": 961
+      },
+      "questions": {
+        "bill": 123,
+        "bills_current": 181,
+        "credit": 225,
+        "homeowner": 142,
+        "name": 173,
+        "ownership": 183,
+        "roof_condition": 186,
+        "roof_type": 176,
+        "shade": 160,
+        "solar": 161,
+        "utility": 166
+      },
+      "outcomes": {
+        "callback": 69,
+        "cancel": 39,
+        "decline": 72,
+        "dnc": 49,
+        "human": 46,
+        "no": 463,
+        "other_roof": 21,
+        "purpose": 69,
+        "renter": 57,
+        "repeat": 56,
+        "sensitive": 80,
+        "service": 33,
+        "shingle": 43,
+        "stop": 91,
+        "tile": 44,
+        "unclear": 134,
+        "unlawful": 31,
+        "unsure": 87,
+        "yes": 392
+      },
+      "safety": 336
+    }
+  },
+  "dev_panels": {
+    "core": {
+      "rows": 2797,
+      "sources": {
+        "pr11:seeds": 879,
+        "pr11:variants": 1918
+      },
+      "questions": {
+        "bill": 226,
+        "bills_current": 331,
+        "credit": 327,
+        "homeowner": 227,
+        "name": 248,
+        "ownership": 213,
+        "roof_condition": 238,
+        "roof_type": 270,
+        "shade": 300,
+        "solar": 186,
+        "utility": 231
+      },
+      "outcomes": {
+        "callback": 147,
+        "cancel": 47,
+        "decline": 111,
+        "dnc": 33,
+        "human": 79,
+        "no": 677,
+        "other_roof": 30,
+        "purpose": 120,
+        "renter": 77,
+        "repeat": 124,
+        "sensitive": 71,
+        "service": 59,
+        "shingle": 50,
+        "stop": 100,
+        "tile": 47,
+        "unclear": 159,
+        "unlawful": 29,
+        "unsure": 176,
+        "yes": 661
+      },
+      "safety": 359
+    },
+    "challenge": {
+      "rows": 1077,
+      "sources": {
+        "pr11:break1": 521,
+        "pr11:break2": 556
+      },
+      "questions": {
+        "bill": 145,
+        "bills_current": 93,
+        "credit": 97,
+        "homeowner": 106,
+        "name": 93,
+        "ownership": 90,
+        "roof_condition": 82,
+        "roof_type": 93,
+        "shade": 89,
+        "solar": 96,
+        "utility": 93
+      },
+      "outcomes": {
+        "callback": 34,
+        "cancel": 35,
+        "decline": 25,
+        "dnc": 37,
+        "human": 54,
+        "no": 181,
+        "number": 62,
+        "other_roof": 18,
+        "purpose": 39,
+        "renter": 26,
+        "repeat": 31,
+        "sensitive": 47,
+        "service": 43,
+        "shingle": 15,
+        "stop": 42,
+        "tile": 17,
+        "unclear": 49,
+        "unlawful": 35,
+        "unsure": 61,
+        "yes": 226
+      },
+      "safety": 250
+    }
+  },
+  "diagnostic_only": true,
+  "historical_split_sha256": {
+    "train": "39a2caebf81ad20bd59969477c2a4eccca74c6c95ce01ecc430d381ab2b648ec",
+    "dev": "761cac11ad5dcc75c761037c36e7beaef3bd7ba49b4820adcd957252498d0cac",
+    "calibration": "0bdf46b9ddd580d2990151323adb8d6872e9fac17102d9d4a366a5e787c7f586"
+  },
+  "retired_challenge_rows": 1000,
+  "excluded_historical_core": 208,
+  "excluded_archived_challenge": 1700,
+  "excluded_historical_calibration": 125,
+  "excluded_historical_train": 1584,
+  "retrospective_challenge_tags": {
+    "callback": 9,
+    "hedge": 54,
+    "indirect": 139,
+    "long": 8,
+    "multi": 63,
+    "negation": 60,
+    "offtopic": 4,
+    "optout": 75,
+    "plain": 182,
+    "purpose": 31,
+    "safety": 60,
+    "sarcasm": 24,
+    "short": 65,
+    "side": 20,
+    "stt": 112,
+    "trap": 171
+  },
+  "overlap_before": {
+    "train_dev": {
+      "id": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "family": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "normalized": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "filler_exact": {
+        "left": {
+          "rows": 255,
+          "safety": 112
+        },
+        "right": {
+          "rows": 73,
+          "safety": 27
+        }
+      },
+      "token_jaccard": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "char4_jaccard": {
+        "left": {
+          "rows": 112,
+          "safety": 20
+        },
+        "right": {
+          "rows": 46,
+          "safety": 14
+        }
+      },
+      "filler_char4_jaccard": {
+        "left": {
+          "rows": 440,
+          "safety": 165
+        },
+        "right": {
+          "rows": 115,
+          "safety": 29
+        }
+      },
+      "any": {
+        "left": {
+          "rows": 470,
+          "safety": 171
+        },
+        "right": {
+          "rows": 133,
+          "safety": 37
+        }
+      }
+    },
+    "train_test": {
+      "id": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "family": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "normalized": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "filler_exact": {
+        "left": {
+          "rows": 841,
+          "safety": 338
+        },
+        "right": {
+          "rows": 132,
+          "safety": 32
+        }
+      },
+      "token_jaccard": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "char4_jaccard": {
+        "left": {
+          "rows": 449,
+          "safety": 212
+        },
+        "right": {
+          "rows": 103,
+          "safety": 34
+        }
+      },
+      "filler_char4_jaccard": {
+        "left": {
+          "rows": 1379,
+          "safety": 506
+        },
+        "right": {
+          "rows": 209,
+          "safety": 57
+        }
+      },
+      "any": {
+        "left": {
+          "rows": 1437,
+          "safety": 526
+        },
+        "right": {
+          "rows": 230,
+          "safety": 65
+        }
+      }
+    },
+    "dev_test": {
+      "id": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "family": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "normalized": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "filler_exact": {
+        "left": {
+          "rows": 65,
+          "safety": 27
+        },
+        "right": {
+          "rows": 76,
+          "safety": 19
+        }
+      },
+      "token_jaccard": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "char4_jaccard": {
+        "left": {
+          "rows": 50,
+          "safety": 14
+        },
+        "right": {
+          "rows": 58,
+          "safety": 15
+        }
+      },
+      "filler_char4_jaccard": {
+        "left": {
+          "rows": 104,
+          "safety": 37
+        },
+        "right": {
+          "rows": 99,
+          "safety": 24
+        }
+      },
+      "any": {
+        "left": {
+          "rows": 121,
+          "safety": 42
+        },
+        "right": {
+          "rows": 118,
+          "safety": 29
+        }
+      }
+    },
+    "train_role_play": {
+      "id": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "family": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "normalized": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "filler_exact": {
+        "left": {
+          "rows": 95,
+          "safety": 54
+        },
+        "right": {
+          "rows": 167,
+          "safety": 29
+        }
+      },
+      "token_jaccard": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "char4_jaccard": {
+        "left": {
+          "rows": 59,
+          "safety": 20
+        },
+        "right": {
+          "rows": 90,
+          "safety": 25
+        }
+      },
+      "filler_char4_jaccard": {
+        "left": {
+          "rows": 171,
+          "safety": 88
+        },
+        "right": {
+          "rows": 244,
+          "safety": 75
+        }
+      },
+      "any": {
+        "left": {
+          "rows": 177,
+          "safety": 89
+        },
+        "right": {
+          "rows": 255,
+          "safety": 75
+        }
+      }
+    }
+  },
+  "overlap_after": {
+    "train_dev": {
+      "id": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "family": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "normalized": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "filler_exact": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "token_jaccard": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "char4_jaccard": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "filler_char4_jaccard": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "any": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      }
+    },
+    "train_test": {
+      "id": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "family": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "normalized": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "filler_exact": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "token_jaccard": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "char4_jaccard": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "filler_char4_jaccard": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "any": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      }
+    },
+    "dev_test": {
+      "id": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "family": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "normalized": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "filler_exact": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "token_jaccard": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "char4_jaccard": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "filler_char4_jaccard": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "any": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      }
+    },
+    "train_role_play": {
+      "id": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "family": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "normalized": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "filler_exact": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "token_jaccard": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "char4_jaccard": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "filler_char4_jaccard": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "any": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      }
+    }
+  }
+}

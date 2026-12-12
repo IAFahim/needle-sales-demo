@@ -28,7 +28,10 @@
   "salesvoice_dll_sha256": "914376022df7e526530718631a76ec1d8487dd3ce454211546a586b0d74ba66b",
   "needle_inference_dll_sha256": "20c22561dfc0ae9b00309b36c325504e9fb0f7a8fbab76f9db68d2060d10c221",
   "design_sha256": "568e597bffd75cf1fe21bc37f46c587e7f9afe4009f955e083473927bacc77d7",
-  "dev_passed": true,
+  "dev_passed": false,
+  "recorded_dev_gate_pass": true,
+  "qualification_status": "invalid_dev_fitted_safety_rules",
+  "closed_test": true,
   "dev": {
     "all": {
       "lines": 4005,

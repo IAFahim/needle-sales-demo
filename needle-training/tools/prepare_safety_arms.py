@@ -61,6 +61,8 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--hard-predictions", type=Path)
     parser.add_argument("--answer-focus", action="store_true")
+    parser.add_argument("--split-summary", choices=("h100-split-summary.json", "h100-round4-split-summary.json"),
+                        default="h100-round4-split-summary.json")
     args = parser.parse_args()
     if args.answer_focus and args.hard_predictions is None:
         parser.error("--answer-focus requires --hard-predictions")
@@ -78,7 +80,7 @@ def main():
         raise ValueError("expected both unresolved safety examples and resolved rows")
     hard = None
     if args.hard_predictions:
-        summary_path = Path(__file__).resolve().parents[1] / "results" / "h100-split-summary.json"
+        summary_path = Path(__file__).resolve().parents[1] / "results" / args.split_summary
         expected = json.loads(summary_path.read_text())["outputs"]["rows-train.jsonl"]
         if hashlib.sha256(args.train.read_bytes()).hexdigest() != expected:
             raise ValueError("hard-training replay requires the pinned training split")
