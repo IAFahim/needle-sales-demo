@@ -32,8 +32,40 @@ def write_text_atomic(path, text):
     os.replace(tmp, p)
 
 
+def restricted_dev_spec(args, rows, root, stage):
+    if args.selection_commit is not None:
+        raise ValueError("round 5 dev scoring accepts no held-out selection commit")
+    manifest_path = root / "needle-training" / "results" / "h100-round5-inputs.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    receipt = manifest["scoring"][stage]
+    spec = scoring_fingerprint(args, stage)
+    expected = {
+        **manifest["runtime"], "dataset_sha256": receipt["dataset_sha256"],
+        "stage": stage, "floors": receipt["floors"],
+    }
+    if spec != expected or len(rows) != receipt["rows"] or len({r["id"] for r in rows}) != len(rows):
+        raise ValueError("round 5 scorer input or runtime does not match its committed fingerprint")
+    return spec, None
+
+
+def scoring_fingerprint(args, stage):
+    dll = Path(args.salesvoice_dll)
+    needle_dll = dll.with_name("Needle.Inference.dll")
+    return {
+        "stage": stage,
+        "dataset_sha256": sha256_file(args.dataset),
+        "salesvoice_sha256": sha256_file(dll),
+        "needle_inference_sha256": sha256_file(needle_dll) if needle_dll.is_file() else None,
+        "design_sha256": sha256_file(args.design),
+        "arms": args.arms.split(","),
+        "floors": [f.strip() for f in args.floors.split(",") if f.strip()],
+    }
+
+
 def evaluation_spec(args, rows):
     root = Path(args.repo_root)
+    if getattr(args, "round5_input", None) is not None:
+        return restricted_dev_spec(args, rows, root, args.round5_input)
     data = root / "needle-training" / "data"
     ids = {row["id"] for row in rows}
 
@@ -51,17 +83,7 @@ def evaluation_spec(args, rows):
     ))
     stage = "role-play" if role_play else "test" if declared & {"heldout", "fresh", "test"} else "dev"
     policy_sha = sha256_file(args.calibration) if args.calibration else None
-    dll = Path(args.salesvoice_dll)
-    needle_dll = dll.with_name("Needle.Inference.dll")
-    spec = {
-        "stage": stage,
-        "dataset_sha256": sha256_file(args.dataset),
-        "salesvoice_sha256": sha256_file(dll),
-        "needle_inference_sha256": sha256_file(needle_dll) if needle_dll.is_file() else None,
-        "design_sha256": sha256_file(args.design),
-        "arms": args.arms.split(","),
-        "floors": [f.strip() for f in args.floors.split(",") if f.strip()],
-    }
+    spec = scoring_fingerprint(args, stage)
     commit = args.selection_commit
     selection = None
     if commit is not None:
@@ -278,6 +300,7 @@ def main():
     ap.add_argument("--arms", choices=["C1,C1+r", "C1+r"], default="C1,C1+r")
     ap.add_argument("--calibration")
     ap.add_argument("--selection-commit")
+    ap.add_argument("--round5-input", choices=("dev", "calibration"))
     ap.add_argument("--batch-size", type=int, default=400)
     ap.add_argument("--shards", type=int, default=4)
     args = ap.parse_args()

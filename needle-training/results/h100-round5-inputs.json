@@ -1,0 +1,215 @@
+{
+  "rule_commit": "af7261cd6b3cf817a5e8c7e161b9124b4c85b78f",
+  "scoring": {
+    "dev": {
+      "dataset_sha256": "252a83c67c79dcbc81986088c3dbfc6ed5a4c9ac83e10a2df2f66518428eaf6e",
+      "floors": [
+        "0.4"
+      ],
+      "rows": 4874
+    },
+    "calibration": {
+      "dataset_sha256": "8f1358e3d116d8eeb3cbebafed6830127bebfab7a76f942b2bcba57b6380842e",
+      "floors": [
+        "0",
+        "0.4",
+        "1.01"
+      ],
+      "rows": 1876
+    }
+  },
+  "runtime": {
+    "salesvoice_sha256": "181f422398dfc9cd3b4a74704b76b5f5cf75274bdeb12f6ca7e5590423edb58b",
+    "needle_inference_sha256": "20c22561dfc0ae9b00309b36c325504e9fb0f7a8fbab76f9db68d2060d10c221",
+    "design_sha256": "568e597bffd75cf1fe21bc37f46c587e7f9afe4009f955e083473927bacc77d7",
+    "arms": [
+      "C1+r"
+    ]
+  },
+  "needle_cs_commit": "dc95210d80ed074c1cc805b9722aa1ff24dec52b",
+  "clean_dev_sha256": "acfcd6c9a9360943c9d7ae7bd79d639c6a62e5502a95d69254f6dca0278608c1",
+  "challenge_sha256": "aba61d12dfa132c35e44059da710e1f52065ea508a02dc9d514b46a0b0c9b0f7",
+  "challenge_rows": 1000,
+  "challenge_safety": 240,
+  "challenge_sources": {
+    "panel-a:break1": 300,
+    "panel-a:break2": 300,
+    "panel-a:break3": 400
+  },
+  "challenge_families": 988,
+  "overlap": {
+    "clean_dev": {
+      "filler_exact": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "char4_jaccard": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "filler_char4_jaccard": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "any": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      }
+    },
+    "calibration": {
+      "filler_exact": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "char4_jaccard": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "filler_char4_jaccard": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "any": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      }
+    },
+    "clean_train": {
+      "filler_exact": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "char4_jaccard": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "filler_char4_jaccard": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "any": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      }
+    },
+    "archived_train": {
+      "filler_exact": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "char4_jaccard": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "filler_char4_jaccard": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      },
+      "any": {
+        "left": {
+          "rows": 0,
+          "safety": 0
+        },
+        "right": {
+          "rows": 0,
+          "safety": 0
+        }
+      }
+    }
+  },
+  "training_pool_sha256": "1ec439fd7ce0e54d0df0a31ea45dce5445920e20cffc1dbee31ce908130eb67b",
+  "training_pool_rows": 23078,
+  "training_excluded_rows": 0,
+  "archived_eligible": true,
+  "dev_calibration_disjoint": true
+}
