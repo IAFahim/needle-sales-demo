@@ -679,7 +679,7 @@ public sealed class TurnManager
     void Replay(long now)
     {
         if (turn == null) return;
-        LostSpeech |= turn.UnbufferedVoice;
+        LostSpeech |= turn.UnbufferedVoice || turn.Finals.Count > 0;
         turn.Finals.Clear();
         bool ended = turn.StreamEndSent || turn.StreamEndPending;
         turn.StreamEndSent = false;
