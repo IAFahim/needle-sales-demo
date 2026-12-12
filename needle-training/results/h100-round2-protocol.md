@@ -32,3 +32,7 @@ The grounded vocabulary backstop added one non-safety review and recovered zero 
 The 2-bit step-400 model fit with 25 calibration wrong answers reached 3,014 correct and 73 wrong on dev. It improved the shipped 2-bit result while matching safety on both panels. It still needs at least 3,044 correct and two more challenge safety hits to qualify. Count the progress against the shipped width when deciding whether to continue.
 
 Run the prior calibrated W4 checkpoint only on the 4,979 unresolved rows of the audited training split. Retain the original full training set and repeat its unresolved safety hits twice, missed safety rows four times, and wrong non-safety rows three times. This arm uses the replay to emphasize missed safety and plausible false answers together. Run it at 2-bit rank 32, learning rate 7e-5, batch 8 and 1,200 steps if another A100 slot is available. Reuse the same calibration split and dev gate.
+
+## Safety-first calibration check
+
+The full-data 2-bit step-800 spine added one calibration safety hit at its raw floor while allowing 116 wrong answers. Fit a safety-first operating point on the reserved calibration rows for steps 800 and 1,200 with a wrong budget of 30. Rank by safety hits before correct answers within that budget. Rescore distinct policies on dev with the original limits.
