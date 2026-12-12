@@ -1309,10 +1309,10 @@ namespace Machines
             this.stateId = StateId.CALLERHOLDING;
 
             // CallerHolding behavior
-            // uml: enter / { waitMs = 15000; holds += 1; }
+            // uml: enter / { waitMs = 15000; holds += 1; holdYesAsked = false; }
             {
-                // Step 1: execute action `waitMs = 15000; holds += 1;`
-                this.vars.waitMs = 15000; this.vars.holds += 1;
+                // Step 1: execute action `waitMs = 15000; holds += 1; holdYesAsked = false;`
+                this.vars.waitMs = 15000; this.vars.holds += 1; this.vars.holdYesAsked = false;
             } // end of behavior for CallerHolding
         }
 
@@ -1405,8 +1405,8 @@ namespace Machines
         private void CALLERHOLDING_callee_yes()
         {
             // CallerHolding behavior
-            // uml: CALLEE_YES [lastAsked == 1 && holdTicks > 0 && !holdYesAsked] / { holdYesAsked = true; } TransitionTo(Closing.<ChoicePoint>(HoldReturn))
-            if (this.vars.lastAsked == 1 && this.vars.holdTicks > 0 && !this.vars.holdYesAsked)
+            // uml: CALLEE_YES [lastAsked == 1 && !holdYesAsked] / { holdYesAsked = true; } TransitionTo(Closing.<ChoicePoint>(HoldReturn))
+            if (this.vars.lastAsked == 1 && !this.vars.holdYesAsked)
             {
                 // Step 1: Exit states until we reach `Closing` state (Least Common Ancestor for transition).
                 CALLERHOLDING_exit();

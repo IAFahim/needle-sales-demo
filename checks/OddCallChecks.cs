@@ -56,7 +56,7 @@ namespace Machines
 
             check("K8a 'hold on' at the read-back: the agent waits", Cs("appointmentBooked", "SPEECH_DONE", "HOLD_ASKED"), "CALLERHOLDING cb=True appt=False cbk=False stop=False xfer=False human=False tent=True wait=15000");
             check("K8b back from the hold: the read-back is asked again, not counted twice", Cs("appointmentBooked", "SPEECH_DONE", "HOLD_ASKED", "CALLER_BACK"), "CONFIRMINGAPPOINTMENT cb=True appt=False cbk=False stop=False xfer=False human=False tent=True wait=0");
-            check("K8c a yes on hold confirms, as it would at the question", Cs("appointmentBooked", "SPEECH_DONE", "HOLD_ASKED", "CALLEE_YES"), "THANKINGFORBOOKING cb=False appt=True cbk=False stop=False xfer=False human=False wait=0");
+            check("K8c a yes on hold asks the read-back again (red team r10), then a yes confirms", Cs("appointmentBooked", "SPEECH_DONE", "HOLD_ASKED", "CALLEE_YES", "SPEECH_DONE", "CALLEE_YES"), "THANKINGFORBOOKING cb=False appt=True cbk=False stop=False xfer=False human=False wait=0");
             check("K8d nobody comes back in two minutes: hang up, the visit stays unconfirmed with its confirm call", Cs("appointmentBooked", E("SPEECH_DONE HOLD_ASKED " + Ticks(8))), "HANGINGUP cb=True appt=False cbk=False stop=False xfer=False human=False tent=True wait=1000");
             check("K8e 'not interested' on hold at a callback question: a polite close", Cs("callbackAsked", "SPEECH_DONE", "HOLD_ASKED", "NOT_INTERESTED"), "POLITECLOSE cb=False appt=False cbk=False stop=False xfer=False human=False wait=0");
             check("K8f replay: a 40 s hold at the read-back, then a yes: confirmed",

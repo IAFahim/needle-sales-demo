@@ -36,7 +36,7 @@ state Closing {
 
     ' "hold on" at a question: wait on the clock (15 s ticks, 8 of them, 2 minutes), then ask again
     state CallerHolding
-    CallerHolding : enter / waitMs = 15000; holds += 1;
+    CallerHolding : enter / waitMs = 15000; holds += 1; holdYesAsked = false;
     CallerHolding : exit / waitMs = 0;
     CallerHolding --> HoldReturn : (CALLER_BACK, PERSON_SPEAKS, OTHER_TIME)
     CallerHolding --> HoldTick : SILENCE_TICK / holdTicks += 1;
@@ -143,8 +143,8 @@ CallerHolding --> PoliteClose : NOT_INTERESTED / offerPending = false; notIntere
 CallerHolding --> PoliteClose : BYE
 CallerHolding --> HoldReturn : QUESTION [questions < maxQuestions] / questions += 1;
 CallerHolding --> PoliteClose : QUESTION [lastAsked == 2]
-' "Yeah?" after a silent wait is the caller coming back, not an answer: ask the read-back again (once)
-CallerHolding --> HoldReturn : CALLEE_YES [lastAsked == 1 && holdTicks > 0 && !holdYesAsked] / holdYesAsked = true;
+' "Yeah?" during a hold at the read-back is the caller coming back (or someone else talking), not an answer: ask the read-back again, once per hold
+CallerHolding --> HoldReturn : CALLEE_YES [lastAsked == 1 && !holdYesAsked] / holdYesAsked = true;
 CallerHolding --> HoldYes : CALLEE_YES
 state HoldYes <<choice>>
 HoldYes --> ThankingForBooking : [lastAsked == 1] / appointmentConfirmed = true; appointmentTentative = false; callBack = false;

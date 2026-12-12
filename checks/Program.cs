@@ -259,7 +259,9 @@ Check("RT7.C2 red team r07: back from that hold gets the stay-off-the-list line,
 Check("RT7.C3 red team r07: the stay-off line after that hold ends the call", St(Cl("stopAsked",CE.SPEECH_DONE,CE.HOLD_ASKED,CE.CALLER_BACK,CE.SPEECH_DONE,CE.HOLD_ASKED)), "HANGINGUP");
 Check("RT9.C1 red team r09: \"Yeah?\" after a silent hold at the read-back asks the read-back again", St(Cl("appointmentBooked",CE.SPEECH_DONE,CE.HOLD_ASKED,CE.SILENCE_TICK,CE.CALLEE_YES)), "CONFIRMINGAPPOINTMENT");
 Check("RT9.C2 red team r09: a yes to the asked-again read-back books", St(Cl("appointmentBooked",CE.SPEECH_DONE,CE.HOLD_ASKED,CE.SILENCE_TICK,CE.CALLEE_YES,CE.SPEECH_DONE,CE.CALLEE_YES)), "THANKINGFORBOOKING");
-Check("RT9.C3 red team r09: a yes said straight into the hold still books", St(Cl("appointmentBooked",CE.SPEECH_DONE,CE.HOLD_ASKED,CE.CALLEE_YES)), "THANKINGFORBOOKING");
+Check("RT9.C3 red team r10: a yes said straight into the hold asks the read-back again", St(Cl("appointmentBooked",CE.SPEECH_DONE,CE.HOLD_ASKED,CE.CALLEE_YES)), "CONFIRMINGAPPOINTMENT");
+Check("RT10.C1 red team r10: then a yes to the repeated read-back books", St(Cl("appointmentBooked",CE.SPEECH_DONE,CE.HOLD_ASKED,CE.CALLEE_YES,CE.SPEECH_DONE,CE.CALLEE_YES)), "THANKINGFORBOOKING");
+Check("RT10.C2 red team r10: a second hold asks again too", St(Cl("appointmentBooked",CE.SPEECH_DONE,CE.HOLD_ASKED,CE.CALLEE_YES,CE.SPEECH_DONE,CE.HOLD_ASKED,CE.CALLEE_YES)), "CONFIRMINGAPPOINTMENT");
 Check("RT1.C5 red team r01: no answer in the goodbye hold for two minutes hangs up", St(Cl("notInterested",CE.SPEECH_DONE,CE.HOLD_ASKED,CE.SILENCE_TICK,CE.SILENCE_TICK,CE.SILENCE_TICK,CE.SILENCE_TICK,CE.SILENCE_TICK,CE.SILENCE_TICK,CE.SILENCE_TICK,CE.SILENCE_TICK)), "HANGINGUP");
 Check("C.B18 bye while agent is still talking", St(Cl("appointmentBooked",CE.CALLEE_YES,CE.BYE)), "HANGINGUP");
 Check("C.B19 changes mind after confirming", Has(Cl("appointmentBooked",CE.CALLEE_YES,CE.SPEECH_DONE,CE.NOT_INTERESTED), "appt=False"), "POLITECLOSE appt=False");

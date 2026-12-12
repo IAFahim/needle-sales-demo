@@ -79,7 +79,7 @@ Vertex: CallerHolding
 - Diagram Id: CallerHolding
 
 ### Behaviors
-    enter / { waitMs = 15000; holds += 1; }
+    enter / { waitMs = 15000; holds += 1; holdYesAsked = false; }
 
     exit / { waitMs = 0; }
 
@@ -97,7 +97,7 @@ Vertex: CallerHolding
 
     QUESTION [lastAsked == 2] TransitionTo(PoliteClose)
 
-    CALLEE_YES [lastAsked == 1 && holdTicks > 0 && !holdYesAsked] / { holdYesAsked = true; } TransitionTo(Closing.<ChoicePoint>(HoldReturn))
+    CALLEE_YES [lastAsked == 1 && !holdYesAsked] / { holdYesAsked = true; } TransitionTo(Closing.<ChoicePoint>(HoldReturn))
 
     CALLEE_YES TransitionTo(ROOT.<ChoicePoint>(HoldYes))
 
