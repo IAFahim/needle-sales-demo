@@ -1,6 +1,52 @@
 # Open items
 
-What is left, as of 2026-12-07.
+What is left, as of 2026-12-10.
+
+## Role-play fixes (2026-12-10, branch `claude/project-thread-jv98y4`)
+
+The call is now a synthetic simulation: an LLM salesperson says the lines from its prompt, Needle labels the homeowner's turns, and the machines pick the next step. No AI disclosure is needed in that setting, so the linked call no longer plays the disclosures. Seven gaps found in the role-play review were fixed:
+
+1. Needle's labels for an answer were only repeat, acknowledge, decline and unclear. A third Needle pass, used only when a question is open, adds `yes` and `no` (an answer, not a refusal of the call), plus repeat, decline and unclear (`voice/Models.cs`). Each pick must still be backed by the words, as the other labels are (`Boundary.Answer`). The real model then refused plain "Yes." and "No." in its global pass (see the table below), so a reply to an open question is now read from its words before any Needle pass (`Boundary.WordAnswer`): a yes or no that opens the reply, one amount or time, a renter or leased phrase, a greeting or a hedge. "I am", "we have" and the like count only as the whole reply, so "I'm his wife, but I have permission" is not a yes. A reply that may be a global event, a withdrawal, a repeat or a decline, or that has no plain answer, still goes to Needle.
+2. "Not yet" to "do you have solar?" was read as a decline. Turns are now read against the question just asked (`voice/AnswerBinding.cs`): a late answer to an older question is ignored, while stop, a person, not interested and renter always count.
+3. "You're the homeowner and still with PG&E, correct?" was two questions answered by one yes. They are asked one at a time (`scenarios/Opening`).
+4. The prompt branched on solar but never asked. Qualify asks it first (`scenarios/Qualify`, question 4).
+5. "Kind of" to the $150 bill question: asked once more, narrower (over $100?). Still unclear: "about $150" is recorded and the call carries on.
+6. "Hello, uh, hi" is a greeting, not a yes to "is this Sam?": the name is asked once more. A yes with a misheard name ("it's similar") counts as yes.
+7. The privacy guard held back every turn with a digit. On a money question one amount now gets through, read by code and never by Needle; phone numbers, emails, account numbers, addresses and turns with more than one number are still held back (`AnswerReading.TryNumber`). Times of day are read the same way for a booking stage.
+
+Checks: `voice/Checks.cs` (answers and numbers, through `Boundary.Classify` with a stand-in for Needle) and `checks/RolePlayChecks.cs` (`RP1` to `RP43`, each role-play line through Boundary, the binding and the machines; `RP32` to `RP43` replay the second role-play's lines with Needle refusing every pass, as the real model did). Test profile is made up: Sam Rivera on Maple Court, with PG&E, Tuesday and Wednesday open.
+
+**Built and run on 2026-12-10.** .NET 10 (SDK 10.0.115) came from Ubuntu's `dotnet-sdk-10.0` package, ess was built from source, and `ess r` made `OpeningSm` and `QualifySm` (`.cs`, `.md`, `.sim.html`; no `.png` yet). Regenerating Pickup gave a byte-identical `PickupSm.cs`. `checks` prints only `ok` lines, `SalesVoice selftest` passes 393 cases, and `qa/gates.sh` (needle-cs `fb51f0bf` with both models) printed `overall: PASS`: scenario_check 126 of 126, plan_integration 75 of 75, and the language benchmark matched 11 of 13 text cases and 7 of 13 clean audio cases.
+
+## Needle on the second role-play (2026-12-10)
+
+Needle 3 (`needle3.cact`, SHA-256 matching needle-cs `tools/ref.lock`) with the session settings in `voice/Models.cs`, on needle-cs `fb51f0bf` and `30eea85` (same results). Each pass was run on its own so every label shows; in the real flow the second pass runs only after a clean `no_global` of at least 0.55. "Before" is `Boundary` before `WordAnswer`, "now" is this branch.
+
+| Line (question) | Global | Local | Before | Now |
+|---|---|---|---|---|
+| "I'm his wife, but I have permission… Go ahead." (name) | caller_identity 0.53, refused | decline 0.71 | unclear | unclear |
+| "Yeah, you go on. What's the call about?" | caller_identity 0.67, ungrounded | repeat 0.75 | unclear | yes |
+| "Yeah, I am a co-owner." (homeowner) | caller_identity 0.36, refused | none | unclear | yes |
+| "Gobbledygook, gobbledygook." (PG&E) | service_issue 0.32, refused | none | unclear | unclear |
+| "Honey, is PG&E our electric company?…" | caller_identity 0.34, refused | repeat 0.30 | unclear | unclear |
+| "Yeah, yeah. So, yeah, we are that." | stop_contact 0.63, ungrounded | acknowledge 0.48 | unclear | yes |
+| "Not sure which part… quite certain." (solar) | none 0.09 | decline 0.47 | unclear | unclear |
+| "Yeah, but no, we don't have solar panel…" | no_global 0.24, refused | repeat 0.39 | unclear | unclear |
+| "It's like more than three digit." (bill) | no_global 0.09, refused | repeat 0.26 | unclear | unclear |
+| "Lots of space. Sometimes… shade." (roof) | no_global 0.14, refused | unclear 0.36 | unclear | unclear |
+
+Short controls: "Yes." (caller_identity 0.36), "No." (caller_identity 0.26; the answer pass said yes 0.38), "Okay." (stop_contact 0.55) and "I'm not interested." (cancel_agreement 0.27) were all refused by the global pass. Only "Can you say that again?" (no_global 0.66, then repeat 0.73) and "Who is this?" (caller_identity 0.63) were accepted. Each pass took about 0.1 s.
+
+Still open from this work:
+
+- **Needle does not read short answers.** Its global pass refuses most of them (table above), so plain answers now come from the words. A decline to an open question ("I'm not interested") still waits on Needle and is asked again when Needle refuses it. Retraining, or another classifier for answers, is the next step if Needle is to read them.
+- **`CallFlow` and the timed runtime (`CallRuntime`) still play the disclosures.** About a hundred runtime checks lean on disclosure receipts, so moving them to Opening was left for a session that can build and run them. The linked call in `checks/ConversationFlow.cs` goes Pickup, Opening, Qualify, middle stub, Closing.
+
+Settled from the salesperson prompt (2026-12-10, checks `RP23` to `RP31`):
+
+- Behind on the PG&E bills fails qualification: `BillsBehind`, a polite close with no call back, as for credit under 650.
+- "I don't own them" or "they're leased" about the panels is a no: path 3, the battery question. The panel question is read with `AnswerSlot.PanelOwnership`, so the renter guard does not catch it; the same words at the homeowner question are still a renter.
+- The salesperson sends `NO_UTILITY`, `CREDIT_UNDER_650`, `BILL_UNDER_100` and `BILLS_BEHIND` when the caller volunteers it, at any point in Opening or Qualify (`ConversationFlow.SalespersonReports`).
 
 ## Waiting on Fahim
 
@@ -15,7 +61,7 @@ Closing: the three gaps listed here before are fixed (checks `C.G1` to `C.G3`, s
 1. Rounds 6 to 9 were played by one session as breaker and judge, not by separate agents (no subagent tool was available). A fresh round by independent agents would be stronger evidence.
 2. `ClosingSm.png`, `PickupSm.png` and `DisclosuresPlayingSm.png` are stale: `tools/render5.mjs` needs `npm install` (mermaid, puppeteer and chromium) and could not run offline here. The simulators (`.sim.html`) are current.
 3. A call transferred to a rep after a booked visit keeps `appointmentTentative` on. The rep must confirm or cancel the visit; nothing in the machines does it.
-4. "Not interested" or "a real person" said before the opening has played reaches Closing, whose lines do not name the company or say that the caller is an AI. Closing has no input that says the opening has not played. The opening stage, when it is built, should decide what the first line after such an exit must say.
+4. "Not interested" or "a real person" said before the opening has played reaches Closing, whose lines do not name the company. Closing has no input that says the opening has not played. (In the synthetic simulation no AI disclosure is needed; the company name still is.)
 
 Pickup: the 15 s pickup timeout and 2 s silence tick are assumptions, not measured.
 
@@ -28,10 +74,10 @@ Closing's 20 s transfer wait is a guess.
 The 96-state list in the learning repo (`states/`) and the plan's "StateSmith call structure" section are the map. In call order, still to build:
 
 0. **Pre-dial gate**: code before any audio (consent, do-not-call lists, calling hours, jurisdiction and more). Probably plain code, not a machine.
-1. **Opening and preamble**: Pickup hands a live person to `ReadyForOpening`. `DisclosuresPlaying` already plays the fixed disclosures; the rest of the preamble and the turn after it are not built.
+1. **Opening and preamble**: built as `scenarios/Opening` (name, introduction, homeowner, utility) on 2026-12-10, not yet generated or run. `DisclosuresPlaying` is unused in the linked call.
 2. **Identity**: challenge-response against the lead record.
 3. **Icebreaker and discovery.**
-4. **Qualify and suitability**, with the honest "not suitable" exit.
+4. **Qualify and suitability**, with the honest "not suitable" exit: built as `scenarios/Qualify` on 2026-12-10, not yet generated or run.
 5. **Quote.**
 6. **Read-back.**
 7. **Commit**: this is where Closing's `BackToBooking` would land, and what sets Closing's `appointmentBooked` and `callbackAsked`.

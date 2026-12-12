@@ -44,6 +44,80 @@ namespace Machines
 
     public static class CallLinks
     {
+        public static bool OpeningAfterPickup(PickupSm p, out OpeningSm o)
+        {
+            o = new OpeningSm();
+            if (p.stateId != PickupSm.StateId.READYFOROPENING) return false;
+            o.vars.relayMode = p.vars.relayMode;
+            o.Start();
+            return true;
+        }
+
+        public static bool QualifyAfterOpening(OpeningSm o, out QualifySm q)
+        {
+            q = new QualifySm();
+            if (o.stateId != OpeningSm.StateId.OPENINGDONE) return false;
+            q.vars.relayMode = o.vars.relayMode;
+            q.Start();
+            return true;
+        }
+
+        public static bool MiddleAfterQualify(QualifySm q, bool callBack, out UnbuiltMiddleStub m)
+        {
+            m = null;
+            if (q.stateId != QualifySm.StateId.QUALIFIED) return false;
+            m = new UnbuiltMiddleStub(0, callBack, q.vars.relayMode);
+            return true;
+        }
+
+        public static bool ClosingAfterOpening(OpeningSm o, bool transferAvailable, out ClosingSm c)
+        {
+            c = new ClosingSm();
+            c.vars.callBack = o.vars.callBack;
+            c.vars.relayMode = o.vars.relayMode;
+            switch (o.stateId)
+            {
+                case OpeningSm.StateId.STOPREQUESTED: c.vars.stopAsked = true; break;
+                case OpeningSm.StateId.NOTINTERESTED:
+                case OpeningSm.StateId.NOTHOMEOWNER:
+                case OpeningSm.StateId.NOUTILITY:
+                case OpeningSm.StateId.CREDITTOOLOW:
+                case OpeningSm.StateId.BILLTOOLOW:
+                case OpeningSm.StateId.BILLSBEHIND: c.vars.notInterested = true; break;
+                case OpeningSm.StateId.HUMANASKED: c.vars.humanAsked = true; c.vars.transferAvailable = transferAvailable; break;
+                case OpeningSm.StateId.NOANSWER: c.vars.justHangUp = true; break;
+                case OpeningSm.StateId.WRONGPERSON:
+                case OpeningSm.StateId.COULDNOTCONFIRM: break;
+                default: return false;
+            }
+            c.Start();
+            return true;
+        }
+
+        public static bool ClosingAfterQualify(QualifySm q, bool transferAvailable, out ClosingSm c)
+        {
+            c = new ClosingSm();
+            c.vars.callBack = q.vars.callBack;
+            c.vars.relayMode = q.vars.relayMode;
+            switch (q.stateId)
+            {
+                case QualifySm.StateId.STOPREQUESTED: c.vars.stopAsked = true; break;
+                case QualifySm.StateId.NOTINTERESTED:
+                case QualifySm.StateId.NOTHINGTOOFFER:
+                case QualifySm.StateId.NOTHOMEOWNER:
+                case QualifySm.StateId.NOUTILITY:
+                case QualifySm.StateId.CREDITTOOLOW:
+                case QualifySm.StateId.BILLTOOLOW:
+                case QualifySm.StateId.BILLSBEHIND: c.vars.notInterested = true; break;
+                case QualifySm.StateId.HUMANASKED: c.vars.humanAsked = true; c.vars.transferAvailable = transferAvailable; break;
+                case QualifySm.StateId.NOANSWER: c.vars.justHangUp = true; break;
+                case QualifySm.StateId.COULDNOTCONFIRM: break;
+                default: return false;
+            }
+            c.Start();
+            return true;
+        }
+
         public static bool DisclosuresAfterPickup(PickupSm p, bool admtRequired, out DisclosuresPlayingSm d)
         {
             d = new DisclosuresPlayingSm();

@@ -1,0 +1,5 @@
+<Project>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Needle'">
+    <Compile Include="$(MSBuildThisFileDirectory)NeedleSession.ConfidenceRows.cs" />
+  </ItemGroup>
+</Project>

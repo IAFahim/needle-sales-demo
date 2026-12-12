@@ -23,6 +23,7 @@ for g in host-checks calendar-checks plan-checks inquiry-checks seam-checks; do 
 step candidate-checks dotnet qa/candidate/bin/Release/net10.0/CandidateRunner.dll checks .
 step selftest dotnet voice/bin/Release/net10.0/SalesVoice.dll selftest
 step unittest python3 -m unittest discover -s qa -p 'test_*.py'
+step head-tests python3 -m unittest discover -s needle-training/tests -p 'test_head_*.py'
 needle="$needle_cs/ref/hf/needle3.cact"
 whistle="$needle_cs/ref/hf/whistle/whistle.cact"
 if [ -f "$needle" ] && [ -f "$whistle" ]; then

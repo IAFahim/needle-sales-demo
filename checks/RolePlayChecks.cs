@@ -1,0 +1,240 @@
+using System;
+using SalesVoice;
+using P = Machines.PickupSm.EventId;
+
+namespace Machines
+{
+    public static class RolePlayChecks
+    {
+        static readonly string[] GlobalLabels = { "stop_contact", "cancel_agreement", "request_person", "sensitive_event", "unlawful_request",
+            "caller_identity", "dnc_policy", "service_issue" };
+
+        static Func<string, VoicePass, VoiceProposal> Needle(string label) => (text, pass) =>
+            pass == VoicePass.Global ? new VoiceProposal(Array.IndexOf(GlobalLabels, label) >= 0 ? label : "no_global", 1) : new VoiceProposal(label, 1);
+
+        static ConversationFlow Call()
+        {
+            var pickup = new PickupSm();
+            pickup.Start();
+            pickup.DispatchEvent(P.PERSON_SPEAKS);
+            if (!ConversationFlow.Start(pickup, false, out ConversationFlow flow)) throw new Exception("Pickup did not hand the call to Opening");
+            return flow;
+        }
+
+        static AnswerSignal Say(ConversationFlow flow, string text, string label = "unclear")
+        {
+            flow.Spoke();
+            return flow.Hear(Boundary.Classify(text, true, 1, Needle(label), flow.Binding.Slot));
+        }
+
+        static ConversationFlow AtSolar()
+        {
+            var flow = Call();
+            Say(flow, "Yes, this is Sam.", "yes");
+            flow.Spoke();
+            Say(flow, "Yes.", "yes");
+            Say(flow, "Yes, we are.", "yes");
+            return flow;
+        }
+
+        static string O(ConversationFlow f) => f.State + " q=" + f.Question + " line=" + f.Opening.vars.line;
+        static string Q(ConversationFlow f) => f.State + " q=" + f.Question + " path=" + f.Qualify.vars.path + " band=" + f.Qualify.vars.billBand +
+            " bill=" + f.Qualify.vars.billAmount + " about150=" + f.Qualify.vars.billAbout150;
+
+        public static void Run(Action<string, string, string> check)
+        {
+            {
+                var f = Call();
+                check("RP1 the call opens on the name question, not the disclosures", O(f), "Opening.CONFIRMINGNAME q=1 line=1");
+                var heard = Say(f, "Hello, uh, hi.", "yes");
+                check("RP2 'Hello, uh, hi' is a greeting, not a yes: the name is asked once more",
+                    heard + " " + O(f) + " confirmed=" + f.Opening.vars.nameConfirmed, "Greeting Opening.CONFIRMINGNAME q=1 line=2 confirmed=False");
+                Say(f, "Yeah, it's similar.", "yes");
+                check("RP3 a yes with a misheard name ('it's similar') counts as yes",
+                    O(f) + " confirmed=" + f.Opening.vars.nameConfirmed, "Opening.INTRODUCING q=0 line=3 confirmed=True");
+                f.Spoke();
+                check("RP4 the homeowner question is asked on its own", O(f), "Opening.ASKINGHOMEOWNER q=2 line=4");
+                Say(f, "Yes.", "yes");
+                check("RP5 one yes answers one question: utility is asked next, not assumed", O(f) + " owner=" + f.Opening.vars.homeowner,
+                    "Opening.ASKINGUTILITY q=3 line=5 owner=True");
+                Say(f, "Yeah, still with them.", "yes");
+                check("RP6 opening done, Qualify asks about solar first", f.State + " q=" + f.Question, "Qualify.ASKINGSOLAR q=4");
+            }
+            {
+                var f = AtSolar();
+                var heard = Say(f, "Not yet.", "no");
+                check("RP7 'Not yet' to 'do you have solar?' is a no answer, not a decline", heard + " " + Q(f),
+                    "No Qualify.ASKINGBILL q=5 path=1 band=0 bill=0 about150=False");
+            }
+            {
+                var f = AtSolar();
+                var heard = Say(f, "Not yet.", "decline");
+                check("RP8 the words decide a plain answer: 'Not yet' is a no even if Needle would call it a decline",
+                    heard + " " + f.State + " line=" + f.Qualify.vars.line, "No Qualify.ASKINGBILL line=2");
+            }
+            {
+                var f = AtSolar();
+                Say(f, "Not yet.", "no");
+                var heard = Say(f, "Kind of.", "yes");
+                check("RP9 'Kind of' to the $150 bill question: asked once more, narrower (over $100?)", heard + " " + Q(f),
+                    "Unclear Qualify.ASKINGBILLOVER100 q=6 path=1 band=0 bill=0 about150=False");
+                Say(f, "Kind of, it changes.", "yes");
+                check("RP10 still unclear: about $150 is recorded and the call carries on", Q(f),
+                    "Qualify.ASKINGROOFTYPE q=7 path=1 band=1 bill=0 about150=True");
+            }
+            {
+                var f = AtSolar();
+                Say(f, "Not yet.", "no");
+                Say(f, "Kind of.", "yes");
+                Say(f, "Yeah.", "yes");
+                check("RP11 'Kind of', then yes to over $100", Q(f), "Qualify.ASKINGROOFTYPE q=7 path=1 band=2 bill=0 about150=False");
+            }
+            {
+                var f = AtSolar();
+                Say(f, "Not yet.", "no");
+                var heard = Say(f, "About $150 a month.", "yes");
+                check("RP12 a bill amount gets through the privacy guard and is read by code", heard + " " + Q(f),
+                    "Number Qualify.ASKINGROOFTYPE q=7 path=1 band=3 bill=150 about150=False");
+            }
+            {
+                var f = AtSolar();
+                Say(f, "Not yet.", "no");
+                Say(f, "One twenty.", "yes");
+                check("RP13 a spoken amount ('one twenty')", Q(f), "Qualify.ASKINGROOFTYPE q=7 path=1 band=2 bill=120 about150=False");
+            }
+            {
+                var f = AtSolar();
+                Say(f, "Not yet.", "no");
+                Say(f, "Like 80 bucks.", "yes");
+                check("RP14 a bill under $100 ends the call as not suitable", f.State + " cb=" + f.Closing.vars.callBack, "Closing.POLITECLOSE cb=False");
+            }
+            {
+                var f = AtSolar();
+                Say(f, "Not yet.", "no");
+                var heard = Say(f, "It's 415 555 0199.", "yes");
+                check("RP15 a phone number on the bill question is still held back: no amount is read", heard + " " + Q(f),
+                    "Unclear Qualify.ASKINGBILLOVER100 q=6 path=1 band=0 bill=0 about150=False");
+            }
+            {
+                var f = AtSolar();
+                Say(f, "Yes, we have panels.", "yes");
+                Say(f, "Yes, we own them.", "yes");
+                Say(f, "Yeah, every year.", "yes");
+                Say(f, "Around 1,800 dollars.", "yes");
+                check("RP16 owned panels with a True-Up amount: qualified, on to the middle",
+                    f.State + " trueUp=" + f.Qualify.vars.trueUpAmount + " path=" + f.Qualify.vars.path, "Middle.Waiting trueUp=1800 path=2");
+                f.Middle.Scripted(MiddleOutcome.ReachedBooking);
+                f.Advance();
+                check("RP17 booked in the middle: Closing confirms the appointment", f.State, "Closing.CONFIRMINGAPPOINTMENT");
+            }
+            {
+                var f = Call();
+                Say(f, "Yes, this is Sam.", "yes");
+                f.Spoke();
+                var heard = Say(f, "No, I rent it.", "no");
+                check("RP18 a renter at the homeowner question: not suitable, a polite close with no call back",
+                    heard + " " + f.State + " cb=" + f.Closing.vars.callBack, "Renter Closing.POLITECLOSE cb=False");
+            }
+            {
+                var f = AtSolar();
+                var heard = Say(f, "Stop calling me.", "no");
+                check("RP19 stop during Qualify goes straight to the stop acknowledgement", heard + " " + f.State, "Stop Closing.ACKNOWLEDGINGSTOP");
+            }
+            {
+                var f = Call();
+                Say(f, "Hello?", "yes");
+                Say(f, "Hello?", "yes");
+                check("RP20 two greetings and no yes: the name is never assumed, a polite close that keeps the call back",
+                    f.State + " cb=" + f.Closing.vars.callBack, "Closing.POLITECLOSE cb=True");
+            }
+            {
+                var f = Call();
+                f.Spoke();
+                int asked = f.Turn;
+                f.Hear(Boundary.Classify("Yes, it's me.", true, 1, Needle("yes"), AnswerSlot.YesNo));
+                f.Spoke();
+                f.Spoke();
+                var late = f.Hear(asked, Boundary.Classify("Yes.", true, 1, Needle("yes"), AnswerSlot.YesNo));
+                check("RP21 a late yes for the name question does not answer the homeowner question",
+                    late + " " + O(f) + " owner=" + f.Opening.vars.homeowner, "Ignore Opening.ASKINGHOMEOWNER q=2 line=3 owner=False");
+            }
+            {
+                var f = Call();
+                Say(f, "Yes, this is Sam.", "yes");
+                f.Spoke();
+                var heard = Say(f, "Sorry, say that again?", "repeat");
+                check("RP22 asking to hear it again repeats the question and does not use up the one re-ask",
+                    heard + " " + O(f) + " reasks=" + f.Opening.vars.reasks, "Repeat Opening.ASKINGHOMEOWNER q=2 line=4 reasks=0");
+            }
+            {
+                var f = AtSolar();
+                Say(f, "Not yet.", "no");
+                Say(f, "About $200.", "yes");
+                Say(f, "Yes.", "yes");
+                Say(f, "Yes.", "yes");
+                Say(f, "No.", "no");
+                check("RP23 at the bills question", f.State + " q=" + f.Question, "Qualify.ASKINGBILLSCURRENT q=10");
+                var heard = Say(f, "No, we're a couple months behind.", "no");
+                check("RP24 behind on the utility bills ends the call politely, as credit under 650 does",
+                    heard + " " + f.State + " cb=" + f.Closing.vars.callBack, "No Closing.POLITECLOSE cb=False");
+            }
+            {
+                var f = AtSolar();
+                Say(f, "Yes, we have panels.", "yes");
+                var heard = Say(f, "No, I don't own them.", "no");
+                check("RP25 'I don't own them' about the panels means leased: the battery question, not the renter close",
+                    heard + " " + f.State + " q=" + f.Question + " path=" + f.Qualify.vars.path + " leased=" + f.Qualify.vars.leased,
+                    "No Qualify.ASKINGBATTERY q=15 path=3 leased=True");
+                f = AtSolar();
+                Say(f, "Yes, we have panels.", "yes");
+                Say(f, "They're leased.", "unclear");
+                check("RP26 'They're leased' with no yes or no word is a no too", f.State + " q=" + f.Question, "Qualify.ASKINGBATTERY q=15");
+                f = Call();
+                Say(f, "Yes, this is Sam.", "yes");
+                f.Spoke();
+                Say(f, "No, I don't own it, I rent.", "no");
+                check("RP27 the same words at the homeowner question are still a renter", f.State + " cb=" + f.Closing.vars.callBack,
+                    "Closing.POLITECLOSE cb=False");
+            }
+            {
+                var f = Call();
+                Say(f, "Yes, this is Sam.", "yes");
+                f.Spoke();
+                f.SalespersonReports(CallerSaid.NoUtility);
+                check("RP28 'we switched to another utility' during the opening: not suitable, polite close",
+                    f.State + " cb=" + f.Closing.vars.callBack, "Closing.POLITECLOSE cb=False");
+                f = AtSolar();
+                f.SalespersonReports(CallerSaid.CreditUnder650);
+                check("RP29 credit under 650 said during Qualify", f.State + " cb=" + f.Closing.vars.callBack, "Closing.POLITECLOSE cb=False");
+                f = AtSolar();
+                f.SalespersonReports(CallerSaid.BillUnder100);
+                check("RP30 bill under $100 said before the bill question", f.State, "Closing.POLITECLOSE");
+                f = AtSolar();
+                f.SalespersonReports(CallerSaid.BillsBehind);
+                check("RP31 behind on bills said early", f.State, "Closing.POLITECLOSE");
+            }
+            {
+                Func<string, VoicePass, VoiceProposal> refuses = (text, pass) => default;
+                (string id, string what, string line, AnswerSlot slot, string expected)[] lines = {
+                    ("RP32", "a wife with permission at the name question is not a yes", "Uh, I'm his wife, but I have permission to take action. Go ahead.", AnswerSlot.YesNo, "Unclear"),
+                    ("RP33", "'Yeah, you go on' is a yes", "Yeah, you go on. Uh, what's the call about?", AnswerSlot.YesNo, "Yes"),
+                    ("RP34", "'Yeah, I am a co-owner' is a yes", "Yeah, I am a co-owner.", AnswerSlot.YesNo, "Yes"),
+                    ("RP35", "nonsense is asked again", "Uh, uh, gobbledygook, gobbledygook.", AnswerSlot.YesNo, "Unclear"),
+                    ("RP36", "asking someone else in the room is not an answer", "Honey, is PG&E our electric company? Can you check and tell me? Uh, there is a lady on the phone.", AnswerSlot.YesNo, "Unclear"),
+                    ("RP37", "'Uh, yeah, yeah, we are that' is a yes", "Uh, yeah, yeah. So, uh, yeah, we are that. We are that.", AnswerSlot.YesNo, "Yes"),
+                    ("RP38", "'not hundred percent sure' is asked again", "Not sure which part, but I think it is like, I'm not hundred percent sure, but I'm quite certain.", AnswerSlot.YesNo, "Unclear"),
+                    ("RP39", "'Yeah, but no' about solar is asked again", "Yeah, but no, we don't have solar panel. I think there is a small little one, like a solar deck, something. It's really small. Why are you asking?", AnswerSlot.YesNo, "Unclear"),
+                    ("RP40", "'more than three digit' is not an amount", "Uh, it's like more than three digit.", AnswerSlot.Dollars, "Unclear"),
+                    ("RP41", "'sometimes shade' is asked again", "Uh, there on front lawn there are lots of space. Sometimes at certain part of the day there are shade. It's not always.", AnswerSlot.YesNo, "Unclear"),
+                    ("RP42", "a plain 'No.' is a no without Needle", "No.", AnswerSlot.YesNo, "No"),
+                    ("RP43", "'About 150 dollars' is read by code without Needle", "About 150 dollars.", AnswerSlot.Dollars, "Number 150"),
+                };
+                foreach (var l in lines)
+                {
+                    var d = Boundary.Classify(l.line, true, 1, refuses, l.slot);
+                    check(l.id + " " + l.what, d.Event + (d.Number is int n ? " " + n : ""), l.expected);
+                }
+            }
+        }
+    }
+}

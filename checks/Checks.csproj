@@ -9,5 +9,7 @@
   <ItemGroup>
     <Compile Include="../scenarios/*/*.cs" />
     <Compile Include="../voice/Boundary.cs" />
+    <Compile Include="../voice/Experiment/SafetyScan.cs" />
+    <Compile Include="../voice/AnswerBinding.cs" />
   </ItemGroup>
 </Project>

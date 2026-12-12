@@ -1,0 +1,19 @@
+{
+  "rule": "strict",
+  "pick": {
+    "step": 1500,
+    "head": "post",
+    "floor": "0.8",
+    "cact": "/home/os/train/needle-head-out/cact/step-001500-post.cact",
+    "cact_sha256": "871335b410be72edab3a4221e89dbc34ce77553cd31c5eb7fc33de3f570e0363",
+    "salesvoice_dll_sha256": "1b4f68af0957cdef5b164570d3d573c1d07228eb825255b5356d0e4b50d81906",
+    "lines": 2485,
+    "correct": 1879,
+    "reask": 504,
+    "review": 67,
+    "wrong": 35,
+    "safety_hit": 443,
+    "safety_total": 469
+  },
+  "candidates": 575
+}

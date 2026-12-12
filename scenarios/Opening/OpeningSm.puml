@@ -1,0 +1,120 @@
+@startuml OpeningSm
+
+[*] --> Opening
+
+state OpeningDone
+state StopRequested
+state NotInterested
+state HumanAsked
+state HungUp
+state NotHomeowner
+state NoUtility
+state CreditTooLow
+state BillTooLow
+state BillsBehind
+state WrongPerson
+state CouldNotConfirm
+state NoAnswer
+
+state Opening {
+    state Introducing
+    state Asking {
+        state ConfirmingName
+        ConfirmingName : enter / question = 1; reasks = 0; repeats = 0; silences = 0; waitMs = 0; line += 1;
+        ConfirmingName --> Introducing : YES / nameConfirmed = true;
+        ConfirmingName --> WrongPerson : NO
+
+        state AskingHomeowner
+        AskingHomeowner : enter / question = 2; reasks = 0; repeats = 0; silences = 0; waitMs = 0; line += 1;
+        AskingHomeowner --> AskingUtility : YES / homeowner = true;
+        AskingHomeowner --> NotHomeowner : NO
+
+        state AskingUtility
+        AskingUtility : enter / question = 3; reasks = 0; repeats = 0; silences = 0; waitMs = 0; line += 1;
+        AskingUtility --> OpeningDone : YES / withUtility = true;
+        AskingUtility --> NoUtility : NO
+
+        [*] --> ConfirmingName
+    }
+    Asking : SPEECH_DONE / waitMs = answerWaitMs;
+    Asking : GREETING [reasks < maxReasks] / reasks += 1; heardGreeting = true; waitMs = 0; line += 1;
+    Asking : UNCLEAR [reasks < maxReasks] / reasks += 1; waitMs = 0; line += 1;
+    Asking : NUMBER [reasks < maxReasks] / reasks += 1; waitMs = 0; line += 1;
+    Asking : REPEAT [repeats < maxRepeats] / repeats += 1; waitMs = 0; line += 1;
+    Asking : SILENCE_TICK [waitMs > 0 && silences < maxSilences] / silences += 1; waitMs = 0; line += 1;
+
+    Introducing : enter / question = 0; repeats = 0; waitMs = 0; line += 1;
+    Introducing --> AskingHomeowner : SPEECH_DONE
+    Introducing : REPEAT [repeats < maxRepeats] / repeats += 1; waitMs = 0; line += 1;
+    Introducing : (YES, NO, UNCLEAR, GREETING, NUMBER, SILENCE_TICK)
+
+    [*] --> Asking
+}
+Opening : enter / line = 0; maxReasks = 1; maxRepeats = 2; maxSilences = 1; question = 0; answerWaitMs = relayMode ? 13500 : 4500;
+
+Opening --> CouldNotConfirm : (UNCLEAR, GREETING, NUMBER, REPEAT)
+Opening --> NoAnswer : SILENCE_TICK [waitMs > 0]
+
+Opening --> StopRequested : STOP
+Opening --> StopRequested : DO_NOT_CALL / dncAsked = true;
+Opening --> NotInterested : NOT_INTERESTED
+Opening --> HumanAsked : HUMAN_ASKED
+Opening --> HungUp : HANGUP
+Opening --> NotHomeowner : RENTER
+Opening --> NoUtility : NO_UTILITY
+Opening --> CreditTooLow : CREDIT_UNDER_650
+Opening --> BillTooLow : BILL_UNDER_100
+Opening --> BillsBehind : BILLS_BEHIND
+
+OpeningDone : enter / question = 0; openingComplete = true;
+StopRequested : enter / stopRequested = true; callBack = false;
+NotInterested : enter / notInterested = true; callBack = false;
+HumanAsked : enter / humanAsked = true;
+HungUp : enter / callBack = true;
+NotHomeowner : enter / notSuitable = 1; callBack = false;
+NoUtility : enter / notSuitable = 2; callBack = false;
+CreditTooLow : enter / notSuitable = 3; callBack = false;
+BillTooLow : enter / notSuitable = 4; callBack = false;
+BillsBehind : enter / notSuitable = 5; callBack = false;
+WrongPerson : enter / callBack = true;
+CouldNotConfirm : enter / unconfirmed = question; callBack = true;
+NoAnswer : enter / callBack = true;
+
+/'! $CONFIG : toml
+[RenderConfig]
+AutoExpandedVars = """
+    public bool relayMode;
+    public int waitMs;
+    public int answerWaitMs;
+    public int question;
+    public int line;
+    public int reasks;
+    public int maxReasks;
+    public int repeats;
+    public int maxRepeats;
+    public int silences;
+    public int maxSilences;
+    public bool heardGreeting;
+    public bool nameConfirmed;
+    public bool homeowner;
+    public bool withUtility;
+    public bool openingComplete;
+    public bool stopRequested;
+    public bool dncAsked;
+    public bool notInterested;
+    public bool humanAsked;
+    public bool callBack;
+    public int notSuitable;
+    public int unconfirmed;
+    """
+[RenderConfig.CSharp]
+NameSpace = "Machines"
+[SmRunnerSettings]
+transpilerId = "CSharp"
+[SmRunnerSettings.smDesignDescriber]
+enabled = true
+[SmRunnerSettings.smDesignDescriber.outputSections]
+beforeTransformations = false
+afterTransformations = true
+'/
+@enduml

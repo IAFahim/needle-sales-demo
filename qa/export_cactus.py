@@ -26,7 +26,7 @@ def runtime_contract(voice):
     boundary = (voice / "Boundary.cs").read_text(encoding="utf-8")
     lists = {}
     for name, expected in (("global", set(GLOBAL.values()) | {GLOBAL_NEGATIVE}), ("local", set(LOCAL.values()))):
-        match = re.search(rf"\b{name}\s*=\s*Create\(new\[\]\s*\{{(.*?)\}}\s*\)", models, re.S)
+        match = re.search(rf"\b{name.capitalize()}Labels\s*=\s*\{{(.*?)\}};", models, re.S)
         if not match:
             raise ValueError(f"cannot find {name} tool catalog in Models.cs")
         tools = []

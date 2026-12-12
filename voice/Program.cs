@@ -20,6 +20,13 @@ static void Emit(VoiceDecision d, Models model, string? id = null, int turn = 0)
 try
 {
     if (args is ["selftest"]) return Checks.Run();
+    if (args.Length >= 4 && args[0] == "experiment")
+    {
+        string? Flag(string name) { int at = Array.IndexOf(args, name); return at > 0 && at + 1 < args.Length ? args[at + 1] : null; }
+        var floors = Flag("--floors")?.Split(',').Select(f => double.Parse(f, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+        var headRows = Flag("--head-rows") is string rows ? int.Parse(rows, System.Globalization.CultureInfo.InvariantCulture) : 0;
+        return SalesVoice.Experiment.Runner.RunAll(args[1], args[2] == "-" ? SalesVoice.Experiment.Runner.AllArms : args[2].Split(','), args[3], Flag("--llama"), floors, Flag("--head-dump"), headRows);
+    }
     if (args is not (["text", _] or ["batch", _] or ["wav", _, _, _] or ["wav-batch", _, _]))
     {
         Console.Error.WriteLine("Usage: SalesVoice selftest | text NEEDLE | batch NEEDLE | wav NEEDLE WHISTLE WAV | wav-batch NEEDLE WHISTLE");
