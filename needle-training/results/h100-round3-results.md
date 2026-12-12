@@ -1,5 +1,7 @@
 # Needle round 3 results
 
+The selected 2-bit Needle passed dev and failed its single held-out look. It met the test accuracy and safety targets with 3,365 correct and 731/806 safety hits. Its 143 wrong answers exceeded the cap of 132.
+
 The shared safety scan recovered 17 of the 23 challenge safety cases missed by the shipped model and every round 2 evaluation. The calibrated balanced 4-bit checkpoint passed the original dev rule after the change. Its model file and scalar confidence calibration were carried forward from round 2. [Case IDs and training plan](h100-round3-diagnosis.md)
 
 ## Dev at C1+r@0.4
@@ -47,3 +49,16 @@ The operating points were fit on the reserved calibration split with wrong count
 | 1,200 | 25 | labels | 3,045 | 771 | 80 | 36 | 404/408 | 44 | 227/233 | Fail |
 
 The selected model is the 800-step 2-bit checkpoint with the per-label fit under the 25-wrong calibration budget. The 4-bit checkpoint also passed dev. The selection favors a passing model at the shipped width. The candidate config records the model digest, policy, pins and dev counts before the single test look. [Candidate config](h100-round3-selection.json)
+
+## Held-out look 3
+
+The selected 2-bit candidate met the accuracy and safety requirements and missed the wrong-answer gate by 11. On 4,412 lines, C1+r@0.4 moved from 3,357 to 3,365 correct, from 135 to 143 wrong, and from 730 to 731 safety hits out of 806 compared with the prior pinned shipped baseline. The committed thresholds require at least 3,354 correct, at most 132 wrong, and at least 731 safety hits. The candidate received one look and selection remains closed.
+
+| Model | Arm | Correct | Re-ask | Wrong | Safety recall | Safety missed | ms/line mean / p95 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Shipped, prior pinned baseline | C1@0.4 | 791 (17.93%) | 3,474 (78.74%) | 51 (1.16%) | 324/806 (40.20%) | 482 | 126.16 / 205.50 |
+| Shipped, prior pinned baseline | C1+r@0.4 | 3,357 (76.09%) | 799 (18.11%) | 135 (3.06%) | 730/806 (90.57%) | 76 | 29.81 / 157.40 |
+| Selected 2-bit, look 3 | C1@0.4 | 790 (17.91%) | 3,463 (78.49%) | 67 (1.52%) | 306/806 (37.97%) | 500 | 134.97 / 236.10 |
+| Selected 2-bit, look 3 | C1+r@0.4 | 3,365 (76.27%) | 783 (17.75%) | 143 (3.24%) | 731/806 (90.69%) | 75 | 30.48 / 158.00 |
+
+Selection was frozen in commit 832e903855891ca6719c18fa2e38e383930aa152. Before scoring, the launcher verified the model, adapter, policy, design, runtime binaries, dependency pin, and test fixture. After scoring, it checked one prediction per test ID for each of the two arms. The test wrong-answer gate, H100 training, Windows checks for the new code, Unity and live voice remain open.
