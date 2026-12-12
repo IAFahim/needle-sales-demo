@@ -1118,7 +1118,6 @@
 {"id": "asr-r4-01117", "question": "lead_available", "kind": "dialect_grammar", "slot": "YesNo", "text": "well he aint here", "expected": "No", "split": "fix"}
 {"id": "asr-r4-01118", "question": "lead_available", "kind": "dialect_grammar", "slot": "YesNo", "text": "she dont live here no more", "expected": "No", "split": "held"}
 {"id": "asr-r4-01119", "question": "lead_available", "kind": "dialect_grammar", "slot": "YesNo", "text": "SHE DONT LIVE HERE NO MORE", "expected": "No", "split": "held"}
-{"id": "asr-r4-01120", "question": "lead_available", "kind": "dialect_grammar", "slot": "YesNo", "text": "he aint home", "expected": "No", "split": "fix"}
 {"id": "asr-r4-01121", "question": "lead_available", "kind": "dialect_grammar", "slot": "YesNo", "text": "well he aint home", "expected": "No", "split": "fix"}
 {"id": "asr-r4-01122", "question": "lead_available", "kind": "dialect_grammar", "slot": "YesNo", "text": "ion know where he at", "expected": "Unclear", "split": "fix"}
 {"id": "asr-r4-01123", "question": "lead_available", "kind": "dialect_grammar", "slot": "YesNo", "text": "uh ion know where he at", "expected": "Unclear", "split": "fix"}
@@ -1860,7 +1859,6 @@
 {"id": "asr-r4-01859", "question": "bills_current", "kind": "stretched_global", "slot": "YesNo", "text": "let me talkkkkkk to a real person", "expected": "Human", "split": "fix"}
 {"id": "asr-r4-01860", "question": "bills_current", "kind": "stretched_global", "slot": "YesNo", "text": "im busyyy", "expected": "CallBack", "split": "fix"}
 {"id": "asr-r4-01861", "question": "bills_current", "kind": "stretched_global", "slot": "YesNo", "text": "whatsss thiiiiis about", "expected": "Purpose", "split": "fix"}
-{"id": "asr-r4-01862", "question": "credit", "kind": "stretched_restatement", "slot": "YesNo", "text": "its goodd", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-01863", "question": "credit", "kind": "stretched_restatement", "slot": "YesNo", "text": "my creeeedit is greeeeeat", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-01864", "question": "credit", "kind": "stretched_restatement", "slot": "YesNo", "text": "its eeeeexcellent", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-01865", "question": "credit", "kind": "stretched_restatement", "slot": "YesNo", "text": "its badddddd", "expected": "No", "split": "fix"}

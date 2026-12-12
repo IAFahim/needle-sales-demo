@@ -158,6 +158,7 @@ namespace SalesVoice
             bool quoted = text.IndexOfAny(new[] { '"', '“', '”', '‘' }) >= 0 || text.TrimStart().StartsWith("'", StringComparison.Ordinal);
             // "take me off your list if you don't mind": a polite "if" is not a hypothetical
             string ifWords = PoliteIf.Replace(words, " ");
+            if (slot == AnswerSlot.None && ifWords != words && !WithdrawalCue(ifWords)) ifWords = words;
             bool reported = quoted || RecitesDocument(text) || Matches(ifWords, Reported) || Contains(ifWords, "if") || Contains(ifWords, "unless");
             bool indirect = reported || Matches(words, Indirect);
             // "can we make this the last call?", "remove, remove", "quit contacting us": asks not to be called again
@@ -208,6 +209,13 @@ namespace SalesVoice
             if (slot != AnswerSlot.None && MinorAge.IsMatch(words)) return new(VoiceEvent.Unclear, "ambiguous_context");
             // On an answer, "no, I don't need one" is a plain no: only the call-level readings (a person, a stop, a refusal) are held back.
             if (indirect && (slot == AnswerSlot.None || reported)) return new(VoiceEvent.Unclear, "ambiguous_context");
+            bool hasDigits = false;
+            foreach (Rune c in text.EnumerateRunes())
+            {
+                if (!Rune.IsDigit(c)) continue;
+                if (!c.IsAscii) return new(VoiceEvent.Unclear, "private_or_numeric_turn");
+                hasDigits = true;
+            }
             int? number = null;
             string modelText = text;
             if ((slot == AnswerSlot.Dollars || slot == AnswerSlot.TimeOfDay) && AnswerReading.TryNumber(text, words, slot, out int read, out string masked))
@@ -215,13 +223,13 @@ namespace SalesVoice
                 number = read;
                 modelText = masked;
             }
-            bool hasDigits = Array.Exists(text.ToCharArray(), char.IsDigit);
             if (slot is AnswerSlot.YesNo or AnswerSlot.Dollars or AnswerSlot.PanelOwnership)
             {
                 // The answer reader: clause by clause, for the question just asked. Digits never reach Needle: a turn with digits the
                 // reader cannot place as an amount or a credit score stays a private or numeric turn.
                 if (AnswerReader.Instructs(text, topic)) return new(VoiceEvent.Unclear, "instruction_injection");
-                if (text.Contains('@') || hasDigits && (AnswerReading.PrivateDigits(text, words) || !AnswerReader.NumbersPlaced(text, topic, slot)))
+                if (text.Contains('@') || AnswerReading.HasPrivateIdentifier(words) ||
+                    hasDigits && (AnswerReading.PrivateDigits(text, words) || !AnswerReader.NumbersPlaced(text, topic, slot)))
                     return new(VoiceEvent.Unclear, "private_or_numeric_turn");
                 VoiceDecision? reading = ReadAnswer(text, words, modelText, number, slot, topic, indirect);
                 if (reading.HasValue) return reading.Value;
@@ -1042,6 +1050,10 @@ namespace SalesVoice
             " (?:account|acct|phone|cell|mobile|card|social|ssn|zip|zipcode|postcode|code|routing|address|street|avenue|road|lane|" +
             "drive|court|apt|apartment|suite|unit|pin|password|passcode|birthday|born|license|licence|extension|ext|member|policy|id|" +
             "number is|my number|the number|reference|confirmation|order) ", Options);
+        static readonly Regex PrivateIdentifier = new Regex(
+            @" (?:(?:account|acct|routing|reference|confirmation|order|policy|member|phone|cell|mobile|card|street|house|apartment|unit) (?:number|no|id|code)|" +
+            @"(?:account|acct) (?:is )?\p{Nd}+|ssn|social security number|pin|passcode|password|zip code|postal code|street address) ", Options);
+        public static bool HasPrivateIdentifier(string words) => PrivateIdentifier.IsMatch(words);
         static readonly Regex NotMoney = new Regex(
             " (?:years?|year old|kids?|children|child|people|persons?|days?|weeks?|times|panels?|percent|minutes?|hours?|miles?|feet|foot|square) ",
             Options);

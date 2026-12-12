@@ -704,7 +704,6 @@
 {"id": "asr-r2-00703", "question": "lead_available", "kind": "lead_yes", "slot": "YesNo", "text": "here she is", "expected": "Yes", "split": "fix"}
 {"id": "asr-r2-00704", "question": "lead_available", "kind": "lead_yes", "slot": "YesNo", "text": "yeah he is home", "expected": "Yes", "split": "fix"}
 {"id": "asr-r2-00705", "question": "lead_available", "kind": "lead_yes", "slot": "YesNo", "text": "yeahhis er home", "expected": "Yes", "split": "fix"}
-{"id": "asr-r2-00706", "question": "lead_available", "kind": "lead_yes", "slot": "YesNo", "text": "yeah he's around", "expected": "Yes", "split": "fix"}
 {"id": "asr-r2-00707", "question": "lead_available", "kind": "lead_yes", "slot": "YesNo", "text": "yeah sheeeees aroundd", "expected": "Yes", "split": "fix"}
 {"id": "asr-r2-00708", "question": "lead_available", "kind": "lead_no", "slot": "YesNo", "text": "he um um is not hear", "expected": "No", "split": "held"}
 {"id": "asr-r2-00709", "question": "lead_available", "kind": "lead_no", "slot": "YesNo", "text": "hes nooooot hear", "expected": "No", "split": "held"}

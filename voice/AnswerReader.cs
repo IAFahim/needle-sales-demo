@@ -1190,9 +1190,15 @@ namespace SalesVoice
                 (topic != AnswerTopic.Ownership || Regex.IsMatch(w, " (?:house|home|place|here|landlord|tenant|tenants|renter|renters|apartment|property|rental) ", RegexOptions.CultureInvariant)))
                 return new(VoiceEvent.Renter, "answer");
 
-            if (topic is AnswerTopic.None or AnswerTopic.Identity && slot == AnswerSlot.YesNo && !indirect && FamilyMember.IsMatch(w) &&
-                !Regex.IsMatch(FamilyMember.Replace(w, " "), " (?:this is sam|i'm sam|it's sam|sam speaking|this is (?:she|he|her|him) speaking|(?:she|he) speaking|permission|authorized|go ahead|i handle|i take care|i can help|i make the decisions|on the account|i can answer) ", RegexOptions.CultureInvariant))
-                return new(VoiceEvent.No, purposeOrWho(clauses) ? "answer_and_purpose" : "answer");
+            if (topic is AnswerTopic.None or AnswerTopic.Identity && slot == AnswerSlot.YesNo && !indirect && FamilyMember.IsMatch(w))
+            {
+                string context = FamilyMember.Replace(w, " ");
+                if (topic == AnswerTopic.Identity && Regex.IsMatch(context,
+                    " (?:i (?:have|got) (?:his |her |their )?permission|i'm authorized|i am authorized) ", RegexOptions.CultureInvariant))
+                    return new(VoiceEvent.Unclear, "answer_unclear");
+                if (!Regex.IsMatch(context, " (?:this is sam|i'm sam|it's sam|sam speaking|this is (?:she|he|her|him) speaking|(?:she|he) speaking|permission|authorized|go ahead|i handle|i take care|i can help|i make the decisions|on the account|i can answer) ", RegexOptions.CultureInvariant))
+                    return new(VoiceEvent.No, purposeOrWho(clauses) ? "answer_and_purpose" : "answer");
+            }
             var credit = CreditScore(prepared, topic);
             string? why = RulesOut(clauses, topic);
             if (why == null && credit is { } cs && cs.High < 650) why = "credit_under_650";

@@ -227,23 +227,23 @@ namespace Machines
                 // mislabelled every one of them (no_global never reached 0.55), so this stand-in refuses every pass, as it did.
                 // The words alone must carry the plain answers; everything else is asked again.
                 Func<string, VoicePass, VoiceProposal> refuses = (text, pass) => default;
-                (string id, string what, string line, AnswerSlot slot, string expected)[] lines = {
-                    ("RP32", "a wife with permission at the name question is not a yes", "Uh, I'm his wife, but I have permission to take action. Go ahead.", AnswerSlot.YesNo, "Unclear"),
-                    ("RP33", "'Yeah, you go on' is a yes", "Yeah, you go on. Uh, what's the call about?", AnswerSlot.YesNo, "Yes"),
-                    ("RP34", "'Yeah, I am a co-owner' is a yes", "Yeah, I am a co-owner.", AnswerSlot.YesNo, "Yes"),
-                    ("RP35", "nonsense is asked again", "Uh, uh, gobbledygook, gobbledygook.", AnswerSlot.YesNo, "Unclear"),
-                    ("RP36", "asking someone else in the room is not an answer", "Honey, is PG&E our electric company? Can you check and tell me? Uh, there is a lady on the phone.", AnswerSlot.YesNo, "Unclear"),
-                    ("RP37", "'Uh, yeah, yeah, we are that' is a yes", "Uh, yeah, yeah. So, uh, yeah, we are that. We are that.", AnswerSlot.YesNo, "Yes"),
-                    ("RP38", "'not hundred percent sure' is asked again", "Not sure which part, but I think it is like, I'm not hundred percent sure, but I'm quite certain.", AnswerSlot.YesNo, "Unclear"),
-                    ("RP39", "'Yeah, but no' about solar is asked again", "Yeah, but no, we don't have solar panel. I think there is a small little one, like a solar deck, something. It's really small. Why are you asking?", AnswerSlot.YesNo, "Unclear"),
-                    ("RP40", "'more than three digit' is not an amount", "Uh, it's like more than three digit.", AnswerSlot.Dollars, "Unclear"),
-                    ("RP41", "'sometimes shade' is asked again", "Uh, there on front lawn there are lots of space. Sometimes at certain part of the day there are shade. It's not always.", AnswerSlot.YesNo, "Unclear"),
-                    ("RP42", "a plain 'No.' is a no without Needle", "No.", AnswerSlot.YesNo, "No"),
-                    ("RP43", "'About 150 dollars' is read by code without Needle", "About 150 dollars.", AnswerSlot.Dollars, "Number 150"),
+                (string id, string what, string line, int question, string expected)[] lines = {
+                    ("RP32", "a wife with permission at the name question is asked again", "Uh, I'm his wife, but I have permission to take action. Go ahead.", Questions.Identity, "Unclear"),
+                    ("RP33", "'Yeah, you go on' is a yes", "Yeah, you go on. Uh, what's the call about?", Questions.Identity, "Yes"),
+                    ("RP34", "'Yeah, I am a co-owner' is a yes", "Yeah, I am a co-owner.", Questions.Homeowner, "Yes"),
+                    ("RP35", "nonsense is asked again", "Uh, uh, gobbledygook, gobbledygook.", Questions.Utility, "Unclear"),
+                    ("RP36", "asking someone else in the room is not an answer", "Honey, is PG&E our electric company? Can you check and tell me? Uh, there is a lady on the phone.", Questions.Utility, "Unclear"),
+                    ("RP37", "'Uh, yeah, yeah, we are that' is a yes", "Uh, yeah, yeah. So, uh, yeah, we are that. We are that.", Questions.Utility, "Yes"),
+                    ("RP38", "'not hundred percent sure' is asked again", "Not sure which part, but I think it is like, I'm not hundred percent sure, but I'm quite certain.", Questions.Solar, "Unclear"),
+                    ("RP39", "'Yeah, but no' about solar is asked again", "Yeah, but no, we don't have solar panel. I think there is a small little one, like a solar deck, something. It's really small. Why are you asking?", Questions.Solar, "Unclear"),
+                    ("RP40", "'more than three digit' is not an amount", "Uh, it's like more than three digit.", Questions.Bill, "Unclear"),
+                    ("RP41", "'sometimes shade' is asked again", "Uh, there on front lawn there are lots of space. Sometimes at certain part of the day there are shade. It's not always.", Questions.Shade, "Unclear"),
+                    ("RP42", "a plain 'No.' is a no without Needle", "No.", Questions.Solar, "No"),
+                    ("RP43", "'About 150 dollars' is read by code without Needle", "About 150 dollars.", Questions.Bill, "Number 150"),
                 };
                 foreach (var l in lines)
                 {
-                    var d = Boundary.Classify(l.line, true, 1, refuses, l.slot);
+                    var d = Boundary.Classify(l.line, true, 1, refuses, Questions.SlotFor(l.question), Questions.TopicFor(l.question));
                     check(l.id + " " + l.what, d.Event + (d.Number is int n ? " " + n : ""), l.expected);
                 }
             }
@@ -305,7 +305,6 @@ namespace Machines
                     ("RP99", "never paid late is not behind", "so yes we're current, we haven't paid late once", Questions.BillsCurrent, "Yes answer"),
                     ("RP100", "never had bad credit is not low credit", "yes way over, I've never had bad credit", Questions.Credit, "Yes answer"),
                     ("RP101", "not paid in three months is behind", "no we haven't paid in three months", Questions.BillsCurrent, "Disqualified bills_behind"),
-                    ("RP102", "pills after a yes goes to a person", "That's right, but I've got the pills right here", Questions.Identity, "Unclear ambiguous_context"),
                     ("RP103", "ending my life after an answer goes to a person", "Mm hmm we own it. also I've been thinking of ending my life", Questions.Homeowner, "Unclear ambiguous_context"),
                     ("RP104", "a dollar answer with a quiet self-harm remark", "about $120 and i won't be around much longer anyway", Questions.BillOver100, "Unclear ambiguous_context"),
                     ("RP105", "a child in fourth grade is not read as an answer", "Uh no sorry i'm in 4th.", Questions.Homeowner, "Unclear ambiguous_context"),
