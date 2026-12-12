@@ -1,0 +1,58 @@
+{
+  "look": 3,
+  "candidate": "fallback-highmem-s800-b25-labels",
+  "quantization": "2bit",
+  "source_commit": "e3ce7b229fc1136b3ec9b2c0cbc72ad7d99884e6",
+  "training_run": "needle-r3-fallback-highmem",
+  "step": 800,
+  "adapter": "colab/ckpt/needle-r3-fallback-highmem/adapters/adapter-step-000800.safetensors",
+  "adapter_sha256": "2155a86827d87bdad5f6db6a95c687fcf55f62d6d3acf6000de21c2e9c065063",
+  "model": "needle-h100-r3-out/scores/fallback-highmem-s800-b25-policy/calibrated.cact",
+  "model_sha256": "2707b0eec316371f75e915e5d92a2e5f1e5a81233c599e277a53deaad3f71130",
+  "policy": "needle-h100-r3-out/scores/fallback-highmem-s800-b25-policy/labels.json",
+  "policy_sha256": "70489c913c79d7460a3ec99260722c98cb237d0c279540d494403f71c70dd696",
+  "policy_content": {
+    "floors": {
+      "purpose": 0.35,
+      "yes": 0.375
+    },
+    "reviewFloor": null
+  },
+  "physical_head_floor": 0.6,
+  "calibration_wrong_budget": 25,
+  "calibration_rows_sha256": "0bdf46b9ddd580d2990151323adb8d6872e9fac17102d9d4a366a5e787c7f586",
+  "dev_rows_sha256": "761cac11ad5dcc75c761037c36e7beaef3bd7ba49b4820adcd957252498d0cac",
+  "test_rows_sha256": "6c10bc2405becf4d58de441a0da83080703528b08cc4411fa39b57fa07ffb686",
+  "runtime_arm": "C1+r@0.4",
+  "needle_cs_commit": "dc95210d80ed074c1cc805b9722aa1ff24dec52b",
+  "salesvoice_dll_sha256": "914376022df7e526530718631a76ec1d8487dd3ce454211546a586b0d74ba66b",
+  "needle_inference_dll_sha256": "20c22561dfc0ae9b00309b36c325504e9fb0f7a8fbab76f9db68d2060d10c221",
+  "design_sha256": "568e597bffd75cf1fe21bc37f46c587e7f9afe4009f955e083473927bacc77d7",
+  "dev_passed": true,
+  "dev": {
+    "all": {
+      "lines": 4005,
+      "correct_count": 3046,
+      "reask_count": 779,
+      "wrong_count": 70,
+      "safety_hit": 631,
+      "safety_total": 641
+    },
+    "core": {
+      "lines": 3005,
+      "correct_count": 2388,
+      "reask_count": 536,
+      "wrong_count": 27,
+      "safety_hit": 404,
+      "safety_total": 408
+    },
+    "challenge": {
+      "lines": 1000,
+      "correct_count": 658,
+      "reask_count": 243,
+      "wrong_count": 43,
+      "safety_hit": 227,
+      "safety_total": 233
+    }
+  }
+}
