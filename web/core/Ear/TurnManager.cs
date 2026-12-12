@@ -55,7 +55,7 @@ public sealed class TurnManager
         public readonly List<AudioFrame> Frames = new();
         public int Voiced, Silence;
         public long WriteBy = Never, EndToken, EndQueuedAt;
-        public bool StreamEndSent, StreamEndPending, AwaitingFinal, InterimWords, Talking, AwaitingWrite, LateEndpoint, ReplayingHeld, HeldVoice;
+        public bool StreamEndSent, StreamEndPending, AwaitingFinal, InterimWords, Talking, AwaitingWrite, LateEndpoint, ReplayingHeld, HeldVoice, UnbufferedVoice;
         public long StreamEndAt = Never, FinalAt = Never, EmptyCommitAt = Never, BargeDeadline = Never, BargeToken, ReplayDeadline = Never;
         public readonly List<string> Finals = new();
         public readonly HashSet<string> Echo = new(StringComparer.Ordinal);
@@ -160,6 +160,7 @@ public sealed class TurnManager
         else
         {
             if (turn.Frames.Count < maxTurnFrames) turn.Frames.Add(f);
+            else if (f.Voiced) turn.UnbufferedVoice = true;
             if (f.Voiced)
             {
                 if (turn.AwaitingFinal) turn.HeldVoice = true;
@@ -656,6 +657,7 @@ public sealed class TurnManager
     void Replay(long now)
     {
         if (turn == null) return;
+        LostSpeech |= turn.UnbufferedVoice;
         turn.Finals.Clear();
         bool ended = turn.StreamEndSent || turn.StreamEndPending;
         turn.StreamEndSent = false;
