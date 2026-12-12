@@ -21,6 +21,7 @@ static partial class ActorChecks
         public readonly TaskCompletionSource Retired = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         public void Heard(EarEventKind kind, string? words = null) => emit(new(id, kind, words));
+        public void GoAway() => emit(new(id, EarEventKind.GoAway, Ms: 1000));
         public void FatalClose() => emit(new(id, EarEventKind.Closed, Fatal: true));
         public Task RunAsync(CancellationToken cancel)
         {
@@ -188,6 +189,7 @@ static partial class ActorChecks
         }
         finally { await replay.Finish(); }
 
+        await ReplayFinalHold();
         await HeldSpeechLost();
         await QueuedStop(true);
         await QueuedStop(false);
