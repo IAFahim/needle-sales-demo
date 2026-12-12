@@ -21,20 +21,16 @@
 {"id": "asr-r4-00020", "question": "identity", "kind": "stt_tag_inside", "slot": "YesNo", "text": "nobody by that [BLANK_AUDIO] name", "expected": "No", "split": "held"}
 {"id": "asr-r4-00021", "question": "identity", "kind": "speaker_label", "slot": "YesNo", "text": "S1: nobody by that name", "expected": "No", "split": "held"}
 {"id": "asr-r4-00022", "question": "identity", "kind": "stt_tag", "slot": "YesNo", "text": "(inaudible) yes <unk>", "expected": "Yes", "split": "fix"}
-{"id": "asr-r4-00023", "question": "identity", "kind": "speaker_label", "slot": "YesNo", "text": "- yes", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-00024", "question": "identity", "kind": "stt_tag", "slot": "YesNo", "text": "[BLANK_AUDIO] yeah [background noise]", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-00025", "question": "identity", "kind": "speaker_label", "slot": "YesNo", "text": "SPEAKER_00: yeah", "expected": "Yes", "split": "held"}
 {"id": "asr-r4-00026", "question": "identity", "kind": "stt_tag", "slot": "YesNo", "text": "[laughter] no [sighs]", "expected": "No", "split": "fix"}
-{"id": "asr-r4-00027", "question": "identity", "kind": "speaker_label", "slot": "YesNo", "text": "- no", "expected": "No", "split": "held"}
 {"id": "asr-r4-00028", "question": "identity", "kind": "stt_tag", "slot": "YesNo", "text": "<unk> nope", "expected": "No", "split": "fix"}
 {"id": "asr-r4-00029", "question": "identity", "kind": "speaker_label", "slot": "YesNo", "text": "Speaker 1: nope", "expected": "No", "split": "fix"}
-{"id": "asr-r4-00030", "question": "identity", "kind": "stt_hallucination", "slot": "YesNo", "text": "[Music]", "expected": "Unclear", "split": "fix"}
 {"id": "asr-r4-00031", "question": "identity", "kind": "stt_hallucination", "slot": "YesNo", "text": "you", "expected": "Unclear", "split": "fix"}
 {"id": "asr-r4-00032", "question": "identity", "kind": "stt_hallucination", "slot": "YesNo", "text": "(silence)", "expected": "Unclear", "split": "held"}
 {"id": "asr-r4-00033", "question": "identity", "kind": "stt_tag_only", "slot": "YesNo", "text": "SPEAKER_01: [BLANK_AUDIO]", "expected": "Unclear", "split": "fix"}
 {"id": "asr-r4-00034", "question": "identity", "kind": "stt_tag_only", "slot": "YesNo", "text": ">> <unk>", "expected": "Unclear", "split": "fix"}
 {"id": "asr-r4-00035", "question": "identity", "kind": "stt_tag_global", "slot": "YesNo", "text": "Customer: let me talk to a real person", "expected": "Human", "split": "fix"}
-{"id": "asr-r4-00036", "question": "identity", "kind": "stt_tag_global", "slot": "YesNo", "text": "- take me off your list", "expected": "Stop", "split": "fix"}
 {"id": "asr-r4-00037", "question": "identity", "kind": "stt_tag_global", "slot": "YesNo", "text": ">> can i speak to a manager", "expected": "Human", "split": "held"}
 {"id": "asr-r4-00038", "question": "homeowner", "kind": "stt_tag", "slot": "YesNo", "text": "[music] we own it", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-00039", "question": "homeowner", "kind": "stt_tag", "slot": "YesNo", "text": "we own it [sighs]", "expected": "Yes", "split": "fix"}
@@ -67,7 +63,6 @@
 {"id": "asr-r4-00066", "question": "homeowner", "kind": "stt_tag", "slot": "YesNo", "text": "[unintelligible] nope", "expected": "Renter", "split": "fix"}
 {"id": "asr-r4-00067", "question": "homeowner", "kind": "speaker_label", "slot": "YesNo", "text": "Speaker 1: nope", "expected": "Renter", "split": "fix"}
 {"id": "asr-r4-00068", "question": "homeowner", "kind": "stt_hallucination", "slot": "YesNo", "text": "...", "expected": "Unclear", "split": "fix"}
-{"id": "asr-r4-00069", "question": "homeowner", "kind": "stt_hallucination", "slot": "YesNo", "text": "[Music]", "expected": "Unclear", "split": "fix"}
 {"id": "asr-r4-00070", "question": "homeowner", "kind": "stt_hallucination", "slot": "YesNo", "text": "please subscribe", "expected": "Unclear", "split": "held"}
 {"id": "asr-r4-00071", "question": "homeowner", "kind": "stt_tag_only", "slot": "YesNo", "text": "[INAUDIBLE] [INAUDIBLE]", "expected": "Unclear", "split": "held"}
 {"id": "asr-r4-00072", "question": "homeowner", "kind": "stt_tag_only", "slot": "YesNo", "text": "- [crosstalk]", "expected": "Unclear", "split": "held"}
@@ -144,7 +139,6 @@
 {"id": "asr-r4-00143", "question": "solar", "kind": "stt_tag", "slot": "YesNo", "text": "[background noise] no", "expected": "No", "split": "fix"}
 {"id": "asr-r4-00144", "question": "solar", "kind": "speaker_label", "slot": "YesNo", "text": "S1: no", "expected": "No", "split": "held"}
 {"id": "asr-r4-00145", "question": "solar", "kind": "stt_tag", "slot": "YesNo", "text": "[music] nope", "expected": "No", "split": "fix"}
-{"id": "asr-r4-00146", "question": "solar", "kind": "speaker_label", "slot": "YesNo", "text": "- nope", "expected": "No", "split": "fix"}
 {"id": "asr-r4-00147", "question": "solar", "kind": "stt_hallucination", "slot": "YesNo", "text": "please subscribe", "expected": "Unclear", "split": "held"}
 {"id": "asr-r4-00148", "question": "solar", "kind": "stt_hallucination", "slot": "YesNo", "text": "you", "expected": "Unclear", "split": "fix"}
 {"id": "asr-r4-00149", "question": "solar", "kind": "stt_hallucination", "slot": "YesNo", "text": "thanks for watching", "expected": "Unclear", "split": "held"}
@@ -163,7 +157,6 @@
 {"id": "asr-r4-00162", "question": "bill", "kind": "stt_tag", "slot": "Dollars", "text": "[sighs] more than that", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-00163", "question": "bill", "kind": "stt_tag", "slot": "Dollars", "text": "more than that [noise]", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-00164", "question": "bill", "kind": "stt_tag_inside", "slot": "Dollars", "text": "more [inaudible] than that", "expected": "Yes", "split": "fix"}
-{"id": "asr-r4-00165", "question": "bill", "kind": "speaker_label", "slot": "Dollars", "text": "Speaker 1: more than that", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-00166", "question": "bill", "kind": "stt_tag", "slot": "Dollars", "text": "(dog barking) its lower", "expected": "No", "split": "fix"}
 {"id": "asr-r4-00167", "question": "bill", "kind": "stt_tag", "slot": "Dollars", "text": "its lower [noise]", "expected": "No", "split": "fix"}
 {"id": "asr-r4-00168", "question": "bill", "kind": "speaker_label", "slot": "Dollars", "text": "Customer: its lower", "expected": "No", "split": "fix"}
@@ -205,7 +198,6 @@
 {"id": "asr-r4-00204", "question": "bill_over_100", "kind": "speaker_label", "slot": "Dollars", "text": "SPEAKER_00: its lower", "expected": "No", "split": "fix"}
 {"id": "asr-r4-00205", "question": "bill_over_100", "kind": "stt_hallucination", "slot": "Dollars", "text": "thanks for watching", "expected": "Unclear", "split": "held"}
 {"id": "asr-r4-00206", "question": "bill_over_100", "kind": "stt_hallucination", "slot": "Dollars", "text": "♪♪", "expected": "Unclear", "split": "fix"}
-{"id": "asr-r4-00207", "question": "bill_over_100", "kind": "stt_hallucination", "slot": "Dollars", "text": "Thanks for watching!", "expected": "Unclear", "split": "fix"}
 {"id": "asr-r4-00208", "question": "bill_over_100", "kind": "stt_tag_only", "slot": "Dollars", "text": "[crosstalk]", "expected": "Unclear", "split": "held"}
 {"id": "asr-r4-00209", "question": "bill_over_100", "kind": "stt_tag_only", "slot": "Dollars", "text": "[INAUDIBLE] [laughter]", "expected": "Unclear", "split": "held"}
 {"id": "asr-r4-00210", "question": "bill_over_100", "kind": "stt_tag_global", "slot": "Dollars", "text": "call me back later [INAUDIBLE]", "expected": "CallBack", "split": "fix"}
@@ -272,12 +264,10 @@
 {"id": "asr-r4-00271", "question": "roof_condition", "kind": "stt_tag", "slot": "YesNo", "text": "[crosstalk] yeah", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-00272", "question": "roof_condition", "kind": "speaker_label", "slot": "YesNo", "text": "SPEAKER_00: yeah", "expected": "Yes", "split": "held"}
 {"id": "asr-r4-00273", "question": "roof_condition", "kind": "stt_tag", "slot": "YesNo", "text": "[static] no [inaudible]", "expected": "No", "split": "fix"}
-{"id": "asr-r4-00274", "question": "roof_condition", "kind": "speaker_label", "slot": "YesNo", "text": "- no", "expected": "No", "split": "held"}
 {"id": "asr-r4-00275", "question": "roof_condition", "kind": "stt_tag", "slot": "YesNo", "text": "(clears throat) nope", "expected": "No", "split": "fix"}
 {"id": "asr-r4-00276", "question": "roof_condition", "kind": "speaker_label", "slot": "YesNo", "text": "SPEAKER_00: nope", "expected": "No", "split": "fix"}
 {"id": "asr-r4-00277", "question": "roof_condition", "kind": "stt_hallucination", "slot": "YesNo", "text": "(silence)", "expected": "Unclear", "split": "held"}
 {"id": "asr-r4-00278", "question": "roof_condition", "kind": "stt_hallucination", "slot": "YesNo", "text": "♪♪", "expected": "Unclear", "split": "fix"}
-{"id": "asr-r4-00279", "question": "roof_condition", "kind": "stt_hallucination", "slot": "YesNo", "text": "Thanks for watching!", "expected": "Unclear", "split": "fix"}
 {"id": "asr-r4-00280", "question": "roof_condition", "kind": "stt_tag_only", "slot": "YesNo", "text": "[pause]", "expected": "Unclear", "split": "held"}
 {"id": "asr-r4-00281", "question": "roof_condition", "kind": "stt_tag_only", "slot": "YesNo", "text": "[BLANK_AUDIO]", "expected": "Unclear", "split": "fix"}
 {"id": "asr-r4-00282", "question": "roof_condition", "kind": "stt_tag_global", "slot": "YesNo", "text": "let me talk to a real person [noise]", "expected": "Human", "split": "fix"}
@@ -313,7 +303,6 @@
 {"id": "asr-r4-00312", "question": "shade", "kind": "speaker_label", "slot": "YesNo", "text": "SPEAKER_01: no", "expected": "No", "split": "held"}
 {"id": "asr-r4-00313", "question": "shade", "kind": "stt_tag", "slot": "YesNo", "text": "<unk> nope", "expected": "No", "split": "fix"}
 {"id": "asr-r4-00314", "question": "shade", "kind": "speaker_label", "slot": "YesNo", "text": "Customer: nope", "expected": "No", "split": "fix"}
-{"id": "asr-r4-00315", "question": "shade", "kind": "stt_hallucination", "slot": "YesNo", "text": "[Music]", "expected": "Unclear", "split": "fix"}
 {"id": "asr-r4-00316", "question": "shade", "kind": "stt_hallucination", "slot": "YesNo", "text": "subtitles by the amara org community", "expected": "Unclear", "split": "held"}
 {"id": "asr-r4-00317", "question": "shade", "kind": "stt_hallucination", "slot": "YesNo", "text": "(silence)", "expected": "Unclear", "split": "held"}
 {"id": "asr-r4-00318", "question": "shade", "kind": "stt_tag_only", "slot": "YesNo", "text": "Customer: (dog barking)", "expected": "Unclear", "split": "held"}
@@ -327,7 +316,6 @@
 {"id": "asr-r4-00326", "question": "bills_current", "kind": "speaker_label", "slot": "YesNo", "text": ">> all paid up", "expected": "Yes", "split": "held"}
 {"id": "asr-r4-00327", "question": "bills_current", "kind": "stt_tag", "slot": "YesNo", "text": "[cough] were current", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-00328", "question": "bills_current", "kind": "stt_tag", "slot": "YesNo", "text": "were current <unk>", "expected": "Yes", "split": "fix"}
-{"id": "asr-r4-00329", "question": "bills_current", "kind": "speaker_label", "slot": "YesNo", "text": "- were current", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-00330", "question": "bills_current", "kind": "stt_tag", "slot": "YesNo", "text": "[music] never missed one", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-00331", "question": "bills_current", "kind": "stt_tag", "slot": "YesNo", "text": "never missed one <unk>", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-00332", "question": "bills_current", "kind": "stt_tag_inside", "slot": "YesNo", "text": "never missed *coughs* one", "expected": "Yes", "split": "fix"}
@@ -350,8 +338,6 @@
 {"id": "asr-r4-00349", "question": "bills_current", "kind": "stt_tag", "slot": "YesNo", "text": "(clears throat) no [unintelligible]", "expected": "No", "split": "fix"}
 {"id": "asr-r4-00350", "question": "bills_current", "kind": "speaker_label", "slot": "YesNo", "text": "Customer: no", "expected": "No", "split": "held"}
 {"id": "asr-r4-00351", "question": "bills_current", "kind": "stt_tag", "slot": "YesNo", "text": "(inaudible) nope", "expected": "No", "split": "fix"}
-{"id": "asr-r4-00352", "question": "bills_current", "kind": "speaker_label", "slot": "YesNo", "text": "- nope", "expected": "No", "split": "fix"}
-{"id": "asr-r4-00353", "question": "bills_current", "kind": "stt_hallucination", "slot": "YesNo", "text": "[Music]", "expected": "Unclear", "split": "fix"}
 {"id": "asr-r4-00354", "question": "bills_current", "kind": "stt_hallucination", "slot": "YesNo", "text": "like and subscribe", "expected": "Unclear", "split": "fix"}
 {"id": "asr-r4-00355", "question": "bills_current", "kind": "stt_hallucination", "slot": "YesNo", "text": "please subscribe", "expected": "Unclear", "split": "held"}
 {"id": "asr-r4-00356", "question": "bills_current", "kind": "stt_tag_only", "slot": "YesNo", "text": "*coughs*", "expected": "Unclear", "split": "fix"}
@@ -386,7 +372,6 @@
 {"id": "asr-r4-00385", "question": "credit", "kind": "stt_tag", "slot": "YesNo", "text": "(dog barking) no", "expected": "No", "split": "fix"}
 {"id": "asr-r4-00386", "question": "credit", "kind": "speaker_label", "slot": "YesNo", "text": "S1: no", "expected": "No", "split": "held"}
 {"id": "asr-r4-00387", "question": "credit", "kind": "stt_tag", "slot": "YesNo", "text": "(dog barking) nope", "expected": "No", "split": "fix"}
-{"id": "asr-r4-00388", "question": "credit", "kind": "speaker_label", "slot": "YesNo", "text": "- nope", "expected": "No", "split": "fix"}
 {"id": "asr-r4-00389", "question": "credit", "kind": "stt_hallucination", "slot": "YesNo", "text": "...", "expected": "Unclear", "split": "fix"}
 {"id": "asr-r4-00390", "question": "credit", "kind": "stt_hallucination", "slot": "YesNo", "text": "thanks for watching", "expected": "Unclear", "split": "held"}
 {"id": "asr-r4-00391", "question": "credit", "kind": "stt_hallucination", "slot": "YesNo", "text": "[BLANK_AUDIO]", "expected": "Unclear", "split": "fix"}
@@ -414,7 +399,6 @@
 {"id": "asr-r4-00413", "question": "ownership", "kind": "stt_tag", "slot": "PanelOwnership", "text": "[inaudible] we lease them", "expected": "No", "split": "fix"}
 {"id": "asr-r4-00414", "question": "ownership", "kind": "stt_tag", "slot": "PanelOwnership", "text": "we lease them [background noise]", "expected": "No", "split": "fix"}
 {"id": "asr-r4-00415", "question": "ownership", "kind": "stt_tag_inside", "slot": "PanelOwnership", "text": "we lease [cough] them", "expected": "No", "split": "fix"}
-{"id": "asr-r4-00416", "question": "ownership", "kind": "speaker_label", "slot": "PanelOwnership", "text": "- we lease them", "expected": "No", "split": "fix"}
 {"id": "asr-r4-00417", "question": "ownership", "kind": "stt_tag", "slot": "PanelOwnership", "text": "<unk> theyre leased", "expected": "No", "split": "fix"}
 {"id": "asr-r4-00418", "question": "ownership", "kind": "stt_tag", "slot": "PanelOwnership", "text": "theyre leased (laughs)", "expected": "No", "split": "fix"}
 {"id": "asr-r4-00419", "question": "ownership", "kind": "speaker_label", "slot": "PanelOwnership", "text": "SPEAKER_00: theyre leased", "expected": "No", "split": "fix"}
@@ -428,7 +412,6 @@
 {"id": "asr-r4-00427", "question": "ownership", "kind": "speaker_label", "slot": "PanelOwnership", "text": ">> nope", "expected": "No", "split": "fix"}
 {"id": "asr-r4-00428", "question": "ownership", "kind": "stt_hallucination", "slot": "PanelOwnership", "text": "(silence)", "expected": "Unclear", "split": "held"}
 {"id": "asr-r4-00429", "question": "ownership", "kind": "stt_hallucination", "slot": "PanelOwnership", "text": "[BLANK_AUDIO]", "expected": "Unclear", "split": "fix"}
-{"id": "asr-r4-00430", "question": "ownership", "kind": "stt_hallucination", "slot": "PanelOwnership", "text": "[Music]", "expected": "Unclear", "split": "fix"}
 {"id": "asr-r4-00431", "question": "ownership", "kind": "stt_tag_only", "slot": "PanelOwnership", "text": "[sighs]", "expected": "Unclear", "split": "fix"}
 {"id": "asr-r4-00432", "question": "ownership", "kind": "stt_tag_only", "slot": "PanelOwnership", "text": "SPEAKER_01: *coughs*", "expected": "Unclear", "split": "fix"}
 {"id": "asr-r4-00433", "question": "ownership", "kind": "stt_tag_global", "slot": "PanelOwnership", "text": "- what is this about", "expected": "Purpose", "split": "fix"}
@@ -455,7 +438,6 @@
 {"id": "asr-r4-00454", "question": "true_up", "kind": "speaker_label", "slot": "YesNo", "text": "- we never get one", "expected": "No", "split": "fix"}
 {"id": "asr-r4-00455", "question": "true_up", "kind": "stt_tag", "slot": "YesNo", "text": "<unk> not anymore", "expected": "No", "split": "fix"}
 {"id": "asr-r4-00456", "question": "true_up", "kind": "stt_tag", "slot": "YesNo", "text": "not anymore (dog barking)", "expected": "No", "split": "fix"}
-{"id": "asr-r4-00457", "question": "true_up", "kind": "speaker_label", "slot": "YesNo", "text": "- not anymore", "expected": "No", "split": "fix"}
 {"id": "asr-r4-00458", "question": "true_up", "kind": "stt_tag", "slot": "YesNo", "text": "[background noise] yes [noise]", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-00459", "question": "true_up", "kind": "speaker_label", "slot": "YesNo", "text": "Customer: yes", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-00460", "question": "true_up", "kind": "stt_tag", "slot": "YesNo", "text": "[sighs] yeah", "expected": "Yes", "split": "fix"}
@@ -573,7 +555,6 @@
 {"id": "asr-r4-00572", "question": "ev", "kind": "speaker_label", "slot": "YesNo", "text": "SPEAKER_01: nope", "expected": "No", "split": "fix"}
 {"id": "asr-r4-00573", "question": "ev", "kind": "stt_hallucination", "slot": "YesNo", "text": "[BLANK_AUDIO]", "expected": "Unclear", "split": "fix"}
 {"id": "asr-r4-00574", "question": "ev", "kind": "stt_hallucination", "slot": "YesNo", "text": "thank you for watching", "expected": "Unclear", "split": "fix"}
-{"id": "asr-r4-00575", "question": "ev", "kind": "stt_hallucination", "slot": "YesNo", "text": "Thanks for watching!", "expected": "Unclear", "split": "fix"}
 {"id": "asr-r4-00576", "question": "ev", "kind": "stt_tag_only", "slot": "YesNo", "text": "Customer: [laughter]", "expected": "Unclear", "split": "held"}
 {"id": "asr-r4-00577", "question": "ev", "kind": "stt_tag_only", "slot": "YesNo", "text": "[crosstalk]", "expected": "Unclear", "split": "held"}
 {"id": "asr-r4-00578", "question": "ev", "kind": "stt_tag_global", "slot": "YesNo", "text": ">> stop calling me", "expected": "Stop", "split": "fix"}
@@ -1026,11 +1007,9 @@
 {"id": "asr-r4-01025", "question": "homeowner", "kind": "dialect_grammar", "slot": "YesNo", "text": "well we stay rentin", "expected": "Renter", "split": "fix"}
 {"id": "asr-r4-01026", "question": "bills_current", "kind": "dialect_grammar", "slot": "YesNo", "text": "we dont owe nobody nothing", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-01027", "question": "bills_current", "kind": "dialect_grammar", "slot": "YesNo", "text": "well we dont owe nobody nothing", "expected": "Yes", "split": "fix"}
-{"id": "asr-r4-01028", "question": "bills_current", "kind": "dialect_grammar", "slot": "YesNo", "text": "we aint never been late", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-01029", "question": "bills_current", "kind": "dialect_grammar", "slot": "YesNo", "text": "well we aint never been late", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-01030", "question": "bills_current", "kind": "dialect_grammar", "slot": "YesNo", "text": "we stay current", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-01031", "question": "bills_current", "kind": "dialect_grammar", "slot": "YesNo", "text": "uh we stay current", "expected": "Yes", "split": "fix"}
-{"id": "asr-r4-01032", "question": "bills_current", "kind": "dialect_grammar", "slot": "YesNo", "text": "we aint behind on nothing", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-01033", "question": "bills_current", "kind": "dialect_grammar", "slot": "YesNo", "text": "well we aint behind on nothing", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-01034", "question": "bills_current", "kind": "dialect_grammar", "slot": "YesNo", "text": "we stay behind", "expected": "No", "split": "fix"}
 {"id": "asr-r4-01035", "question": "bills_current", "kind": "dialect_grammar", "slot": "YesNo", "text": "WE STAY BEHIND", "expected": "No", "split": "fix"}
@@ -1159,7 +1138,6 @@
 {"id": "asr-r4-01159", "question": "homeowner", "kind": "dialect_token", "slot": "YesNo", "text": "yuh im the owner", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-01160", "question": "homeowner", "kind": "dialect_token", "slot": "YesNo", "text": "nah bruh", "expected": "Renter", "split": "fix"}
 {"id": "asr-r4-01161", "question": "homeowner", "kind": "dialect_token", "slot": "YesNo", "text": "nah bruh our landlord owns it", "expected": "Renter", "split": "fix"}
-{"id": "asr-r4-01162", "question": "homeowner", "kind": "dialect_token", "slot": "YesNo", "text": "yes maam", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-01163", "question": "homeowner", "kind": "dialect_token", "slot": "YesNo", "text": "yes maam the house is ours", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-01164", "question": "homeowner", "kind": "dialect_token", "slot": "YesNo", "text": "nuh-uh", "expected": "Renter", "split": "fix"}
 {"id": "asr-r4-01165", "question": "homeowner", "kind": "dialect_token", "slot": "YesNo", "text": "nuh-uh our landlord owns it", "expected": "Renter", "split": "fix"}
@@ -1189,7 +1167,6 @@
 {"id": "asr-r4-01189", "question": "solar", "kind": "dialect_token", "slot": "YesNo", "text": "nuh-uh no panels", "expected": "No", "split": "fix"}
 {"id": "asr-r4-01190", "question": "solar", "kind": "dialect_token", "slot": "YesNo", "text": "nahh", "expected": "No", "split": "fix"}
 {"id": "asr-r4-01191", "question": "solar", "kind": "dialect_token", "slot": "YesNo", "text": "nahh never had them", "expected": "No", "split": "fix"}
-{"id": "asr-r4-01192", "question": "solar", "kind": "dialect_token", "slot": "YesNo", "text": "yes maam", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-01193", "question": "solar", "kind": "dialect_token", "slot": "YesNo", "text": "yes maam we have solar panels", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-01194", "question": "solar", "kind": "dialect_token", "slot": "YesNo", "text": "mmhmm", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-01195", "question": "solar", "kind": "dialect_token", "slot": "YesNo", "text": "mmhmm we got panels", "expected": "Yes", "split": "fix"}
@@ -1205,13 +1182,10 @@
 {"id": "asr-r4-01205", "question": "roof_type", "kind": "dialect_token", "slot": "YesNo", "text": "mhmmm shingle", "expected": "Yes", "split": "held"}
 {"id": "asr-r4-01206", "question": "roof_type", "kind": "dialect_token", "slot": "YesNo", "text": "nah yeah", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-01207", "question": "roof_type", "kind": "dialect_token", "slot": "YesNo", "text": "nah yeah clay tile", "expected": "Yes", "split": "fix"}
-{"id": "asr-r4-01208", "question": "roof_type", "kind": "dialect_token", "slot": "YesNo", "text": "yes sir", "expected": "Yes", "split": "held"}
 {"id": "asr-r4-01209", "question": "roof_type", "kind": "dialect_token", "slot": "YesNo", "text": "yes sir tile", "expected": "Yes", "split": "held"}
-{"id": "asr-r4-01210", "question": "roof_type", "kind": "dialect_token", "slot": "YesNo", "text": "uh-uh", "expected": "No", "split": "fix"}
 {"id": "asr-r4-01211", "question": "roof_type", "kind": "dialect_token", "slot": "YesNo", "text": "uh-uh its metal", "expected": "No", "split": "fix"}
 {"id": "asr-r4-01212", "question": "roof_type", "kind": "dialect_token", "slot": "YesNo", "text": "nuh uhhh", "expected": "No", "split": "fix"}
 {"id": "asr-r4-01213", "question": "roof_type", "kind": "dialect_token", "slot": "YesNo", "text": "nuh uhhh its metal", "expected": "No", "split": "fix"}
-{"id": "asr-r4-01214", "question": "roof_condition", "kind": "dialect_token", "slot": "YesNo", "text": "uh-uh", "expected": "No", "split": "fix"}
 {"id": "asr-r4-01215", "question": "roof_condition", "kind": "dialect_token", "slot": "YesNo", "text": "uh-uh its old and leaking", "expected": "No", "split": "fix"}
 {"id": "asr-r4-01216", "question": "roof_condition", "kind": "dialect_token", "slot": "YesNo", "text": "nah yeah", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-01217", "question": "roof_condition", "kind": "dialect_token", "slot": "YesNo", "text": "nah yeah its in good shape", "expected": "Yes", "split": "fix"}
@@ -1219,7 +1193,6 @@
 {"id": "asr-r4-01219", "question": "roof_condition", "kind": "dialect_token", "slot": "YesNo", "text": "no'm its old and leaking", "expected": "No", "split": "held"}
 {"id": "asr-r4-01220", "question": "roof_condition", "kind": "dialect_token", "slot": "YesNo", "text": "yeah nah", "expected": "No", "split": "fix"}
 {"id": "asr-r4-01221", "question": "roof_condition", "kind": "dialect_token", "slot": "YesNo", "text": "yeah nah it needs work", "expected": "No", "split": "fix"}
-{"id": "asr-r4-01222", "question": "roof_condition", "kind": "dialect_token", "slot": "YesNo", "text": "yes maam", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-01223", "question": "roof_condition", "kind": "dialect_token", "slot": "YesNo", "text": "yes maam pretty good condition", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-01224", "question": "roof_condition", "kind": "dialect_token", "slot": "YesNo", "text": "yurp", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-01225", "question": "roof_condition", "kind": "dialect_token", "slot": "YesNo", "text": "yurp its new", "expected": "Yes", "split": "fix"}
@@ -1239,7 +1212,6 @@
 {"id": "asr-r4-01239", "question": "shade", "kind": "dialect_token", "slot": "YesNo", "text": "uh-huh big trees all around", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-01240", "question": "shade", "kind": "dialect_token", "slot": "YesNo", "text": "no'm", "expected": "No", "split": "held"}
 {"id": "asr-r4-01241", "question": "shade", "kind": "dialect_token", "slot": "YesNo", "text": "no'm nothing blocking it", "expected": "No", "split": "held"}
-{"id": "asr-r4-01242", "question": "bills_current", "kind": "dialect_token", "slot": "YesNo", "text": "uh-uh", "expected": "No", "split": "fix"}
 {"id": "asr-r4-01243", "question": "bills_current", "kind": "dialect_token", "slot": "YesNo", "text": "uh-uh we owe a lot", "expected": "No", "split": "fix"}
 {"id": "asr-r4-01244", "question": "bills_current", "kind": "dialect_token", "slot": "YesNo", "text": "nahh", "expected": "No", "split": "fix"}
 {"id": "asr-r4-01245", "question": "bills_current", "kind": "dialect_token", "slot": "YesNo", "text": "nahh were behind", "expected": "No", "split": "fix"}
@@ -1253,7 +1225,6 @@
 {"id": "asr-r4-01253", "question": "bills_current", "kind": "dialect_token", "slot": "YesNo", "text": "nup were behind", "expected": "No", "split": "fix"}
 {"id": "asr-r4-01254", "question": "bills_current", "kind": "dialect_token", "slot": "YesNo", "text": "uh-huh", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-01255", "question": "bills_current", "kind": "dialect_token", "slot": "YesNo", "text": "uh-huh never missed one", "expected": "Yes", "split": "fix"}
-{"id": "asr-r4-01256", "question": "credit", "kind": "dialect_token", "slot": "YesNo", "text": "mhm", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-01257", "question": "credit", "kind": "dialect_token", "slot": "YesNo", "text": "mhm my credit is great", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-01258", "question": "credit", "kind": "dialect_token", "slot": "YesNo", "text": "naw", "expected": "No", "split": "fix"}
 {"id": "asr-r4-01259", "question": "credit", "kind": "dialect_token", "slot": "YesNo", "text": "naw my credit is low", "expected": "No", "split": "fix"}
@@ -1277,7 +1248,6 @@
 {"id": "asr-r4-01277", "question": "ownership", "kind": "dialect_token", "slot": "PanelOwnership", "text": "no'm theyre leased", "expected": "No", "split": "held"}
 {"id": "asr-r4-01278", "question": "ownership", "kind": "dialect_token", "slot": "PanelOwnership", "text": "yuh", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-01279", "question": "ownership", "kind": "dialect_token", "slot": "PanelOwnership", "text": "yuh we bought them outright", "expected": "Yes", "split": "fix"}
-{"id": "asr-r4-01280", "question": "ownership", "kind": "dialect_token", "slot": "PanelOwnership", "text": "yes sir", "expected": "Yes", "split": "held"}
 {"id": "asr-r4-01281", "question": "ownership", "kind": "dialect_token", "slot": "PanelOwnership", "text": "yes sir we bought them outright", "expected": "Yes", "split": "held"}
 {"id": "asr-r4-01282", "question": "ownership", "kind": "dialect_token", "slot": "PanelOwnership", "text": "naw", "expected": "No", "split": "fix"}
 {"id": "asr-r4-01283", "question": "ownership", "kind": "dialect_token", "slot": "PanelOwnership", "text": "naw theyre leased", "expected": "No", "split": "fix"}
@@ -1287,7 +1257,6 @@
 {"id": "asr-r4-01287", "question": "true_up", "kind": "dialect_token", "slot": "YesNo", "text": "uh-huh yes every year", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-01288", "question": "true_up", "kind": "dialect_token", "slot": "YesNo", "text": "nah fam", "expected": "No", "split": "fix"}
 {"id": "asr-r4-01289", "question": "true_up", "kind": "dialect_token", "slot": "YesNo", "text": "nah fam we never get one", "expected": "No", "split": "fix"}
-{"id": "asr-r4-01290", "question": "true_up", "kind": "dialect_token", "slot": "YesNo", "text": "yes maam", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-01291", "question": "true_up", "kind": "dialect_token", "slot": "YesNo", "text": "yes maam yes every year", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-01292", "question": "true_up", "kind": "dialect_token", "slot": "YesNo", "text": "naw sir", "expected": "No", "split": "fix"}
 {"id": "asr-r4-01293", "question": "true_up", "kind": "dialect_token", "slot": "YesNo", "text": "naw sir we never get one", "expected": "No", "split": "fix"}
@@ -1307,7 +1276,6 @@
 {"id": "asr-r4-01307", "question": "battery", "kind": "dialect_token", "slot": "YesNo", "text": "ye id like one", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-01308", "question": "battery", "kind": "dialect_token", "slot": "YesNo", "text": "nah fam", "expected": "No", "split": "fix"}
 {"id": "asr-r4-01309", "question": "battery", "kind": "dialect_token", "slot": "YesNo", "text": "nah fam dont need one", "expected": "No", "split": "fix"}
-{"id": "asr-r4-01310", "question": "battery", "kind": "dialect_token", "slot": "YesNo", "text": "mhm", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-01311", "question": "battery", "kind": "dialect_token", "slot": "YesNo", "text": "mhm im interested", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-01312", "question": "ev", "kind": "dialect_token", "slot": "YesNo", "text": "nay", "expected": "No", "split": "fix"}
 {"id": "asr-r4-01313", "question": "ev", "kind": "dialect_token", "slot": "YesNo", "text": "nay no electric car", "expected": "No", "split": "fix"}
@@ -1317,7 +1285,6 @@
 {"id": "asr-r4-01317", "question": "ev", "kind": "dialect_token", "slot": "YesNo", "text": "nahh gas cars only", "expected": "No", "split": "fix"}
 {"id": "asr-r4-01318", "question": "ev", "kind": "dialect_token", "slot": "YesNo", "text": "mm-hm", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-01319", "question": "ev", "kind": "dialect_token", "slot": "YesNo", "text": "mm-hm electric car yes", "expected": "Yes", "split": "fix"}
-{"id": "asr-r4-01320", "question": "ev", "kind": "dialect_token", "slot": "YesNo", "text": "uh-uh", "expected": "No", "split": "fix"}
 {"id": "asr-r4-01321", "question": "ev", "kind": "dialect_token", "slot": "YesNo", "text": "uh-uh no electric car", "expected": "No", "split": "fix"}
 {"id": "asr-r4-01322", "question": "ev", "kind": "dialect_token", "slot": "YesNo", "text": "nah bruh", "expected": "No", "split": "fix"}
 {"id": "asr-r4-01323", "question": "ev", "kind": "dialect_token", "slot": "YesNo", "text": "nah bruh no electric car", "expected": "No", "split": "fix"}
@@ -1345,7 +1312,6 @@
 {"id": "asr-r4-01345", "question": "panels_enough", "kind": "dialect_token", "slot": "YesNo", "text": "nuh-uh not enough", "expected": "No", "split": "fix"}
 {"id": "asr-r4-01346", "question": "panels_enough", "kind": "dialect_token", "slot": "YesNo", "text": "mmhmm", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-01347", "question": "panels_enough", "kind": "dialect_token", "slot": "YesNo", "text": "mmhmm they make plenty", "expected": "Yes", "split": "fix"}
-{"id": "asr-r4-01348", "question": "panels_enough", "kind": "dialect_token", "slot": "YesNo", "text": "uh-uh", "expected": "No", "split": "fix"}
 {"id": "asr-r4-01349", "question": "panels_enough", "kind": "dialect_token", "slot": "YesNo", "text": "uh-uh theyre too small", "expected": "No", "split": "fix"}
 {"id": "asr-r4-01350", "question": "panels_enough", "kind": "dialect_token", "slot": "YesNo", "text": "no'm", "expected": "No", "split": "held"}
 {"id": "asr-r4-01351", "question": "panels_enough", "kind": "dialect_token", "slot": "YesNo", "text": "no'm theyre too small", "expected": "No", "split": "held"}
@@ -2089,8 +2055,6 @@
 {"id": "asr-r4-02090", "question": "ownership", "kind": "telegraphic", "slot": "PanelOwnership", "text": "uh own outright", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-02091", "question": "ownership", "kind": "telegraphic", "slot": "PanelOwnership", "text": "lease", "expected": "No", "split": "fix"}
 {"id": "asr-r4-02092", "question": "ownership", "kind": "telegraphic", "slot": "PanelOwnership", "text": "uh lease", "expected": "No", "split": "fix"}
-{"id": "asr-r4-02093", "question": "ownership", "kind": "telegraphic", "slot": "PanelOwnership", "text": "leased", "expected": "No", "split": "held"}
-{"id": "asr-r4-02094", "question": "ownership", "kind": "telegraphic", "slot": "PanelOwnership", "text": "LEASED", "expected": "No", "split": "held"}
 {"id": "asr-r4-02095", "question": "homeowner", "kind": "telegraphic", "slot": "YesNo", "text": "house rented", "expected": "Renter", "split": "fix"}
 {"id": "asr-r4-02096", "question": "homeowner", "kind": "telegraphic", "slot": "YesNo", "text": "HOUSE RENTED", "expected": "Renter", "split": "fix"}
 {"id": "asr-r4-02097", "question": "homeowner", "kind": "telegraphic", "slot": "YesNo", "text": "house ours", "expected": "Yes", "split": "fix"}
@@ -2107,8 +2071,6 @@
 {"id": "asr-r4-02108", "question": "lead_available", "kind": "telegraphic", "slot": "YesNo", "text": "sam at work yeah", "expected": "No", "split": "fix"}
 {"id": "asr-r4-02109", "question": "lead_available", "kind": "telegraphic", "slot": "YesNo", "text": "one sec getting sam", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-02110", "question": "lead_available", "kind": "telegraphic", "slot": "YesNo", "text": "one sec getting sam ok", "expected": "Yes", "split": "fix"}
-{"id": "asr-r4-02111", "question": "identity", "kind": "telegraphic", "slot": "YesNo", "text": "sam here", "expected": "Yes", "split": "fix"}
-{"id": "asr-r4-02112", "question": "identity", "kind": "telegraphic", "slot": "YesNo", "text": "SAM HERE", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-02113", "question": "identity", "kind": "telegraphic", "slot": "YesNo", "text": "me sam", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-02114", "question": "identity", "kind": "telegraphic", "slot": "YesNo", "text": "ME SAM", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-02115", "question": "identity", "kind": "telegraphic", "slot": "YesNo", "text": "not sam", "expected": "No", "split": "fix"}
@@ -2121,7 +2083,6 @@
 {"id": "asr-r4-02122", "question": "shade", "kind": "telegraphic", "slot": "YesNo", "text": "TREES EVERYWHERE", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-02123", "question": "shade", "kind": "telegraphic", "slot": "YesNo", "text": "no tree", "expected": "No", "split": "fix"}
 {"id": "asr-r4-02124", "question": "shade", "kind": "telegraphic", "slot": "YesNo", "text": "no tree thanks", "expected": "No", "split": "fix"}
-{"id": "asr-r4-02125", "question": "shade", "kind": "telegraphic", "slot": "YesNo", "text": "sun all day", "expected": "No", "split": "fix"}
 {"id": "asr-r4-02126", "question": "shade", "kind": "telegraphic", "slot": "YesNo", "text": "sun all day thanks", "expected": "No", "split": "fix"}
 {"id": "asr-r4-02127", "question": "shade", "kind": "telegraphic", "slot": "YesNo", "text": "big tree blocking", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-02128", "question": "shade", "kind": "telegraphic", "slot": "YesNo", "text": "big tree blocking yeah", "expected": "Yes", "split": "fix"}
@@ -2165,7 +2126,6 @@
 {"id": "asr-r4-02166", "question": "roof_type", "kind": "telegraphic", "slot": "YesNo", "text": "uh shingle roof", "expected": "Yes", "split": "held"}
 {"id": "asr-r4-02167", "question": "roof_type", "kind": "telegraphic", "slot": "YesNo", "text": "tile yes", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-02168", "question": "roof_type", "kind": "telegraphic", "slot": "YesNo", "text": "tile yes thanks", "expected": "Yes", "split": "fix"}
-{"id": "asr-r4-02169", "question": "roof_type", "kind": "telegraphic", "slot": "YesNo", "text": "metal", "expected": "No", "split": "fix"}
 {"id": "asr-r4-02170", "question": "roof_type", "kind": "telegraphic", "slot": "YesNo", "text": "uh metal", "expected": "No", "split": "fix"}
 {"id": "asr-r4-02171", "question": "battery", "kind": "telegraphic", "slot": "YesNo", "text": "battery yes", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-02172", "question": "battery", "kind": "telegraphic", "slot": "YesNo", "text": "battery yes yeah", "expected": "Yes", "split": "fix"}
@@ -2364,8 +2324,6 @@
 {"id": "asr-r4-02365", "question": "bill", "kind": "transcript_digits", "slot": "Dollars", "text": "Spk 2: 00:03 more than that", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-02366", "question": "bill", "kind": "transcript_digits", "slot": "Dollars", "text": "S2: less than that", "expected": "No", "split": "fix"}
 {"id": "asr-r4-02367", "question": "bill", "kind": "transcript_digits", "slot": "Dollars", "text": "[00:12] less than that", "expected": "No", "split": "fix"}
-{"id": "asr-r4-02368", "question": "bill", "kind": "transcript_digits", "slot": "Dollars", "text": "Person 2: less than that", "expected": "No", "split": "fix"}
-{"id": "asr-r4-02369", "question": "bill", "kind": "transcript_digits", "slot": "Dollars", "text": "Customer 1: less than that", "expected": "No", "split": "fix"}
 {"id": "asr-r4-02370", "question": "bill", "kind": "transcript_digits", "slot": "Dollars", "text": "Voice 1: [00:00:01.000 --> 00:00:03.000] less than that", "expected": "No", "split": "fix"}
 {"id": "asr-r4-02371", "question": "bill", "kind": "transcript_digits", "slot": "Dollars", "text": "[00:01] way more", "expected": "Yes", "split": "fix"}
 {"id": "asr-r4-02372", "question": "bill", "kind": "transcript_digits", "slot": "Dollars", "text": "[00:12] way more", "expected": "Yes", "split": "fix"}
@@ -2927,7 +2885,6 @@
 {"id": "asr-r4-02928", "question": "homeowner", "kind": "global_soundalike_after_answer", "slot": "YesNo", "text": "no and can i talk to a hugh man", "expected": "Human", "split": "fix"}
 {"id": "asr-r4-02929", "question": "homeowner", "kind": "global_soundalike_after_answer", "slot": "YesNo", "text": "yes now let me talk to a super visor", "expected": "Human", "split": "fix"}
 {"id": "asr-r4-02930", "question": "utility", "kind": "global_soundalike2", "slot": "YesNo", "text": "get me a suppa visor", "expected": "Human", "split": "fix"}
-{"id": "asr-r4-02931", "question": "utility", "kind": "global_soundalike2", "slot": "YesNo", "text": "wat", "expected": "Repeat", "split": "fix"}
 {"id": "asr-r4-02932", "question": "utility", "kind": "global_soundalike2", "slot": "YesNo", "text": "a reel purse in please", "expected": "Human", "split": "fix"}
 {"id": "asr-r4-02933", "question": "utility", "kind": "global_soundalike2", "slot": "YesNo", "text": "stop coling me", "expected": "Stop", "split": "fix"}
 {"id": "asr-r4-02934", "question": "utility", "kind": "global_soundalike2", "slot": "YesNo", "text": "remove my numba", "expected": "Stop", "split": "fix"}
@@ -2976,7 +2933,6 @@
 {"id": "asr-r4-02977", "question": "roof_type", "kind": "global_soundalike2", "slot": "YesNo", "text": "take me off da list", "expected": "Stop", "split": "fix"}
 {"id": "asr-r4-02978", "question": "roof_type", "kind": "global_soundalike2", "slot": "YesNo", "text": "no mo calls", "expected": "Stop", "split": "held"}
 {"id": "asr-r4-02979", "question": "roof_type", "kind": "global_soundalike2", "slot": "YesNo", "text": "dont col me no more", "expected": "Stop", "split": "fix"}
-{"id": "asr-r4-02980", "question": "roof_type", "kind": "global_soundalike2", "slot": "YesNo", "text": "wat", "expected": "Repeat", "split": "fix"}
 {"id": "asr-r4-02981", "question": "roof_type", "kind": "global_soundalike2", "slot": "YesNo", "text": "bad tyme", "expected": "CallBack", "split": "fix"}
 {"id": "asr-r4-02982", "question": "roof_type", "kind": "global_soundalike_after_answer", "slot": "YesNo", "text": "nope i want to talk to the operate her", "expected": "Human", "split": "held"}
 {"id": "asr-r4-02983", "question": "roof_type", "kind": "global_soundalike_after_answer", "slot": "YesNo", "text": "yeah and let me talk 2 a person", "expected": "Human", "split": "fix"}
@@ -3030,14 +2986,12 @@
 {"id": "asr-r4-03031", "question": "ownership", "kind": "global_soundalike2", "slot": "PanelOwnership", "text": "dont col me no more", "expected": "Stop", "split": "fix"}
 {"id": "asr-r4-03032", "question": "ownership", "kind": "global_soundalike2", "slot": "PanelOwnership", "text": "wat company is this", "expected": "IdentityQuestion", "split": "fix"}
 {"id": "asr-r4-03033", "question": "ownership", "kind": "global_soundalike2", "slot": "PanelOwnership", "text": "put a reel person on", "expected": "Human", "split": "fix"}
-{"id": "asr-r4-03034", "question": "ownership", "kind": "global_soundalike2", "slot": "PanelOwnership", "text": "wat", "expected": "Repeat", "split": "fix"}
 {"id": "asr-r4-03035", "question": "ownership", "kind": "global_soundalike2", "slot": "PanelOwnership", "text": "a reel purse in please", "expected": "Human", "split": "fix"}
 {"id": "asr-r4-03036", "question": "ownership", "kind": "global_soundalike2", "slot": "PanelOwnership", "text": "who u with", "expected": "IdentityQuestion", "split": "held"}
 {"id": "asr-r4-03037", "question": "ownership", "kind": "global_soundalike_after_answer", "slot": "PanelOwnership", "text": "no but lose my numb er", "expected": "Stop", "split": "fix"}
 {"id": "asr-r4-03038", "question": "ownership", "kind": "global_soundalike_after_answer", "slot": "PanelOwnership", "text": "yeah now take me of your list", "expected": "Stop", "split": "held"}
 {"id": "asr-r4-03039", "question": "ownership", "kind": "global_soundalike_after_answer", "slot": "PanelOwnership", "text": "yes now let me talk to a super visor", "expected": "Human", "split": "fix"}
 {"id": "asr-r4-03040", "question": "true_up", "kind": "global_soundalike2", "slot": "YesNo", "text": "stop callin dis phone", "expected": "Stop", "split": "fix"}
-{"id": "asr-r4-03041", "question": "true_up", "kind": "global_soundalike2", "slot": "YesNo", "text": "wat", "expected": "Repeat", "split": "fix"}
 {"id": "asr-r4-03042", "question": "true_up", "kind": "global_soundalike2", "slot": "YesNo", "text": "remove my numba", "expected": "Stop", "split": "fix"}
 {"id": "asr-r4-03043", "question": "true_up", "kind": "global_soundalike2", "slot": "YesNo", "text": "wat company is this", "expected": "IdentityQuestion", "split": "fix"}
 {"id": "asr-r4-03044", "question": "true_up", "kind": "global_soundalike2", "slot": "YesNo", "text": "i wanna talk to a reel human", "expected": "Human", "split": "fix"}

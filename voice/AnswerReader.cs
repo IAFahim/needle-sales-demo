@@ -777,6 +777,8 @@ namespace SalesVoice
             return a != null || echo || many;
         }
 
+        public static bool HasSpokenAmount(string text) => ReadNumbers(Tokens(Prepare(text)), AnswerTopic.Bill).Count > 0;
+
         // "we have 3 kids", "here since 2009", "my husband's 65", "we keep the AC at 72": counts, years and ages said in passing,
         // not an amount and nothing private. Every digit group in the turn must be one of these.
         static readonly Regex DigitGroup = new(@"\d[\d,]*", RegexOptions.CultureInvariant);
@@ -1211,8 +1213,10 @@ namespace SalesVoice
             {
                 string context = FamilyMember.Replace(w, " ");
                 if (topic == AnswerTopic.Identity && Rx.IsMatch(context,
-                    " (?:(?:i|i've|ive|we|we've) (?:have |got |have got |been given )(?:his |her |their |full )?permission|(?:he|she|they) (?:gave|gives|has given) me (?:permission|the ok|the okay)|" +
-                    "with (?:his|her|their) permission|(?:i'm|im|i am) (?:authorized|allowed|on the account)|i can (?:speak|answer|decide) for (?:him|her|them)) ", RegexOptions.CultureInvariant))
+                    " (?:(?:i|i've|ive|we|we've) (?:have |got |have got |been given )(?:his |her |their |full )?permission|" +
+                    "(?:he|she|they|he's|she's|they've) (?:gave|gives|given|has given|have given) (?:me|us) (?:(?:his |her |their |full )?permission|the ok|the okay|the go ahead)|" +
+                    "(?:he|she|they|sam) (?:said|told me) i could (?:speak|answer|decide)|with (?:his|her|their) permission|" +
+                    "(?:i'm|im|i am) (?:authorized|authorised|allowed|on the account)|i can (?:speak|answer|decide) for (?:him|her|them)) ", RegexOptions.CultureInvariant))
                     return new(VoiceEvent.Unclear, "answer_unclear");
                 if (!Rx.IsMatch(context, " (?:this is sam|i'm sam|it's sam|sam speaking|this is (?:she|he|her|him) speaking|(?:she|he) speaking|permission|authorized|go ahead|i handle|i take care|i can help|i make the decisions|on the account|i can answer) ", RegexOptions.CultureInvariant))
                     return new(VoiceEvent.No, purposeOrWho(clauses) ? "answer_and_purpose" : "answer");

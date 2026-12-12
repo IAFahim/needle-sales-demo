@@ -16,6 +16,7 @@ import json, os, random, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 import homeowner_sim as hs  # noqa: E402
+from utterance_split import write_rows
 
 SEED = 20261210
 OUT = os.path.join(HERE, "offscript-r1.jsonl")
@@ -585,7 +586,5 @@ if __name__ == "__main__":
         if (x["question"], x["text"].lower()) not in seen:
             seen.add((x["question"], x["text"].lower()))
             rows.append(x)
-    with open(OUT, "w") as f:
-        for x in rows:
-            f.write(json.dumps(x) + "\n")
+    rows = write_rows(OUT, rows)
     print(len(rows), "lines,", sum(x["split"] == "held" for x in rows), "held out ->", OUT)

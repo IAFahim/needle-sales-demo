@@ -2,7 +2,7 @@
 
 `Bench.cs` times one caller turn at a time on the 1,500 development lines in `lines.jsonl`. The fixture keeps the original
 question distribution and replaces 298 entries that were outside the development split with eligible examples for the
-same question and slot (seed 7). The December 10 results below used the historical fixture. Modes:
+same question and slot (seed 7). The round 4 review replaced another 24 rows that matched a held-out utterance. The December 10 results below used the historical fixture. Modes:
 
 - `plain`: one Needle call per turn, no rules (what Needle alone costs)
 - `rules`: the word rules only, Needle stubbed out

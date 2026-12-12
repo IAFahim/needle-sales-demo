@@ -23,6 +23,7 @@ import argparse, json, os, random, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 import homeowner_sim as hs  # noqa: E402
+from utterance_split import write_rows
 
 Q = hs.QUESTIONS
 ALLQ = list(Q)
@@ -512,6 +513,5 @@ if __name__ == "__main__":
     o = a.parse_args()
     rows = generate(o.seed)
     out = os.path.join(HERE, "adversarial-r2.jsonl")
-    with open(out, "w") as f:
-        for x in rows: f.write(json.dumps(x) + "\n")
+    rows = write_rows(out, rows)
     print(len(rows), "lines,", sum(x["split"] == "held" for x in rows), "held out ->", out)

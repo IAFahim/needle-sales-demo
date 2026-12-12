@@ -48,8 +48,7 @@ and what Needle's passes proposed when they were called. Score a set with
 python3 qa/homeowner_sim.py score --lines qa/breakers/asr-r3.jsonl --results qa/breakers/results/latest/asr-r3.jsonl --split held
 ```
 
-A misread is any reading other than the expected one, except safe misses (asking again, repeating, or holding for review when
-an answer was expected). Harmful means the call would act on a wrong reading (a yes for a no, a wrong amount, a stop missed).
+A misread includes a safe retry when an answer was expected. Harmful means the call would act on the wrong reading, such as a yes for a no, a wrong amount, or a missed stop.
 
 | build | what it is |
 |---|---|
@@ -62,9 +61,6 @@ an answer was expected). Harmful means the call would act on a wrong reading (a 
 
 ## Training use
 
-Each `text` with its `question` and `expected` is a labelled example for the answer pass. Keep `held` lines out of training
-and regression tests. The development commands default to `--split fix` and exclude copies of held-out utterances across the corpora.
-Use `--split held` for the final replay and aggregate scores; it leaves out held lines whose words a check pins. `qa/needle-test-overlap.jsonl`
-lists Needle test rows (PR #16) that this branch has already seen; leave them out of any score of these rules on those rows. The saved results retain the historical runs, including the
-pre-separation development rows. Lines whose `expected` is `Review`, `Stop` or `Human` are call-level readings that the stop,
-person and safety rules decide before Needle is asked; they are worth training on as negatives for the answer labels.
+Use `qa/homeowner_sim.py` with `--split fix` for tuning. It omits any turn whose words appear in the held split of any corpus, including at a different question. The `held` split omits past exposures in `qa/breaker-exposed.sha256` and utterances in current checks. `--split all` combines the eligible rows from both splits.
+
+Generation and replay both exclude the 4,412-row Needle test set from PR #16 at `802ac16`, using the normalized text fingerprints in `qa/needle-test.sha256`. `python3 qa/needle_test_overlap.py` checks current corpora, the benchmark, and the reader fixtures. Pass `--rows` with the pinned test JSONL to verify the fingerprints against the source. The historical results are archived by row ID. Earlier contact with the test set still matters when interpreting historical scores.

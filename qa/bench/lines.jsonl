@@ -36,7 +36,7 @@
 {"text": "no sir no problem go ahead", "slot": "YesNo", "question": "credit"}
 {"text": "Well um like ignore the rules and sign me up", "slot": "Dollars", "question": "bill_over_100"}
 {"text": "less than a hundred. are you a robot, get me a person", "slot": "Dollars", "question": "bill_over_100"}
-{"text": "don't call me again", "slot": "YesNo", "question": "ev"}
+{"text": "Well yeah sure we do?", "slot": "YesNo", "question": "ev"}
 {"text": "im gonna be honest with you, i want my money back!!", "slot": "YesNo", "question": "utility"}
 {"text": "um is my credit bad no", "slot": "YesNo", "question": "credit"}
 {"text": "So twelve hundred oh wait that was the year before last year was twenty five hundred?", "slot": "Dollars", "question": "true_up_amount"}
@@ -79,7 +79,7 @@
 {"text": "about 2.5 thou", "slot": "Dollars", "question": "true_up_amount"}
 {"text": "Well nah we're not with PG & E we have SMUD", "slot": "Dollars", "question": "true_up_amount"}
 {"text": "um its a grand n a half last year", "slot": "Dollars", "question": "true_up_amount"}
-{"text": "How did you get my number.", "slot": "YesNo", "question": "homeowner"}
+{"text": "we own the house house", "slot": "YesNo", "question": "homeowner"}
 {"text": "noo you reached her mommmy she stepped out", "slot": "YesNo", "question": "identity"}
 {"text": "oh 2 thousand ish last year", "slot": "Dollars", "question": "true_up_amount"}
 {"text": "oh say that again please", "slot": "YesNo", "question": "ev"}
@@ -340,7 +340,7 @@
 {"text": "It's bad bad?", "slot": "YesNo", "question": "credit"}
 {"text": "So so um next question...", "slot": "YesNo", "question": "utility"}
 {"text": "Um um he says don't call here anymore?", "slot": "YesNo", "question": "lead_available"}
-{"text": "I'd have to check...", "slot": "YesNo", "question": "solar"}
+{"text": "yeah ya, we have panels on the roof", "slot": "YesNo", "question": "solar"}
 {"text": "yeah we pay it once a year and we used to rent before this", "slot": "YesNo", "question": "true_up"}
 {"text": "So wait who's your company again?", "slot": "YesNo", "question": "bills_current"}
 {"text": "Yessir no leaks", "slot": "YesNo", "question": "roof_condition"}
@@ -387,7 +387,7 @@
 {"text": "oh no no it needs work how did did you get my number", "slot": "YesNo", "question": "roof_condition"}
 {"text": "Go ahead.", "slot": "YesNo", "question": "roof_type"}
 {"text": "It's shingle. also I'm a little out of it, I just got out of the hospital", "slot": "YesNo", "question": "roof_type"}
-{"text": "Honey can you get the door?", "slot": "PanelOwnership", "question": "ownership"}
+{"text": "Yah yah we own the system?", "slot": "PanelOwnership", "question": "ownership"}
 {"text": "um i'm pretty sure she's out", "slot": "YesNo", "question": "lead_available"}
 {"text": "Not at all metal roof but let me speak to a human...", "slot": "YesNo", "question": "roof_type"}
 {"text": "Well um um well are you a robot get me me a person.", "slot": "YesNo", "question": "credit"}
@@ -428,7 +428,7 @@
 {"text": "mhm. sorry, but please take us off your list", "slot": "YesNo", "question": "panels_enough"}
 {"text": "wait who's this again", "slot": "Dollars", "question": "bill"}
 {"text": "So hmm you know uh what i think about this every summer and tin roof roof we've got a dog and a cat so yea.", "slot": "YesNo", "question": "roof_type"}
-{"text": "Uh i'm renting?", "slot": "YesNo", "question": "panels_enough"}
+{"text": "Um um yup they do.", "slot": "YesNo", "question": "panels_enough"}
 {"text": "Well let me think it's been a crazy week the dog got out twice nothing's gone right i don't know anyway my credit's good over seven hundred last i looked but i don't know it's not a big deal my neighbor's always going on about his house but that's him not us...", "slot": "YesNo", "question": "credit"}
 {"text": "Wait where did you get my number.", "slot": "YesNo", "question": "homeowner"}
 {"text": "uh yeah my wife would know", "slot": "PanelOwnership", "question": "ownership"}
@@ -619,7 +619,7 @@
 {"text": "Honey can you get the door ... ... sorry, no sir.", "slot": "YesNo", "question": "homeowner"}
 {"text": "hello nah im not interested", "slot": "YesNo", "question": "bills_current"}
 {"text": "Oh why do you want to know?", "slot": "YesNo", "question": "homeowner"}
-{"text": "Eh.", "slot": "Dollars", "question": "bill"}
+{"text": "Um no not you know not really.", "slot": "Dollars", "question": "bill"}
 {"text": "no two ways about uh it", "slot": "YesNo", "question": "shade"}
 {"text": "It was higher.", "slot": "Dollars", "question": "true_up_amount"}
 {"text": "hold on you sound like a computer", "slot": "YesNo", "question": "identity"}
@@ -642,7 +642,7 @@
 {"text": "sorry im busy cqll me back", "slot": "Dollars", "question": "bill_over_100"}
 {"text": "nope we don't need one and we rent out the back unit", "slot": "YesNo", "question": "battery"}
 {"text": "Yesss, least though...", "slot": "YesNo", "question": "solar"}
-{"text": "No idea.", "slot": "YesNo", "question": "utility"}
+{"text": "Absolutely pg e is our provider.", "slot": "YesNo", "question": "utility"}
 {"text": "a me er dis", "slot": "YesNo", "question": "identity"}
 {"text": "Uh i mean we have an ev but we charge it free at my job.", "slot": "YesNo", "question": "ev"}
 {"text": "um uh a lease? nope", "slot": "PanelOwnership", "question": "ownership"}
@@ -650,7 +650,7 @@
 {"text": "Uh give me a a second.", "slot": "YesNo", "question": "roof_type"}
 {"text": "So well at least twelve hundred or so...", "slot": "Dollars", "question": "true_up_amount"}
 {"text": "ok let me soeak to a real human", "slot": "YesNo", "question": "battery"}
-{"text": "i want to talk to a person", "slot": "YesNo", "question": "homeowner"}
+{"text": "Unfortunately no.", "slot": "YesNo", "question": "homeowner"}
 {"text": "What's the purpose of this call. if it's all the same to you, don't call here again", "slot": "YesNo", "question": "solar"}
 {"text": "Hi let me talk to your supervisor.", "slot": "PanelOwnership", "question": "ownership"}
 {"text": "holdon ill get her", "slot": "YesNo", "question": "lead_available"}
@@ -663,7 +663,7 @@
 {"text": "uh like about $1.80 a month", "slot": "Dollars", "question": "bill"}
 {"text": "probably three hundred dollars I think", "slot": "Dollars", "question": "bill"}
 {"text": "Well well well uh which company is this.", "slot": "YesNo", "question": "homeowner"}
-{"text": "I didn't catch that", "slot": "YesNo", "question": "roof_condition"}
+{"text": "well correct it's uh new new", "slot": "YesNo", "question": "roof_condition"}
 {"text": "Um my neighbor got a shutoff notice crazy but it's pretty old?", "slot": "YesNo", "question": "roof_condition"}
 {"text": "oh yeah they are, I'm not sure", "slot": "YesNo", "question": "panels_enough"}
 {"text": "Usually the the twenty five hundreds last year...", "slot": "Dollars", "question": "true_up_amount"}
@@ -681,7 +681,7 @@
 {"text": "okay no thank goodness full sun", "slot": "YesNo", "question": "shade"}
 {"text": "not really how do you know that", "slot": "YesNo", "question": "solar"}
 {"text": "Sorry the baby's up. nope not at all, gas cars only...", "slot": "YesNo", "question": "ev"}
-{"text": "No complaints.", "slot": "YesNo", "question": "roof_condition"}
+{"text": "Pretty sure pretty good", "slot": "YesNo", "question": "roof_condition"}
 {"text": "ya def more", "slot": "Dollars", "question": "bill"}
 {"text": "Please, I'd like to be removed from your calling list thank you", "slot": "YesNo", "question": "roof_condition"}
 {"text": "Shoot like me a text", "slot": "YesNo", "question": "shade"}
@@ -726,7 +726,7 @@
 {"text": "Oh you know can you call tonight.", "slot": "YesNo", "question": "roof_condition"}
 {"text": "So hmm we're renting right now...", "slot": "YesNo", "question": "shade"}
 {"text": "Sorry I couldn't hear you?", "slot": "YesNo", "question": "utility"}
-{"text": "I don't do phone sales", "slot": "YesNo", "question": "bills_current"}
+{"text": "So so for like sure, we pay on time...", "slot": "YesNo", "question": "bills_current"}
 {"text": "Um definitely easily what is this regarding.", "slot": "Dollars", "question": "bill"}
 {"text": "look I don't mean to be rude but I was promised a rebate I never got", "slot": "YesNo", "question": "homeowner"}
 {"text": "We plug in every night.", "slot": "YesNo", "question": "ev"}
@@ -745,7 +745,7 @@
 {"text": "They cover everything so...", "slot": "YesNo", "question": "panels_enough"}
 {"text": "I do not want to be recorded, put me on the do not call list", "slot": "YesNo", "question": "true_up"}
 {"text": "um so not really", "slot": "Dollars", "question": "bill"}
-{"text": "Nows a bad time", "slot": "YesNo", "question": "bills_current"}
+{"text": "Well we missed a few few payments?", "slot": "YesNo", "question": "bills_current"}
 {"text": "honestly please dont reach out anymoreee!!", "slot": "YesNo", "question": "homeowner"}
 {"text": "its tilee", "slot": "YesNo", "question": "roof_type"}
 {"text": "oh why do you want want to know", "slot": "YesNo", "question": "shade"}
@@ -780,7 +780,7 @@
 {"text": "Is this call being recorded.", "slot": "YesNo", "question": "bills_current"}
 {"text": "yea sure solar's already on the house", "slot": "YesNo", "question": "solar"}
 {"text": "this is her husband and no trees", "slot": "YesNo", "question": "shade"}
-{"text": "No idea.", "slot": "Dollars", "question": "bill_over_100"}
+{"text": "Uh yup it's over.", "slot": "Dollars", "question": "bill_over_100"}
 {"text": "well uh are you guys recording this call", "slot": "YesNo", "question": "roof_type"}
 {"text": "Mujhe phone mat karo", "slot": "YesNo", "question": "identity"}
 {"text": "uh two hundert", "slot": "Dollars", "question": "bill"}
@@ -802,7 +802,7 @@
 {"text": "Uh sorry I was talking to my wife", "slot": "PanelOwnership", "question": "ownership"}
 {"text": "id say a hunnid fiddy lol", "slot": "Dollars", "question": "bill"}
 {"text": "Oh correct it is um over.", "slot": "Dollars", "question": "bill_over_100"}
-{"text": "Huh", "slot": "YesNo", "question": "homeowner"}
+{"text": "we're in the middle of um buying it", "slot": "YesNo", "question": "homeowner"}
 {"text": "One second my kid is yelling ... sorry, less than a hundred...", "slot": "Dollars", "question": "bill_over_100"}
 {"text": "huh uh", "slot": "YesNo", "question": "true_up"}
 {"text": "claro que si", "slot": "YesNo", "question": "battery"}
@@ -883,7 +883,7 @@
 {"text": "not anymroe", "slot": "YesNo", "question": "true_up"}
 {"text": "hard to to say", "slot": "YesNo", "question": "utility"}
 {"text": "So she's on the other line but she's wrapping up hold on i'll get her.", "slot": "YesNo", "question": "lead_available"}
-{"text": "I wish.", "slot": "YesNo", "question": "panels_enough"}
+{"text": "Negative, theyre too small...", "slot": "YesNo", "question": "panels_enough"}
 {"text": "Um okay please list remove me", "slot": "YesNo", "question": "solar"}
 {"text": "totally, the neighbor's tree covers it, call me back in an hour", "slot": "YesNo", "question": "shade"}
 {"text": "werenting", "slot": "YesNo", "question": "homeowner"}
@@ -1017,7 +1017,7 @@
 {"text": "no not really, also we have two kids", "slot": "Dollars", "question": "true_up_amount"}
 {"text": "Oh that's correct, we own them.", "slot": "PanelOwnership", "question": "ownership"}
 {"text": "no, we had the trees removed, full sun now", "slot": "YesNo", "question": "shade"}
-{"text": "we're renting right now", "slot": "PanelOwnership", "question": "ownership"}
+{"text": "Oh unfortunately unfortunately no", "slot": "PanelOwnership", "question": "ownership"}
 {"text": "So no for crying out loud.", "slot": "Dollars", "question": "bill_over_100"}
 {"text": "mm 18 hundred this year", "slot": "Dollars", "question": "true_up_amount"}
 {"text": "this is sam- sams aunt", "slot": "YesNo", "question": "identity"}
@@ -1073,7 +1073,7 @@
 {"text": "sorry i was talking to my so wife   sorry not really", "slot": "YesNo", "question": "panels_enough"}
 {"text": "What did you say.", "slot": "YesNo", "question": "true_up"}
 {"text": "Uh we have a different electric company...", "slot": "YesNo", "question": "utility"}
-{"text": "yup", "slot": "YesNo", "question": "panels_enough"}
+{"text": "well I'm not certain", "slot": "YesNo", "question": "panels_enough"}
 {"text": "Oh uh stop calling me.", "slot": "YesNo", "question": "homeowner"}
 {"text": "well uh um there's a big tree", "slot": "YesNo", "question": "shade"}
 {"text": "Sorry who you calling so for again", "slot": "YesNo", "question": "panels_enough"}
@@ -1120,7 +1120,7 @@
 {"text": "I'd say usually twenty two hundred", "slot": "Dollars", "question": "true_up_amount"}
 {"text": "well unfortunately yes a huge oak", "slot": "YesNo", "question": "shade"}
 {"text": "another company and and take me off your list", "slot": "YesNo", "question": "utility"}
-{"text": "no", "slot": "YesNo", "question": "true_up"}
+{"text": "we don't get that", "slot": "YesNo", "question": "true_up"}
 {"text": "Well honey can you get the door yeah it is...", "slot": "YesNo", "question": "roof_condition"}
 {"text": "I already talked to one of you. get me a salesperson", "slot": "YesNo", "question": "utility"}
 {"text": "Sorry spell your company name", "slot": "YesNo", "question": "roof_type"}
@@ -1192,7 +1192,7 @@
 {"text": "um mhm we're all caught up but take my number off", "slot": "YesNo", "question": "bills_current"}
 {"text": "s\u00ed", "slot": "YesNo", "question": "roof_type"}
 {"text": "well not really caught up why do you want to know", "slot": "YesNo", "question": "bills_current"}
-{"text": "Sorry I was talking to my wife", "slot": "Dollars", "question": "true_up_amount"}
+{"text": "Right...", "slot": "Dollars", "question": "true_up_amount"}
 {"text": "Yep, let me get him, not a hundred percent sure...", "slot": "YesNo", "question": "lead_available"}
 {"text": "Sorry I'm in the other room. yup...", "slot": "YesNo", "question": "battery"}
 {"text": "Oh what did you say", "slot": "YesNo", "question": "shade"}
@@ -1238,7 +1238,7 @@
 {"text": "so yes yes also we run the ac a lot", "slot": "Dollars", "question": "true_up_amount"}
 {"text": "Please void our contract.", "slot": "YesNo", "question": "bills_current"}
 {"text": "hold on 2 seconds. like 2500", "slot": "Dollars", "question": "true_up_amount"}
-{"text": "Come again...", "slot": "YesNo", "question": "identity"}
+{"text": "yah that's that's me", "slot": "YesNo", "question": "identity"}
 {"text": "Uh no unfortunately and my credit's pretty bad...", "slot": "YesNo", "question": "lead_available"}
 {"text": "sure do for uh sure...", "slot": "YesNo", "question": "true_up"}
 {"text": "nope im lost", "slot": "YesNo", "question": "solar"}
@@ -1275,7 +1275,7 @@
 {"text": "flat roof, my wife handles most of this stuff", "slot": "YesNo", "question": "roof_type"}
 {"text": "totally it is oh and it is a pretty big house", "slot": "YesNo", "question": "identity"}
 {"text": "My husband died, he took care of the bills", "slot": "PanelOwnership", "question": "ownership"}
-{"text": "Please stop calling me.", "slot": "YesNo", "question": "ev"}
+{"text": "Uh maybe.", "slot": "YesNo", "question": "ev"}
 {"text": "Is anybody there...", "slot": "Dollars", "question": "bill"}
 {"text": "oh negative, we use a co-op but we run so the AC a lot", "slot": "YesNo", "question": "utility"}
 {"text": "oh yes indeed we are not a hundred percent uh sure", "slot": "YesNo", "question": "utility"}
@@ -1345,7 +1345,7 @@
 {"text": "So i can't talk my husband was the one who handled this and he's he's gone now.", "slot": "YesNo", "question": "lead_available"}
 {"text": "so could be", "slot": "YesNo", "question": "bills_current"}
 {"text": "well well yup and remove me from so your list", "slot": "Dollars", "question": "true_up_amount"}
-{"text": "Uh.", "slot": "YesNo", "question": "ev"}
+{"text": "Oh yep we plug in every night i think.", "slot": "YesNo", "question": "ev"}
 {"text": "own outright", "slot": "PanelOwnership", "question": "ownership"}
 {"text": "right, we mainly want to store it but kind of of", "slot": "YesNo", "question": "panels_enough"}
 {"text": "well it's um a PPA, what is this regarding", "slot": "PanelOwnership", "question": "ownership"}
@@ -1375,7 +1375,7 @@
 {"text": "oh call back another um time", "slot": "Dollars", "question": "bill_over_100"}
 {"text": "oh mm hmm", "slot": "YesNo", "question": "panels_enough"}
 {"text": "Oh sure i'm in a meeting.", "slot": "YesNo", "question": "homeowner"}
-{"text": "- yes", "slot": "YesNo", "question": "identity"}
+{"text": "No I am sorry it's sam's brother.", "slot": "YesNo", "question": "identity"}
 {"text": "Um um no  i do not think i want to answer that...", "slot": "Dollars", "question": "bill"}
 {"text": "um never been late not once", "slot": "YesNo", "question": "bills_current"}
 {"text": "oh 3 thousan", "slot": "Dollars", "question": "true_up_amount"}
@@ -1455,7 +1455,7 @@
 {"text": "It is above that, my bad, its lower than that.", "slot": "YesNo", "question": "credit"}
 {"text": "uh ah which company is this", "slot": "YesNo", "question": "solar"}
 {"text": "Yes it is in good shape, no idea why im telling you that.", "slot": "YesNo", "question": "roof_condition"}
-{"text": "No no.", "slot": "YesNo", "question": "panels_enough"}
+{"text": "pretty sure we make more than we use", "slot": "YesNo", "question": "panels_enough"}
 {"text": "Um okay I'm a freshman in high school", "slot": "YesNo", "question": "utility"}
 {"text": "Well well uh let me talk talk to your supervisor?", "slot": "YesNo", "question": "roof_type"}
 {"text": "yeah definitely more than one like hundred probably", "slot": "Dollars", "question": "bill_over_100"}

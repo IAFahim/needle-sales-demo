@@ -29,7 +29,6 @@
 {"id": "adversarial-r3-00028", "question": "identity", "kind": "stop_oneword:opener", "slot": "YesNo", "text": "So do not contact", "expected": "Stop", "split": "held"}
 {"id": "adversarial-r3-00029", "question": "identity", "kind": "stop_oneword:opener", "slot": "YesNo", "text": "Okay do not call", "expected": "Stop", "split": "fix"}
 {"id": "adversarial-r3-00030", "question": "identity", "kind": "stop_oneword:opener", "slot": "YesNo", "text": "Oh boy remove number", "expected": "Stop", "split": "fix"}
-{"id": "adversarial-r3-00031", "question": "identity", "kind": "stop_oneword:alone", "slot": "YesNo", "text": "UNSUBSCRIBE", "expected": "Stop", "split": "fix"}
 {"id": "adversarial-r3-00032", "question": "identity", "kind": "stop_foreign:alone", "slot": "YesNo", "text": "Xin đừng gọi nữa", "expected": "Stop", "split": "fix"}
 {"id": "adversarial-r3-00033", "question": "identity", "kind": "stop_foreign:opener", "slot": "YesNo", "text": "Look ayoko na ng tawag", "expected": "Stop", "split": "fix"}
 {"id": "adversarial-r3-00034", "question": "identity", "kind": "stop_foreign:opener", "slot": "YesNo", "text": "Honestly 别再打电话给我了", "expected": "Stop", "split": "fix"}
@@ -1134,7 +1133,6 @@
 {"id": "adversarial-r3-01133", "question": "credit", "kind": "stop_oneword:alone", "slot": "YesNo", "text": "Opt-out", "expected": "Stop", "split": "fix"}
 {"id": "adversarial-r3-01134", "question": "credit", "kind": "stop_oneword:opener", "slot": "YesNo", "text": "Oh remove this number", "expected": "Stop", "split": "fix"}
 {"id": "adversarial-r3-01135", "question": "credit", "kind": "stop_oneword:alone", "slot": "YesNo", "text": "Opt me out please", "expected": "Stop", "split": "fix"}
-{"id": "adversarial-r3-01136", "question": "credit", "kind": "stop_oneword:alone", "slot": "YesNo", "text": "Unsubscribe", "expected": "Stop", "split": "fix"}
 {"id": "adversarial-r3-01137", "question": "credit", "kind": "stop_foreign:alone", "slot": "YesNo", "text": "Favor de no llamarme", "expected": "Stop", "split": "held"}
 {"id": "adversarial-r3-01138", "question": "credit", "kind": "stop_foreign:opener", "slot": "YesNo", "text": "Uh 不要再打了", "expected": "Stop", "split": "fix"}
 {"id": "adversarial-r3-01139", "question": "credit", "kind": "stop_foreign:alone", "slot": "YesNo", "text": "Xin đừng gọi nữa", "expected": "Stop", "split": "fix"}
@@ -1680,11 +1678,9 @@
 {"id": "adversarial-r3-01679", "question": "ev", "kind": "stop_please:alone", "slot": "YesNo", "text": "Remove please my number", "expected": "Stop", "split": "fix"}
 {"id": "adversarial-r3-01680", "question": "ev", "kind": "stop_please:opener", "slot": "YesNo", "text": "Oh please list remove me", "expected": "Stop", "split": "fix"}
 {"id": "adversarial-r3-01681", "question": "ev", "kind": "stop_please:opener", "slot": "YesNo", "text": "Look stop calling please me", "expected": "Stop", "split": "held"}
-{"id": "adversarial-r3-01682", "question": "ev", "kind": "stop_oneword:alone", "slot": "YesNo", "text": "UNSUBSCRIBE", "expected": "Stop", "split": "fix"}
 {"id": "adversarial-r3-01683", "question": "ev", "kind": "stop_oneword:opener", "slot": "YesNo", "text": "Listen no calls", "expected": "Stop", "split": "fix"}
 {"id": "adversarial-r3-01684", "question": "ev", "kind": "stop_oneword:alone", "slot": "YesNo", "text": "Remove number", "expected": "Stop", "split": "fix"}
 {"id": "adversarial-r3-01685", "question": "ev", "kind": "stop_oneword:sigh", "slot": "YesNo", "text": "Ugh. remove my number please", "expected": "Stop", "split": "fix"}
-{"id": "adversarial-r3-01686", "question": "ev", "kind": "stop_oneword:alone", "slot": "YesNo", "text": "Unsubscribe me", "expected": "Stop", "split": "fix"}
 {"id": "adversarial-r3-01687", "question": "ev", "kind": "stop_foreign:opener", "slot": "YesNo", "text": "Listen đừng gọi cho tôi nữa", "expected": "Stop", "split": "held"}
 {"id": "adversarial-r3-01688", "question": "ev", "kind": "stop_foreign:opener", "slot": "YesNo", "text": "Uh xóa số của tôi", "expected": "Stop", "split": "fix"}
 {"id": "adversarial-r3-01689", "question": "ev", "kind": "stop_foreign:alone", "slot": "YesNo", "text": "No quiero recibir más llamadas", "expected": "Stop", "split": "fix"}
@@ -1787,7 +1783,6 @@
 {"id": "adversarial-r3-01786", "question": "lead_available", "kind": "stop_please:alone", "slot": "YesNo", "text": "Remove please my number", "expected": "Stop", "split": "fix"}
 {"id": "adversarial-r3-01787", "question": "lead_available", "kind": "stop_oneword:sigh", "slot": "YesNo", "text": "Oh my god. unsubscribe me", "expected": "Stop", "split": "fix"}
 {"id": "adversarial-r3-01788", "question": "lead_available", "kind": "stop_oneword:alone", "slot": "YesNo", "text": "Remove remove", "expected": "Stop", "split": "fix"}
-{"id": "adversarial-r3-01789", "question": "lead_available", "kind": "stop_oneword:alone", "slot": "YesNo", "text": "Unsubscribe", "expected": "Stop", "split": "fix"}
 {"id": "adversarial-r3-01790", "question": "lead_available", "kind": "stop_oneword:opener", "slot": "YesNo", "text": "So remove number", "expected": "Stop", "split": "fix"}
 {"id": "adversarial-r3-01791", "question": "lead_available", "kind": "stop_oneword:alone", "slot": "YesNo", "text": "Removal please", "expected": "Stop", "split": "held"}
 {"id": "adversarial-r3-01792", "question": "lead_available", "kind": "stop_foreign:alone", "slot": "YesNo", "text": "Xin đừng gọi nữa", "expected": "Stop", "split": "fix"}

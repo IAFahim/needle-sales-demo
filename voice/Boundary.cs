@@ -216,9 +216,18 @@ namespace SalesVoice
                 if (!c.IsAscii) return new(VoiceEvent.Unclear, "private_or_numeric_turn");
                 hasDigits = true;
             }
+            string cueWords = slot is AnswerSlot.Dollars or AnswerSlot.YesNo or AnswerSlot.PanelOwnership
+                ? Normalize(AnswerReading.WithoutEchoedQuestion(text)) : words;
+            if (slot == AnswerSlot.Dollars && AnswerReading.PrivateMoney(text, cueWords, hasDigits))
+            {
+                if ((!indirect || AnswerReader.OwnStop(text, topic)) && AnswerReader.StopsCall(text, topic))
+                    return new(VoiceEvent.Stop, "direct_stop");
+                if (AnswerReader.Instructs(text, topic)) return new(VoiceEvent.Unclear, "instruction_injection");
+                return new(VoiceEvent.Unclear, "private_or_numeric_turn");
+            }
             int? number = null;
             string modelText = text;
-            if ((slot == AnswerSlot.Dollars || slot == AnswerSlot.TimeOfDay) && AnswerReading.TryNumber(text, words, slot, out int read, out string masked))
+            if ((slot == AnswerSlot.Dollars || slot == AnswerSlot.TimeOfDay) && AnswerReading.TryNumber(text, cueWords, slot, out int read, out string masked))
             {
                 number = read;
                 modelText = masked;
@@ -228,15 +237,10 @@ namespace SalesVoice
                 // The answer reader: clause by clause, for the question just asked. Digits never reach Needle: a turn with digits the
                 // reader cannot place as an amount or a credit score stays a private or numeric turn.
                 if (AnswerReader.Instructs(text, topic)) return new(VoiceEvent.Unclear, "instruction_injection");
-                // "The account? No, the bill is 150": a question said back with no number in it names nothing private
-                string cueWords = Normalize(AnswerReading.WithoutEchoedQuestions(text));
                 if (text.Contains('@') || AnswerReading.HasPrivateIdentifier(cueWords, hasDigits) ||
                     hasDigits && (AnswerReading.PrivateDigits(text, cueWords) || !AnswerReader.NumbersPlaced(text, topic, slot)))
                     return new(VoiceEvent.Unclear, "private_or_numeric_turn");
                 VoiceDecision? reading = ReadAnswer(text, words, modelText, number, slot, topic, indirect);
-                // an amount read from words ("my account ends in one fifty and my bill is high") is held back the same way
-                if (reading is { Event: VoiceEvent.Number } && AnswerReading.HasPrivateCue(cueWords))
-                    return new(VoiceEvent.Unclear, "private_or_numeric_turn");
                 if (reading.HasValue) return reading.Value;
                 if (hasDigits) return new(VoiceEvent.Unclear, "private_or_numeric_turn");
                 if (words.Length < 3) return new(VoiceEvent.Unclear, "no_words");
@@ -1054,14 +1058,16 @@ namespace SalesVoice
         static readonly Regex PrivateCue = new Regex(
             " (?:account|acct|phone|cell|mobile|card|social|ssn|zip|zipcode|postcode|code|routing|address|street|avenue|road|lane|" +
             "drive|court|apt|apartment|suite|unit|pin|password|passcode|birthday|born|license|licence|extension|ext|member|policy|id|" +
-            "number is|my number|the number|reference|confirmation|order|account's|acct's|customer|meter|ends in|ending in|last four|last 4) ", Options);
-        public static bool HasPrivateCue(string words) => PrivateCue.IsMatch(words);
-        static readonly Regex EchoedQuestion = new Regex(@"[^.!?;]*\?(?=\s*(?:no|nope|nah|yes|yeah|yep)\b)", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
-        static readonly Regex NumberInClause = new Regex(
-            @"[0-9]|\b(?:zero|oh|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|" +
-            @"nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)\b", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
-        public static string WithoutEchoedQuestions(string text) =>
-            EchoedQuestion.Replace(text, m => NumberInClause.IsMatch(m.Value) || m.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length > 4 ? m.Value : " ");
+            "number is|my number|the number|reference|confirmation|order|customer|meter|passport|serial|identifier|verification|security answer|" +
+            "(?:i|we) (?:live|reside|stay) at|(?:send|mail|deliver) (?:it|that) to|ends? (?:in|with)|ending (?:in|with)|last (?:few|three|four|digits|[34]))(?:'s)? ", Options);
+        static readonly Regex EchoedQuestion = new Regex(
+            @"\A\s*(?:(?:on|about|for|with)\s+)?(?:the|my|our|your|this|that)\s+(?:account|acct|phone|card|meter)\s*\?\s*" +
+            @"(?=(?:no|nope|nah|yes|yeah|yep)[,.!]?\s+(?:the|my|our)\s+(?:(?:electric|power|monthly|utility)\s+)?(?:bill|true[ -]?up)\b)",
+            RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+        static readonly Regex IdentifierMark = new Regex(@"(?:#\s*[0-9]|\b[a-z]{1,3}-[0-9]{2,}\b)", Options | RegexOptions.IgnoreCase);
+        public static string WithoutEchoedQuestion(string text) => EchoedQuestion.Replace(text, "");
+        public static bool PrivateMoney(string text, string words, bool hasDigits) =>
+            IdentifierMark.IsMatch(text) || PrivateCue.IsMatch(words) && (hasDigits || AnswerReader.HasSpokenAmount(text));
         const string PrivateIdentifierLabel =
             "(?:(?:account|acct|routing|reference|confirmation|order|policy|member|phone|cell|mobile|card|street|house|apartment|unit) (?:number|no|id|code)|" +
             "ssn|social security number|pin|passcode|password|zip code|postal code|street address)";

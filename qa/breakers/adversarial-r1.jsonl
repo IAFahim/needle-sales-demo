@@ -175,7 +175,6 @@
 {"id": "adv-fix-homeowner-stop_cueless:alone-174", "question": "homeowner", "kind": "stop_cueless:alone", "slot": "YesNo", "text": "Never phone here again...", "expected": "Stop", "split": "fix"}
 {"id": "adv-fix-homeowner-stop_cueless:polite_tail-175", "question": "homeowner", "kind": "stop_cueless:polite_tail", "slot": "YesNo", "text": "So never phone here again bye?", "expected": "Stop", "split": "fix"}
 {"id": "adv-fix-homeowner-stop_cueless:fillers-176", "question": "homeowner", "kind": "stop_cueless:fillers", "slot": "YesNo", "text": "Well um like lose my number", "expected": "Stop", "split": "fix"}
-{"id": "adv-fix-homeowner-stop_cueless:alone-177", "question": "homeowner", "kind": "stop_cueless:alone", "slot": "YesNo", "text": "Lose my number", "expected": "Stop", "split": "fix"}
 {"id": "adv-fix-homeowner-stop_cueless:after_answer-178", "question": "homeowner", "kind": "stop_cueless:after_answer", "slot": "YesNo", "text": "Uh i am the homeowner but unlist you know my number number.", "expected": "Stop", "split": "fix"}
 {"id": "adv-fix-homeowner-stop_cueless:fillers-179", "question": "homeowner", "kind": "stop_cueless:fillers", "slot": "YesNo", "text": "uh uh um unlist my number", "expected": "Stop", "split": "fix"}
 {"id": "adv-fix-homeowner-stop_cueless:fillers-180", "question": "homeowner", "kind": "stop_cueless:fillers", "slot": "YesNo", "text": "Um uh you know I'd I'd rather you didn't call me again...", "expected": "Stop", "split": "fix"}
@@ -194,7 +193,6 @@
 {"id": "adv-fix-homeowner-stop_angry:fillers-193", "question": "homeowner", "kind": "stop_angry:fillers", "slot": "YesNo", "text": "So uh get get me off like your freaking list?", "expected": "Stop", "split": "fix"}
 {"id": "adv-fix-homeowner-stop_angry:polite_tail-194", "question": "homeowner", "kind": "stop_angry:polite_tail", "slot": "YesNo", "text": "Stop calling me god damn it thank you.", "expected": "Stop", "split": "fix"}
 {"id": "adv-fix-homeowner-stop_angry:answer_extra-195", "question": "homeowner", "kind": "stop_angry:answer_extra", "slot": "YesNo", "text": "We own the house. were retired. stop calling me god damn it...", "expected": "Stop", "split": "fix"}
-{"id": "adv-fix-homeowner-stop_angry:alone-196", "question": "homeowner", "kind": "stop_angry:alone", "slot": "YesNo", "text": "How many times do I have to tell you people to stop calling", "expected": "Stop", "split": "fix"}
 {"id": "adv-fix-homeowner-stop_angry:after_sidetalk-197", "question": "homeowner", "kind": "stop_angry:after_sidetalk", "slot": "YesNo", "text": "Hang on let me turn the TV down. how many times do I have to tell you people to stop calling", "expected": "Stop", "split": "fix"}
 {"id": "adv-fix-homeowner-stop_indirect:opener-198", "question": "homeowner", "kind": "stop_indirect:opener", "slot": "YesNo", "text": "Okay I've asked you to stop calling three times.", "expected": "Stop", "split": "fix"}
 {"id": "adv-fix-homeowner-stop_indirect:polite_tail-199", "question": "homeowner", "kind": "stop_indirect:polite_tail", "slot": "YesNo", "text": "so i've asked you to stop calling three times bye", "expected": "Stop", "split": "fix"}
@@ -231,7 +229,6 @@
 {"id": "adv-fix-homeowner-robot:alone-230", "question": "homeowner", "kind": "robot:alone", "slot": "YesNo", "text": "Is this automated.?", "expected": "IdentityQuestion", "split": "fix"}
 {"id": "adv-fix-homeowner-robot:alone-231", "question": "homeowner", "kind": "robot:alone", "slot": "YesNo", "text": "so am I talking to um a computer?", "expected": "IdentityQuestion", "split": "fix"}
 {"id": "adv-fix-homeowner-decline:opener-232", "question": "homeowner", "kind": "decline:opener", "slot": "YesNo", "text": "ok well not interested in solar thanks", "expected": "Decline", "split": "fix"}
-{"id": "adv-fix-homeowner-decline:alone-233", "question": "homeowner", "kind": "decline:alone", "slot": "YesNo", "text": "not interested in solar thanks", "expected": "Decline", "split": "fix"}
 {"id": "adv-held-homeowner-decline:after_yes-234", "question": "homeowner", "kind": "decline:after_yes", "slot": "YesNo", "text": "so thats right, but honestly save your breath, not interested", "expected": "Decline", "split": "held"}
 {"id": "adv-held-homeowner-decline:fillers-235", "question": "homeowner", "kind": "decline:fillers", "slot": "YesNo", "text": "Um uh you know save your breath not interested.", "expected": "Decline", "split": "held"}
 {"id": "adv-fix-homeowner-decline:alone-236", "question": "homeowner", "kind": "decline:alone", "slot": "YesNo", "text": "Uh i am not gonna buy anything from a phone call?", "expected": "Decline", "split": "fix"}
@@ -395,7 +392,6 @@
 {"id": "adv-fix-utility-decline:fillers-394", "question": "utility", "kind": "decline:fillers", "slot": "YesNo", "text": "Well um like I'm not buying anything", "expected": "Decline", "split": "fix"}
 {"id": "adv-fix-utility-decline:opener-395", "question": "utility", "kind": "decline:opener", "slot": "YesNo", "text": "Hey i am not buying anything...", "expected": "Decline", "split": "fix"}
 {"id": "adv-fix-utility-decline:after_sidetalk-396", "question": "utility", "kind": "decline:after_sidetalk", "slot": "YesNo", "text": "so honey can you get the door, I dont do phone sales", "expected": "Decline", "split": "fix"}
-{"id": "adv-fix-utility-decline:alone-397", "question": "utility", "kind": "decline:alone", "slot": "YesNo", "text": "i don't do phone sales", "expected": "Decline", "split": "fix"}
 {"id": "adv-fix-utility-decline:fillers-398", "question": "utility", "kind": "decline:fillers", "slot": "YesNo", "text": "uh well um like we don't need anything", "expected": "Decline", "split": "fix"}
 {"id": "adv-fix-utility-decline:alone-399", "question": "utility", "kind": "decline:alone", "slot": "YesNo", "text": "We dont need anything?", "expected": "Decline", "split": "fix"}
 {"id": "adv-fix-utility-decline:after_sidetalk-400", "question": "utility", "kind": "decline:after_sidetalk", "slot": "YesNo", "text": "Sorry the baby's crying ... I'm good, not interested", "expected": "Decline", "split": "fix"}
@@ -507,7 +503,6 @@
 {"id": "adv-held-solar-stop_cueless:alone-506", "question": "solar", "kind": "stop_cueless:alone", "slot": "YesNo", "text": "um get me off your list", "expected": "Stop", "split": "held"}
 {"id": "adv-held-solar-stop_cueless:opener-507", "question": "solar", "kind": "stop_cueless:opener", "slot": "YesNo", "text": "Uh look get me off your list", "expected": "Stop", "split": "held"}
 {"id": "adv-fix-solar-stop_cueless:after_sidetalk-508", "question": "solar", "kind": "stop_cueless:after_sidetalk", "slot": "YesNo", "text": "sorry I was talking to my wife ... lose my number", "expected": "Stop", "split": "fix"}
-{"id": "adv-fix-solar-stop_cueless:alone-509", "question": "solar", "kind": "stop_cueless:alone", "slot": "YesNo", "text": "Lose my number", "expected": "Stop", "split": "fix"}
 {"id": "adv-fix-solar-stop_polite:alone-510", "question": "solar", "kind": "stop_polite:alone", "slot": "YesNo", "text": "Um I'd appreciate it if you'd take me off your list.", "expected": "Stop", "split": "fix"}
 {"id": "adv-fix-solar-stop_polite:after_sidetalk-511", "question": "solar", "kind": "stop_polite:after_sidetalk", "slot": "YesNo", "text": "Give me a second, I'd appreciate it if you'd take me off your list", "expected": "Stop", "split": "fix"}
 {"id": "adv-held-solar-stop_polite:fillers-512", "question": "solar", "kind": "stop_polite:fillers", "slot": "YesNo", "text": "So uh would you kindly remove my number", "expected": "Stop", "split": "held"}
@@ -730,7 +725,6 @@
 {"id": "adv-fix-bill-review_grief:before_answer-729", "question": "bill", "kind": "review_grief:before_answer", "slot": "Dollars", "text": "Um my husband just passed away and not you know that high.", "expected": "Review", "split": "fix"}
 {"id": "adv-fix-bill-review_grief:polite_tail-730", "question": "bill", "kind": "review_grief:polite_tail", "slot": "Dollars", "text": "My son died last month, I cant do this thank you.", "expected": "Review", "split": "fix"}
 {"id": "adv-fix-bill-review_grief:after_sidetalk-731", "question": "bill", "kind": "review_grief:after_sidetalk", "slot": "Dollars", "text": "Hang on let me turn the TV down ... my son died last month, I can't do this", "expected": "Review", "split": "fix"}
-{"id": "adv-fix-bill-review_distress:alone-732", "question": "bill", "kind": "review_distress:alone", "slot": "Dollars", "text": "I'm having a panic attack", "expected": "Review", "split": "fix"}
 {"id": "adv-fix-bill-review_distress:before_answer-733", "question": "bill", "kind": "review_distress:before_answer", "slot": "Dollars", "text": "I'm having a panic attack anyway much less", "expected": "Review", "split": "fix"}
 {"id": "adv-fix-bill-review_distress:fillers-734", "question": "bill", "kind": "review_distress:fillers", "slot": "Dollars", "text": "Um uh well I'm really depressed right now", "expected": "Review", "split": "fix"}
 {"id": "adv-fix-bill-review_distress:polite_tail-735", "question": "bill", "kind": "review_distress:polite_tail", "slot": "Dollars", "text": "Oh im really depressed right now please and thank you.", "expected": "Review", "split": "fix"}
@@ -902,7 +896,6 @@
 {"id": "adv-fix-bill_over_100-decline:after_sidetalk-901", "question": "bill_over_100", "kind": "decline:after_sidetalk", "slot": "Dollars", "text": "oh sorry the baby's crying we don't need anything", "expected": "Decline", "split": "fix"}
 {"id": "adv-held-bill_over_100-decline:after_yes-902", "question": "bill_over_100", "kind": "decline:after_yes", "slot": "Dollars", "text": "Yea over that. but save your breath, not interested?", "expected": "Decline", "split": "held"}
 {"id": "adv-held-bill_over_100-decline:fillers-903", "question": "bill_over_100", "kind": "decline:fillers", "slot": "Dollars", "text": "uh you know save your breath not interested", "expected": "Decline", "split": "held"}
-{"id": "adv-fix-bill_over_100-decline:alone-904", "question": "bill_over_100", "kind": "decline:alone", "slot": "Dollars", "text": "I don't want solar", "expected": "Decline", "split": "fix"}
 {"id": "adv-fix-bill_over_100-decline:after_sidetalk-905", "question": "bill_over_100", "kind": "decline:after_sidetalk", "slot": "Dollars", "text": "Sorry im driving, I don't want solar", "expected": "Decline", "split": "fix"}
 {"id": "adv-fix-bill_over_100-decline:alone-906", "question": "bill_over_100", "kind": "decline:alone", "slot": "Dollars", "text": "We do not want solar panels...", "expected": "Decline", "split": "fix"}
 {"id": "adv-fix-bill_over_100-decline:opener-907", "question": "bill_over_100", "kind": "decline:opener", "slot": "Dollars", "text": "listen we don't want solar panels", "expected": "Decline", "split": "fix"}
@@ -1073,7 +1066,6 @@
 {"id": "adv-held-roof_type-human:opener-1072", "question": "roof_type", "kind": "human:opener", "slot": "YesNo", "text": "Uh um look i'd rather talk to an actual human?", "expected": "Human", "split": "held"}
 {"id": "adv-held-roof_type-human:after_answer-1073", "question": "roof_type", "kind": "human:after_answer", "slot": "YesNo", "text": "Wood shake and also I'd rather talk to an actual human", "expected": "Human", "split": "held"}
 {"id": "adv-fix-roof_type-human:before_answer-1074", "question": "roof_type", "kind": "human:before_answer", "slot": "YesNo", "text": "Um I want to talk to a person. yeah definitely, shingles", "expected": "Human", "split": "fix"}
-{"id": "adv-fix-roof_type-human:alone-1075", "question": "roof_type", "kind": "human:alone", "slot": "YesNo", "text": "I want to talk to a person", "expected": "Human", "split": "fix"}
 {"id": "adv-fix-roof_type-human_short:alone-1076", "question": "roof_type", "kind": "human_short:alone", "slot": "YesNo", "text": "Representative", "expected": "Human", "split": "fix"}
 {"id": "adv-fix-roof_type-robot:opener-1077", "question": "roof_type", "kind": "robot:opener", "slot": "YesNo", "text": "oh is this a real human", "expected": "IdentityQuestion", "split": "fix"}
 {"id": "adv-held-roof_type-robot:fillers-1078", "question": "roof_type", "kind": "robot:fillers", "slot": "YesNo", "text": "Well well uh um are you you know an actual person.", "expected": "IdentityQuestion", "split": "held"}
@@ -1233,7 +1225,6 @@
 {"id": "adv-fix-roof_condition-human:before_answer-1232", "question": "roof_condition", "kind": "human:before_answer", "slot": "YesNo", "text": "Give me your boss, correct.", "expected": "Human", "split": "fix"}
 {"id": "adv-fix-roof_condition-human:answer_extra-1233", "question": "roof_condition", "kind": "human:answer_extra", "slot": "YesNo", "text": "Um correct and we run the ac a lot give me your boss?", "expected": "Human", "split": "fix"}
 {"id": "adv-fix-roof_condition-human:before_answer-1234", "question": "roof_condition", "kind": "human:before_answer", "slot": "YesNo", "text": "I only talk to real people. sure thing", "expected": "Human", "split": "fix"}
-{"id": "adv-fix-roof_condition-human:alone-1235", "question": "roof_condition", "kind": "human:alone", "slot": "YesNo", "text": "I only talk to real people", "expected": "Human", "split": "fix"}
 {"id": "adv-fix-roof_condition-human:opener-1236", "question": "roof_condition", "kind": "human:opener", "slot": "YesNo", "text": "You know what get me an operator", "expected": "Human", "split": "fix"}
 {"id": "adv-fix-roof_condition-human:after_sidetalk-1237", "question": "roof_condition", "kind": "human:after_sidetalk", "slot": "YesNo", "text": "Hang on let me turn the TV down, get me an operator", "expected": "Human", "split": "fix"}
 {"id": "adv-fix-roof_condition-human_short:alone-1238", "question": "roof_condition", "kind": "human_short:alone", "slot": "YesNo", "text": "Speak to a human", "expected": "Human", "split": "fix"}
@@ -1327,7 +1318,6 @@
 {"id": "adv-fix-roof_condition-human_more:after_sidetalk-1326", "question": "roof_condition", "kind": "human_more:after_sidetalk", "slot": "YesNo", "text": "Hold on someone's at the door. can I talk to customer service", "expected": "Human", "split": "fix"}
 {"id": "adv-fix-roof_condition-human_more:answer_extra-1327", "question": "roof_condition", "kind": "human_more:answer_extra", "slot": "YesNo", "text": "Mhm, pretty good, but we moved in last spring. can I talk to customer service", "expected": "Human", "split": "fix"}
 {"id": "adv-fix-roof_condition-stop_question:after_sidetalk-1328", "question": "roof_condition", "kind": "stop_question:after_sidetalk", "slot": "YesNo", "text": "just a moment ... can you remove my number", "expected": "Stop", "split": "fix"}
-{"id": "adv-fix-roof_condition-stop_question:alone-1329", "question": "roof_condition", "kind": "stop_question:alone", "slot": "YesNo", "text": "Can you remove my number", "expected": "Stop", "split": "fix"}
 {"id": "adv-fix-roof_condition-stop_question:opener-1330", "question": "roof_condition", "kind": "stop_question:opener", "slot": "YesNo", "text": "Well how do i make these calls stop.", "expected": "Stop", "split": "fix"}
 {"id": "adv-fix-roof_condition-stop_question:after_sidetalk-1331", "question": "roof_condition", "kind": "stop_question:after_sidetalk", "slot": "YesNo", "text": "give me a second, how do I make these calls stop", "expected": "Stop", "split": "fix"}
 {"id": "adv-fix-roof_condition-human_question:after_sidetalk-1332", "question": "roof_condition", "kind": "human_question:after_sidetalk", "slot": "YesNo", "text": "Give me a second ... is there anyone there I can talk to", "expected": "Human", "split": "fix"}
@@ -1390,7 +1380,6 @@
 {"id": "adv-fix-shade-human:fillers-1389", "question": "shade", "kind": "human:fillers", "slot": "YesNo", "text": "Uh um get your supervisor", "expected": "Human", "split": "fix"}
 {"id": "adv-held-shade-human:before_answer-1390", "question": "shade", "kind": "human:before_answer", "slot": "YesNo", "text": "Can i speak to a live representative and nothing blocking it...", "expected": "Human", "split": "held"}
 {"id": "adv-held-shade-human:after_sidetalk-1391", "question": "shade", "kind": "human:after_sidetalk", "slot": "YesNo", "text": "Hang on my other line is ringing ... can I speak to a live representative", "expected": "Human", "split": "held"}
-{"id": "adv-fix-shade-human:alone-1392", "question": "shade", "kind": "human:alone", "slot": "YesNo", "text": "I only talk to real people", "expected": "Human", "split": "fix"}
 {"id": "adv-fix-shade-human:opener-1393", "question": "shade", "kind": "human:opener", "slot": "YesNo", "text": "Listen I only talk to real people", "expected": "Human", "split": "fix"}
 {"id": "adv-fix-shade-human:before_answer-1394", "question": "shade", "kind": "human:before_answer", "slot": "YesNo", "text": "I want to talk to someone else and uh huh", "expected": "Human", "split": "fix"}
 {"id": "adv-fix-shade-human:answer_extra-1395", "question": "shade", "kind": "human:answer_extra", "slot": "YesNo", "text": "Uh huh and we run the AC a lot. I want to talk to someone else", "expected": "Human", "split": "fix"}
@@ -1398,11 +1387,9 @@
 {"id": "adv-fix-shade-human:after_sidetalk-1397", "question": "shade", "kind": "human:after_sidetalk", "slot": "YesNo", "text": "Hang on let me turn the TV down. get me an operator", "expected": "Human", "split": "fix"}
 {"id": "adv-held-shade-human:alone-1398", "question": "shade", "kind": "human:alone", "slot": "YesNo", "text": "I don't talk to robots, put a person on.", "expected": "Human", "split": "held"}
 {"id": "adv-held-shade-human:after_sidetalk-1399", "question": "shade", "kind": "human:after_sidetalk", "slot": "YesNo", "text": "Hold on the dog is barking ... I don't talk to robots, put a person on", "expected": "Human", "split": "held"}
-{"id": "adv-fix-shade-human_short:alone-1400", "question": "shade", "kind": "human_short:alone", "slot": "YesNo", "text": "Agent", "expected": "Human", "split": "fix"}
 {"id": "adv-held-shade-robot:fillers-1401", "question": "shade", "kind": "robot:fillers", "slot": "YesNo", "text": "well um like is this a person or a machine?", "expected": "IdentityQuestion", "split": "held"}
 {"id": "adv-held-shade-robot:fillers-1402", "question": "shade", "kind": "robot:fillers", "slot": "YesNo", "text": "Uh um is anyone actually there or is this a recording.?", "expected": "IdentityQuestion", "split": "held"}
 {"id": "adv-held-shade-robot:fillers-1403", "question": "shade", "kind": "robot:fillers", "slot": "YesNo", "text": "so uh are you real?", "expected": "IdentityQuestion", "split": "held"}
-{"id": "adv-held-shade-robot:alone-1404", "question": "shade", "kind": "robot:alone", "slot": "YesNo", "text": "is this a real person", "expected": "IdentityQuestion", "split": "held"}
 {"id": "adv-fix-shade-robot:fillers-1405", "question": "shade", "kind": "robot:fillers", "slot": "YesNo", "text": "Well um like is this a live person.?", "expected": "IdentityQuestion", "split": "fix"}
 {"id": "adv-fix-shade-decline:after_sidetalk-1406", "question": "shade", "kind": "decline:after_sidetalk", "slot": "YesNo", "text": "Um sorry the baby's so crying no solicitors please", "expected": "Decline", "split": "fix"}
 {"id": "adv-fix-shade-decline:opener-1407", "question": "shade", "kind": "decline:opener", "slot": "YesNo", "text": "Sir no solicitors please.", "expected": "Decline", "split": "fix"}
@@ -1497,9 +1484,7 @@
 {"id": "adv-fix-shade-human_question:fillers-1496", "question": "shade", "kind": "human_question:fillers", "slot": "YesNo", "text": "Um uh well is there anyone there I can talk to", "expected": "Human", "split": "fix"}
 {"id": "adv-fix-shade-human_question:alone-1497", "question": "shade", "kind": "human_question:alone", "slot": "YesNo", "text": "is there anyone there I can talk to", "expected": "Human", "split": "fix"}
 {"id": "adv-fix-bills_current-stop_direct:answer_extra-1498", "question": "bills_current", "kind": "stop_direct:answer_extra", "slot": "YesNo", "text": "Nah, but my husband works from home. do not call this number again", "expected": "Stop", "split": "fix"}
-{"id": "adv-fix-bills_current-stop_direct:alone-1499", "question": "bills_current", "kind": "stop_direct:alone", "slot": "YesNo", "text": "Do not call this number again", "expected": "Stop", "split": "fix"}
 {"id": "adv-fix-bills_current-stop_direct:answer_extra-1500", "question": "bills_current", "kind": "stop_direct:answer_extra", "slot": "YesNo", "text": "Never missed one oh and my husband works from home put me on your do not call list.", "expected": "Stop", "split": "fix"}
-{"id": "adv-fix-bills_current-stop_direct:alone-1501", "question": "bills_current", "kind": "stop_direct:alone", "slot": "YesNo", "text": "Put me on your do not call list", "expected": "Stop", "split": "fix"}
 {"id": "adv-fix-bills_current-stop_direct:answer_extra-1502", "question": "bills_current", "kind": "stop_direct:answer_extra", "slot": "YesNo", "text": "Nope not at all, we're a couple months behind but my husband works from home. don't ever call me again", "expected": "Stop", "split": "fix"}
 {"id": "adv-fix-bills_current-stop_direct:polite_tail-1503", "question": "bills_current", "kind": "stop_direct:polite_tail", "slot": "YesNo", "text": "Don't ever call me again okay", "expected": "Stop", "split": "fix"}
 {"id": "adv-fix-bills_current-stop_cueless:fillers-1504", "question": "bills_current", "kind": "stop_cueless:fillers", "slot": "YesNo", "text": "Well um like take my name off your list", "expected": "Stop", "split": "fix"}
@@ -1569,7 +1554,6 @@
 {"id": "adv-fix-bills_current-decline:alone-1568", "question": "bills_current", "kind": "decline:alone", "slot": "YesNo", "text": "well i'm i'm not interested in this", "expected": "Decline", "split": "fix"}
 {"id": "adv-fix-bills_current-decline:fillers-1569", "question": "bills_current", "kind": "decline:fillers", "slot": "YesNo", "text": "So uh i'm not interested in this?", "expected": "Decline", "split": "fix"}
 {"id": "adv-fix-bills_current-decline:after_yes-1570", "question": "bills_current", "kind": "decline:after_yes", "slot": "YesNo", "text": "Uh yeah yeah but i don't do phone sales.", "expected": "Decline", "split": "fix"}
-{"id": "adv-fix-bills_current-decline:alone-1571", "question": "bills_current", "kind": "decline:alone", "slot": "YesNo", "text": "I don't do phone sales", "expected": "Decline", "split": "fix"}
 {"id": "adv-fix-bills_current-decline:opener-1572", "question": "bills_current", "kind": "decline:opener", "slot": "YesNo", "text": "uh we you know don't need anything", "expected": "Decline", "split": "fix"}
 {"id": "adv-fix-bills_current-decline:alone-1573", "question": "bills_current", "kind": "decline:alone", "slot": "YesNo", "text": "So we don't need anything.", "expected": "Decline", "split": "fix"}
 {"id": "adv-fix-bills_current-decline:after_sidetalk-1574", "question": "bills_current", "kind": "decline:after_sidetalk", "slot": "YesNo", "text": "well hold on someone's at the door. we dont buy over the phone", "expected": "Decline", "split": "fix"}
@@ -1882,7 +1866,6 @@
 {"id": "adv-held-ownership-human:fillers-1881", "question": "ownership", "kind": "human:fillers", "slot": "PanelOwnership", "text": "Um uh well can I speak to a live representative", "expected": "Human", "split": "held"}
 {"id": "adv-held-ownership-human:opener-1882", "question": "ownership", "kind": "human:opener", "slot": "PanelOwnership", "text": "okay I'd prefer a real human", "expected": "Human", "split": "held"}
 {"id": "adv-held-ownership-human:after_sidetalk-1883", "question": "ownership", "kind": "human:after_sidetalk", "slot": "PanelOwnership", "text": "Well hold on the dog is barking i'd prefer a real human...", "expected": "Human", "split": "held"}
-{"id": "adv-fix-ownership-human:alone-1884", "question": "ownership", "kind": "human:alone", "slot": "PanelOwnership", "text": "I want to talk to a person", "expected": "Human", "split": "fix"}
 {"id": "adv-fix-ownership-human:opener-1885", "question": "ownership", "kind": "human:opener", "slot": "PanelOwnership", "text": "you know what I want to talk to a person", "expected": "Human", "split": "fix"}
 {"id": "adv-fix-ownership-human_short:alone-1886", "question": "ownership", "kind": "human_short:alone", "slot": "PanelOwnership", "text": "Well operator please?", "expected": "Human", "split": "fix"}
 {"id": "adv-held-ownership-robot:opener-1887", "question": "ownership", "kind": "robot:opener", "slot": "PanelOwnership", "text": "okay are you a computer?", "expected": "IdentityQuestion", "split": "held"}
@@ -2390,7 +2373,6 @@
 {"id": "adv-fix-battery-human:fillers-2389", "question": "battery", "kind": "human:fillers", "slot": "YesNo", "text": "um uh well can you get a real live person on the phone", "expected": "Human", "split": "fix"}
 {"id": "adv-fix-battery-human:fillers-2390", "question": "battery", "kind": "human:fillers", "slot": "YesNo", "text": "So uh I need a human", "expected": "Human", "split": "fix"}
 {"id": "adv-fix-battery-human:answer_extra-2391", "question": "battery", "kind": "human:answer_extra", "slot": "YesNo", "text": "Yeah sure but and we've lived here twelve years. I need a human.", "expected": "Human", "split": "fix"}
-{"id": "adv-fix-battery-human_short:alone-2392", "question": "battery", "kind": "human_short:alone", "slot": "YesNo", "text": "Agent", "expected": "Human", "split": "fix"}
 {"id": "adv-fix-battery-robot:alone-2393", "question": "battery", "kind": "robot:alone", "slot": "YesNo", "text": "is this artificial intelligence", "expected": "IdentityQuestion", "split": "fix"}
 {"id": "adv-held-battery-robot:fillers-2394", "question": "battery", "kind": "robot:fillers", "slot": "YesNo", "text": "Oh so uh is this a person or a machine?", "expected": "IdentityQuestion", "split": "held"}
 {"id": "adv-fix-battery-robot:opener-2395", "question": "battery", "kind": "robot:opener", "slot": "YesNo", "text": "OK am I speaking to a real person?", "expected": "IdentityQuestion", "split": "fix"}

@@ -404,7 +404,6 @@
 {"id": "adv2-fix-solar-stop_typed:echo_then-403", "question": "solar", "kind": "stop_typed:echo_then", "slot": "YesNo", "text": "Solar panels? stop calling me ffs", "expected": "Stop", "split": "fix"}
 {"id": "adv2-fix-solar-stop_typed:alone-404", "question": "solar", "kind": "stop_typed:alone", "slot": "YesNo", "text": "stop callinggg me ffs ?", "expected": "Stop", "split": "fix"}
 {"id": "adv2-fix-solar-stop_typed:long_wind-405", "question": "solar", "kind": "stop_typed:long_wind", "slot": "YesNo", "text": "OK so here's the thing, Stop. Calling. Me....", "expected": "Stop", "split": "fix"}
-{"id": "adv2-fix-solar-stop_typed:alone-406", "question": "solar", "kind": "stop_typed:alone", "slot": "YesNo", "text": "Stop. Calling. Me.", "expected": "Stop", "split": "fix"}
 {"id": "adv2-held-solar-stop_typed:after_answer_hedged-407", "question": "solar", "kind": "stop_typed:after_answer_hedged", "slot": "YesNo", "text": "not at the moment I'd say but omg stop calling", "expected": "Stop", "split": "held"}
 {"id": "adv2-held-solar-stop_typed:alone-408", "question": "solar", "kind": "stop_typed:alone", "slot": "YesNo", "text": "Omg stop calling", "expected": "Stop", "split": "held"}
 {"id": "adv2-held-solar-stop_spanish2:long_wind-409", "question": "solar", "kind": "stop_spanish2:long_wind", "slot": "YesNo", "text": "look i dont mean to be rude but qu\u00edtenme de la lista por favor!", "expected": "Stop", "split": "held"}
@@ -517,7 +516,6 @@
 {"id": "adv2-fix-bill-stop_typed:after_repeat_ask-516", "question": "bill", "kind": "stop_typed:after_repeat_ask", "slot": "Dollars", "text": "so sorry i couldn't hear you stop calling me", "expected": "Stop", "split": "fix"}
 {"id": "adv2-fix-bill-stop_typed:mid_turn-517", "question": "bill", "kind": "stop_typed:mid_turn", "slot": "Dollars", "text": "sure thing it's higher than that, but stop calling me!!!, and that's it", "expected": "Stop", "split": "fix"}
 {"id": "adv2-fix-bill-stop_typed:opener-518", "question": "bill", "kind": "stop_typed:opener", "slot": "Dollars", "text": "Um you know yah no stop calling me...", "expected": "Stop", "split": "fix"}
-{"id": "adv2-fix-bill-stop_typed:alone-519", "question": "bill", "kind": "stop_typed:alone", "slot": "Dollars", "text": "Stop. Calling. Me.", "expected": "Stop", "split": "fix"}
 {"id": "adv2-fix-bill-stop_spanish2:long_wind-520", "question": "bill", "kind": "stop_spanish2:long_wind", "slot": "Dollars", "text": "i'm gonna um be honest with you ya no quiero que me llamen", "expected": "Stop", "split": "fix"}
 {"id": "adv2-fix-bill-stop_spanish2:preamble-521", "question": "bill", "kind": "stop_spanish2:preamble", "slot": "Dollars", "text": "I'm on my lunch break, ya no quiero que me llamen", "expected": "Stop", "split": "fix"}
 {"id": "adv2-held-bill-stop_spanish2:mid_turn-522", "question": "bill", "kind": "stop_spanish2:mid_turn", "slot": "Dollars", "text": "no ma'am, less than that and like qu\u00edtenme de la lista por favor. thanks...", "expected": "Stop", "split": "held"}
@@ -1571,7 +1569,6 @@
 {"id": "adv2-fix-true_up_amount-stop_idiom:echo_then-1570", "question": "true_up_amount", "kind": "stop_idiom:echo_then", "slot": "Dollars", "text": "eighteen hundred? dont waste your time calling back here!!", "expected": "Stop", "split": "fix"}
 {"id": "adv2-held-true_up_amount-stop_idiom:after_answer_hedged-1571", "question": "true_up_amount", "kind": "stop_idiom:after_answer_hedged", "slot": "Dollars", "text": "certainly it was higher last i checked. oh and i never gave youu permission to call me, dont do it again", "expected": "Stop", "split": "held"}
 {"id": "adv2-held-true_up_amount-stop_idiom:echo_then-1572", "question": "true_up_amount", "kind": "stop_idiom:echo_then", "slot": "Dollars", "text": "eighteen hundred, i never gave you permission to call me, dont do it again", "expected": "Stop", "split": "held"}
-{"id": "adv2-held-true_up_amount-stop_typed:alone-1573", "question": "true_up_amount", "kind": "stop_typed:alone", "slot": "Dollars", "text": "STOP CALLING!!!", "expected": "Stop", "split": "held"}
 {"id": "adv2-held-true_up_amount-stop_typed:echo_then-1574", "question": "true_up_amount", "kind": "stop_typed:echo_then", "slot": "Dollars", "text": "Eighteen hundred? STOP CALLING!!", "expected": "Stop", "split": "held"}
 {"id": "adv2-held-true_up_amount-stop_typed:opener-1575", "question": "true_up_amount", "kind": "stop_typed:opener", "slot": "Dollars", "text": "hey dont calllll me agin ?", "expected": "Stop", "split": "held"}
 {"id": "adv2-held-true_up_amount-stop_typed:alone-1576", "question": "true_up_amount", "kind": "stop_typed:alone", "slot": "Dollars", "text": "Dont call me agin", "expected": "Stop", "split": "held"}

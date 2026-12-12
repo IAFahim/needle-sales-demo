@@ -31,6 +31,7 @@ import json, os, random, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 import homeowner_sim as hs  # noqa: E402
+from utterance_split import write_rows
 
 ROUND = 4
 SEED = 20261213
@@ -488,9 +489,7 @@ def hs_words(n):
 def main():
     rows = build()
     out = os.path.join(HERE, f"answers-r{ROUND}.jsonl")
-    with open(out, "w") as f:
-        for x in rows:
-            f.write(json.dumps(x) + "\n")
+    rows = write_rows(out, rows)
     held = sum(x["split"] == "held" for x in rows)
     print(len(rows), "lines,", held, "held out ->", out)
 
