@@ -96,6 +96,7 @@ public sealed class TurnManager
     internal int MaxPendingSends => Math.Max(256, maxTurnFrames / o.GroupFrames + 2);
     public bool Dead => dead;
     public bool InTurn => turn != null;
+    internal bool LostSpeech { get; private set; }
 
     internal bool StopWindowOpen(long now)
     {
@@ -519,17 +520,18 @@ public sealed class TurnManager
 
     void Pump(long now, bool flush = false)
     {
-        if (!ready || current == 0 || dead)
+        if (!ready || current == 0 || dead || turn is { AwaitingFinal: true })
         {
-            if (turn == null && outq.Count > prerollFrames) outq.RemoveRange(0, outq.Count - prerollFrames);
-            return;
-        }
-        if (turn != null && turn.AwaitingFinal)
-        {
-            if (outq.Count > maxTurnFrames)
+            int limit = turn == null ? prerollFrames : maxTurnFrames;
+            if (outq.Count > limit)
             {
-                turn.Invalid ??= "held_audio_limit";
-                outq.RemoveRange(0, outq.Count - maxTurnFrames);
+                int drop = outq.Count - limit;
+                if (turn != null)
+                {
+                    turn.Invalid ??= "held_audio_limit";
+                    for (int i = 0; i < drop && !LostSpeech; i++) LostSpeech = outq[i].Voiced;
+                }
+                outq.RemoveRange(0, drop);
             }
             return;
         }

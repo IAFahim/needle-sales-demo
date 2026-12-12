@@ -170,7 +170,7 @@ public sealed class VoiceCallActor(LiveCall call, TurnManager ear, TimeProvider 
                 {
                     bool overflow = finished == 2;
                     Seal(3);
-                    bool pending = ear.InTurn || ear.StopWindowOpen(now) || MayContainSpeech(inFlight);
+                    bool pending = ear.InTurn || ear.LostSpeech || ear.StopWindowOpen(o.AtMs) || MayContainSpeech(inFlight);
                     while (inbox.Reader.TryRead(out var queued)) pending |= MayContainSpeech(queued.Value);
                     if (overflow) call.HoldFollowUp("actor_overflow");
                     else if (pending) call.HoldFollowUp("unconsumed_speech");

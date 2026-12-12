@@ -7,8 +7,49 @@ static partial class ActorChecks
     public static async Task Review()
     {
         foreach (string end in new[] { "stopBeforeEnd", "lineDrop", "hangUp", "outage" }) await EndInsideStopWindow(end);
+        foreach (string mode in new[] { "exact", "quiet", "voice", "stop" }) await ReconnectLoss(mode);
         await UnvoicedFrameQueuedAtEnd();
         await WatchdogWhileMicStreamsSilence();
+    }
+
+    static async Task ReconnectLoss(string mode)
+    {
+        var r = new Rig(false, earOptions: new EarOptions { MaxTurnMs = 1000 });
+        try
+        {
+            var old = await Until(r.Opened, _ => true);
+            old.Heard(EarEventKind.Closed);
+            await old.Retired.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            if (mode == "quiet") r.Frames(1, false);
+            r.Frames(10, true);
+            r.Frames(mode is "exact" or "quiet" ? 40 : 41, false);
+            Interlocked.Exchange(ref r.Time.Ms, 250);
+            r.Actor.Post(LiveInput.Played(0));
+            var next = await Until(r.Opened, _ => true);
+            await Until(next.Sent, c => c.Kind == EarCommandKind.StreamEnd);
+            next.Heard(EarEventKind.Interim, ".");
+            await Until(r.Ear, c => c.Kind == EarCommandKind.Caption && c.Text == ".");
+            Interlocked.Exchange(ref r.Time.Ms, 700);
+            r.Actor.Post(LiveInput.Played(0));
+            await Until(r.Ear, c => c.Turn?.Outcome == "no_words");
+            if (mode == "stop")
+            {
+                next.Heard(EarEventKind.Final, "Stop calling me.");
+                await Until(r.Live, o => o.Kind == OutputKind.Heard && o.Text == "Stop stop");
+            }
+            Interlocked.Exchange(ref r.Time.Ms, 2300);
+            r.Actor.Post(LiveInput.Closed(LineSignal.LineDropped));
+            var result = await r.Run.WaitAsync(TimeSpan.FromSeconds(5));
+            var emitted = (await Until(r.Live, o => o.Kind == OutputKind.Ended)).Outcome!;
+            bool lost = mode is "voice" or "stop";
+            bool Safe(CallOutcome o) => o.StopRequested == (mode == "stop") && o.CallBack == !lost &&
+                o.Answer == (mode == "stop" ? DialerAnswer.StopCalling : lost ? DialerAnswer.NoCallBack : DialerAnswer.CallBack);
+            bool Matches(LiveOutcome o) => Safe(o.Call) && o.ReviewHold == lost &&
+                o.HoldReasons.Count(s => s == "unconsumed_speech") == (lost ? 1 : 0);
+            Check.True("A.V7 lost reconnect speech blocks follow-up: " + mode,
+                Matches(result) && Matches(emitted) && Safe(r.Call.Runtime.Outcome()), result.Call.Answer + " hold=" + result.ReviewHold);
+        }
+        finally { await r.Finish(); }
     }
 
     static async Task EndInsideStopWindow(string end)
