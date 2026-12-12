@@ -34,7 +34,9 @@ public static class Signals
             case Intent.NotInterested: return One(CallerSignal.NotInterested);
             // "send me something in writing": nothing can be sent from the call, so offer a callback with the details
             case Intent.WrittenInfo: return One(pickup ? CallerSignal.PersonSpeaks : CallerSignal.OtherTime);
-            case Intent.Human: case Intent.Service: case Intent.Cancel: case Intent.Unlawful: return One(CallerSignal.HumanAsked);
+            // "back out of the Tuesday thing" in the goodbye cancels the visit; it is not a request for a person
+            case Intent.Cancel: return One(stage == RuntimeStage.Closing ? CallerSignal.NotInterested : CallerSignal.HumanAsked);
+            case Intent.Human: case Intent.Service: case Intent.Unlawful: return One(CallerSignal.HumanAsked);
             case Intent.Distress: return One(CallerSignal.Distress);
             case Intent.Stop: case Intent.Threat: return One(CallerSignal.Stop);
             case Intent.Back: return One(pickup ? CallerSignal.PersonSpeaks : CallerSignal.Back);

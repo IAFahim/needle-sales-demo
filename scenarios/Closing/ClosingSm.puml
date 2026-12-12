@@ -68,11 +68,11 @@ state Closing {
             state PoliteClose
             state AcknowledgingStop
             AcknowledgingStop : enter / offerPending = false; stopRequested = true; callBack = false; appointmentConfirmed = false; callbackConfirmed = false; appointmentTentative = false; humanCallback = false;
-            AcknowledgingStop : (STOP, BYE)
+            AcknowledgingStop : (STOP, BYE, HOLD_ASKED)
             AcknowledgingStop : QUESTION / stopQuestion = true;
             AcknowledgingStop : (CALLEE_YES, HUMAN_ASKED, OTHER_TIME) / stopQuestion = true;
             state AnsweringAfterStop
-            AnsweringAfterStop : (STOP, QUESTION, BYE, CALLEE_YES, HUMAN_ASKED, OTHER_TIME, CALLEE_NO, NOT_INTERESTED)
+            AnsweringAfterStop : (STOP, QUESTION, BYE, CALLEE_YES, HUMAN_ASKED, OTHER_TIME, CALLEE_NO, NOT_INTERESTED, HOLD_ASKED)
             state AnsweringLastQuestion
             state FinalGoodbye
             FinalGoodbye : QUESTION
@@ -88,6 +88,8 @@ state Closing {
         GoodbyeHold : enter / waitMs = 15000; holds += 1;
         GoodbyeHold : exit / waitMs = 0;
         GoodbyeHold : HOLD_ASKED
+        ' after a stop, the caller coming back gets the one line that they stay off the list, never "I'm still here"
+        GoodbyeHold --> AnsweringAfterStop : (CALLER_BACK, PERSON_SPEAKS) [stopRequested] / stopAnswered = true;
         GoodbyeHold --> StillHere : (CALLER_BACK, PERSON_SPEAKS)
         GoodbyeHold --> GoodbyeHoldTick : SILENCE_TICK / holdTicks += 1;
         state GoodbyeHoldTick <<choice>>
@@ -107,6 +109,8 @@ state Closing {
     }
     Goodbye : HUMAN_ASKED [stopRequested && stopAnswered]
     Goodbye --> GoodbyeHold : HOLD_ASKED [!stopRequested] / holdTicks = 0;
+    ' "wait, my wife wants to ask something" after the stop goodbye: wait once, the stop still holds
+    Goodbye --> GoodbyeHold : HOLD_ASKED [stopRequested && !stopHeld] / holdTicks = 0; stopHeld = true;
 
     state TransferOk <<choice>>
     state OtherTime <<choice>>
@@ -248,6 +252,7 @@ AutoExpandedVars = """
     public bool stopQuestion;
     public bool stopAnswered;
     public bool finalSaid;
+    public bool stopHeld;
     // the runtime sends SILENCE_TICK after waitMs of quiet in the current state
     public int waitMs;
     // counters and limits

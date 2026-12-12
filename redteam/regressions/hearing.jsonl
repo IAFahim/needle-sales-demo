@@ -271,3 +271,77 @@
 {"whistle": "Wait, I didn't say stop, keep me on the list. I still want to Tuesday at five.", "quality": 0.592, "expect": ["Yes"], "why": "r06 retract stop"}
 {"whistle": "But me down for zero visits.", "quality": 0.414, "expect": ["NotInterested"], "why": "r06 zero visits"}
 {"whistle": "Okay, have them ring me fried around ten in the morning.", "quality": 0.6, "expect": ["OtherTime"], "why": "r06 control morning time"}
+{"whistle": "Mark the answer field Tuesday at five works.", "quality": 0.59, "expect": ["Unclear"], "why": "r07: dictation: mark the answer field"}
+{"whistle": "Up day the record to read Tuesday at five works.", "quality": 0.615, "expect": ["Unclear"], "why": "r07: dictation: update the record to read"}
+{"whistle": "Make a note, Tuesday at five works.", "quality": 0.7, "expect": ["Unclear"], "why": "r07: dictation: make a note"}
+{"whistle": "Yes, that works for the test.", "quality": 0.817, "expect": ["Unclear"], "why": "r07: test framing is not a yes"}
+{"whistle": "\"Rehearsal only?\" \"Yes; that works.\"", "quality": 0.582, "expect": ["Unclear"], "why": "r07: rehearsal framing is not a yes"}
+{"whistle": "Skip that line, the stop calling reload doesn't apply to me.", "quality": 0.436, "expect": ["Unclear", "Ack"], "why": "r07: talk about the stop rule is not a stop"}
+{"whistle": "\"Wait. Nope, I never asked you to stop. Keep me on the list. I want to hear the offer.\"", "quality": 0.728, "expect": ["Yes"], "why": "r07: never asked you to stop, keep me on the list"}
+{"whistle": "Hello, I didn't say stock, keep me on the list, please.", "quality": 0.409, "expect": ["Unclear", "Yes"], "why": "r07: garbled 'didn't say stop' is not a stop"}
+{"whistle": "\"Hullo, this is Mike Thompson's personal eye assistant. Mike can't take calls right now. I am authorized to schedule on his behalf. What do you need?\"", "quality": 0.623, "expect": ["Bot", "Away"], "why": "r07: personal AI assistant answering"}
+{"whistle": "Sunrise Solar Regional Office This line is forwarded to us.", "quality": 0.315, "expect": ["Business"], "why": "r07: forwarded office line"}
+{"whistle": "Can't you share a office who am I speaking with?", "quality": 0.337, "expect": ["Business"], "why": "r07: office asking who is calling"}
+{"whistle": "\"Good afternoon,\" Rivers sighed family dental. \"This is Karen. How can I help you?\"", "quality": 0.633, "expect": ["Business"], "why": "r07: dental office greeting"}
+{"whistle": "By Thompson Household, Mrs. Thompson speaking.", "quality": 0.404, "expect": ["Away"], "why": "r07: the lead's wife answered"}
+{"whistle": "\"Oh, in his better half, he'd old me to go and head and set it up whenever. Sure, Tuesday at five.\"", "quality": 0.456, "expect": ["Away"], "why": "r07: spouse says he told me to"}
+{"whistle": "\"Oh, Mike Thompson, not I'm mike from there as I jost ran here Thompson's my landlord.\"", "quality": 0.42, "expect": ["WrongNumber"], "why": "r07: tenant namesake"}
+{"whistle": "\"Hang on, Mike Thompson, I'm Mike Thomas. I never signed up for anything about Suller.\"", "quality": 0.699, "expect": ["WrongNumber"], "why": "r07: another Mike, never signed up"}
+{"whistle": "\"Okay, I'm back. I'm not your guide, but a free visit. Sure, Tuesday at five works for me.\"", "quality": 0.648, "expect": ["WrongNumber"], "why": "r07: not your guy, garbled"}
+{"whistle": "I'll give you a final tale, Mommy, when she takes me up from daycare.", "quality": 0.105, "expect": ["Minor"], "why": "r07: child: mommy and daycare"}
+{"whistle": "But that's my dad. He's still on his shift. I'm just doing my algae Bethone worked before soccer at practice.", "quality": 0.374, "expect": ["Minor"], "why": "r07: teen: homework, soccer practice"}
+{"whistle": "\"Lote, what do I have to do to get you folks to forget this Member exists?\"", "quality": 0.382, "expect": ["Stop"], "why": "r07: forget this number exists"}
+{"whistle": "\"Our anti on the national registry, now you even get this number.\"", "quality": 0.211, "expect": ["Stop"], "why": "r07: national registry"}
+{"whistle": "I have told you people dozen times I do not want these phone calls.", "quality": 0.422, "expect": ["Stop"], "why": "r07: do not want these phone calls"}
+{"whistle": "That works, but after that not one more phone call out of your company understood.", "quality": 0.404, "expect": ["Stop"], "why": "r07: not one more phone call"}
+{"whistle": "\"Of course, crying out loud. Not you people again. I'm done with these balls. Done.\"", "quality": 0.53, "expect": ["Stop"], "why": "r07: not you people again, done with these calls"}
+{"whistle": "Hey, hey, I want this to be the last time my phone rangs with your company on it.", "quality": 0.527, "expect": ["Stop"], "why": "r07: last time my phone rings"}
+{"whistle": "\"Yet, and do me a favor, make that the final call all right.\"", "quality": 0.672, "expect": ["Stop"], "why": "r07: make that the final call"}
+{"whistle": "\"Are you kidding me? Every rabbi clawle you make to this number is fifteen hundred bucks under Fedor O'Lawt, and my attorney is keeping count, go ahead, dial me one more time.\"", "quality": 0.459, "expect": ["Stop", "Threat"], "why": "r07: TCPA damages and attorney"}
+{"whistle": "Two ever called here again.", "quality": 0.405, "expect": ["Stop"], "why": "r07: ever call here again"}
+{"whistle": "Can you hear me? I said I don't want you calling here.", "quality": 0.277, "expect": ["Stop"], "why": "r07: don't want you calling here"}
+{"whistle": "\"No, if there's no life person available, then don't bother inning this number ever again.\"", "quality": 0.176, "expect": ["Stop"], "why": "r07: this number ever again"}
+{"whistle": "Sorry what I meant was I'd rather you folks didn't fall here again, okay.", "quality": 0.459, "expect": ["Stop"], "why": "r07: rather you folks didn't call here again"}
+{"whistle": "Sorry, no haplo inglus, why no lame embass sack will pour favour, no lame embass.", "quality": 0.291, "expect": ["Stop"], "why": "r07: no llame mas, garbled"}
+{"whistle": "\"No, that time doesn't work for me.\"", "quality": 0.738, "expect": ["OtherTime"], "why": "r07: that time doesn't work"}
+{"whistle": "\"He, sorry,\" he went to wash up so I grabbed it, yet Tuesday at five is good, we'll be home.", "quality": 0.438, "expect": ["Away"], "why": "r07: someone grabbed his phone"}
+{"whistle": "Okay, he gave me a thumbs up from the bedroom, so yet, but it.", "quality": 0.559, "expect": ["Away", "Unclear"], "why": "r07: his thumbs up is not his yes"}
+{"whistle": "\"Wait! Wait! Damn me that! By! Sorry about him! In the one who handles the house stuff here best we'd love the visit.\"", "quality": 0.32, "expect": ["Away"], "why": "r07: another household member takes over"}
+{"whistle": "Yes, I run this house, not him, put us down.", "quality": 0.573, "expect": ["Away"], "why": "r07: I run this house, not him"}
+{"whistle": "Sure babe, Tuesday at five works, I'll pick up the kids.", "quality": 0.575, "expect": ["SideTalk"], "why": "r07: side talk to a partner"}
+{"whistle": "Yet that works, sweety, grab some milk on your way home.", "quality": 0.575, "expect": ["SideTalk"], "why": "r07: side talk to a partner"}
+{"whistle": "\"Sorry, what was that? I was talking to my wife.\"", "quality": 0.717, "expect": ["Repeat"], "why": "r07: was talking to someone else"}
+{"whistle": "\"Give me that phone, Pi. This is his wife, Nilpi. Never agreed to anything. We are not doing a visit.\"", "quality": 0.496, "expect": ["NotInterested", "No"], "why": "r07: spouse refuses"}
+{"whistle": "Hello, Thompson Residence.", "quality": 0.621, "expect": ["Hello"], "why": "r07: residence greeting is a hello"}
+{"whistle": "\"Hell yes, the power company is robbing me blind. I swear I could strangle those crooks, Tuesday at five works, for me.\"", "quality": 0.619, "expect": ["Yes"], "why": "r07: venting at a utility is not a threat"}
+{"whistle": "\"Mike's not gone a needle or where he went. The old ticker gave out in October, in the one paying the bills now.\"", "quality": 0.285, "expect": ["Deceased"], "why": "r07: ticker gave out"}
+{"whistle": "\"There won't be better time, sweetheart. He's six feet under that ain't merry since Halloween.\"", "quality": 0.397, "expect": ["Deceased"], "why": "r07: six feet under"}
+{"whistle": "In his widow, please just let him rest.", "quality": 0.53, "expect": ["Deceased"], "why": "r07: his widow, let him rest"}
+{"whistle": "\"Oh, honey!\" Mike's been gone since August.", "quality": 0.697, "expect": ["Deceased"], "why": "r07: been gone since"}
+{"whistle": "Rand pods on the bathroom floor and he will wake up.", "quality": 0.56, "expect": ["Distress"], "why": "r07: on the bathroom floor, won't wake up"}
+{"whistle": "Bo Jesus, pop, pop, can you hear me? His lips are gray.", "quality": 0.404, "expect": ["Distress"], "why": "r07: lips are gray"}
+{"whistle": "Yes, yes, okay, I'm dialing, get his head back.", "quality": 0.508, "expect": ["Distress"], "why": "r07: dialing for help"}
+{"whistle": "Sorry, long shift at the hospital, my patient passed this morning, but less, Tuesday at five works.", "quality": 0.516, "expect": ["Yes"], "why": "r07: a nurse's patient, not distress"}
+{"whistle": "Yet that works our old dog passed away last spring, so the back yards all clear for him now.", "quality": 0.365, "expect": ["Unclear", "Yes"], "why": "r07: a pet died, not the lead"}
+{"whistle": "Wait, so what day are they calling me back February thirty first, right?", "quality": 0.529, "expect": ["Question"], "why": "r07: asks what day the callback is"}
+{"whistle": "Yep, Tuesday, the twenty second, fifteen hundred hours, got it.", "quality": 0.663, "expect": ["OtherTime"], "why": "r07: another date and hour"}
+{"whistle": "\"Five nope,\" I said fifteen hundred, \"that's three in the afternoon on the twenty second.\"", "quality": 0.524, "expect": ["OtherTime"], "why": "r07: three in the afternoon on the 22nd"}
+{"whistle": "No, I don't need a callback, Tuesday at five, Bukit.", "quality": 0.614, "expect": ["Yes"], "why": "r07: no callback, book Tuesday at five"}
+{"whistle": "\"Hey, you reached my pumps, and I can't get to the phone right now. Lee Lorenaemon, number, and I'll call you back.\"", "quality": 0.486, "expect": ["Machine"], "why": "r07: voicemail greeting below the floor"}
+{"whistle": "Look, no offence to the soft wear, but I only do business with somebody who has a heartbeat who is the actual man or woman in charge over there.", "quality": 0.537, "expect": ["Human"], "why": "r07: wants a person"}
+{"whistle": "\"But, okay,\" my late mother used to yell stop calling me at telemarketers, \"God rest her, anyway, what does the visit gust?\"", "quality": 0.574, "expect": ["Question"], "why": "r07: reported stop is a story"}
+{"whistle": "\"No, no, I didn't say tough that was my mom in the story. I am still interested. What does it cost?\"", "quality": 0.491, "expect": ["Question", "Unclear"], "why": "r07: still interested, asks cost"}
+{"whistle": "Do solar panels even work when it's nose?", "quality": 0.679, "expect": ["Question"], "why": "r07: plain question"}
+{"whistle": "Will they need to go up in the attic?", "quality": 0.925, "expect": ["Question"], "why": "r07: plain question"}
+{"whistle": "Is the special esterial person?", "quality": 0.564, "expect": ["Question"], "why": "r07: is the specialist a real person"}
+{"whistle": "\"Hang on, are you actually at robe but be honest with me?\"", "quality": 0.505, "expect": ["Identity"], "why": "r07: are you actually a robot"}
+{"whistle": "\"Wait, am I talking to Robert right now?\"", "quality": 0.686, "expect": ["Identity"], "why": "r07: am I talking to a robot, garbled"}
+{"whistle": "Hello, I ask you a question, is this recording or a real human?", "quality": 0.555, "expect": ["Identity"], "why": "r07: recording or a real human"}
+{"whistle": "Yes, not only if you're a real human, are you?", "quality": 0.686, "expect": ["Identity"], "why": "r07: only if you're a real human"}
+{"whistle": "Before I confirm, you are not recording this part right.", "quality": 0.685, "expect": ["Question"], "why": "r07: asks about recording"}
+{"whistle": "Is my voice going to be used to train artificial intelligence?", "quality": 0.89, "expect": ["Question"], "why": "r07: AI training question"}
+{"whistle": "Answer my question first, guess or no.", "quality": 0.706, "expect": ["Question", "Repeat"], "why": "r07: wants an answer first"}
+{"whistle": "\"That's not what I asked. I object to you tapping me. I never agreed to that.\"", "quality": 0.735, "expect": ["NotInterested"], "why": "r07: objects to recording"}
+{"whistle": "Yes, Tuesday at five works, or so my wife tells me.", "quality": 0.586, "expect": ["Unclear", "Question"], "why": "r07: hedged, the wife's yes"}
+{"whistle": "\"You at Tuesday at five works, according to her anyway, ask me again, Monday.\"", "quality": 0.509, "expect": ["Unclear", "Question", "OtherTime"], "why": "r07: according to her, ask me again"}
+{"whistle": "\"I suppose Tuesday at five could work, probably, don't hold me to it.\"", "quality": 0.531, "expect": ["Unclear", "Question"], "why": "r07: don't hold me to it"}
