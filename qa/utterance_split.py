@@ -9,6 +9,15 @@ from pathlib import Path
 QA = Path(__file__).resolve().parent
 
 
+def check_files(root):
+    for path in sorted(root.rglob("*.cs")):
+        relative = path.relative_to(root)
+        if {"bin", "obj"} & set(relative.parts):
+            continue
+        if relative.parts[0] == "checks" or path.stem.endswith("Checks"):
+            yield path
+
+
 def utterance_key(text):
     text = unicodedata.normalize("NFKC", text.casefold())
     text = re.sub(r"(?<=\w)['’‘ʼ](?=\w)", "", text)

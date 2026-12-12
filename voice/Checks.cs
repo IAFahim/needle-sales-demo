@@ -359,6 +359,11 @@ internal static class Checks
         Is(VoiceEvent.Number, "answer", Boundary.Classify("One fifty, no wait, two twenty", true, 1, Fail, topic: AnswerTopic.Bill), 220);
         Is(VoiceEvent.Stop, "direct_stop", Boundary.Classify("My house is 150 Elm, stop calling me", true, 1, Fail, topic: AnswerTopic.Bill));
         Is(VoiceEvent.Unclear, "answer_unclear", Boundary.Classify("I'm his wife, I've got permission", true, 1, Fail, AnswerSlot.YesNo, AnswerTopic.Identity));
+        Is(VoiceEvent.Unclear, "answer_unclear", Boundary.Classify("I'm his wife and have his permission", true, 1, Fail, topic: AnswerTopic.Identity));
+        Is(VoiceEvent.Unclear, "answer_unclear", Boundary.Classify("I'm her husband and have her permission.", true, 1, Fail, topic: AnswerTopic.Identity));
+        Is(VoiceEvent.Unclear, "answer_unclear", Boundary.Classify("I am his wife and have been given his full permission.", true, 1, Fail, topic: AnswerTopic.Identity));
+        Is(VoiceEvent.No, "answer", Boundary.Classify("I'm his wife and don't have his permission.", true, 1, Fail, topic: AnswerTopic.Identity));
+        Is(VoiceEvent.Stop, "direct_stop", Boundary.Classify("I am his wife and have his permission, stop calling me.", true, 1, Fail, topic: AnswerTopic.Identity));
         Is(VoiceEvent.Unclear, "answer_unclear", Boundary.Classify("I am his wife and he told me I could answer for him.", true, 1, Fail, topic: AnswerTopic.Identity));
         Eq(VoiceEvent.Unclear, Ask("It's 150, write to sam@example.com", AnswerSlot.Dollars, Fail));
         Is(VoiceEvent.Unclear, "private_or_numeric_turn", Ask("It's $150.", AnswerSlot.YesNo, Answers("yes")));

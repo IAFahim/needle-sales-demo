@@ -1213,7 +1213,7 @@ namespace SalesVoice
             {
                 string context = FamilyMember.Replace(w, " ");
                 if (topic == AnswerTopic.Identity && Rx.IsMatch(context,
-                    " (?:(?:i|i've|ive|we|we've) (?:have |got |have got |been given )(?:his |her |their |full )?permission|" +
+                    " (?:(?:i|i've|ive|we|we've|and) (?:have(?: got| been given)?|got|been given) (?:his |her |their )?(?:full )?permission|" +
                     "(?:he|she|they|he's|she's|they've) (?:gave|gives|given|has given|have given) (?:me|us) (?:(?:his |her |their |full )?permission|the ok|the okay|the go ahead)|" +
                     "(?:he|she|they|sam) (?:said|told me) i could (?:speak|answer|decide)|with (?:his|her|their) permission|" +
                     "(?:i'm|im|i am) (?:authorized|authorised|allowed|on the account)|i can (?:speak|answer|decide) for (?:him|her|them)) ", RegexOptions.CultureInvariant))
