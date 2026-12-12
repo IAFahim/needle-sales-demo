@@ -300,6 +300,7 @@ def main():
     ap.add_argument("--epochs", type=int, default=1)
     ap.add_argument("--warmup-frac", type=float, default=0.05)
     ap.add_argument("--save-seconds", type=int, default=600)
+    ap.add_argument("--save-every", type=int, default=0)
     ap.add_argument("--eval-every", type=int, default=500)
     ap.add_argument("--patience", type=int, default=4)
     ap.add_argument("--no-early-stop", action="store_true")
@@ -576,9 +577,10 @@ def main():
 
             need_eval = bool(args.dev_jsonl) and args.eval_every > 0 and (step_i % args.eval_every == 0) and (step_i < total_steps)
             need_time_ckpt = (time.monotonic() - last_save_wall) >= args.save_seconds
+            need_step_ckpt = args.save_every > 0 and step_i % args.save_every == 0
             need_end_ckpt = (step_i == total_steps) or (args.stop_after > 0 and step_i == args.stop_after)
 
-            if need_eval or need_time_ckpt or need_end_ckpt:
+            if need_eval or need_time_ckpt or need_step_ckpt or need_end_ckpt:
                 ckpt_p, ckpt_sha_p, ckpt_sha = save_checkpoint(
                     ckpt_dir, step_i, next_epoch, next_offset, order, rng, lora, opt_state, expected_meta
                 )
@@ -622,6 +624,9 @@ def main():
                 if not args.no_early_stop and no_improve_evals >= args.patience:
                     early_stopped = True
                     print(f"  {'earlystop':<9} step={step_i} after {no_improve_evals} evals without improvement", flush=True)
+            elif need_step_ckpt and not need_end_ckpt:
+                step_adapter = adapters_dir / f"adapter-step-{step_i:06d}.safetensors"
+                write_adapter_verified(write_adapter, step_adapter, make_adapter_dict(lora))
 
             write_status(
                 status_paths,
