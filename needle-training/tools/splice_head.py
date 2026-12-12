@@ -13,7 +13,7 @@ import sys
 
 HDR = "<48If"
 REC = "<BBHIIIIQQII"
-RAW = None  # tokenizer is the last record in both files
+RAW = None
 ALIGN = 64
 
 

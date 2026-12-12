@@ -22,7 +22,6 @@ public sealed class Models : IDisposable
     public double? GlobalConfidence { get; private set; }
     public double? LocalConfidence { get; private set; }
     public double? AsrQuality { get; private set; }
-    // The label each pass proposed, kept for the per-question experiment's raw-model scoring.
     public string? GlobalName { get; private set; }
     public string? LocalName { get; private set; }
     public int? AsrWords { get; private set; }
@@ -57,7 +56,6 @@ public sealed class Models : IDisposable
     public Models(string? needlePath, string? whistlePath = null)
     {
         if (needlePath == null && whistlePath == null) throw new ArgumentException("A model path is required.");
-        // A tuned Needle (needle-training/) is pinned by its own hash: set SALESVOICE_NEEDLE_SHA256 to that file's SHA-256.
         if (needlePath != null) Verify(needlePath, Environment.GetEnvironmentVariable("SALESVOICE_NEEDLE_SHA256") is { Length: 64 } pin ? pin : NeedleSha);
         if (whistlePath != null) Verify(whistlePath, WhistleSha);
         if (needlePath != null) needle = Model.Open(needlePath);
@@ -66,8 +64,6 @@ public sealed class Models : IDisposable
             if (needle != null) global = Create(GlobalLabels);
             if (needle != null) local = Create(LocalLabels);
 
-            // Read only when the machine has just asked a question (AnswerSlot is not None). New labels, untrained weights:
-            // how well Needle picks between them: on Dec 10 the global pass refused most short answers first, so Boundary.WordAnswer reads plain answers.
             if (needle != null) answer = Create(AnswerLabels);
             if (whistlePath != null)
             {

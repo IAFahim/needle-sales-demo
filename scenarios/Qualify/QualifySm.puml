@@ -1,9 +1,4 @@
 @startuml QualifySm
-' The qualifying questions after the Opening: solar already or not, then path A, B1 or B2 of the script.
-' The call is a synthetic simulation: an LLM says the lines, Needle labels the homeowner's answers, this machine picks the next step.
-' Speaking contract, as in Closing and the Opening: waitMs is 0 while the agent speaks; SPEECH_DONE starts the answer wait.
-' question names the question being asked (the table is in README.md). A NUMBER answer comes with amount set first.
-' Every question is a yes-or-no question asked alone. A two-part question in the script is split in two.
 
 [*] --> Qualify
 
@@ -23,16 +18,11 @@ state NoAnswer
 
 state Qualify {
     state Asking {
-        ' 4: "Do you already have solar panels on the home?" The script branches on this but never asked it.
-        ' A no ("not yet") is an answer: it goes to path A, never to "not interested".
         state AskingSolar
         AskingSolar : enter / question = 4; reasks = 0; repeats = 0; silences = 0; waitMs = 0; line += 1;
         AskingSolar --> AskingBill : NO / hasSolar = false; path = 1;
         AskingSolar --> AskingOwnership : YES / hasSolar = true;
 
-        ' ---- path A: no solar yet
-        ' 5: "Would you say your average bill is at least $150 a month?" A yes or an amount.
-        ' Unclear or no: one narrower question (6), never a plain re-ask.
         state AskingBill
         AskingBill : enter / question = 5; reasks = 0; repeats = 0; silences = 0; waitMs = 0; line += 1;
         AskingBill --> AskingRoofType : YES / billBand = 3;
@@ -42,7 +32,6 @@ state Qualify {
         AskingBill --> AskingBillOver100 : NO / billUnder150 = true;
         AskingBill --> AskingBillOver100 : (UNCLEAR, GREETING)
 
-        ' 6: "Is it more than $100 a month?" Still unclear: record about $150 and carry on.
         state AskingBillOver100
         AskingBillOver100 : enter / question = 6; reasks = 0; repeats = 0; silences = 0; waitMs = 0; line += 1;
         AskingBillOver100 --> AskingRoofType : YES / billBand = 2;
@@ -52,7 +41,6 @@ state Qualify {
         AskingBillOver100 --> BillTooLow : NO
         AskingBillOver100 --> AskingRoofType : (UNCLEAR, GREETING) / billBand = 1; billAbout150 = true;
 
-        ' 7: "Is your roof shingle or tile?"  8: "Is the roof in good condition?" (one script question, split)
         state AskingRoofType
         AskingRoofType : enter / question = 7; reasks = 0; repeats = 0; silences = 0; waitMs = 0; line += 1;
         AskingRoofType --> AskingRoofCondition : YES / roofShingleOrTile = true;
@@ -63,13 +51,11 @@ state Qualify {
         AskingRoofCondition --> AskingShade : YES / roofGood = true;
         AskingRoofCondition --> AskingShade : NO / roofNeedsWork = true;
 
-        ' 9: "Are there large trees blocking sun from the roof?"
         state AskingShade
         AskingShade : enter / question = 9; reasks = 0; repeats = 0; silences = 0; waitMs = 0; line += 1;
         AskingShade --> AskingBillsCurrent : YES / shaded = true;
         AskingShade --> AskingBillsCurrent : NO
 
-        ' 10: "Are you up to date on your PG and E bills?"  11: "Is your credit score above 650?" (one script question, split)
         state AskingBillsCurrent
         AskingBillsCurrent : enter / question = 10; reasks = 0; repeats = 0; silences = 0; waitMs = 0; line += 1;
         AskingBillsCurrent --> AskingCredit : YES / billsCurrent = true;
@@ -80,20 +66,16 @@ state Qualify {
         AskingCredit --> Qualified : YES / creditOk = true;
         AskingCredit --> CreditTooLow : NO
 
-        ' ---- path B: solar already
-        ' 12: "Do you own your panels?" A no means leased: the battery questions (B2).
         state AskingOwnership
         AskingOwnership : enter / question = 12; reasks = 0; repeats = 0; silences = 0; waitMs = 0; line += 1;
         AskingOwnership --> AskingTrueUp : YES / ownsPanels = true; path = 2;
         AskingOwnership --> AskingBattery : NO / leased = true; path = 3;
 
-        ' 13: "Are you still getting an end-of-year True-Up bill from PG and E?"
         state AskingTrueUp
         AskingTrueUp : enter / question = 13; reasks = 0; repeats = 0; silences = 0; waitMs = 0; line += 1;
         AskingTrueUp --> AskingTrueUpAmount : YES / trueUp = true;
         AskingTrueUp --> AskingBattery : NO / path = 3;
 
-        ' 14: "Would you say that True-Up is about $1,800 or more?" Not sure: book anyway, the amount is confirmed later.
         state AskingTrueUpAmount
         AskingTrueUpAmount : enter / question = 14; reasks = 0; repeats = 0; silences = 0; waitMs = 0; line += 1;
         AskingTrueUpAmount --> Qualified : YES / trueUpBand = 2;
@@ -102,8 +84,6 @@ state Qualify {
         AskingTrueUpAmount --> AskingBattery : NO / trueUpBand = 1; path = 3;
         AskingTrueUpAmount --> Qualified : (UNCLEAR, GREETING) / trueUpUnknown = true;
 
-        ' 15: "Are you interested in a backup battery?"  16: "Do you charge an electric car at home?"
-        ' 17: "Are your panels making enough power, so you mainly want to store it for the night?"
         state AskingBattery
         AskingBattery : enter / question = 15; reasks = 0; repeats = 0; silences = 0; waitMs = 0; line += 1;
         AskingBattery --> AskingEv : YES / wantsBattery = true;
@@ -130,15 +110,11 @@ state Qualify {
 
     [*] --> Asking
 }
-' The answer wait is the Closing wait: 4.5 s, or 13.5 s on a relay call.
 Qualify : enter / line = 0; maxReasks = 1; maxRepeats = 2; maxSilences = 1; question = 0; path = 0; answerWaitMs = relayMode ? 13500 : 4500;
 
-' ---- still unclear after the one re-ask, or no answer at all
 Qualify --> CouldNotConfirm : (UNCLEAR, GREETING, NUMBER, REPEAT)
 Qualify --> NoAnswer : SILENCE_TICK [waitMs > 0]
 
-' ---- global exits, from any point in qualifying
-' The not-suitable ones (NO_UTILITY, CREDIT_UNDER_650, BILL_UNDER_100, BILLS_BEHIND) are sent by the salesperson when the caller volunteers it.
 Qualify --> StopRequested : STOP
 Qualify --> StopRequested : DO_NOT_CALL / dncAsked = true;
 Qualify --> NotInterested : NOT_INTERESTED
@@ -164,73 +140,61 @@ BillsBehind : enter / billsBehind = true; notSuitable = 5; callBack = false;
 CouldNotConfirm : enter / unconfirmed = question; callBack = true;
 NoAnswer : enter / callBack = true;
 
-/'! $CONFIG : toml
-[RenderConfig]
-AutoExpandedVars = """
-    // set by the stage before (the Opening)
-    public bool relayMode;
-    // the speaking contract: 0 while the agent speaks, otherwise how long to wait for an answer
-    public int waitMs;
-    public int answerWaitMs;
-    // the question being asked (0: none), and a count of every line the agent says
-    public int question;
-    public int line;
-    // a spoken amount in whole dollars, set by the runtime just before NUMBER
-    public int amount;
-    // counters and limits, per question
-    public int reasks;
-    public int maxReasks;
-    public int repeats;
-    public int maxRepeats;
-    public int silences;
-    public int maxSilences;
-    // 1 path A (no solar), 2 path B1 (owns panels, True-Up), 3 path B2 (battery)
-    public int path;
-    public bool hasSolar;
-    // path A. billBand: 0 not asked, 1 unsure (recorded as about $150), 2 $100 to $149, 3 $150 or more
-    public int billBand;
-    public int billAmount;
-    public bool billUnder150;
-    public bool billAbout150;
-    public bool roofShingleOrTile;
-    public bool roofOther;
-    public bool roofGood;
-    public bool roofNeedsWork;
-    public bool shaded;
-    public bool billsCurrent;
-    public bool billsBehind;
-    public bool creditOk;
-    // path B. trueUpBand: 0 not asked, 1 under $1,800, 2 $1,800 or more
-    public bool ownsPanels;
-    public bool leased;
-    public bool trueUp;
-    public int trueUpBand;
-    public int trueUpAmount;
-    public bool trueUpUnknown;
-    public bool wantsBattery;
-    public bool hasEv;
-    public bool panelsEnough;
-    public bool panelsShort;
-    // how qualifying ended (read by the next stage and by Closing)
-    public bool qualified;
-    public bool stopRequested;
-    public bool dncAsked;
-    public bool notInterested;
-    public bool humanAsked;
-    public bool callBack;
-    // 1 not the homeowner, 2 not with the utility, 3 credit under 650, 4 bill under $100, 5 behind on utility bills
-    public int notSuitable;
-    // the question still unclear after the re-ask
-    public int unconfirmed;
-    """
-[RenderConfig.CSharp]
-NameSpace = "Machines"
-[SmRunnerSettings]
-transpilerId = "CSharp"
-[SmRunnerSettings.smDesignDescriber]
-enabled = true
-[SmRunnerSettings.smDesignDescriber.outputSections]
-beforeTransformations = false
-afterTransformations = true
-'/
+state "$CONFIG : toml" as GeneratorSettings
+GeneratorSettings : [RenderConfig]
+GeneratorSettings : AutoExpandedVars = '''
+GeneratorSettings : public bool relayMode;
+GeneratorSettings : public int waitMs;
+GeneratorSettings : public int answerWaitMs;
+GeneratorSettings : public int question;
+GeneratorSettings : public int line;
+GeneratorSettings : public int amount;
+GeneratorSettings : public int reasks;
+GeneratorSettings : public int maxReasks;
+GeneratorSettings : public int repeats;
+GeneratorSettings : public int maxRepeats;
+GeneratorSettings : public int silences;
+GeneratorSettings : public int maxSilences;
+GeneratorSettings : public int path;
+GeneratorSettings : public bool hasSolar;
+GeneratorSettings : public int billBand;
+GeneratorSettings : public int billAmount;
+GeneratorSettings : public bool billUnder150;
+GeneratorSettings : public bool billAbout150;
+GeneratorSettings : public bool roofShingleOrTile;
+GeneratorSettings : public bool roofOther;
+GeneratorSettings : public bool roofGood;
+GeneratorSettings : public bool roofNeedsWork;
+GeneratorSettings : public bool shaded;
+GeneratorSettings : public bool billsCurrent;
+GeneratorSettings : public bool billsBehind;
+GeneratorSettings : public bool creditOk;
+GeneratorSettings : public bool ownsPanels;
+GeneratorSettings : public bool leased;
+GeneratorSettings : public bool trueUp;
+GeneratorSettings : public int trueUpBand;
+GeneratorSettings : public int trueUpAmount;
+GeneratorSettings : public bool trueUpUnknown;
+GeneratorSettings : public bool wantsBattery;
+GeneratorSettings : public bool hasEv;
+GeneratorSettings : public bool panelsEnough;
+GeneratorSettings : public bool panelsShort;
+GeneratorSettings : public bool qualified;
+GeneratorSettings : public bool stopRequested;
+GeneratorSettings : public bool dncAsked;
+GeneratorSettings : public bool notInterested;
+GeneratorSettings : public bool humanAsked;
+GeneratorSettings : public bool callBack;
+GeneratorSettings : public int notSuitable;
+GeneratorSettings : public int unconfirmed;
+GeneratorSettings : '''
+GeneratorSettings : [RenderConfig.CSharp]
+GeneratorSettings : NameSpace = "Machines"
+GeneratorSettings : [SmRunnerSettings]
+GeneratorSettings : transpilerId = "CSharp"
+GeneratorSettings : [SmRunnerSettings.smDesignDescriber]
+GeneratorSettings : enabled = true
+GeneratorSettings : [SmRunnerSettings.smDesignDescriber.outputSections]
+GeneratorSettings : beforeTransformations = false
+GeneratorSettings : afterTransformations = true
 @enduml

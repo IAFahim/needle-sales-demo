@@ -4,15 +4,11 @@ using P = Machines.PickupSm.EventId;
 
 namespace Machines
 {
-    // Replays the lines from the role-play review through the whole path: Boundary (with a stand-in for Needle that picks the
-    // label the line should get), AnswerBinding, then the Opening and Qualify machines and the stages after them.
-    // Made-up test profile only: Sam Rivera on Maple Court, with PG&E, Tuesday and Wednesday open.
     public static class RolePlayChecks
     {
         static readonly string[] GlobalLabels = { "stop_contact", "cancel_agreement", "request_person", "sensitive_event", "unlawful_request",
             "caller_identity", "dnc_policy", "service_issue" };
 
-        // Needle stand-in: the global pass finds nothing unless the label is a global one; the answer pass returns the label.
         static Func<string, VoicePass, VoiceProposal> Needle(string label) => (text, pass) =>
             pass == VoicePass.Global ? new VoiceProposal(Array.IndexOf(GlobalLabels, label) >= 0 ? label : "no_global", 1) : new VoiceProposal(label, 1);
 
@@ -25,14 +21,12 @@ namespace Machines
             return flow;
         }
 
-        // The agent says its line, then the caller says theirs.
         static AnswerSignal Say(ConversationFlow flow, string text, string label = "unclear")
         {
             flow.Spoke();
             return flow.Hear(Boundary.Classify(text, true, 1, Needle(label), flow.Binding.Slot));
         }
 
-        // Through the opening with plain yeses, to the first Qualify question.
         static ConversationFlow AtSolar()
         {
             var flow = Call();
@@ -173,7 +167,6 @@ namespace Machines
                     heard + " " + O(f) + " reasks=" + f.Opening.vars.reasks, "Repeat Opening.ASKINGHOMEOWNER q=2 line=4 reasks=0");
             }
             {
-                // Settled from the salesperson prompt on 2026-12-10: behind on utility bills fails qualification, as credit under 650 does.
                 var f = AtSolar();
                 Say(f, "Not yet.", "no");
                 Say(f, "About $200.", "yes");
@@ -186,7 +179,6 @@ namespace Machines
                     heard + " " + f.State + " cb=" + f.Closing.vars.callBack, "No Closing.POLITECLOSE cb=False");
             }
             {
-                // "I don't own them" about the panels is a no (leased): on to the battery question, not the renter exit.
                 var f = AtSolar();
                 Say(f, "Yes, we have panels.", "yes");
                 var heard = Say(f, "No, I don't own them.", "no");
@@ -205,7 +197,6 @@ namespace Machines
                     "Closing.POLITECLOSE cb=False");
             }
             {
-                // The salesperson sends the not-suitable exits when the caller volunteers them.
                 var f = Call();
                 Say(f, "Yes, this is Sam.", "yes");
                 f.Spoke();
@@ -223,9 +214,6 @@ namespace Machines
                 check("RP31 behind on bills said early", f.State, "Closing.POLITECLOSE");
             }
             {
-                // The second role-play's lines, each with the question it answered. On Dec 10 the real Needle model refused or
-                // mislabelled every one of them (no_global never reached 0.55), so this stand-in refuses every pass, as it did.
-                // The words alone must carry the plain answers; everything else is asked again.
                 Func<string, VoicePass, VoiceProposal> refuses = (text, pass) => default;
                 (string id, string what, string line, AnswerSlot slot, string expected)[] lines = {
                     ("RP32", "a wife with permission at the name question is not a yes", "Uh, I'm his wife, but I have permission to take action. Go ahead.", AnswerSlot.YesNo, "Unclear"),

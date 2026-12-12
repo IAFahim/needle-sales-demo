@@ -3,13 +3,11 @@ using SalesVoice;
 
 namespace Machines
 {
-    // The question numbers the Opening and Qualify machines put in vars.question (the table is in their READMEs).
     public static class Questions
     {
         public const int Identity = 1, Homeowner = 2, Utility = 3, Solar = 4, Bill = 5, BillOver100 = 6, RoofType = 7, RoofCondition = 8,
             Shade = 9, BillsCurrent = 10, Credit = 11, Ownership = 12, TrueUp = 13, TrueUpAmount = 14, Battery = 15, Ev = 16, PanelsEnough = 17;
 
-        // Only the money questions let a number through Needle's privacy guard. The panel question reads "I don't own them" as a no.
         public static AnswerSlot SlotFor(int question) =>
             question <= 0 ? AnswerSlot.None :
             question == Ownership ? AnswerSlot.PanelOwnership :
@@ -18,18 +16,13 @@ namespace Machines
 
     public enum ConversationStage { Opening, Qualify, Middle, Closing, Ended }
 
-    // What the salesperson heard the caller say that rules them out, whatever was asked.
     public enum CallerSaid { NoUtility, CreditUnder650, BillUnder100, BillsBehind }
 
-    // The linked call after Pickup, one heard turn at a time: Pickup -> Opening -> Qualify -> middle stub -> Closing.
-    // Each turn is read against the question just asked (AnswerBinding) and becomes at most one machine event.
-    // This replaces Disclosures in the linked call. CallFlow and CallRuntime still play Disclosures (an open item).
     public sealed class ConversationFlow
     {
         public readonly AnswerBinding Binding = new AnswerBinding();
         readonly bool transferAvailable;
 
-        // The machines are structs: they live in these fields and are changed only here. The properties hand out copies to read.
         OpeningSm opening;
         QualifySm qualify;
         ClosingSm closing;
@@ -70,7 +63,6 @@ namespace Machines
             Stage == ConversationStage.Middle ? "Middle." + Middle.Current :
             Stage == ConversationStage.Closing ? "Closing." + closing.stateId : "Ended";
 
-        // The agent finished its line. A line that asks a question opens a new turn for the answer; any other line closes it.
         public void Spoke()
         {
             Dispatch("SPEECH_DONE");
@@ -80,7 +72,6 @@ namespace Machines
 
         public AnswerSignal Hear(VoiceDecision decision) => Hear(Turn, decision);
 
-        // A decision made for an older turn still counts for stop, a person, not interested and renter, never as an answer.
         public AnswerSignal Hear(int turn, VoiceDecision decision)
         {
             AnswerSignal signal = Binding.Read(turn, decision);
@@ -92,7 +83,6 @@ namespace Machines
             return signal;
         }
 
-        // The salesperson heard the caller rule themselves out ("we're with SMUD now", "my credit's around 600"): the not-suitable exit.
         public void SalespersonReports(CallerSaid what)
         {
             if (Stage != ConversationStage.Opening && Stage != ConversationStage.Qualify) return;
@@ -119,7 +109,6 @@ namespace Machines
                 case AnswerSignal.Renter: return "RENTER";
                 case AnswerSignal.Stop: return "STOP";
                 case AnswerSignal.Human: return "HUMAN_ASKED";
-                // Ignore: a stale or unasked answer moves nothing. Review: the safety path decides, not the answer reader.
                 default: return null;
             }
         }
@@ -143,7 +132,6 @@ namespace Machines
             Advance();
         }
 
-        // Hands the call to the next stage once the current one has ended. Call it after scripting the middle stub.
         public void Advance()
         {
             if (Stage == ConversationStage.Opening && OpeningEnded(opening.stateId))

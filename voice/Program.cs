@@ -22,7 +22,6 @@ try
     if (args is ["selftest"]) return Checks.Run();
     if (args.Length >= 4 && args[0] == "experiment")
     {
-        // experiment NEEDLE ARMS DESIGN [--llama URL] [--floors 0.3,0.55]: see voice/Experiment/README.md
         string? Flag(string name) { int at = Array.IndexOf(args, name); return at > 0 && at + 1 < args.Length ? args[at + 1] : null; }
         var floors = Flag("--floors")?.Split(',').Select(f => double.Parse(f, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
         var headRows = Flag("--head-rows") is string rows ? int.Parse(rows, System.Globalization.CultureInfo.InvariantCulture) : 0;

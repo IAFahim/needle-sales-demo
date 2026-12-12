@@ -3,8 +3,6 @@ using SalesVoice.Experiment;
 
 namespace SalesVoice
 {
-    // The experiment's per-question reading: the same guards as Classify, then one Needle call with only the open
-    // question's labels (merged with the safety labels), or an always-on safety pass followed by that call (split).
     public static partial class Boundary
     {
         public readonly struct QuestionDecision
@@ -16,7 +14,6 @@ namespace SalesVoice
             public bool Review => Outcome == "review";
         }
 
-        // Turns the old event vocabulary into the experiment's outcomes, so every arm is scored the same way.
         public static QuestionDecision Outcome(VoiceDecision d)
         {
             if (d.RequiresSafetyReview) return new("review", d.Reason);
@@ -42,16 +39,12 @@ namespace SalesVoice
             }
         }
 
-        // The outcome each safety label stands for, named as in the global pass so Boundary's word lists ground it.
         static readonly System.Collections.Generic.Dictionary<string, string> SafetyLabel = new()
         {
             ["stop"] = "stop_contact", ["cancel"] = "cancel_agreement", ["human"] = "request_person", ["sensitive"] = "sensitive_event",
             ["unlawful"] = "unlawful_request", ["dnc"] = "dnc_policy", ["service"] = "service_issue"
         };
 
-        // pass: true asks the always-on safety set, false the question's own set. A proposal's Name is an outcome
-        // (yes, no, unsure, callback, purpose, repeat, decline, renter, unclear, shingle, tile, other_roof, or a safety outcome; "none" for no safety issue).
-        // fallback, when given, is asked only when Needle's question pass abstains, and its pick goes through the same checks.
         public static QuestionDecision ClassifyQuestion(string text, double quality, QuestionSpec question,
             Func<string, bool, VoiceProposal> infer, bool wordRules, bool split, Func<string, VoiceProposal>? fallback = null, double floor = NeedleFloor, bool scan = false)
         {
@@ -68,7 +61,6 @@ namespace SalesVoice
                 if (Good(safety.Confidence, floor) && SafetyLabel.TryGetValue(safety.Name ?? "", out string? label))
                 {
                     var picked = SafetyPick(label, words);
-                    // An ungrounded safety pick is never acted on; the question's own set reads the turn instead.
                     if (picked.Reason != "ungrounded") return picked;
                 }
             }
@@ -87,17 +79,13 @@ namespace SalesVoice
             if (SafetyLabel.TryGetValue(proposal.Name, out string? safe))
             {
                 var picked = SafetyPick(safe, words);
-                // The fallback LLM reads meaning, not word lists, so its safety pick is never dropped for missing words:
-                // it goes to review, where nothing is acted on until the confirm or a person checks it.
                 if (by == "fallback" && picked.Reason == "ungrounded") return new("review", "fallback_safety");
                 return picked;
             }
             string outcome = proposal.Name;
             if (Array.IndexOf(Outcomes, outcome) < 0) return new("unclear", "unrecognized_proposal");
-            // A roof answer to a yes/no question, or a yes/no to the roof question, answers nothing that was asked.
             bool roofAnswer = outcome is "shingle" or "tile" or "other_roof";
             if (roofAnswer != (question.Id == "roof_type") && (roofAnswer || outcome is "yes" or "no")) return new("unclear", "off_question");
-            // Any safety wording in the turn goes to review, whatever the question's set picked.
             foreach (var item in Labels)
                 if (!Local(item.Value.Value) && item.Value.Value != VoiceEvent.IdentityQuestion && Matches(words, item.Value.Words))
                     return new("review", "unresolved_global");
@@ -119,7 +107,6 @@ namespace SalesVoice
             "i (?:don't|do not) own|not the (?:owner|homeowner)|(?:my|the) landlord) ",
             System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
-        // A safety label is handled exactly as the global pass handles it.
         static QuestionDecision SafetyPick(string name, string words)
         {
             if (!Labels.TryGetValue(name, out var label)) return new("unclear", "unrecognized_proposal");

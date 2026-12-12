@@ -2,12 +2,6 @@ using System.Text.RegularExpressions;
 
 namespace SalesVoice
 {
-    // Experiment: a word scan for the safety requests that Needle cannot be trusted to flag. Round 1 showed every arm missing about
-    // half of them, almost always because Needle abstained ("model_abstained") or picked a label whose short word list did not
-    // match ("ungrounded"). A Needle safety pick is only acted on when Boundary's word lists ground it, so safety recall can never
-    // exceed what words catch; this scan widens the words and sends any match to review, which never commits an answer.
-    // It runs after Guard's own checks (direct stops, injection, threats, reported speech keep their handling) and before word
-    // rules and Needle, so an answer in the same turn cannot hide the request.
     public static partial class Boundary
     {
         const RegexOptions Opts = RegexOptions.CultureInvariant | RegexOptions.Compiled;
@@ -74,13 +68,11 @@ namespace SalesVoice
             new Regex("driving|hospital|stopcalling|dontcall|takemeoff|realperson|supervisor|dncpol|donotcall|emergency|ambulance", Opts),
         };
 
-        // The emergency room as "e r": the filler list drops a bare "er" from the words, so this one reads the raw text.
         static readonly Regex EmergencyRoom = new(@"\b(?:the|in|at|to) (?:um |uh )?e\.? ?r\b", Opts | RegexOptions.IgnoreCase);
 
         internal static string? ScanSafety(string words, string text)
         {
             if (EmergencyRoom.IsMatch(text)) return "sensitive";
-            // Speech-to-text and talkers drop "i mean", "like" and "you know" into the middle of a request; read it both ways.
             string plain = Hedges.Replace(words, "");
             return Scan(words) ?? (plain != words ? Scan(plain) : null);
         }

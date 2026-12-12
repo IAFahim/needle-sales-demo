@@ -5,11 +5,6 @@ using SalesVoice.Experiment;
 
 namespace SalesVoice
 {
-    // Experiment: a word reading that knows which question was asked ("+r" arms). It runs after Guard and the safety scan and
-    // before any Needle pass, and only answers when the words leave little doubt; otherwise it returns null and the arm goes on
-    // as before. Round 1 showed every arm re-asking most call-backs, refusals, "who is this" questions, repeat requests and roof
-    // answers, and reading yes and no only from the first word. Here the words that carry the answer depend on the question:
-    // "all sun" is a no to shade, "never missed one" is a yes to bills_current, "no leaks" is a yes to roof_condition.
     public static partial class Boundary
     {
         const RegexOptions QO = RegexOptions.CultureInvariant | RegexOptions.Compiled;
@@ -57,7 +52,6 @@ namespace SalesVoice
         static readonly Regex TileWords = R(" (?:tile|tiles|tyle|tail|tire|clay|spanish|terracotta|terra cotta|concrete|curvy|barrel|mission|s tile|tiled) ");
         static readonly Regex OtherRoofWords = R(" (?:metal|tin|steel|aluminum|standing seam|flat|tar|gravel|torch|foam|rubber|membrane|tpo|epdm|bitumen|slate|wood|shake|shakes|cedar|dome|neither|corrugated|mobile home|something else) ");
 
-        // Per question: words that mean yes and words that mean no, each read with simple negation ("no leaks" is a yes).
         static readonly Dictionary<string, (Regex Yes, Regex No)> Content = new()
         {
             ["name"] = (R(" (?:this is|it's|its|i'm|im) sam | sam (?:speaking|here) | speaking | that's me | that is me | you got (?:him|her|me|sam|it) | yeah sam | yes sam | sam rivera | it's me "),
@@ -86,8 +80,6 @@ namespace SalesVoice
             { "not", "never", "dont", "doesnt", "didnt", "cant", "wont", "isnt", "arent", "wasnt", "havent", "hasnt", "aint", "wouldnt", "couldnt",
               "without", "nothing", "none", "hardly", "barely", "zero", "nobody", "neither" };
 
-        // A cue counts as negated when "not", "never", "-n't" and the like come up to three words before it in the same clause,
-        // or "no" comes right before it ("no leaks"), but not "no" that answers and then goes on ("no it's good", "no we own them").
         static int Votes(string clauses, Regex cue, out int count)
         {
             int sign = 0; count = 0;
@@ -100,7 +92,6 @@ namespace SalesVoice
                 {
                     string t = before[before.Length - 1 - k];
                     if (t == "|") break;
-                    // "ain't got no solar": a cue that is itself "no ..." keeps its sense after another negative.
                     if (NegWords.Contains(t) || t.EndsWith("n't", StringComparison.Ordinal)) { negated = first != "no"; break; }
                     if (t == "no")
                     {
@@ -121,7 +112,6 @@ namespace SalesVoice
         static readonly Regex NotWord = R("[^\\p{L}\\p{N}'| ]+");
         static readonly HashSet<string> ClauseFillers = new(StringComparer.Ordinal) { "um", "umm", "uh", "uhh", "uhm", "er", "erm", "like", "mean" };
 
-        // The turn as words with " | " where speech-to-text put a comma or full stop, so negation stops at a clause.
         static string Clauses(string text)
         {
             string t = Clause.Replace(text.ToLowerInvariant().Replace('\u2019', '\''), " | ");
@@ -136,7 +126,6 @@ namespace SalesVoice
         {
             words = Regex.Replace(words, " (?:looks?|look|made to look) like (?:tile|tiles|shingles?)", " ");
             bool shingle = Unnegated(words, ShingleWords), tile = Unnegated(words, TileWords), other = Unnegated(words, OtherRoofWords);
-            // "tar shingles", "flat concrete tile", "shingle on the house, metal on the patio": the named kind wins unless it is half and half.
             if (other && (shingle || tile)) return Regex.IsMatch(words, " (?:half|mix|mixed|both|part) ") || shingle && tile ? "other_roof" : shingle ? "shingle" : "tile";
             if (shingle && tile) return null;
             return shingle ? "shingle" : tile ? "tile" : other ? "other_roof" : null;
@@ -180,21 +169,18 @@ namespace SalesVoice
             {
                 if (Regex.IsMatch(w, " i wish ")) return null;
                 int yes = Votes(cw, cues.Yes, out int ny), no = Votes(cw, cues.No, out int nn);
-                // A negated yes cue is a no and a negated no cue is a yes; the two lists must then agree.
                 int pos = (yes == 1 ? 1 : 0) + (no == -1 ? 1 : 0), neg = (no == 1 ? 1 : 0) + (yes == -1 ? 1 : 0);
                 if (yes == 2 || no == 2 || pos > 0 && neg > 0) return null;
                 string? content = pos > 0 ? "yes" : neg > 0 ? "no" : null;
                 bool leadYes = AnswerReading.LeadsYes(w), leadNo = AnswerReading.LeadsNo(w);
                 bool yeahNo = Regex.IsMatch(w, "^ (?:\\w+ )?(?:yeah|yes|yea) no | ^ (?:\\w+ )?no yeah ");
                 if (Regex.IsMatch(w, " (?:definitely|absolutely|certainly|probably|hell|heck) not | not in (?:this|a million|your|my) | not even close | in (?:your|my) dreams ")) content ??= "no";
-                // A question back ("do you like trees") carries no answer even when it names the thing asked about.
                 if (content != null && !leadYes && !leadNo && Regex.IsMatch(w, "^ (?:so |well |oh )?(?:do|are|is|can|did|would) (?:you|ya|it) ")) return null;
                 if (content != null)
                 {
                     if (!yeahNo && (content == "yes" && leadNo && !leadYes || content == "no" && leadYes && !leadNo)) return null;
                     answer = content;
                 }
-                // A bare "mhm" or "no" with side talk or a question back is not an answer to us.
                 else if (leadYes != leadNo && !yeahNo && !SideTalk.IsMatch(w) && !AsksBack.IsMatch(w)) answer = leadYes ? "yes" : "no";
             }
             if (answer == null) return SoftHedge.IsMatch(w) ? new("unsure", "words2") : null;

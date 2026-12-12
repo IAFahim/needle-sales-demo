@@ -44,8 +44,6 @@ def match_bits(archive, force=None):
         g = wp.reshape(out, -1, group) @ H
         norm = np.sqrt((g ** 2).sum(-1, keepdims=True))
         idx = export._nearest_idx(g / np.maximum(norm, 1e-12), cb)
-        # Least-squares group scale instead of the group's L2 norm: the same codes, a closer fit, and an exact round
-        # trip for weights already on the grid (the L2 norm would scale every shipped group by |codebook vector|).
         c = cb[idx]
         scale = (g * c).sum(-1) / np.maximum((c * c).sum(-1), 1e-30)
         blob = export._pack_lsb(idx.reshape(out, -1), bits).tobytes() + scale.astype(np.float16).tobytes()
@@ -69,7 +67,7 @@ def main(base, adapter_path, archive, out, *flags):
 
     params, config = load_checkpoint(base)
     lora = {}
-    if adapter_path != "none":  # "none" re-exports the base alone, to check the export path
+    if adapter_path != "none":
         adapter = read_adapter(adapter_path)
         lora = {tuple(k.split("/")): {"A": jnp.asarray(v["A"]), "B": jnp.asarray(v["B"])} for k, v in adapter["lora"].items()}
         params = merge_lora(params, lora, adapter["scale"])

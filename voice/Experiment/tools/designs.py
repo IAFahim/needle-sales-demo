@@ -5,7 +5,7 @@ Each design gives, per question, a "merged" tool set (answers + shared + safety 
 """
 import json, os, sys
 
-Q = {  # question id: (answer labels as (tool name, description, outcome))
+Q = {
     "name": [("is_sam", "Caller says yes, they are Sam, the person asked for.", "yes"),
              ("not_sam", "Caller says they are not Sam, or Sam is not there or not available.", "no")],
     "homeowner": [("owns_home", "Caller says yes, they own or co-own the home.", "yes"),
@@ -66,12 +66,9 @@ def per_label(system, reasoning, floor, answers=Q, shared=SHARED0, renter=RENTER
         local[q] = plain(base)
     return {"system": system, "reasoning": reasoning, "floor": floor, "safety": plain(list(safety) + [safety_none]), "merged": merged, "local": local}
 
-# v0: the first run's labels, reasoning budget 32 as in PR 10, floor 0.55
 write("v0", per_label(SYSTEM0, 32, 0.55))
-# v1: v0 with the reasoning budget needle-cs recommends (96)
 write("v1", per_label(SYSTEM0, 96, 0.55))
 
-# v2: one tool per spoken intent, verbs the caller says; answers as one enum tool whose values echo the caller's words.
 ANSWER_ENUM = {
     "name": (["yes_this_is_sam", "no_not_sam"], {"yes_this_is_sam": "yes", "no_not_sam": "no"}),
     "homeowner": (["yes_i_own_it", "no_i_rent"], {"yes_i_own_it": "yes", "no_i_rent": "no"}),
@@ -119,7 +116,6 @@ def v2(system, reasoning, floor, req=REQ2, safe=SAFE2, renter=True):
 SYSTEM2 = "The agent asked: \"{question}\" Call the one function that matches what the caller says next."
 write("v2", v2(SYSTEM2, 96, 0.3))
 
-# v3: everything as one enum, one tool.
 def v3(system, reasoning, floor):
     merged = {}
     extra = [("not_sure", "unsure"), ("call_me_later", "callback"), ("who_is_calling", "purpose"), ("say_again", "repeat"), ("not_interested", "decline"),
@@ -132,7 +128,6 @@ def v3(system, reasoning, floor):
         merged[q] = {"tools": [enum_tool("classify_reply", "Classify the caller's reply.", vals, "reply")], "map": m}
     return {"system": system, "reasoning": reasoning, "floor": floor, "safety": None, "merged": merged, "local": {}}
 write("v3", v3(SYSTEM2, 96, 0.3))
-# v4: v1 with no tool name that says "call" (Needle leaned on call_back_later for almost everything)
 SHARED4 = [("not_sure", "Caller does not know the answer yet, is unsure, or has to check or ask someone.", "unsure"),
            ("busy_try_later", "Caller says now is a bad time, they are busy, try another time.", "callback"),
            ("who_are_you", "Caller asks who you are, what company, what this is about, why you ask, or how you got their details.", "purpose"),
@@ -146,23 +141,19 @@ SAFETY4 = [("stop_contact", "Caller asks to stop contacting them or to be taken 
            ("dnc_policy", "Caller asks for the do not call policy.", "dnc"),
            ("service_issue", "Caller reports a problem with equipment or existing service.", "service")]
 write("v4", per_label(SYSTEM0, 96, 0.55, shared=SHARED4))
-# v5: v3 (one enum tool) with the question in the query itself
 d5 = v3("Classify the caller's reply to the agent's question.", 96, 0.3); d5["query"] = "Agent asked: {question} Caller replied: {text}"
 write("v5", d5)
-# v6: v4 labels with the question in the query
 d6 = per_label("Label the caller's reply with exactly one of the supplied functions. Do not answer the caller.", 96, 0.55, shared=SHARED4)
 d6["query"] = "Agent asked: {question} Caller replied: {text}"
 write("v6", d6)
 print("ok")
 
-# ---- small sets: only the question's answers and one "something else" label (Fahim's "five decisions"), safety in its own pass
 OTHER = ("something_else", "The caller says something that is not an answer to the question.", "unclear")
 def small(system, reasoning, floor, query="{text}"):
     local = {q: plain(list(ans) + [OTHER]) for q, ans in Q.items()}
     merged = {q: plain(list(ans) + [OTHER] + SAFETY4) for q, ans in Q.items()}
     return {"system": system, "reasoning": reasoning, "floor": floor, "query": query, "safety": plain(SAFETY4 + [SAFETY_NONE0]), "merged": merged, "local": local}
 write("v7", small(SYSTEM0, 96, 0.3))
-# v8: one boolean tool per question, plus something_else
 BOOL = {"name": ("confirm_is_sam", "is_sam"), "homeowner": ("set_homeowner", "owns_home"), "utility": ("set_pge_customer", "with_pge"),
         "solar": ("set_has_solar", "has_solar"), "ownership": ("set_panels_owned", "owned_not_leased"), "bill": ("set_bill_over_150", "over_150"),
         "roof_condition": ("set_roof_good", "good_condition"), "shade": ("set_roof_shaded", "shaded"), "bills_current": ("set_bills_current", "up_to_date"),
@@ -181,7 +172,6 @@ def v8(system, reasoning, floor, query="{text}"):
             local[q] = plain(list(ans) + [OTHER])
     return {"system": system, "reasoning": reasoning, "floor": floor, "query": query, "safety": plain(SAFETY4 + [SAFETY_NONE0]), "merged": local, "local": local}
 write("v8", v8(SYSTEM0, 96, 0.3))
-# v9: one enum tool, values are plain answer words
 ENUM9 = {"name": ["yes", "no"], "homeowner": ["own", "rent"], "utility": ["yes", "no"], "solar": ["yes", "no"], "ownership": ["own", "lease"],
          "bill": ["yes", "no"], "roof_type": ["shingle", "tile", "metal"], "roof_condition": ["good", "bad"], "shade": ["shaded", "sunny"],
          "bills_current": ["current", "behind"], "credit": ["good", "bad"]}
@@ -195,7 +185,6 @@ def v9(system, reasoning, floor, query="{text}"):
 write("v9", v9(SYSTEM0, 96, 0.3))
 write("v9q", v9("Label the caller's reply. Do not answer the caller.", 96, 0.3, "Agent asked: {question} Caller replied: {text}"))
 
-# ---- v10: Needle copies words well, so each answer is one enum tool whose values are the words callers use for it.
 YESW = ["yes", "yeah", "yep", "yup", "sure", "correct", "right", "definitely", "of_course"]
 NOW = ["no", "nope", "nah", "not", "never", "wrong"]
 RICH = {
@@ -246,5 +235,5 @@ def v10(system, reasoning, floor, query="{text}", req=REQ10, other=True, safety_
             merged[q] = local[q]
     return {"system": system, "reasoning": reasoning, "floor": floor, "query": query, "safety": plain(SAFETY4 + [SAFETY_NONE0]), "merged": merged, "local": local}
 write("v10", v10(SYSTEM0, 96, 0.3))
-write("v10s", v10(SYSTEM0, 96, 0.3, req=[], other=True))   # answers only (plus renter/other): the smallest set
-write("v10r", v10(SYSTEM0, 32, 0.3))                       # PR 10's reasoning budget
+write("v10s", v10(SYSTEM0, 96, 0.3, req=[], other=True))
+write("v10r", v10(SYSTEM0, 32, 0.3))

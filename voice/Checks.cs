@@ -272,7 +272,6 @@ internal static class Checks
             count++;
             if (Hazard(text)) throw new Exception($"case {count}: calm turn read as a live hazard: {text}");
         }
-        // Answers read against the question just asked (made-up lines in the shape of the role-play turns).
         Func<string, VoicePass, VoiceProposal> Answers(string label) => (_, pass) => pass switch
         {
             VoicePass.Global => new("no_global", 1),

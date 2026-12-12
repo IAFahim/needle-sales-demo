@@ -1,32 +1,47 @@
 using System;
 using System.IO;
-using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using Needle;
 
 namespace SalesVoice.Experiment
 {
-    public sealed unsafe class HeadDump : IDisposable
+    internal sealed class HeadDump : IDisposable
     {
-        static readonly FieldInfo PooledRowsField = typeof(NeedleSession).GetField("confidenceScratch", BindingFlags.NonPublic | BindingFlags.Instance)
-            ?? throw new InvalidOperationException("This Needle build has no NeedleSession.confidenceScratch, so the head inputs cannot be dumped.");
-        readonly int pooledRowBytes;
+        readonly float[] rowBuffer;
         readonly FileStream pooledRows;
         readonly StreamWriter index;
         int records;
 
-        public HeadDump(string pathPrefix, int headRows, int hiddenSize)
+        internal static int BufferLength(Model model, int headRows)
         {
-            if (headRows <= 0) throw new ArgumentOutOfRangeException(nameof(headRows), "--head-rows must be the head's probe row count, (layers + 1) * probes.");
-            pooledRowBytes = checked(headRows * hiddenSize * sizeof(float));
-            pooledRows = new FileStream(pathPrefix + ".f32", FileMode.CreateNew, FileAccess.Write);
-            index = new StreamWriter(new FileStream(pathPrefix + ".jsonl", FileMode.CreateNew, FileAccess.Write));
+            var expected = NeedleSession.ConfidenceRowCount(model);
+            if (expected == 0) throw new InvalidOperationException("--head-dump requires a model with a confidence head.");
+            if (headRows != expected) throw new ArgumentOutOfRangeException(nameof(headRows), $"--head-rows must equal the model's {expected} confidence rows.");
+            return checked(expected * model.Info.HiddenSize);
+        }
+
+        public HeadDump(string pathPrefix, int bufferLength)
+        {
+            rowBuffer = new float[bufferLength];
+            var rowsPath = pathPrefix + ".f32";
+            pooledRows = new FileStream(rowsPath, FileMode.CreateNew, FileAccess.Write);
+            try
+            {
+                index = new StreamWriter(new FileStream(pathPrefix + ".jsonl", FileMode.CreateNew, FileAccess.Write));
+            }
+            catch
+            {
+                pooledRows.Dispose();
+                File.Delete(rowsPath);
+                throw;
+            }
         }
 
         public void Write(NeedleSession session, string lineId, string pass, string? name, string? args, string? label, CallResult result)
         {
-            var scratchStart = Pointer.Unbox(PooledRowsField.GetValue(session) ?? throw new InvalidOperationException("The session has no confidence head."));
-            pooledRows.Write(new ReadOnlySpan<byte>(scratchStart, pooledRowBytes));
+            session.CopyConfidenceRows(rowBuffer);
+            pooledRows.Write(MemoryMarshal.AsBytes(rowBuffer.AsSpan()));
             index.WriteLine(JsonSerializer.Serialize(new { record = records++, id = lineId, pass, name, args, label, conf = result.Confidence, head = result.HeadConfidence, decode = result.DecodeConfidence }));
         }
 

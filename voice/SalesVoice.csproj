@@ -5,10 +5,11 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <NeedleRoot Condition="'$(NeedleRoot)' == ''">$(MSBuildThisFileDirectory)../../needle-cs</NeedleRoot>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="$(NeedleRoot)/src/Needle/Needle.csproj" />
+    <Compile Remove="NeedleExtensions/**/*.cs" />
+    <ProjectReference Include="$(NeedleRoot)/src/Needle/Needle.csproj"
+                      AdditionalProperties="CustomAfterMicrosoftCommonTargets=$(MSBuildThisFileDirectory)NeedleExtensions/NeedleExtensions.targets" />
   </ItemGroup>
 </Project>

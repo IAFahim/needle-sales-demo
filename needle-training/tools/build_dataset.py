@@ -33,8 +33,6 @@ OUT = Path(__file__).resolve().parents[1] / "data"
 DESIGN = json.loads((EXP / "designs" / "v10.json").read_text())
 QUESTIONS = list(DESIGN["merged"].keys())
 
-# candidate intent label -> merged outcome; question-free, so paired with a random question.
-# unclear, acknowledge and active_hazard depend on the question or have no tool, so they are left out.
 CAND = {
     "stop_contact": "stop", "cancel_agreement": "cancel", "request_person": "human",
     "sensitive_event": "sensitive", "unlawful_request": "unlawful", "dnc_policy": "dnc",
@@ -43,14 +41,12 @@ CAND = {
 }
 
 
-# role-play thread: question -> design question, expected -> outcome
 SIM_Q = {"identity": "name", "homeowner": "homeowner", "utility": "utility", "solar": "solar",
          "ownership": "ownership", "roof_condition": "roof_condition", "shade": "shade",
          "bills_current": "bills_current", "credit": "credit", "roof_type": "roof_type", "bill": "bill"}
 SIM_E = {"Yes": "yes", "No": "no", "Renter": "renter", "Stop": "stop", "Human": "human", "Decline": "decline",
          "CallBack": "callback", "Repeat": "repeat", "Purpose": "purpose", "IdentityQuestion": "purpose",
          "Unclear": "unclear"}
-# outcomes that do not depend on the question; lines asked at a question with no label set keep these only
 FREE = {"stop", "human", "decline", "callback", "repeat", "purpose", "sensitive"}
 SENSITIVE_KINDS = ("medical", "grief", "passing", "death")
 
@@ -68,10 +64,9 @@ def sim_outcome(r):
         return "sim_expected_" + e.split(":")[0]
     q = SIM_Q.get(r["question"])
     if q is None or (q in ("roof_type", "bill") and out in ("yes", "no", "renter", "unclear")):
-        # no label set for this question, or a yes/no the design reads another way: keep only question-free outcomes
         return (None, out) if out in FREE else "sim_question_" + r["question"]
     if q == "homeowner" and out == "renter":
-        out = "no"  # the homeowner set reads a renter as no
+        out = "no"
     return (q, out)
 
 
@@ -180,7 +175,6 @@ def main():
         seen.add(key)
         kept.append(r)
 
-    # a text that appears under two questions with different outcomes is fine; the same (q, text) twice is not.
     OUT.mkdir(parents=True, exist_ok=True)
     with open(OUT / "rows-train.jsonl", "w") as h:
         for r in kept:
@@ -191,7 +185,6 @@ def main():
     with open(OUT / "rows-test-sim.jsonl", "w") as h:
         for r in sim_test:
             h.write(json.dumps(r, ensure_ascii=False) + "\n")
-    # the same held lines in the experiment's test format (q, text, expect), where they map to a design question
     sim_exp = 0
     with open(OUT / "test-sim-experiment.jsonl", "w") as h:
         for r in sim_test:

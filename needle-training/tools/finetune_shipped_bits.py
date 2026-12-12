@@ -39,8 +39,6 @@ def patch():
         return jax.tree_util.tree_map_with_path(q, params)
 
     def cq_quantize_ls(w, bits, group_size):
-        # As quantize.cq_quantize, but each group's FP16 scale is the least-squares fit (the export in
-        # build_cact.py --match-bits writes the same), so the base trains from exactly the weights needle3.cact holds.
         cb = jnp.asarray(qz._cq_codebook_np(bits, group_size))
         D, g = w.shape[-1], group_size
         pad = (-D) % g

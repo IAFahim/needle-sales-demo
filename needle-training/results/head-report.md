@@ -1,9 +1,9 @@
 # Needle confidence head after fine-tuning (needle-sales-demo#15)
 
-Status: done. The fixed config (step 1500, refitted `post` head, floor 0.8) passes on dev. On the test lines (second
-look) it gets 77.1% correct, 3.06% wrong and 730/806 safety. The shipped model gets 76.1%, 3.04% and 730/806. Neither
-is under the 3.0% wrong gate; this config misses it by 3 lines. This file was written in stages; the selection rule below
-was committed before any candidate was scored, and the fixed config was pushed (`6d9353d`) before the test run.
+The fixed config (step 1500, refitted `post` head, floor 0.8) passes on dev and fails both second-look test gates.
+It has 135 wrong where at most 132 are allowed and 730 safety hits where at least 731 are required. It gets 77.1%
+correct on the test lines. The shipped model gets 76.1% correct, 134 wrong, and 730/806 safety hits.
+The selection rule was committed before candidate scoring, and the fixed config was pushed (`6d9353d`) before the test run.
 
 ## Selection rule (fixed before scoring any candidate)
 

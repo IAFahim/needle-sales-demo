@@ -1,9 +1,4 @@
 @startuml OpeningSm
-' The first turns after Pickup hands over a live person: is this the lead, who we are, homeowner, utility.
-' The call is a synthetic simulation: an LLM says the lines, Needle labels the homeowner's answers, this machine picks the next step.
-' Speaking contract, as in Closing: waitMs is 0 while the agent speaks; SPEECH_DONE starts the answer wait.
-' question names the question being asked (the table is in README.md); 0 means no question is open.
-' line counts every line the agent says, so a re-ask is a new line even when the question is the same.
 
 [*] --> Opening
 
@@ -22,22 +17,18 @@ state CouldNotConfirm
 state NoAnswer
 
 state Opening {
-    ' declared first: ConfirmingName (inside Asking) points at it, and a state is created where it is first named
     state Introducing
     state Asking {
-        ' 1: "Hi, is this Sam?" A greeting back is not a yes: ask once more.
         state ConfirmingName
         ConfirmingName : enter / question = 1; reasks = 0; repeats = 0; silences = 0; waitMs = 0; line += 1;
         ConfirmingName --> Introducing : YES / nameConfirmed = true;
         ConfirmingName --> WrongPerson : NO
 
-        ' 2: "You're the homeowner, correct?" Asked alone: one yes answers one question.
         state AskingHomeowner
         AskingHomeowner : enter / question = 2; reasks = 0; repeats = 0; silences = 0; waitMs = 0; line += 1;
         AskingHomeowner --> AskingUtility : YES / homeowner = true;
         AskingHomeowner --> NotHomeowner : NO
 
-        ' 3: "And you're still with PG and E?"
         state AskingUtility
         AskingUtility : enter / question = 3; reasks = 0; repeats = 0; silences = 0; waitMs = 0; line += 1;
         AskingUtility --> OpeningDone : YES / withUtility = true;
@@ -52,7 +43,6 @@ state Opening {
     Asking : REPEAT [repeats < maxRepeats] / repeats += 1; waitMs = 0; line += 1;
     Asking : SILENCE_TICK [waitMs > 0 && silences < maxSilences] / silences += 1; waitMs = 0; line += 1;
 
-    ' Who we are and why we call. Not a question: talk over it moves nothing.
     Introducing : enter / question = 0; repeats = 0; waitMs = 0; line += 1;
     Introducing --> AskingHomeowner : SPEECH_DONE
     Introducing : REPEAT [repeats < maxRepeats] / repeats += 1; waitMs = 0; line += 1;
@@ -60,15 +50,11 @@ state Opening {
 
     [*] --> Asking
 }
-' The answer wait is the Closing wait: 4.5 s, or 13.5 s on a relay call.
 Opening : enter / line = 0; maxReasks = 1; maxRepeats = 2; maxSilences = 1; question = 0; answerWaitMs = relayMode ? 13500 : 4500;
 
-' ---- still unclear after the one re-ask, or no answer at all
 Opening --> CouldNotConfirm : (UNCLEAR, GREETING, NUMBER, REPEAT)
 Opening --> NoAnswer : SILENCE_TICK [waitMs > 0]
 
-' ---- global exits, from any point in the opening
-' The not-suitable ones (NO_UTILITY, CREDIT_UNDER_650, BILL_UNDER_100, BILLS_BEHIND) are sent by the salesperson when the caller volunteers it.
 Opening --> StopRequested : STOP
 Opening --> StopRequested : DO_NOT_CALL / dncAsked = true;
 Opening --> NotInterested : NOT_INTERESTED
@@ -94,49 +80,40 @@ WrongPerson : enter / callBack = true;
 CouldNotConfirm : enter / unconfirmed = question; callBack = true;
 NoAnswer : enter / callBack = true;
 
-/'! $CONFIG : toml
-[RenderConfig]
-AutoExpandedVars = """
-    // set by the stage before (Pickup)
-    public bool relayMode;
-    // the speaking contract: 0 while the agent speaks, otherwise how long to wait for an answer
-    public int waitMs;
-    public int answerWaitMs;
-    // the question being asked (0: none), and a count of every line the agent says
-    public int question;
-    public int line;
-    // counters and limits, per question
-    public int reasks;
-    public int maxReasks;
-    public int repeats;
-    public int maxRepeats;
-    public int silences;
-    public int maxSilences;
-    public bool heardGreeting;
-    // what we learned
-    public bool nameConfirmed;
-    public bool homeowner;
-    public bool withUtility;
-    public bool openingComplete;
-    // how the opening ended (read by the next stage and by Closing)
-    public bool stopRequested;
-    public bool dncAsked;
-    public bool notInterested;
-    public bool humanAsked;
-    public bool callBack;
-    // 1 not the homeowner, 2 not with the utility, 3 credit under 650, 4 bill under $100, 5 behind on utility bills
-    public int notSuitable;
-    // the question still unclear after the re-ask
-    public int unconfirmed;
-    """
-[RenderConfig.CSharp]
-NameSpace = "Machines"
-[SmRunnerSettings]
-transpilerId = "CSharp"
-[SmRunnerSettings.smDesignDescriber]
-enabled = true
-[SmRunnerSettings.smDesignDescriber.outputSections]
-beforeTransformations = false
-afterTransformations = true
-'/
+state "$CONFIG : toml" as GeneratorSettings
+GeneratorSettings : [RenderConfig]
+GeneratorSettings : AutoExpandedVars = '''
+GeneratorSettings : public bool relayMode;
+GeneratorSettings : public int waitMs;
+GeneratorSettings : public int answerWaitMs;
+GeneratorSettings : public int question;
+GeneratorSettings : public int line;
+GeneratorSettings : public int reasks;
+GeneratorSettings : public int maxReasks;
+GeneratorSettings : public int repeats;
+GeneratorSettings : public int maxRepeats;
+GeneratorSettings : public int silences;
+GeneratorSettings : public int maxSilences;
+GeneratorSettings : public bool heardGreeting;
+GeneratorSettings : public bool nameConfirmed;
+GeneratorSettings : public bool homeowner;
+GeneratorSettings : public bool withUtility;
+GeneratorSettings : public bool openingComplete;
+GeneratorSettings : public bool stopRequested;
+GeneratorSettings : public bool dncAsked;
+GeneratorSettings : public bool notInterested;
+GeneratorSettings : public bool humanAsked;
+GeneratorSettings : public bool callBack;
+GeneratorSettings : public int notSuitable;
+GeneratorSettings : public int unconfirmed;
+GeneratorSettings : '''
+GeneratorSettings : [RenderConfig.CSharp]
+GeneratorSettings : NameSpace = "Machines"
+GeneratorSettings : [SmRunnerSettings]
+GeneratorSettings : transpilerId = "CSharp"
+GeneratorSettings : [SmRunnerSettings.smDesignDescriber]
+GeneratorSettings : enabled = true
+GeneratorSettings : [SmRunnerSettings.smDesignDescriber.outputSections]
+GeneratorSettings : beforeTransformations = false
+GeneratorSettings : afterTransformations = true
 @enduml

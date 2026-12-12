@@ -1,11 +1,13 @@
 import argparse
 import collections
+import fcntl
 import hashlib
 import json
 import os
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -17,11 +19,8 @@ ARM = "C1+r"
 
 
 def sha256_file(path):
-    h = hashlib.sha256()
     with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
+        return hashlib.file_digest(f, "sha256").hexdigest()
 
 
 def write_text_atomic(path, text):
@@ -40,29 +39,107 @@ def head_rows_of(cact):
     return head["probes"].shape[0]
 
 
-def run_shard(args, cact_sha, head_rows, shard, rows):
+@contextmanager
+def lock_output(out):
+    fd = os.open(out, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        yield
+    finally:
+        os.close(fd)
+
+
+def runner_env(args):
+    dotnet_root = Path(args.dotnet).resolve().parent
+    return {
+        "DOTNET_ROOT": str(dotnet_root),
+        "PATH": f"{dotnet_root}:/usr/bin:/bin",
+        "HOME": os.environ.get("HOME", "/home/os"),
+    }
+
+
+def fingerprint(args, floors, rows_sha):
+    dll = Path(args.salesvoice_dll)
+    files = {
+        "cact": args.cact,
+        "design": args.design,
+        "salesvoice": dll,
+        "needle": dll.with_name("Needle.Inference.dll"),
+        "deps": dll.with_suffix(".deps.json"),
+        "runtimeconfig": dll.with_suffix(".runtimeconfig.json"),
+        "dotnet": args.dotnet,
+        "driver": __file__,
+        "scorer": score.__file__,
+    }
+    return {
+        "version": 1,
+        "file_sha256": {name: sha256_file(path) for name, path in files.items()},
+        "model_path": str(Path(args.cact).resolve()),
+        "dataset_path": str(Path(args.rows).resolve()),
+        "rows_sha256": rows_sha,
+        "dotnet_runtimes": subprocess.check_output(
+            [args.dotnet, "--list-runtimes"], env=runner_env(args), text=True
+        ).splitlines(),
+        "arm": ARM,
+        "floors": floors,
+        "dump": args.dump,
+        "accept_floor": args.accept_floor,
+        "reject_floor": args.reject_floor,
+        "limit": args.limit,
+        "shards": args.shards,
+        "shard_layout": "round-robin",
+    }
+
+
+def output_hashes(paths):
+    return {path.name: sha256_file(path) for path in paths}
+
+
+def json_lines(path):
+    with path.open(encoding="utf-8") as source:
+        for line in source:
+            if line.strip():
+                yield line, json.loads(line)
+
+
+def cached_entry(path, expected, outputs):
+    try:
+        entry = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise SystemExit(f"{path}: cannot read cache metadata: {exc}. Use a fresh output directory.") from exc
+    if not isinstance(entry, dict) or any(entry.get(key) != value for key, value in expected.items()):
+        raise SystemExit(f"{path}: cached inputs do not match. Use a fresh output directory.")
+    try:
+        matches = entry.get("outputs") == output_hashes(outputs)
+    except OSError as exc:
+        raise SystemExit(f"{path}: cannot verify cached outputs: {exc}") from exc
+    if not matches:
+        raise SystemExit(f"{path}: cached outputs do not match. Use a fresh output directory.")
+    return entry
+
+
+def shard_files(out, shard, dump):
+    prefix = out / f"shard{shard:02d}"
+    outputs = [prefix.with_suffix(".results.jsonl")]
+    if dump:
+        outputs += [prefix.with_suffix(".f32"), prefix.with_suffix(".jsonl")]
+    return prefix, outputs
+
+
+def run_shard(args, run_id, cact_sha, head_rows, shard, rows):
     out = Path(args.out_dir)
-    results = out / f"shard{shard:02d}.results.jsonl"
-    dump = out / f"shard{shard:02d}"
-    done = out / f"shard{shard:02d}.done"
-    if done.exists():
-        return
-    for stale in (results, Path(str(dump) + ".f32"), Path(str(dump) + ".jsonl")):
-        if stale.exists():
-            stale.unlink()
+    prefix, outputs = shard_files(out, shard, args.dump)
+    for path in outputs:
+        path.unlink(missing_ok=True)
     cmd = ["nice", "-n", "19", args.dotnet, args.salesvoice_dll, "experiment", args.cact, ARM, args.design, "--floors", args.floors]
     if args.dump:
-        cmd += ["--head-dump", str(dump), "--head-rows", str(head_rows)]
-    env = {
-        "DOTNET_ROOT": str(Path(args.dotnet).parent),
-        "PATH": f"{Path(args.dotnet).parent}:/usr/bin:/bin",
-        "HOME": os.environ.get("HOME", "/home/os"),
-        "SALESVOICE_NEEDLE_SHA256": cact_sha,
-    }
+        cmd += ["--head-dump", str(prefix), "--head-rows", str(head_rows)]
+    env = dict(runner_env(args), SALESVOICE_NEEDLE_SHA256=cact_sha)
     text = "".join(json.dumps({"id": r["id"], "q": r["q"], "text": r["text"]}, ensure_ascii=False) + "\n" for r in rows)
-    with open(results, "w", encoding="utf-8") as f:
+    with outputs[0].open("w", encoding="utf-8") as f:
         subprocess.run(cmd, input=text, stdout=f, text=True, env=env, check=True)
-    done.write_text("ok\n", encoding="utf-8")
+    receipt = {"run_id": run_id, "shard": shard, "outputs": output_hashes(outputs)}
+    write_text_atomic(prefix.with_suffix(".done"), json.dumps(receipt) + "\n")
 
 
 def safety_hit(row, res):
@@ -101,23 +178,20 @@ def floor_counts(rows, results, floors):
     return table
 
 
-def merge(args, rows, floors, cact_sha, head_rows):
+def merge(args, rows, floors, inputs, head_rows, outputs):
     out = Path(args.out_dir)
     by_id = {r["id"]: r for r in rows}
     results = collections.defaultdict(dict)
     merged_lines = []
     for shard in range(args.shards):
-        for line in open(out / f"shard{shard:02d}.results.jsonl", encoding="utf-8"):
-            if not line.strip():
-                continue
-            d = json.loads(line)
+        for line, d in json_lines(out / f"shard{shard:02d}.results.jsonl"):
             results[d["result"]["arm"]][d["id"]] = d["result"]
             merged_lines.append(line if line.endswith("\n") else line + "\n")
     for f in floors:
         missing = [r["id"] for r in rows if r["id"] not in results[f"{ARM}@{f}"]]
         if missing:
             raise SystemExit(f"{len(missing)} lines have no result at floor {f}")
-    write_text_atomic(out / "results.jsonl", "".join(merged_lines))
+    write_text_atomic(outputs[0], "".join(merged_lines))
     table = floor_counts(rows, results, floors)
     index = []
     if args.dump:
@@ -125,8 +199,7 @@ def merge(args, rows, floors, cact_sha, head_rows):
         reject_arm = f"{ARM}@{args.reject_floor}" if args.reject_floor else None
         for shard in range(args.shards):
             records = 0
-            for line in open(out / f"shard{shard:02d}.jsonl", encoding="utf-8"):
-                d = json.loads(line)
+            for _, d in json_lines(out / f"shard{shard:02d}.jsonl"):
                 if d["pass"] != "question":
                     raise SystemExit(f"unexpected Needle pass {d['pass']}")
                 r = by_id[d["id"]]
@@ -160,17 +233,19 @@ def merge(args, rows, floors, cact_sha, head_rows):
             size = (out / f"shard{shard:02d}.f32").stat().st_size
             if size != records * head_rows * 768 * 4:
                 raise SystemExit(f"shard {shard}: {size} bytes of pooled rows for {records} records")
-        write_text_atomic(out / "index.jsonl", "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in index))
+        write_text_atomic(outputs[1], "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in index))
     summary = {
+        "fingerprint": inputs,
+        "outputs": output_hashes(outputs),
         "cact": args.cact,
-        "cact_sha256": cact_sha,
+        "cact_sha256": inputs["file_sha256"]["cact"],
         "rows": args.rows,
-        "rows_sha256": sha256_file(args.rows),
+        "rows_sha256": inputs["rows_sha256"],
         "lines": len(rows),
         "floors": floors,
         "shards": args.shards,
         "head_rows": head_rows,
-        "salesvoice_dll_sha256": sha256_file(args.salesvoice_dll),
+        "salesvoice_dll_sha256": inputs["file_sha256"]["salesvoice"],
         "needle_records": len(index),
         "table": table,
     }
@@ -194,25 +269,55 @@ def main():
     ap.add_argument("--dotnet", default="/home/os/.dotnet/dotnet")
     args = ap.parse_args()
 
-    out = Path(args.out_dir)
-    if (out / "summary.json").exists():
-        print(json.dumps(json.loads((out / "summary.json").read_text(encoding="utf-8"))["table"]))
-        return
-    out.mkdir(parents=True, exist_ok=True)
-    rows = [json.loads(l) for l in open(args.rows, encoding="utf-8") if l.strip()]
-    if args.limit:
-        rows = rows[: args.limit]
     floors = [f.strip() for f in args.floors.split(",") if f.strip()]
+    if not floors or args.shards < 1 or args.limit < 0:
+        ap.error("supply at least one floor, a positive shard count and a nonnegative limit")
     for f in (args.accept_floor, args.reject_floor):
         if f and f not in floors:
-            raise SystemExit(f"floor {f} is not in --floors")
-    cact_sha = sha256_file(args.cact)
-    head_rows = head_rows_of(args.cact)
-    chunks = [rows[i :: args.shards] for i in range(args.shards)]
-    with ThreadPoolExecutor(max_workers=args.shards) as ex:
-        list(ex.map(lambda s: run_shard(args, cact_sha, head_rows, s, chunks[s]), range(args.shards)))
-    summary = merge(args, rows, floors, cact_sha, head_rows)
+            ap.error(f"floor {f} is not in --floors")
+    args.floors = ",".join(floors)
+    try:
+        dataset = Path(args.rows).read_bytes()
+        inputs = fingerprint(args, floors, hashlib.sha256(dataset).hexdigest())
+    except (OSError, subprocess.CalledProcessError) as exc:
+        ap.error(f"cannot fingerprint scoring inputs: {exc}")
+
+    out = Path(args.out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    with lock_output(out):
+        summary = collect(args, out, dataset, floors, inputs)
     print(json.dumps(summary["table"]))
+
+
+def collect(args, out, dataset, floors, inputs):
+    run_id = hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()
+    summary_path = out / "summary.json"
+    outputs = [out / "results.jsonl"]
+    if args.dump:
+        outputs.append(out / "index.jsonl")
+
+    summary = cached_entry(summary_path, {"fingerprint": inputs}, outputs) if summary_path.exists() else None
+    missing = []
+    for shard in range(args.shards):
+        prefix, shard_outputs = shard_files(out, shard, args.dump)
+        receipt = prefix.with_suffix(".done")
+        if receipt.exists():
+            cached_entry(receipt, {"run_id": run_id, "shard": shard}, shard_outputs)
+        else:
+            missing.append(shard)
+    if summary is not None:
+        if missing:
+            raise SystemExit(f"{summary_path}: missing shard receipts. Use a fresh output directory.")
+        return summary
+
+    rows = [json.loads(line) for line in dataset.decode("utf-8").split("\n") if line.strip()]
+    if args.limit:
+        rows = rows[:args.limit]
+    cact_sha = inputs["file_sha256"]["cact"]
+    head_rows = head_rows_of(args.cact)
+    with ThreadPoolExecutor(max_workers=args.shards) as ex:
+        list(ex.map(lambda s: run_shard(args, run_id, cact_sha, head_rows, s, rows[s::args.shards]), missing))
+    return merge(args, rows, floors, inputs, head_rows, outputs)
 
 
 if __name__ == "__main__":
