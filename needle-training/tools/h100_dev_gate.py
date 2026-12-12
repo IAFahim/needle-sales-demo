@@ -6,12 +6,13 @@ from pathlib import Path
 from eval_checkpoint import score_predictions
 
 
-def measure(repo, rows, predictions, floor):
+def measure(repo, rows, predictions, floor, primary_only=False):
     ids = {row["id"] for row in rows}
-    expected = {f"{arm}@{floor}" for arm in ("C1", "C1+r")}
+    arms = ("C1+r",) if primary_only else ("C1", "C1+r")
+    expected = {f"{arm}@{floor}" for arm in arms}
     outcomes = Counter((p["result"]["arm"], p["id"]) for p in predictions if p["result"]["arm"] in expected)
     if len(ids) != len(rows) or len(outcomes) != len(ids) * len(expected):
-        raise ValueError("dev predictions do not cover both arms")
+        raise ValueError("dev predictions do not cover the required arms")
     if any(line_id not in ids or count != 1 for (_, line_id), count in outcomes.items()):
         raise ValueError("unexpected or duplicate dev prediction")
     lines = [json.dumps(p) for p in predictions]
@@ -48,6 +49,7 @@ def main():
     parser.add_argument("--rows", type=Path, required=True)
     parser.add_argument("--predictions", type=Path, required=True)
     parser.add_argument("--floors", default="0.4")
+    parser.add_argument("--primary-only", action="store_true")
     args = parser.parse_args()
     with args.rows.open(encoding="utf-8") as handle:
         rows = [json.loads(line) for line in handle]
@@ -55,7 +57,7 @@ def main():
         predictions = [json.loads(line) for line in handle]
     table = {}
     for floor in args.floors.split(","):
-        metrics = measure(args.repo, rows, predictions, floor)
+        metrics = measure(args.repo, rows, predictions, floor, args.primary_only)
         table[floor] = {"meets_dev": meets_dev(metrics), **metrics}
     print(json.dumps(table, indent=2))
 

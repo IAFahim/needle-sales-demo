@@ -27,14 +27,16 @@ namespace SalesVoice.Experiment
         readonly Dictionary<string, (NeedleSession Session, ToolSetSpec Spec)> merged = new(), localSets = new();
         readonly (NeedleSession Session, ToolSetSpec Spec)? safety;
         readonly Fallback? fallback;
+        readonly Calibration? calibration;
         // One line's Needle results, by session and text, so every arm and floor reuses the same pick and is timed with its first run.
         readonly Dictionary<(object, string), (VoiceProposal Proposal, object Raw, double Ms)> cache = new();
         readonly Dictionary<string, (VoiceProposal Proposal, double Ms)> fallbackCache = new();
 
-        public Runner(string needlePath, DesignSpec design, Fallback? fallback)
+        public Runner(string needlePath, DesignSpec design, Fallback? fallback, Calibration? calibration = null)
         {
             this.design = design;
             this.fallback = fallback;
+            this.calibration = calibration;
             models = new Models(needlePath);
             needle = Model.Open(needlePath);
             global = new NeedleSession(needle, Models.ToolsJson(Models.GlobalLabels), Models.Options(Models.GlobalLabels.Length, 0));
@@ -76,8 +78,10 @@ namespace SalesVoice.Experiment
                 }
                 if (label == null) status = spec != null ? "unmapped" : "unexpected_arguments";
             }
+            double? head = r.HeadConfidence is float h && float.IsFinite(h) ? h : null;
+            double? decode = r.DecodeConfidence is float b && float.IsFinite(b) ? b : null;
             var result = (status == "candidate" ? new VoiceProposal(label!, score.GetValueOrDefault()) : default,
-                (object)new { pass, name, args, label, conf = score, status, ms = Math.Round(ms, 1) }, ms);
+                (object)new { pass, name, args, label, conf = score, head, decode, status, ms = Math.Round(ms, 1) }, ms);
             cache[(session, text)] = result;
             return (result.Item1, result.Item2, ms, true);
         }
@@ -162,7 +166,7 @@ namespace SalesVoice.Experiment
                         return f.Proposal;
                     };
                 d = Boundary.ClassifyQuestion(text, 1, q, (t, safe) => safe ? Use(safety!.Value.Session, safety.Value.Spec, t, "safety") : Use(sets[q.Id].Session, sets[q.Id].Spec, t, "question"),
-                    words, split, ask, floor, scan);
+                    words, split, ask, floor, scan, arm == "C1" ? calibration : null);
             }
             // Model time counts every pass the arm needs, even one another arm ran first; the rest is the word and guard code.
             double code = Math.Max(0, clock.Elapsed.TotalMilliseconds - fresh);
@@ -171,9 +175,10 @@ namespace SalesVoice.Experiment
                 ms = Math.Round(total, 1), raw = used.ToArray() };
         }
 
-        public static int RunAll(string needlePath, string[] arms, string designPath, string? llama, double[]? floors)
+        public static int RunAll(string needlePath, string[] arms, string designPath, string? llama, double[]? floors, string? calibrationPath = null)
         {
-            using var runner = new Runner(needlePath, DesignSpec.Load(designPath), llama == null ? null : new Fallback(llama));
+            using var runner = new Runner(needlePath, DesignSpec.Load(designPath), llama == null ? null : new Fallback(llama),
+                calibrationPath == null ? null : Calibration.Load(calibrationPath));
             string? line;
             while ((line = Console.ReadLine()) != null)
             {

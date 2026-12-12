@@ -61,7 +61,7 @@ def export_cact(repo_root, base, adapter, shipped_cact, mode, out_cact):
     return out_p, sha
 
 
-def run_shard(salesvoice_dll, cact_path, cact_sha, design, floors, lines_chunk):
+def run_shard(salesvoice_dll, cact_path, cact_sha, design, floors, lines_chunk, arms="C1,C1+r", calibration=None):
     inp = "".join(lines_chunk)
     env = {
         "DOTNET_ROOT": "/home/os/.dotnet",
@@ -78,10 +78,11 @@ def run_shard(salesvoice_dll, cact_path, cact_sha, design, floors, lines_chunk):
             str(salesvoice_dll),
             "experiment",
             str(cact_path),
-            "C1,C1+r",
+            arms,
             str(design),
             "--floors",
             floors,
+            *(["--calibration", calibration] if calibration else []),
         ],
         input=inp,
         capture_output=True,
@@ -215,6 +216,8 @@ def main():
     ap.add_argument("--salesvoice-dll", default="/home/os/train/needle-rebuild/voice/bin/Release/net10.0/SalesVoice.dll")
     ap.add_argument("--design", default="/home/os/train/needle-rebuild/voice/Experiment/designs/v10.json")
     ap.add_argument("--floors", default="0.4,0.5,0.6,0.7,0.8,0.9,0.95,0.97,0.98,0.99")
+    ap.add_argument("--arms", choices=["C1,C1+r", "C1+r"], default="C1,C1+r")
+    ap.add_argument("--calibration")
     ap.add_argument("--batch-size", type=int, default=400)
     ap.add_argument("--shards", type=int, default=4)
     args = ap.parse_args()
@@ -240,7 +243,7 @@ def main():
             outs = list(
                 ex.map(
                     lambda sc: run_shard(
-                        args.salesvoice_dll, cact_path, cact_sha, args.design, args.floors, sc
+                        args.salesvoice_dll, cact_path, cact_sha, args.design, args.floors, sc, args.arms, args.calibration
                     ),
                     sub_chunks,
                 )
@@ -259,9 +262,11 @@ def main():
     metrics["cact_path"] = str(cact_path)
     metrics["cact_sha256"] = cact_sha
     metrics["dataset"] = args.dataset
+    if args.calibration:
+        metrics["calibration_sha256"] = sha256_file(args.calibration)
 
     arms_md = ",".join(
-        [f"C1+r@{f}" for f in floors_list] + [f"C1@{f}" for f in floors_list]
+        f"{arm}@{f}" for arm in ("C1+r", "C1") if arm in args.arms.split(",") for f in floors_list
     )
     score_py = Path(args.repo_root) / "voice" / "Experiment" / "tools" / "score.py"
     Path(args.out_md).parent.mkdir(parents=True, exist_ok=True)

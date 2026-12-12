@@ -53,7 +53,8 @@ namespace SalesVoice
         // (yes, no, unsure, callback, purpose, repeat, decline, renter, unclear, shingle, tile, other_roof, or a safety outcome; "none" for no safety issue).
         // fallback, when given, is asked only when Needle's question pass abstains, and its pick goes through the same checks.
         public static QuestionDecision ClassifyQuestion(string text, double quality, QuestionSpec question,
-            Func<string, bool, VoiceProposal> infer, bool wordRules, bool split, Func<string, VoiceProposal>? fallback = null, double floor = NeedleFloor, bool scan = false)
+            Func<string, bool, VoiceProposal> infer, bool wordRules, bool split, Func<string, VoiceProposal>? fallback = null, double floor = NeedleFloor, bool scan = false,
+            Calibration? calibration = null)
         {
             VoiceDecision? guarded = Guard(text, true, quality, question.Slot, out text, out string words, out string modelText, out int? number, scan);
             if (guarded.HasValue) return Outcome(guarded.Value);
@@ -74,7 +75,7 @@ namespace SalesVoice
             }
             var proposal = infer(modelText, false);
             string by = "question";
-            if (!Good(proposal.Confidence, floor) || string.IsNullOrEmpty(proposal.Name))
+            if (!Good(proposal.Confidence, calibration?.Floor(proposal, floor) ?? floor) || string.IsNullOrEmpty(proposal.Name))
             {
                 if (fallback != null)
                 {
@@ -82,7 +83,11 @@ namespace SalesVoice
                     by = "fallback";
                 }
                 if (by != "fallback" || string.IsNullOrEmpty(proposal.Name))
-                    return new(WithdrawalCue(words) ? "review" : "unclear", WithdrawalCue(words) ? "ambiguous_global" : by == "fallback" ? "fallback_abstained" : "model_abstained");
+                {
+                    if (WithdrawalCue(words)) return new("review", "ambiguous_global");
+                    return CalibratedReview(proposal, calibration) ? new("review", "calibrated_safety_review") :
+                        new("unclear", by == "fallback" ? "fallback_abstained" : "model_abstained");
+                }
             }
             if (SafetyLabel.TryGetValue(proposal.Name, out string? safe))
             {
@@ -90,6 +95,8 @@ namespace SalesVoice
                 // The fallback LLM reads meaning, not word lists, so its safety pick is never dropped for missing words:
                 // it goes to review, where nothing is acted on until the confirm or a person checks it.
                 if (by == "fallback" && picked.Reason == "ungrounded") return new("review", "fallback_safety");
+                if (picked.Reason == "ungrounded" && CalibratedReview(proposal, calibration))
+                    return new("review", "calibrated_safety_review");
                 return picked;
             }
             string outcome = proposal.Name;
@@ -110,6 +117,10 @@ namespace SalesVoice
                 return new("number", "answer", number);
             return new(outcome, by);
         }
+
+        static bool CalibratedReview(VoiceProposal proposal, Calibration? calibration) =>
+            calibration?.ReviewFloor is double floor && Good(proposal.Confidence, floor) &&
+            proposal.Name is "stop" or "cancel" or "human" or "sensitive" or "unlawful" or "dnc";
 
         static readonly string[] Outcomes = { "yes", "no", "unsure", "callback", "purpose", "repeat", "decline", "renter", "unclear", "shingle", "tile", "other_roof" };
 

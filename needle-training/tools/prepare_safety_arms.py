@@ -1,0 +1,67 @@
+import argparse
+import hashlib
+import json
+from collections import Counter
+from pathlib import Path
+
+from prepare_data import SAFETY, load_jsonl
+from prepare_h100_data import write_rows
+from render import render
+
+
+def repetitions(arm, row, unresolved, positive_counts):
+    safety = row["outcome"] in SAFETY
+    if arm == "full":
+        return 3 if unresolved and safety else 1
+    if arm == "balanced":
+        if unresolved and safety:
+            return max(2, min(8, -(-360 // positive_counts[row["outcome"]])))
+        return 1
+    if unresolved:
+        return 2 if safety else 1
+    return int(hashlib.sha256(row["id"].encode()).digest()[0] < 64)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--train", type=Path, required=True)
+    parser.add_argument("--rules", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+    rows = load_jsonl(args.train)
+    predictions = load_jsonl(args.rules)
+    decisions = {p["id"]: p["result"] for p in predictions}
+    ids = {r["id"] for r in rows}
+    if len(ids) != len(rows) or len(decisions) != len(predictions) or ids != decisions.keys():
+        raise ValueError("expected one rules-only prediction for each unique training row")
+    if any(d["arm"] != "R+r@0.4" or d["passes"] != 0 for d in decisions.values()):
+        raise ValueError("expected rules-only training predictions")
+    eligible = {i for i, d in decisions.items() if d["reason"] == "rules_none"}
+    positive_counts = Counter(r["outcome"] for r in rows if r["id"] in eligible and r["outcome"] in SAFETY)
+    if not positive_counts or len(eligible) == len(rows):
+        raise ValueError("expected both unresolved safety examples and resolved rows")
+    args.out.mkdir(parents=True, exist_ok=True)
+    summary = {}
+    for arm in ("full", "balanced", "fallback"):
+        counts = Counter()
+        examples = []
+        for row in rows:
+            unresolved = row["id"] in eligible
+            count = repetitions(arm, row, unresolved, positive_counts)
+            if count:
+                counts[row["outcome"]] += count
+                examples.extend([render(row)] * count)
+        path = args.out / f"safety-{arm}.jsonl"
+        write_rows(path, examples)
+        summary[arm] = {
+            "rows": len(examples),
+            "safety": sum(counts[event] for event in SAFETY),
+            "labels": dict(sorted(counts.items())),
+            "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        }
+    (args.out / "safety-weights.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(summary))
+
+
+if __name__ == "__main__":
+    main()

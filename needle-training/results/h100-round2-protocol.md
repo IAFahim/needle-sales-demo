@@ -1,0 +1,22 @@
+# Needle round 2 protocol
+
+Keep the round 1 split, runtime pin, and candidate rule. Qualification at the actual runtime floor of 0.4 requires at least 3,044 correct and at most 77 wrong. Core allows at most 33 wrong with at least 404/408 safety hits. Challenge allows at most 44 wrong with at least 212/233 safety hits. The prior calibrated W4 checkpoint gave 3,017 correct, 68 wrong and 210/233 challenge safety hits. The third candidate test look remains available.
+
+## Training arms
+
+Augment only the 24,662 audited training rows. A rules-only pass already marked which rows reach Needle. Replicate unresolved safety examples in that training split and keep non-safety negatives to measure the tradeoff. Replication changes the expected sampling frequency in the existing LoRA loss without changing the tokenizer, masking or checkpoint format.
+
+| Account | Width | Training data | Rank | Learning rate | Steps |
+| --- | --- | --- | --- | --- | --- |
+| Linux owner A100 | 2-bit | Full split with unresolved safety tripled | 16 | 1e-4 | 1,200 |
+| acct2 A100 | 4-bit | Full split with extra weight for scarce unresolved safety outcomes | 16 | 6e-5 | 1,200 |
+| llm A100 | 2-bit | Unresolved rows with safety doubled, plus deterministic quarter of resolved rows | 24 | 1e-4 | 1,200 |
+| llm H100 | 2-bit | Label-balanced full split | 64 | 6e-5 | 1,600 |
+
+Use batch 8, length cap 1,024 and checkpoints every 400 steps. The H100 request starts alongside the A100 arms. Retry on a 40-minute interval while the experiment is open. Stop each assignment after checkpoint mirroring and record the ready and released balances.
+
+## Calibration arm
+
+Fit operating points on the same disjoint 2,001-row calibration split, with prediction outcomes measured by the pinned C# runtime. Compare a physical FP16 head-bias adjustment with a physical bias plus per-label floors. Limit newly added safety review to validated safety proposals that the current boundary would leave unresolved. Route those cases to human review. Require at least two additional labelled safety hits and at most one added non-safety review per hit on the calibration split, with at most five added non-safety reviews. The experiment accepts that policy only if full C# dev scoring passes the existing gate. Start with the round 1 calibrated W4 and fallback-focused W2 step 400, then apply the same fitting procedure to new checkpoints.
+
+Count a dev gain when an arm advances the qualifying frontier. It must stay within all wrong limits and at least match the shipped safety counts on both panels while improving correct or challenge safety relative to the previously measured frontier. Four successive arms with no gain end the search. A passing configuration must be committed with its digest, operating point, and dev counts before its single candidate test look. Rerun the shipped baseline on the pinned Needle dependency with no calibration policy for comparison.
