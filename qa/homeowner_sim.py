@@ -24,9 +24,11 @@ Review (distress, a minor, a threat, an instruction to the agent, a legal or can
 Scoring compares where the machine goes, so "yep, over a hundred" read as the number 100 is right at the
 "over $100?" question, and "no" at the credit question is the same exit as "my credit is low".
 """
-import argparse, collections, hashlib, json, random, re, subprocess, sys, unicodedata
+import argparse, collections, hashlib, json, random, re, subprocess, sys
+from functools import cache
 from pathlib import Path
 
+from utterance_split import QA, exclusion_hashes, fingerprint, outside_needle_test, utterance_key, write_rows
 # ---- the questions: number in vars.question, slot, and how a homeowner restates a yes or a no
 QUESTIONS = {
  "identity": dict(n=1, slot="YesNo",
@@ -307,46 +309,43 @@ def read_rows(path):
         return [json.loads(line) for line in source]
 
 
-def utterance_key(row):
-    # case, spacing and punctuation do not make a new utterance ("we dont." is "we dont"); emoji and other letters stay
-    text = "".join(" " if unicodedata.category(c).startswith("P") else c for c in row["text"].casefold())
-    return row["question"], " ".join(text.split())
-
-
 def check_texts():
-    """Every string literal in the checks, as utterance text: a held line with the same words is pinned, so it counts as seen."""
-    root = Path(__file__).resolve().parent.parent
+    root = QA.parent
     texts = set()
     for path in [*sorted((root / "checks").glob("*.cs")), root / "voice/Checks.cs"]:
         if not path.is_file():
             continue
-        # one source line at a time, so a stray quote mark cannot pair strings across lines
         for source in path.read_text(encoding="utf-8").splitlines():
-            for m in re.finditer(r'"((?:[^"\\]|\\.)+)"', source.replace("'\"'", "")):
-                raw = m.group(1)
-                if "\\u" in raw:
-                    raw = raw.encode().decode("unicode_escape")
-                texts.add(utterance_key({"question": "", "text": raw})[1])
+            for m in re.finditer(r'"(?:[^"\\]|\\.)+"', source.split("//", 1)[0].replace("'\"'", "")):
+                try:
+                    raw = json.loads(m.group())
+                except json.JSONDecodeError:
+                    raw = m.group()[1:-1]
+                texts.add(utterance_key(raw))
     texts.discard("")
     return texts
 
 
-def select_rows(lines, split):
-    rows = read_rows(lines)
-    if split == "all":
-        return rows
-    if split == "held":
-        pinned = check_texts()
-        return [row for row in rows if row["split"] == "held" and utterance_key(row)[1] not in pinned]
+@cache
+def corpus_held_keys():
+    corpora = [QA / "homeowner-sim/lines.jsonl", *sorted((QA / "breakers").glob("*.jsonl"))]
+    return {utterance_key(row["text"]) for path in corpora if path.is_file()
+            for row in read_rows(path) if row["split"] == "held"}
 
-    qa = Path(__file__).resolve().parent
-    corpora = {qa / "homeowner-sim/lines.jsonl", *(qa / "breakers").glob("*.jsonl")}
-    corpora.discard(Path(lines).resolve())
-    held = {utterance_key(row) for row in rows if row["split"] == "held"}
-    for corpus in corpora:
-        if corpus.is_file():
-            held.update(utterance_key(row) for row in read_rows(corpus) if row["split"] == "held")
-    return [row for row in rows if row["split"] == "fix" and utterance_key(row) not in held]
+
+def select_rows(lines, split):
+    rows = outside_needle_test(read_rows(lines))
+    held = corpus_held_keys() | {utterance_key(row["text"]) for row in rows if row["split"] == "held"}
+    pinned = check_texts() if split != "fix" else set()
+    exposed = exclusion_hashes("breaker-exposed.sha256")
+    selected = []
+    for row in rows:
+        key = utterance_key(row["text"])
+        if row["split"] == "fix" and split != "held" and key not in held and fingerprint(key) not in exposed:
+            selected.append(row)
+        elif row["split"] == "held" and split != "fix" and key not in pinned and fingerprint(key) not in exposed:
+            selected.append(row)
+    return selected
 
 
 def run(cli, needle, lines, out, workers, split="fix"):
@@ -460,8 +459,7 @@ if __name__ == "__main__":
         a.error("individual examples are available only for the fix split")
     if o.cmd == "generate":
         rows = generate(o.seed, o.per_question)
-        with open(o.out, "w") as f:
-            for x in rows: f.write(json.dumps(x) + "\n")
+        rows = write_rows(o.out, rows)
         print(len(rows), "lines,", sum(x["split"] == "held" for x in rows), "held out")
     elif o.cmd == "run": run(o.cli, o.needle, o.lines, o.out, o.workers, o.split)
     elif o.cmd == "clusters": clusters(o.lines, o.results, o.split, o.top)

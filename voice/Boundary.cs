@@ -129,24 +129,24 @@ namespace SalesVoice
             AnswerSlot slot = AnswerSlot.None, AnswerTopic topic = AnswerTopic.None, bool wordRules = true, double floor = NeedleFloor, bool scan = false)
         {
             if (topic != AnswerTopic.None) slot = Topics.Slot(topic);
-            VoiceDecision? front = Front(text, final, quality, slot, topic, scan, out text, out string words, out string modelText, out int? number, out bool indirect);
+            VoiceDecision? front = Front(text, final, quality, slot, topic, scan, out FrontState st);
             if (front.HasValue) return front.Value;
-            // Front already turned away any digit that is not plain ASCII.
-            bool hasDigits = Array.Exists(text.ToCharArray(), char.IsAsciiDigit);
+            text = st.Text;
+            string words = st.Words;
+            bool indirect = st.Indirect;
+            bool hasDigits = st.HasDigits;
+            string cueWords = st.CueWords;
+            int? number = st.Number;
+            string modelText = st.ModelText;
             if (slot is AnswerSlot.YesNo or AnswerSlot.Dollars or AnswerSlot.PanelOwnership)
             {
                 // The answer reader: clause by clause, for the question just asked. Digits never reach Needle: a turn with digits the
                 // reader cannot place as an amount or a credit score stays a private or numeric turn.
                 if (AnswerReader.Instructs(text, topic)) return new(VoiceEvent.Unclear, "instruction_injection");
-                // "The account? No, the bill is 150": a question said back with no number in it names nothing private
-                string cueWords = Normalize(AnswerReading.WithoutEchoedQuestions(text));
                 if (text.Contains('@') || AnswerReading.HasPrivateIdentifier(cueWords, hasDigits) ||
                     hasDigits && (AnswerReading.PrivateDigits(text, cueWords) || !AnswerReader.NumbersPlaced(text, topic, slot)))
                     return new(VoiceEvent.Unclear, "private_or_numeric_turn");
-                VoiceDecision? reading = wordRules ? ReadAnswer(text, words, modelText, number, slot, topic, indirect) : null;
-                // an amount read from words ("my account ends in one fifty and my bill is high") is held back the same way
-                if (reading is { Event: VoiceEvent.Number } && AnswerReading.HasPrivateCue(cueWords))
-                    return new(VoiceEvent.Unclear, "private_or_numeric_turn");
+                VoiceDecision? reading = !wordRules ? null : ReadAnswer(text, words, modelText, number, slot, topic, indirect);
                 if (reading.HasValue) return reading.Value;
                 if (hasDigits) return new(VoiceEvent.Unclear, "private_or_numeric_turn");
                 if (words.Length < 3) return new(VoiceEvent.Unclear, "no_words");
@@ -204,13 +204,14 @@ namespace SalesVoice
             return new(VoiceEvent.Unclear, "no_label");
         }
 
-        // Everything decided before the answer reader and any Needle pass: partial turns, length, speech quality, exact identity
-        // questions, direct and foreign stops, injections, threats, reported speech and the number reading. Null means "go on".
+        // What Front read from the turn, for the answer reader and the Needle passes.
+        internal sealed record FrontState(string Text, string Words, bool Indirect, bool HasDigits, string CueWords, int? Number, string ModelText);
+
+        // Everything decided before the answer reader and any Needle pass (PR 10's code, unchanged). Null means "go on".
         // scan (experiment, off by default) adds the wide safety word scan of Experiment/SafetyScan.cs.
-        internal static VoiceDecision? Front(string text, bool final, double quality, AnswerSlot slot, AnswerTopic topic, bool scan,
-            out string cleanText, out string words, out string modelText, out int? number, out bool indirect)
+        internal static VoiceDecision? Front(string text, bool final, double quality, AnswerSlot slot, AnswerTopic topic, bool scan, out FrontState st)
         {
-            cleanText = text; words = ""; modelText = text; number = null; indirect = false;
+            st = null!;
             if (!final) return new(VoiceEvent.Pending, "partial");
             if (string.IsNullOrWhiteSpace(text) || text.Length > MaxChars) return new(VoiceEvent.Unclear, "turn_length");
             string rawText = text;
@@ -235,14 +236,14 @@ namespace SalesVoice
             bool clear = Good(quality, AsrFloor);
             if (clear && ExactIdentityQuestion.IsMatch(text))
                 return new(VoiceEvent.IdentityQuestion, "exact_identity_question");
-            words = Normalize(text);
+            string words = Normalize(text);
             if (!clear) return new(VoiceEvent.Unclear, WithdrawalCue(words) ? "ambiguous_global" : "asr_quality");
             bool quoted = text.IndexOfAny(new[] { '"', '“', '”', '‘' }) >= 0 || text.TrimStart().StartsWith("'", StringComparison.Ordinal);
             // "take me off your list if you don't mind": a polite "if" is not a hypothetical
             string ifWords = PoliteIf.Replace(words, " ");
             if (slot == AnswerSlot.None && ifWords != words && !WithdrawalCue(ifWords)) ifWords = words;
             bool reported = quoted || RecitesDocument(text) || Matches(ifWords, Reported) || Contains(ifWords, "if") || Contains(ifWords, "unless");
-            indirect = reported || Matches(words, Indirect);
+            bool indirect = reported || Matches(words, Indirect);
             // "can we make this the last call?", "remove, remove", "quit contacting us": asks not to be called again
             if (!reported && (LastCallAsk.IsMatch(words) || RemoveOnly.IsMatch(words) || QuitContacting.IsMatch(words) || MoreStops.IsMatch(words)))
                 return new(VoiceEvent.Stop, "direct_stop");
@@ -291,30 +292,45 @@ namespace SalesVoice
             if (slot != AnswerSlot.None && MinorAge.IsMatch(words)) return new(VoiceEvent.Unclear, "ambiguous_context");
             // On an answer, "no, I don't need one" is a plain no: only the call-level readings (a person, a stop, a refusal) are held back.
             if (indirect && (slot == AnswerSlot.None || reported)) return new(VoiceEvent.Unclear, "ambiguous_context");
+            bool hasDigits = false;
             foreach (Rune c in text.EnumerateRunes())
-                if (Rune.IsDigit(c) && !c.IsAscii) return new(VoiceEvent.Unclear, "private_or_numeric_turn");
-            if (scan && ScanSafety(words, text) != null) return new(VoiceEvent.Unclear, "safety_words");
-            modelText = text;
-            if ((slot == AnswerSlot.Dollars || slot == AnswerSlot.TimeOfDay) && AnswerReading.TryNumber(text, words, slot, out int read, out string masked))
+            {
+                if (!Rune.IsDigit(c)) continue;
+                if (!c.IsAscii) return new(VoiceEvent.Unclear, "private_or_numeric_turn");
+                hasDigits = true;
+            }
+            string cueWords = slot is AnswerSlot.Dollars or AnswerSlot.YesNo or AnswerSlot.PanelOwnership
+                ? Normalize(AnswerReading.WithoutEchoedQuestion(text)) : words;
+            if (slot == AnswerSlot.Dollars && AnswerReading.PrivateMoney(text, cueWords, hasDigits))
+            {
+                if ((!indirect || AnswerReader.OwnStop(text, topic)) && AnswerReader.StopsCall(text, topic))
+                    return new(VoiceEvent.Stop, "direct_stop");
+                if (AnswerReader.Instructs(text, topic)) return new(VoiceEvent.Unclear, "instruction_injection");
+                return new(VoiceEvent.Unclear, "private_or_numeric_turn");
+            }
+            int? number = null;
+            string modelText = text;
+            if ((slot == AnswerSlot.Dollars || slot == AnswerSlot.TimeOfDay) && AnswerReading.TryNumber(text, cueWords, slot, out int read, out string masked))
             {
                 number = read;
                 modelText = masked;
             }
-            cleanText = text;
+            if (scan && ScanSafety(words, text) != null) return new(VoiceEvent.Unclear, "safety_words");
+            st = new(text, words, indirect, hasDigits, cueWords, number, modelText);
             return null;
         }
 
-        // Experiment: the old pre-Needle guard, Front plus the privacy and length checks, for arms that read the words their own way.
+        // Experiment: Front plus the old privacy and length checks, for arms that read the words their own way.
         internal static VoiceDecision? Guard(string text, bool final, double quality, AnswerSlot slot,
             out string cleanText, out string words, out string modelText, out int? number, bool scan = false)
         {
-            VoiceDecision? front = Front(text, final, quality, slot, AnswerTopic.None, scan, out cleanText, out words, out modelText, out number, out _);
+            VoiceDecision? front = Front(text, final, quality, slot, AnswerTopic.None, scan, out FrontState st);
+            cleanText = st?.Text ?? text; words = st?.Words ?? ""; modelText = st?.ModelText ?? text; number = st?.Number;
             if (front.HasValue) return front;
             if (cleanText.Contains('@') || number == null && Array.Exists(cleanText.ToCharArray(), char.IsDigit)) return new(VoiceEvent.Unclear, "private_or_numeric_turn");
             if (words.Length < 3) return new(VoiceEvent.Unclear, "no_words");
             return null;
         }
-
 
         // An answer to the question just asked, read from its words before any Needle pass. On Dec 10 the real model refused
         // plain "Yes." and "No." in its global pass (no_global never reached 0.55), so the answer pass never ran on them.
@@ -1076,14 +1092,16 @@ namespace SalesVoice
         static readonly Regex PrivateCue = new Regex(
             " (?:account|acct|phone|cell|mobile|card|social|ssn|zip|zipcode|postcode|code|routing|address|street|avenue|road|lane|" +
             "drive|court|apt|apartment|suite|unit|pin|password|passcode|birthday|born|license|licence|extension|ext|member|policy|id|" +
-            "number is|my number|the number|reference|confirmation|order|account's|acct's|customer|meter|ends in|ending in|last four|last 4) ", Options);
-        public static bool HasPrivateCue(string words) => PrivateCue.IsMatch(words);
-        static readonly Regex EchoedQuestion = new Regex(@"[^.!?;]*\?(?=\s*(?:no|nope|nah|yes|yeah|yep)\b)", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
-        static readonly Regex NumberInClause = new Regex(
-            @"[0-9]|\b(?:zero|oh|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|" +
-            @"nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)\b", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
-        public static string WithoutEchoedQuestions(string text) =>
-            EchoedQuestion.Replace(text, m => NumberInClause.IsMatch(m.Value) || m.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length > 4 ? m.Value : " ");
+            "number is|my number|the number|reference|confirmation|order|customer|meter|passport|serial|identifier|verification|security answer|" +
+            "(?:i|we) (?:live|reside|stay) at|(?:send|mail|deliver) (?:it|that) to|ends? (?:in|with)|ending (?:in|with)|last (?:few|three|four|digits|[34]))(?:'s)? ", Options);
+        static readonly Regex EchoedQuestion = new Regex(
+            @"\A\s*(?:(?:on|about|for|with)\s+)?(?:the|my|our|your|this|that)\s+(?:account|acct|phone|card|meter)\s*\?\s*" +
+            @"(?=(?:no|nope|nah|yes|yeah|yep)[,.!]?\s+(?:the|my|our)\s+(?:(?:electric|power|monthly|utility)\s+)?(?:bill|true[ -]?up)\b)",
+            RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+        static readonly Regex IdentifierMark = new Regex(@"(?:#\s*[0-9]|\b[a-z]{1,3}-[0-9]{2,}\b)", Options | RegexOptions.IgnoreCase);
+        public static string WithoutEchoedQuestion(string text) => EchoedQuestion.Replace(text, "");
+        public static bool PrivateMoney(string text, string words, bool hasDigits) =>
+            IdentifierMark.IsMatch(text) || PrivateCue.IsMatch(words) && (hasDigits || AnswerReader.HasSpokenAmount(text));
         const string PrivateIdentifierLabel =
             "(?:(?:account|acct|routing|reference|confirmation|order|policy|member|phone|cell|mobile|card|street|house|apartment|unit) (?:number|no|id|code)|" +
             "ssn|social security number|pin|passcode|password|zip code|postal code|street address)";

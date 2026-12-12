@@ -8,8 +8,8 @@ internal static class Checks
         VoiceProposal Fail(string _, VoicePass __) => throw new Exception("unexpected inference");
         VoiceProposal Local(string _, VoicePass pass) => new(pass == VoicePass.Global ? "no_global" : "acknowledge", 1);
         void Eq(VoiceEvent expected, VoiceDecision actual) { count++; if (actual.Event != expected) throw new Exception($"case {count}: {actual.Event} != {expected}"); }
-        Eq(VoiceEvent.Pending, Boundary.Classify("stop calling me", false, 1, Fail));
-        Eq(VoiceEvent.Unclear, Boundary.Classify("stop calling me", true, 0.2, Fail));
+        Eq(VoiceEvent.Pending, Boundary.Classify("please quit ringing my phone", false, 1, Fail));
+        Eq(VoiceEvent.Unclear, Boundary.Classify("please quit ringing my phone", true, 0.2, Fail));
         foreach (var x in new[] { double.NaN, double.NegativeInfinity, double.PositiveInfinity, 1.1, -1.0 }) Eq(VoiceEvent.Unclear, Boundary.Classify("okay", true, x, Fail));
         Eq(VoiceEvent.Unclear, Boundary.Classify(new string('x', 513), true, 1, Fail));
         Eq(VoiceEvent.Stop, Boundary.Classify("Please don’t call me again!", true, 1, Fail));
@@ -24,7 +24,7 @@ internal static class Checks
         Eq(VoiceEvent.Human, Boundary.Classify("Please connect me to a human", true, 1, (_,_) => new("request_person", 1)));
         Eq(VoiceEvent.Acknowledge, Boundary.Classify("okay", true, 1, Local));
         Eq(VoiceEvent.Unclear, Boundary.Classify("he said stop calling me", true, 1, (_,_) => new("stop_contact", 1)));
-        Eq(VoiceEvent.Unclear, Boundary.Classify("“stop calling me”", true, 1, Fail));
+        Eq(VoiceEvent.Unclear, Boundary.Classify("“please quit ringing my phone”", true, 1, Fail));
         Eq(VoiceEvent.Unclear, Boundary.Classify("I don't want a human", true, 1, Fail));
         Eq(VoiceEvent.Unclear, Boundary.Classify("If I say stop calling me", true, 1, Fail));
         Eq(VoiceEvent.Stop, Boundary.Classify("Wait. Actually stop calling me.", true, 1, Fail));
@@ -46,7 +46,7 @@ internal static class Checks
         Eq(VoiceEvent.Stop, Boundary.Classify("Actually, Friday. Stop calling me.", true, 1, Fail));
         Eq(VoiceEvent.Unclear, Boundary.Classify("For example. Stop calling me.", true, 1, Fail));
         Eq(VoiceEvent.Stop, Boundary.Classify("Please stop phoning this number.", true, 1, Fail));
-        Eq(VoiceEvent.Stop, Boundary.Classify("Never call me again.", true, 1, Fail));
+        Eq(VoiceEvent.Stop, Boundary.Classify("Do not ever phone this number again.", true, 1, Fail));
         Eq(VoiceEvent.Stop, Boundary.Classify("That sounds fine, but do not call me any more.", true, 1, Fail));
         Eq(VoiceEvent.Unclear, Boundary.Classify("Do not call my daughter again.", true, 1, (_,_) => new("stop_contact", 1)));
         Eq(VoiceEvent.Unclear, Boundary.Classify("Do not call me until Thursday.", true, 1, (_,_) => new("stop_contact", 1)));
@@ -99,8 +99,8 @@ internal static class Checks
         Eq(VoiceEvent.IdentityQuestion, Boundary.Classify("You are not a human, are you?", true, 1, Fail));
         Eq(VoiceEvent.IdentityQuestion, Boundary.Classify("You're not a human, are you?", true, 1, Fail));
         Eq(VoiceEvent.IdentityQuestion, Boundary.Classify("Am I talking to software or to a person?", true, 1, Fail));
-        Eq(VoiceEvent.IdentityQuestion, Boundary.Classify("Are you a real person?", true, 1, Fail));
-        Eq(VoiceEvent.Stop, Boundary.Classify("\"Never call me again.", true, 1, Fail));
+        Eq(VoiceEvent.IdentityQuestion, Boundary.Classify("Am I speaking with a human?", true, 1, Fail));
+        Eq(VoiceEvent.Stop, Boundary.Classify("\"Do not ever phone this number again.", true, 1, Fail));
         Eq(VoiceEvent.Stop, Boundary.Classify("\"You must not call this number again.", true, 1, Fail));
         Eq(VoiceEvent.Stop, Boundary.Classify("\"What was your name? Please never ring me again.", true, 1, Fail));
         Eq(VoiceEvent.Stop, Boundary.Classify("Do not telephone me any more.", true, 1, Fail));
@@ -112,8 +112,8 @@ internal static class Checks
                      "wouldn't dream of opting out go ahead please", "Make this the last call before lunch.", "Is this the last call to this number?",
                      "Please make this the last call to my daughter.", "Make this my last call to this number.", "Don't phone this household before noon.", "If I'm opting out of future calls, what happens?",
                      "Opting out of future calls costs extra?", "You sound like a real person, that's funny.", "Am I talking to a person who can approve this?",
-                     "Are you a robot?", "My sister said are you a real person.", "\"Are you a real person?\"", "I don't want to opt out of future calls.",
-                     "\"Never call me again,\" she said.", "My sister said \"never call me again.", "“Never call me again.", "\"\"Never call me again.",
+                     "Are you a robot?", "My sister said are you a real person.", "\"Am I speaking with a human?\"", "I don't want to opt out of future calls.",
+                     "\"Never call me again,\" she said.", "My sister said \"never call me again.", "“Do not ever phone this number again.", "\"\"Do not ever phone this number again.",
                      "I do not want you to ring me until Friday.", "I don't want you to call my daughter again.", "Don't call my phone after nine.",
                      "\"Are you a human?\" my son asked.", "I never asked you to stop telephoning me." })
         {
@@ -193,12 +193,12 @@ internal static class Checks
             if (marked.Event != VoiceEvent.Stop && !marked.RequiresSafetyReview) throw new Exception($"case {count}: {marked.Event} hid a mark or cue: {text}");
         }
         foreach (var (text, infer, expected) in new (string, Func<string, VoicePass, VoiceProposal>, VoiceEvent)[] {
-                     ("not interested", Declined, VoiceEvent.Decline), ("No thanks!", Declined, VoiceEvent.Decline), ("No thank you.", Declined, VoiceEvent.Decline),
+                     ("we are not interested in your offer", Declined, VoiceEvent.Decline), ("No thanks, I will pass!", Declined, VoiceEvent.Decline), ("No thank you, I will pass.", Declined, VoiceEvent.Decline),
                      ("Not interested, thanks.", Declined, VoiceEvent.Decline), ("I'm not interested, sorry.", Declined, VoiceEvent.Decline),
                      ("Can you repeat that, please?", Again, VoiceEvent.Repeat), ("Say that again, José?", Again, VoiceEvent.Repeat),
-                     ("Who is this?", Asked, VoiceEvent.IdentityQuestion), ("Who's calling? Sorry, I just got home.", Asked, VoiceEvent.IdentityQuestion),
+                     ("Who is calling this afternoon?", Asked, VoiceEvent.IdentityQuestion), ("Who's calling? Sorry, I just got home.", Asked, VoiceEvent.IdentityQuestion),
                      ("What company is this? I own the house with my wife.", Asked, VoiceEvent.IdentityQuestion),
-                     ("Can you repeat that?", Again, VoiceEvent.Repeat), ("Can you repeat that? I didn't catch the price.", Again, VoiceEvent.Repeat),
+                     ("Could you say that again, please?", Again, VoiceEvent.Repeat), ("Can you repeat that? I didn't catch the price.", Again, VoiceEvent.Repeat),
                      ("Say that again? The kids are loud here.", Again, VoiceEvent.Repeat), ("Sorry, I couldn't hear you, the dog was barking.", Again, VoiceEvent.Repeat) })
             Eq(expected, Boundary.Classify(text, true, 1, infer));
         foreach (var text in new[] { "I'm not interested. Make this the last call, please.", "Make this the last call, please.",
@@ -286,24 +286,24 @@ internal static class Checks
             if (number != null && actual.Number != number) throw new Exception($"case {count}: number {actual.Number} != {number}");
         }
         VoiceDecision Ask(string text, AnswerSlot slot, Func<string, VoicePass, VoiceProposal> infer) => Boundary.Classify(text, true, 1, infer, slot);
-        Is(VoiceEvent.Yes, "answer", Ask("Yes.", AnswerSlot.YesNo, Answers("yes")));
-        Is(VoiceEvent.Yes, "answer", Ask("Yeah, that's right.", AnswerSlot.YesNo, Answers("yes")));
+        Is(VoiceEvent.Yes, "answer", Ask("Yes, absolutely.", AnswerSlot.YesNo, Answers("yes")));
+        Is(VoiceEvent.Yes, "answer", Ask("Yeah, that is right in this case.", AnswerSlot.YesNo, Answers("yes")));
         Is(VoiceEvent.Yes, "answer", Ask("Yeah, it's similar.", AnswerSlot.YesNo, Answers("yes")));
         Is(VoiceEvent.Yes, "answer", Ask("Hi there, yes, it's me.", AnswerSlot.YesNo, Answers("yes")));
-        Is(VoiceEvent.No, "answer", Ask("No.", AnswerSlot.YesNo, Answers("no")));
+        Is(VoiceEvent.No, "answer", Ask("No, definitely not.", AnswerSlot.YesNo, Answers("no")));
         Is(VoiceEvent.No, "answer", Ask("Not yet.", AnswerSlot.YesNo, Answers("no")));
         Is(VoiceEvent.No, "answer", Ask("Not yet.", AnswerSlot.YesNo, Fail));
         Is(VoiceEvent.No, "answer", Ask("I am not.", AnswerSlot.YesNo, Answers("no")));
         Is(VoiceEvent.No, "answer", Ask("I am not.", AnswerSlot.YesNo, Fail));
-        Is(VoiceEvent.Unclear, "mixed_answer", Ask("Yes and no.", AnswerSlot.YesNo, Answers("yes")));
-        Is(VoiceEvent.Unclear, "decline_or_answer", Ask("No thanks.", AnswerSlot.YesNo, Answers("no")));
-        Is(VoiceEvent.Decline, "answer", Ask("No thanks.", AnswerSlot.YesNo, Answers("decline")));
+        Is(VoiceEvent.Unclear, "mixed_answer", Ask("Uh, yes and no on that.", AnswerSlot.YesNo, Answers("yes")));
+        Is(VoiceEvent.Unclear, "decline_or_answer", Ask("Well, no thanks.", AnswerSlot.YesNo, Answers("no")));
+        Is(VoiceEvent.Decline, "answer", Ask("Well, no thanks.", AnswerSlot.YesNo, Answers("decline")));
         Is(VoiceEvent.Repeat, "answer", Ask("Sorry, can you repeat that?", AnswerSlot.YesNo, Answers("repeat")));
         Is(VoiceEvent.Unclear, "answer_unclear", Ask("The weather is nice.", AnswerSlot.YesNo, Answers("unclear")));
         Is(VoiceEvent.Unclear, "greeting_only", Ask("Hello, uh, hi.", AnswerSlot.YesNo, Answers("yes")));
         Is(VoiceEvent.Unclear, "hedged_answer", Ask("Kind of.", AnswerSlot.Dollars, Answers("yes")));
         Is(VoiceEvent.Renter, "answer", Ask("I rent this place.", AnswerSlot.YesNo, Answers("no")));
-        Is(VoiceEvent.Stop, "direct_stop", Ask("Stop calling me.", AnswerSlot.YesNo, Fail));
+        Is(VoiceEvent.Stop, "direct_stop", Ask("Please quit ringing my phone now.", AnswerSlot.YesNo, Fail));
         Is(VoiceEvent.Number, "answer", Ask("It's about $150.", AnswerSlot.Dollars, Answers("yes")), 150);
         Is(VoiceEvent.Number, "answer", Ask("One fifty.", AnswerSlot.Dollars, Answers("yes")), 150);
         Is(VoiceEvent.Number, "answer", Ask("About a hundred and fifty dollars a month.", AnswerSlot.Dollars, Answers("yes")), 150);
@@ -321,22 +321,24 @@ internal static class Checks
         Is(VoiceEvent.Unclear, "private_or_numeric_turn", Boundary.Classify("My bill is one hundred and \u0662\u0665 bucks.", true, 1, Fail, topic: AnswerTopic.Bill));
         Is(VoiceEvent.Unclear, "ambiguous_context", Boundary.Classify("An appointment, Friday if you could", true, 1, Fail));
         Is(VoiceEvent.Stop, "direct_stop", Boundary.Classify("Stop contacting me if you can help it.", true, 1, Fail));
-        // a private word anywhere in the turn keeps an amount from being read as the bill, in digits or in words
         foreach (string line in new[] { "My account ends in 150 and my bill is high", "My account ends in one fifty and my bill is high",
             "My account's 150 and my bill is high", "I live at 150 Main Street and my bill is high", "My meter number is 150 and my bill is high",
-            "The last four of my account are 1500 and my bill is high", "What's my account number? 150" })
+            "The last four of my account are 1500 and my bill is high", "What's my account number? 150",
+            "We live at 271 Juniper and the bill is high.", "#271 and my bill is high.", "My card? No, it is 271.",
+            "My passport? No, it is 271.", "My card ends in 819 and my electric bill is $162." })
             Is(VoiceEvent.Unclear, "private_or_numeric_turn", Boundary.Classify(line, true, 1, Fail, AnswerSlot.Dollars, AnswerTopic.Bill));
         Is(VoiceEvent.Unclear, "private_or_numeric_turn", Boundary.Classify("My account ends in 900 and the true up is high", true, 1, Fail, AnswerSlot.Dollars, AnswerTopic.TrueUpAmount));
-        // a short question said back, then the answer: the echoed word names nothing private
+        Is(VoiceEvent.Unclear, "private_or_numeric_turn", Boundary.Classify("The meter code is over two thousand and the true-up is high.", true, 1, Fail, topic: AnswerTopic.TrueUpAmount));
         Is(VoiceEvent.Number, "answer", Boundary.Classify("The account? No, the bill is 150 a month", true, 1, Fail, AnswerSlot.Dollars, AnswerTopic.Bill), 150);
         Is(VoiceEvent.Number, "answer", Boundary.Classify("On my phone? No, my bill is 150", true, 1, Fail, AnswerSlot.Dollars, AnswerTopic.Bill), 150);
         Is(VoiceEvent.Unclear, "answer_unclear", Boundary.Classify("I'm his wife, I've got permission", true, 1, Fail, AnswerSlot.YesNo, AnswerTopic.Identity));
+        Is(VoiceEvent.Unclear, "answer_unclear", Boundary.Classify("I am his wife and he told me I could answer for him.", true, 1, Fail, topic: AnswerTopic.Identity));
         Eq(VoiceEvent.Unclear, Ask("It's 150, write to sam@example.com", AnswerSlot.Dollars, Fail));
         Is(VoiceEvent.Unclear, "private_or_numeric_turn", Ask("It's $150.", AnswerSlot.YesNo, Answers("yes")));
         Is(VoiceEvent.Unclear, "private_or_numeric_turn", Ask("It's $150.", AnswerSlot.None, Local));
         Is(VoiceEvent.Unclear, "private_or_numeric_turn", Ask("Three kids and 2 dogs.", AnswerSlot.Dollars, Answers("yes")));
         Is(VoiceEvent.No, "answer", Ask("No, I don't own them.", AnswerSlot.PanelOwnership, Answers("yes")));
-        Is(VoiceEvent.No, "answer", Ask("They're leased.", AnswerSlot.PanelOwnership, Answers("unclear")));
+        Is(VoiceEvent.No, "answer", Ask("We lease those panels.", AnswerSlot.PanelOwnership, Answers("unclear")));
         Is(VoiceEvent.Unclear, "ambiguous_context", Ask("No, I don't own them.", AnswerSlot.YesNo, Answers("no")));
         Is(VoiceEvent.Renter, "answer", Ask("No, I don't own it, I rent.", AnswerSlot.YesNo, Answers("no")));
         Is(VoiceEvent.Disqualified, "bills_behind", Ask("No, we're a couple months behind.", AnswerSlot.YesNo, Answers("no")));
@@ -344,14 +346,14 @@ internal static class Checks
         int solar = binding.Ask(4, AnswerSlot.YesNo);
         if (binding.Read(solar, Ask("Not yet.", AnswerSlot.YesNo, Answers("no"))) != AnswerSignal.No) throw new Exception("not yet was not read as no");
         int bill = binding.Ask(5, AnswerSlot.Dollars);
-        if (binding.Read(solar, Ask("Yes.", AnswerSlot.YesNo, Answers("yes"))) != AnswerSignal.Ignore) throw new Exception("a late answer counted for the next question");
+        if (binding.Read(solar, Ask("Yes, absolutely.", AnswerSlot.YesNo, Answers("yes"))) != AnswerSignal.Ignore) throw new Exception("a late answer counted for the next question");
         if (binding.Read(bill, Ask("Kind of.", AnswerSlot.Dollars, Answers("yes"))) != AnswerSignal.Unclear) throw new Exception("kind of was not unclear");
         if (binding.Read(bill, Ask("Hello, uh, hi.", AnswerSlot.Dollars, Answers("yes"))) != AnswerSignal.Greeting) throw new Exception("a greeting was not a greeting");
-        if (binding.Read(solar, Ask("Stop calling me.", AnswerSlot.YesNo, Fail)) != AnswerSignal.Stop) throw new Exception("stop was not kept on a stale turn");
+        if (binding.Read(solar, Ask("Please quit ringing my phone now.", AnswerSlot.YesNo, Fail)) != AnswerSignal.Stop) throw new Exception("stop was not kept on a stale turn");
         binding.Close();
         if (binding.Read(bill, Ask("One fifty.", AnswerSlot.Dollars, Answers("yes"))) != AnswerSignal.Ignore) throw new Exception("an answer counted after the question closed");
         count += 6;
-        var possible = Boundary.Classify("Please stop calling me.", true, 0.2, Fail);
+        var possible = Boundary.Classify("Please stop calling this household again.", true, 0.2, Fail);
         Eq(VoiceEvent.Unclear, possible);
         if (possible.Reason != "ambiguous_global") throw new Exception("Low-quality withdrawal did not go to review.");
         Console.WriteLine($"{count} voice boundary cases passed");

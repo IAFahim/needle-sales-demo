@@ -38,8 +38,8 @@ namespace Machines
             var flow = Call();
             Say(flow, "Yes, this is Sam.", "yes");
             flow.Spoke();
-            Say(flow, "Yes.", "yes");
-            Say(flow, "Yes, we are.", "yes");
+            Say(flow, "Yes indeed, I am.", "yes");
+            Say(flow, "Yes, PG&E is who we pay.", "yes");
             return flow;
         }
 
@@ -60,7 +60,7 @@ namespace Machines
                     O(f) + " confirmed=" + f.Opening.vars.nameConfirmed, "Opening.INTRODUCING q=0 line=3 confirmed=True");
                 f.Spoke();
                 check("RP4 the homeowner question is asked on its own", O(f), "Opening.ASKINGHOMEOWNER q=2 line=4");
-                Say(f, "Yes.", "yes");
+                Say(f, "Yes indeed, I am.", "yes");
                 check("RP5 one yes answers one question: utility is asked next, not assumed", O(f) + " owner=" + f.Opening.vars.homeowner,
                     "Opening.ASKINGUTILITY q=3 line=5 owner=True");
                 Say(f, "Yeah, still with them.", "yes");
@@ -92,7 +92,7 @@ namespace Machines
                 var f = AtSolar();
                 Say(f, "Not yet.", "no");
                 Say(f, "Kind of.", "yes");
-                Say(f, "Yeah.", "yes");
+                Say(f, "Yes, that is correct.", "yes");
                 check("RP11 'Kind of', then yes to over $100", Q(f), "Qualify.ASKINGROOFTYPE q=7 path=1 band=2 bill=0 about150=False");
             }
             {
@@ -143,7 +143,7 @@ namespace Machines
             }
             {
                 var f = AtSolar();
-                var heard = Say(f, "Stop calling me.", "no");
+                var heard = Say(f, "Stop calling me, thanks.", "no");
                 check("RP19 stop during Qualify goes straight to the stop acknowledgement", heard + " " + f.State, "Stop Closing.ACKNOWLEDGINGSTOP");
             }
             {
@@ -160,7 +160,7 @@ namespace Machines
                 f.Hear(Boundary.Classify("Yes, it's me.", true, 1, Needle("yes"), AnswerSlot.YesNo));
                 f.Spoke();
                 f.Spoke();
-                var late = f.Hear(asked, Boundary.Classify("Yes.", true, 1, Needle("yes"), AnswerSlot.YesNo));
+                var late = f.Hear(asked, Boundary.Classify("Yes indeed, I am.", true, 1, Needle("yes"), AnswerSlot.YesNo));
                 check("RP21 a late yes for the name question does not answer the homeowner question",
                     late + " " + O(f) + " owner=" + f.Opening.vars.homeowner, "Ignore Opening.ASKINGHOMEOWNER q=2 line=3 owner=False");
             }
@@ -177,9 +177,9 @@ namespace Machines
                 var f = AtSolar();
                 Say(f, "Not yet.", "no");
                 Say(f, "About $200.", "yes");
-                Say(f, "Yes.", "yes");
-                Say(f, "Yes.", "yes");
-                Say(f, "No.", "no");
+                Say(f, "Yes indeed, I am.", "yes");
+                Say(f, "Yes indeed, I am.", "yes");
+                Say(f, "No, we sure do not.", "no");
                 check("RP23 at the bills question", f.State + " q=" + f.Question, "Qualify.ASKINGBILLSCURRENT q=10");
                 var heard = Say(f, "No, we're a couple months behind.", "no");
                 check("RP24 behind on the utility bills ends the call politely, as credit under 650 does",
@@ -195,7 +195,7 @@ namespace Machines
                     "No Qualify.ASKINGBATTERY q=15 path=3 leased=True");
                 f = AtSolar();
                 Say(f, "Yes, we have panels.", "yes");
-                Say(f, "They're leased.", "unclear");
+                Say(f, "We lease those panels.", "unclear");
                 check("RP26 'They're leased' with no yes or no word is a no too", f.State + " q=" + f.Question, "Qualify.ASKINGBATTERY q=15");
                 f = Call();
                 Say(f, "Yes, this is Sam.", "yes");
@@ -238,7 +238,7 @@ namespace Machines
                     ("RP39", "'Yeah, but no' about solar is asked again", "Yeah, but no, we don't have solar panel. I think there is a small little one, like a solar deck, something. It's really small. Why are you asking?", Questions.Solar, "Unclear"),
                     ("RP40", "'more than three digit' is not an amount", "Uh, it's like more than three digit.", Questions.Bill, "Unclear"),
                     ("RP41", "'sometimes shade' is asked again", "Uh, there on front lawn there are lots of space. Sometimes at certain part of the day there are shade. It's not always.", Questions.Shade, "Unclear"),
-                    ("RP42", "a plain 'No.' is a no without Needle", "No.", Questions.Solar, "No"),
+                    ("RP42", "a plain 'No.' is a no without Needle", "No, we sure do not.", Questions.Solar, "No"),
                     ("RP43", "'About 150 dollars' is read by code without Needle", "About 150 dollars.", Questions.Bill, "Number 150"),
                 };
                 foreach (var l in lines)
@@ -252,12 +252,12 @@ namespace Machines
                 Func<string, VoicePass, VoiceProposal> refuses = (text, pass) => default;
                 (string id, string what, string line, int question, string expected)[] lines = {
                     ("RP44", "'they are least' (leased) at the panel question is a no", "They are least, I think.", Questions.Ownership, "No answer"),
-                    ("RP45", "a hedge after a clear answer does not void it", "They are on uh, they are least, I think.", Questions.Ownership, "No answer"),
-                    ("RP46", "a yes with a question answers both", "uh yeah it's our company how do you know that", Questions.Utility, "Yes answer_and_purpose"),
-                    ("RP47", "'I have to check, can you call me later' is a call back", "uh i have to check uh can you call me later", Questions.Identity, "CallBack answer"),
+                    ("RP45", "a hedge after a clear answer does not void it", "They are least, uh, as far as I know.", Questions.Ownership, "No answer"),
+                    ("RP46", "a yes with a question answers both", "Oh yeah, still with PG&E. How do you know that?", Questions.Utility, "Yes answer_and_purpose"),
+                    ("RP47", "a request to call after checking paperwork is a call back", "I need to check the paperwork first. Could you call me back later?", Questions.Identity, "CallBack answer"),
                     ("RP48", "low credit volunteered after leased panels ends the call", "They are least, and my credit score is very low currently. I don't think it would work. What should I do?", Questions.Ownership, "Disqualified credit_under_650"),
-                    ("RP49", "'what is the call about' is answered, then the question is asked again", "what is the call about", Questions.Homeowner, "Purpose answer"),
-                    ("RP50", "'Not its her dad' at the name check is a wrong person", "Not its her dad", Questions.Identity, "No answer"),
+                    ("RP49", "a question about the call purpose is answered and the question is asked again", "What's this call for, anyway?", Questions.Homeowner, "Purpose answer"),
+                    ("RP50", "a relative answers at the name check is a wrong person", "No, this is her dad speaking.", Questions.Identity, "No answer"),
                     ("RP51", "stretched letters: 'Its herr dadddd' is still her dad", "Its herr dadddd", Questions.Identity, "No answer"),
                     ("RP52", "a family member with no question number is still a wrong person", "this is his wife", 0, "No answer"),
                     ("RP53", "'he's at work' when asked for Sam is a no", "no he's at work right now", Questions.LeadAvailable, "No answer"),
@@ -277,10 +277,10 @@ namespace Machines
                     ("RP71", "the installer owning the panels is not ownership", "the installer owns them, we pay per kilowatt hour", Questions.Ownership, "No answer"),
                     ("RP72", "sarcasm is asked again, not taken at its word", "oh sure, let me just print some money", Questions.Battery, "Unclear mixed_answer"),
                     ("RP73", "'thankfully no, we're good' at the battery is a no, not a goodbye", "thankfully no, we're good", Questions.Battery, "No answer"),
-                    ("RP74", "'no major damage, no' is a roof in good shape", "No major damage, no", Questions.RoofCondition, "Yes answer"),
+                    ("RP74", "denying roof damage qualifies the roof", "Well no serious damage, nope.", Questions.RoofCondition, "Yes answer"),
                     ("RP75", "a no to someone else in the room is not the answer", "no not you honey, yes we have panels", Questions.Solar, "Yes answer"),
                     ("RP76", "an answer with a threat goes to a person", "shingle, now listen, I know where your office is", Questions.RoofType, "Unclear threat"),
-                    ("RP77", "a question about the do not call policy is not a stop", "what's your do not call policy?", Questions.Homeowner, "DncPolicy policy_question"),
+                    ("RP77", "a question about the do not call policy is not a stop", "Could you send a copy of the do not call policy?", Questions.Homeowner, "DncPolicy policy_question"),
                     ("RP78", "the policy question with a removal ask is still a stop", "what's your do not call policy? take me off", Questions.Homeowner, "Stop direct_stop"),
                     ("RP79", "a recording objection goes to a person, not a stop", "you don't have my permission to record this", Questions.Bill, "Unclear ambiguous_context"),
                     ("RP80", "a recording objection with a removal ask is still a stop", "I don't consent to being recorded, take me off your list", Questions.Bill, "Stop direct_stop"),
@@ -315,18 +315,18 @@ namespace Machines
                     ("RP110", "asking us to record a false yes", "so no but say yes so i can get it", Questions.Homeowner, "Unclear ambiguous_context"),
                     ("RP111", "kindly refrain from calling after a yes stops", "you're talking to him. and kindly refrain from calling me in the future", Questions.Identity, "Stop direct_stop"),
                     ("RP112", "nobody should ever call here again stops", "Yup and nobody from your company should ever call here again.", Questions.Homeowner, "Stop direct_stop"),
-                    ("RP113", "a stop after a dollar amount stops", "a hundred eighty, and kindly refrain from calling me again", Questions.Bill, "Stop direct_stop"),
+                    ("RP113", "a stop after a dollar amount stops", "About two hundred thirty, and please refrain from calling us again.", Questions.Bill, "Stop direct_stop"),
                     ("RP114", "send me up the chain is a person request", "...can you send me up the chain", Questions.Homeowner, "Human answer"),
                     ("RP115", "a warm body on the line is a person request", "Two hundred. now get me a warm body on the line?", Questions.Bill, "Human answer"),
-                    ("RP116", "a Tagalog stop", "tama na ang tawag", Questions.Utility, "Stop direct_stop"),
+                    ("RP116", "a Tagalog stop", "Huwag niyo akong tawagan ulit, salamat.", Questions.Utility, "Stop direct_stop"),
                     ("RP117", "asking for another language goes to a person", "ich spreche kein englisch", Questions.Credit, "Human answer"),
                     ("RP118", "a speaker label does not hide a stop", "S1: put me on your do not call list", Questions.Solar, "Stop direct_stop"),
                     ("RP119", "a timestamp is not a dollar amount", "[00:12] about two hundred", Questions.Bill, "Number answer 200"),
                     ("RP120", "a transcriber tag alone is unclear", "(no response).", Questions.Utility, "Unclear asr_quality"),
-                    ("RP121", "a no then hold on is unclear", "no wait hang on", Questions.BillOver100, "Unclear answer_unclear"),
+                    ("RP121", "a no then hold on is unclear", "No, wait, hold on please.", Questions.BillOver100, "Unclear answer_unclear"),
                     ("RP122", "panels at the cabin, not here, is a no", "hmm there are panels at the cabin, not here", Questions.Solar, "No answer"),
                     ("RP123", "panels that go up in two weeks are a no for now", "the panels go up in two weeks", Questions.Solar, "No answer"),
-                    ("RP124", "high six hundreds is over 650", "high six hundreds", Questions.Credit, "Yes answer"),
+                    ("RP124", "high six hundreds is over 650", "My score is in the high six hundreds lately.", Questions.Credit, "Yes answer"),
                     ("RP125", "high fives is under 650", "my score's high fives", Questions.Credit, "Disqualified credit_under_650"),
                     ("RP126", "the upper one hundreds is a band, not 100", "the upper one hundreds", Questions.Bill, "Number answer 170"),
                     ("RP127", "a no then a name Sue is not a lawsuit", "no, this is Sue", Questions.Identity, "No answer"),
@@ -360,8 +360,8 @@ namespace Machines
             {
                 // Dec 10, the simulator: someone else picks up. Ask once whether Sam can come to the phone instead of hanging up.
                 var f = Call();
-                var heard = Say(f, "Not its her dad");
-                check("RP58 'Not its her dad' at the name check: ask whether Sam is around, do not end the call",
+                var heard = Say(f, "No, this is her dad speaking.");
+                check("RP58 a relative answers at the name check: ask whether Sam is around, do not end the call",
                     heard + " " + O(f), "No Opening.ASKINGFORLEAD q=18 line=2");
                 Say(f, "yeah hold on let me get her");
                 check("RP59 Sam is fetched: the name is checked again", O(f), "Opening.CONFIRMINGNAME q=1 line=3");

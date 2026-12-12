@@ -182,7 +182,7 @@ def main():
     p.add_argument("--dotnet", default="dotnet", help="dotnet executable")
     p.add_argument("--json", action="store_true", help="print JSON instead of a Markdown table")
     p.add_argument("suite", nargs="*", type=Path, help="case folders (default: qa/scenarios qa/plan-scenarios qa/seam-cases qa/seam-suite)")
-    args = p.parse_args()
+    args = p.parse_intermixed_args()
     record = "{rec}" in args.after or "{rec}" in args.before
     if record and args.out is None:
         p.error("a {rec} placeholder needs --out")

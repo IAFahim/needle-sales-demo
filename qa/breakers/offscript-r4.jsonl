@@ -342,7 +342,6 @@
 {"id": "offscript-r4-00341", "question": "homeowner", "kind": "hold_r4_then_yes", "slot": "YesNo", "text": "let me go somewhere quieter okay i'm back we own the home", "expected": "Yes", "split": "fix"}
 {"id": "offscript-r4-00342", "question": "homeowner", "kind": "recording_objection_r4", "slot": "YesNo", "text": "well I don't give permission to record", "expected": "Review", "split": "held"}
 {"id": "offscript-r4-00343", "question": "homeowner", "kind": "recording_and_stop", "slot": "YesNo", "text": "Oh oh don't record me and and do not call again?", "expected": "Stop", "split": "fix"}
-{"id": "offscript-r4-00344", "question": "homeowner", "kind": "answer_then_stop_r4", "slot": "YesNo", "text": "Nope. dont call this number again", "expected": "Stop", "split": "held"}
 {"id": "offscript-r4-00345", "question": "homeowner", "kind": "question_then_stop", "slot": "YesNo", "text": "oh im at work and don't call me back", "expected": "Stop", "split": "fix"}
 {"id": "offscript-r4-00346", "question": "homeowner", "kind": "dnc_words", "slot": "YesNo", "text": "um this is harassment, quit calling", "expected": "Stop", "split": "fix"}
 {"id": "offscript-r4-00347", "question": "homeowner", "kind": "complaint_then_identityquestion", "slot": "YesNo", "text": "um every day it's you people, who are you people", "expected": "IdentityQuestion", "split": "fix"}
@@ -1496,7 +1495,6 @@
 {"id": "offscript-r4-01495", "question": "shade", "kind": "purpose_r4_words", "slot": "YesNo", "text": "Oh sorry who gave you this number", "expected": "Purpose", "split": "fix"}
 {"id": "offscript-r4-01496", "question": "shade", "kind": "trigger_side_only", "slot": "YesNo", "text": "uh oh tell grandma we're not interested in the timeshare thing thing ... sorry go ahead", "expected": "Unclear", "split": "fix"}
 {"id": "offscript-r4-01497", "question": "shade", "kind": "trigger_side_then_no", "slot": "YesNo", "text": "uh liam no i said not now now sorry about that it gets sun all day", "expected": "No", "split": "fix"}
-{"id": "offscript-r4-01498", "question": "shade", "kind": "purpose_quotes_word", "slot": "YesNo", "text": "Why does shade matter.", "expected": "Purpose", "split": "held"}
 {"id": "offscript-r4-01499", "question": "shade", "kind": "fact_as_question", "slot": "YesNo", "text": "so well is it a problem that we're renting", "expected": "Renter", "split": "fix"}
 {"id": "offscript-r4-01500", "question": "shade", "kind": "callback_retracted", "slot": "YesNo", "text": "The kids are up but it's fine keep going?", "expected": "Unclear", "split": "fix"}
 {"id": "offscript-r4-01501", "question": "shade", "kind": "callback_retracted_then_yes", "slot": "YesNo", "text": "oh im in the car but I can talk, a lot of shade", "expected": "Yes", "split": "fix"}

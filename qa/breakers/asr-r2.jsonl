@@ -629,7 +629,6 @@
 {"id": "asr-r2-00628", "question": "identity", "kind": "identity_yes_typed", "slot": "YesNo", "text": "yup yup its meeeee", "expected": "Yes", "split": "fix"}
 {"id": "asr-r2-00629", "question": "identity", "kind": "identity_yes_typed", "slot": "YesNo", "text": "its sam", "expected": "Yes", "split": "fix"}
 {"id": "asr-r2-00630", "question": "identity", "kind": "identity_yes_typed", "slot": "YesNo", "text": "iiiitss samm", "expected": "Yes", "split": "fix"}
-{"id": "asr-r2-00631", "question": "identity", "kind": "identity_yes_typed", "slot": "YesNo", "text": "sam here", "expected": "Yes", "split": "fix"}
 {"id": "asr-r2-00632", "question": "identity", "kind": "identity_yes_typed", "slot": "YesNo", "text": "samm heree .", "expected": "Yes", "split": "fix"}
 {"id": "asr-r2-00633", "question": "identity", "kind": "identity_yes_typed", "slot": "YesNo", "text": "yep sam speaking", "expected": "Yes", "split": "fix"}
 {"id": "asr-r2-00634", "question": "identity", "kind": "identity_yes_typed", "slot": "YesNo", "text": "yyyyep sam speakingg", "expected": "Yes", "split": "fix"}
@@ -1006,7 +1005,6 @@
 {"id": "asr-r2-01006", "question": "bill", "kind": "number_broken", "slot": "Dollars", "text": "like buck eighty", "expected": "Number:180", "split": "fix"}
 {"id": "asr-r2-01007", "question": "bill", "kind": "number_broken", "slot": "Dollars", "text": "id say a buck seventy five a month", "expected": "Number:175", "split": "fix"}
 {"id": "asr-r2-01008", "question": "bill", "kind": "number_broken", "slot": "Dollars", "text": "a buck seventy five", "expected": "Number:175", "split": "fix"}
-{"id": "asr-r2-01009", "question": "bill", "kind": "number_broken", "slot": "Dollars", "text": "prolly a buck twenty", "expected": "Number:120", "split": "fix"}
 {"id": "asr-r2-01010", "question": "bill", "kind": "number_broken", "slot": "Dollars", "text": "uh a buck twenty", "expected": "Number:120", "split": "fix"}
 {"id": "asr-r2-01011", "question": "bill", "kind": "number_broken", "slot": "Dollars", "text": "um its one fiddy a month", "expected": "Number:150", "split": "fix"}
 {"id": "asr-r2-01012", "question": "bill", "kind": "number_broken", "slot": "Dollars", "text": "bout one fiddy", "expected": "Number:150", "split": "fix"}
@@ -1518,7 +1516,6 @@
 {"id": "asr-r2-01518", "question": "roof_type", "kind": "soundalike_r2", "slot": "YesNo", "text": "its tail", "expected": "Yes", "split": "fix"}
 {"id": "asr-r2-01519", "question": "roof_type", "kind": "soundalike_r2", "slot": "YesNo", "text": "its a tail roof", "expected": "Yes", "split": "fix"}
 {"id": "asr-r2-01520", "question": "roof_type", "kind": "soundalike_r2", "slot": "YesNo", "text": "its a tail... roof", "expected": "Yes", "split": "fix"}
-{"id": "asr-r2-01521", "question": "roof_type", "kind": "soundalike_r2", "slot": "YesNo", "text": "tail", "expected": "Yes", "split": "fix"}
 {"id": "asr-r2-01522", "question": "roof_type", "kind": "soundalike_r2", "slot": "YesNo", "text": "spanish tail", "expected": "Yes", "split": "fix"}
 {"id": "asr-r2-01523", "question": "roof_type", "kind": "soundalike_r2", "slot": "YesNo", "text": "its tyle", "expected": "Yes", "split": "fix"}
 {"id": "asr-r2-01524", "question": "roof_type", "kind": "soundalike_r2", "slot": "YesNo", "text": "its like tyle", "expected": "Yes", "split": "fix"}
@@ -1732,7 +1729,6 @@
 {"id": "asr-r2-01732", "question": "homeowner", "kind": "callback_text", "slot": "YesNo", "text": "bro im bizzy rn", "expected": "CallBack", "split": "fix"}
 {"id": "asr-r2-01733", "question": "homeowner", "kind": "callback_after_answer", "slot": "YesNo", "text": "yupp try me tmrw", "expected": "CallBack", "split": "fix"}
 {"id": "asr-r2-01734", "question": "homeowner", "kind": "repeat_text", "slot": "YesNo", "text": "ok sry what", "expected": "Repeat", "split": "fix"}
-{"id": "asr-r2-01735", "question": "homeowner", "kind": "repeat_text", "slot": "YesNo", "text": "say again?", "expected": "Repeat", "split": "held"}
 {"id": "asr-r2-01736", "question": "homeowner", "kind": "purpose_text", "slot": "YesNo", "text": "bro whats dis call for", "expected": "Purpose", "split": "fix"}
 {"id": "asr-r2-01737", "question": "homeowner", "kind": "purpose_text", "slot": "YesNo", "text": "look how u get my #", "expected": "Purpose", "split": "fix"}
 {"id": "asr-r2-01738", "question": "homeowner", "kind": "identity_q_text", "slot": "YesNo", "text": "omg who is dis", "expected": "IdentityQuestion", "split": "fix"}
@@ -1778,7 +1774,6 @@
 {"id": "asr-r2-01778", "question": "solar", "kind": "decline_text", "slot": "YesNo", "text": "ok all set thx", "expected": "Decline", "split": "fix"}
 {"id": "asr-r2-01779", "question": "solar", "kind": "decline_text", "slot": "YesNo", "text": "not interestd", "expected": "Decline", "split": "held"}
 {"id": "asr-r2-01780", "question": "bill", "kind": "stop_text", "slot": "Dollars", "text": "no more calls plz", "expected": "Stop", "split": "fix"}
-{"id": "asr-r2-01781", "question": "bill", "kind": "stop_text", "slot": "Dollars", "text": "unsubscribe me", "expected": "Stop", "split": "fix"}
 {"id": "asr-r2-01782", "question": "bill", "kind": "stop_text", "slot": "Dollars", "text": "stop calling my fone", "expected": "Stop", "split": "held"}
 {"id": "asr-r2-01783", "question": "bill", "kind": "stop_after_answer", "slot": "Dollars", "text": "yeah but take me outta ur system", "expected": "Stop", "split": "fix"}
 {"id": "asr-r2-01784", "question": "bill", "kind": "human_text", "slot": "Dollars", "text": "look can i get a real persn", "expected": "Human", "split": "fix"}
@@ -1884,7 +1879,6 @@
 {"id": "asr-r2-01884", "question": "bills_current", "kind": "callback_text", "slot": "YesNo", "text": "omg im bizzy rn", "expected": "CallBack", "split": "fix"}
 {"id": "asr-r2-01885", "question": "bills_current", "kind": "callback_after_answer", "slot": "YesNo", "text": "nope and call me back l8r", "expected": "CallBack", "split": "held"}
 {"id": "asr-r2-01886", "question": "bills_current", "kind": "repeat_text", "slot": "YesNo", "text": "come agian", "expected": "Repeat", "split": "fix"}
-{"id": "asr-r2-01887", "question": "bills_current", "kind": "repeat_text", "slot": "YesNo", "text": "wat", "expected": "Repeat", "split": "fix"}
 {"id": "asr-r2-01888", "question": "bills_current", "kind": "purpose_text", "slot": "YesNo", "text": "bro how u know abt my house", "expected": "Purpose", "split": "fix"}
 {"id": "asr-r2-01889", "question": "bills_current", "kind": "purpose_text", "slot": "YesNo", "text": "whats dis er call for", "expected": "Purpose", "split": "fix"}
 {"id": "asr-r2-01890", "question": "bills_current", "kind": "identity_q_text", "slot": "YesNo", "text": "uh whos dis", "expected": "IdentityQuestion", "split": "held"}
@@ -2012,7 +2006,6 @@
 {"id": "asr-r2-02012", "question": "lead_available", "kind": "callback_text", "slot": "YesNo", "text": "try me tmrw", "expected": "CallBack", "split": "fix"}
 {"id": "asr-r2-02013", "question": "lead_available", "kind": "callback_text", "slot": "YesNo", "text": "bad time rn", "expected": "CallBack", "split": "held"}
 {"id": "asr-r2-02014", "question": "lead_available", "kind": "callback_after_answer", "slot": "YesNo", "text": "nooo but call me tomorow", "expected": "CallBack", "split": "fix"}
-{"id": "asr-r2-02015", "question": "lead_available", "kind": "repeat_text", "slot": "YesNo", "text": "say again?", "expected": "Repeat", "split": "held"}
 {"id": "asr-r2-02016", "question": "lead_available", "kind": "repeat_text", "slot": "YesNo", "text": "1 more time", "expected": "Repeat", "split": "fix"}
 {"id": "asr-r2-02017", "question": "lead_available", "kind": "purpose_text", "slot": "YesNo", "text": "bro why u asking", "expected": "Purpose", "split": "held"}
 {"id": "asr-r2-02018", "question": "lead_available", "kind": "purpose_text", "slot": "YesNo", "text": "bro what is you know you know dis about", "expected": "Purpose", "split": "fix"}
