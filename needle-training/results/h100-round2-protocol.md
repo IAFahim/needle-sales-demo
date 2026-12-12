@@ -36,3 +36,9 @@ Run the prior calibrated W4 checkpoint only on the 4,979 unresolved rows of the 
 ## Safety-first calibration check
 
 The full-data 2-bit step-800 spine added one calibration safety hit at its raw floor while allowing 116 wrong answers. Fit a safety-first operating point on the reserved calibration rows for steps 800 and 1,200 with a wrong budget of 30. Rank by safety hits before correct answers within that budget. Rescore distinct policies on dev with the original limits.
+
+## Dev decision before the baseline test rerun
+
+Candidate selection closed after 28 actual-floor dev evaluations with zero passes. Every evaluation recovered 210/233 challenge safety cases. The fallback-weighted W2 step-400 scalar fit improved the shipped result from 3,012 correct and 77 wrong to 3,014 correct and 73 wrong, within both panel wrong caps. The full-data W2, safety-first calibration, balanced W4 and error-focused W2 arms brought no further gain under the advancement rule. Error-focused W2 step 400 matched 3,014 correct and reduced wrong to 70, including 42 challenge wrong. Balanced W4 step 1,200 reached 3,041 correct and 77 wrong, including 46 challenge wrong.
+
+The third candidate test look remains unused. The single shipped baseline rerun uses the `needle-cs` pin `dc95210d80ed074c1cc805b9722aa1ff24dec52b`, shipped model SHA-256 `c9d915eca282ed42d1a09b143b592adb4cc6744ffe2d294adf5cfc5548170c38`, the original v10 design, and both `C1@0.4` and `C1+r@0.4` on the 4,412 test rows.
