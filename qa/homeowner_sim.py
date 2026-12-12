@@ -24,7 +24,7 @@ Review (distress, a minor, a threat, an instruction to the agent, a legal or can
 Scoring compares where the machine goes, so "yep, over a hundred" read as the number 100 is right at the
 "over $100?" question, and "no" at the credit question is the same exit as "my credit is low".
 """
-import argparse, collections, hashlib, json, random, re, subprocess, sys
+import argparse, collections, hashlib, json, random, re, subprocess, sys, unicodedata
 from pathlib import Path
 
 # ---- the questions: number in vars.question, slot, and how a homeowner restates a yes or a no
@@ -308,7 +308,27 @@ def read_rows(path):
 
 
 def utterance_key(row):
-    return row["question"], " ".join(row["text"].casefold().split())
+    # case, spacing and punctuation do not make a new utterance ("we dont." is "we dont"); emoji and other letters stay
+    text = "".join(" " if unicodedata.category(c).startswith("P") else c for c in row["text"].casefold())
+    return row["question"], " ".join(text.split())
+
+
+def check_texts():
+    """Every string literal in the checks, as utterance text: a held line with the same words is pinned, so it counts as seen."""
+    root = Path(__file__).resolve().parent.parent
+    texts = set()
+    for path in [*sorted((root / "checks").glob("*.cs")), root / "voice/Checks.cs"]:
+        if not path.is_file():
+            continue
+        # one source line at a time, so a stray quote mark cannot pair strings across lines
+        for source in path.read_text(encoding="utf-8").splitlines():
+            for m in re.finditer(r'"((?:[^"\\]|\\.)+)"', source.replace("'\"'", "")):
+                raw = m.group(1)
+                if "\\u" in raw:
+                    raw = raw.encode().decode("unicode_escape")
+                texts.add(utterance_key({"question": "", "text": raw})[1])
+    texts.discard("")
+    return texts
 
 
 def select_rows(lines, split):
@@ -316,7 +336,8 @@ def select_rows(lines, split):
     if split == "all":
         return rows
     if split == "held":
-        return [row for row in rows if row["split"] == "held"]
+        pinned = check_texts()
+        return [row for row in rows if row["split"] == "held" and utterance_key(row)[1] not in pinned]
 
     qa = Path(__file__).resolve().parent
     corpora = {qa / "homeowner-sim/lines.jsonl", *(qa / "breakers").glob("*.jsonl")}

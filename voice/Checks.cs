@@ -324,6 +324,16 @@ internal static class Checks
         Is(VoiceEvent.Unclear, "private_or_numeric_turn", Boundary.Classify("My bill is one hundred and \u0662\u0665 bucks.", true, 1, Fail, topic: AnswerTopic.Bill));
         Is(VoiceEvent.Unclear, "ambiguous_context", Boundary.Classify("An appointment, Friday if you could", true, 1, Fail));
         Is(VoiceEvent.Stop, "direct_stop", Boundary.Classify("Stop contacting me if you can help it.", true, 1, Fail));
+        // a private word anywhere in the turn keeps an amount from being read as the bill, in digits or in words
+        foreach (string line in new[] { "My account ends in 150 and my bill is high", "My account ends in one fifty and my bill is high",
+            "My account's 150 and my bill is high", "I live at 150 Main Street and my bill is high", "My meter number is 150 and my bill is high",
+            "The last four of my account are 1500 and my bill is high", "What's my account number? 150" })
+            Is(VoiceEvent.Unclear, "private_or_numeric_turn", Boundary.Classify(line, true, 1, Fail, AnswerSlot.Dollars, AnswerTopic.Bill));
+        Is(VoiceEvent.Unclear, "private_or_numeric_turn", Boundary.Classify("My account ends in 900 and the true up is high", true, 1, Fail, AnswerSlot.Dollars, AnswerTopic.TrueUpAmount));
+        // a short question said back, then the answer: the echoed word names nothing private
+        Is(VoiceEvent.Number, "answer", Boundary.Classify("The account? No, the bill is 150 a month", true, 1, Fail, AnswerSlot.Dollars, AnswerTopic.Bill), 150);
+        Is(VoiceEvent.Number, "answer", Boundary.Classify("On my phone? No, my bill is 150", true, 1, Fail, AnswerSlot.Dollars, AnswerTopic.Bill), 150);
+        Is(VoiceEvent.Unclear, "answer_unclear", Boundary.Classify("I'm his wife, I've got permission", true, 1, Fail, AnswerSlot.YesNo, AnswerTopic.Identity));
         Eq(VoiceEvent.Unclear, Ask("It's 150, write to sam@example.com", AnswerSlot.Dollars, Fail));
         Is(VoiceEvent.Unclear, "private_or_numeric_turn", Ask("It's $150.", AnswerSlot.YesNo, Answers("yes")));
         Is(VoiceEvent.Unclear, "private_or_numeric_turn", Ask("It's $150.", AnswerSlot.None, Local));

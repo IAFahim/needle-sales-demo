@@ -53,14 +53,18 @@ an answer was expected). Harmful means the call would act on a wrong reading (a 
 
 | build | what it is |
 |---|---|
+| `round1-start` | the first build, before any tester fix; only `asr-r1` and the first simulation's set were run on it |
+| `round1b-start` | after the first speech-to-text fixes; the other round-1 sets were scored on it |
+| `round2-start` | the build the round-2 testers broke |
 | `round3-start` | the build the round-3 testers broke (after the round-1 and round-2 fixes) |
-| `round4-start` | the build the round-4 testers broke (after the round-3 fixes); only the round-4 sets |
+| `round4-start` | the build the round-4 testers broke (after the round-3 fixes, commit `7508f79`); only the round-4 sets |
 | `latest` | the build on this branch now |
 
 ## Training use
 
 Each `text` with its `question` and `expected` is a labelled example for the answer pass. Keep `held` lines out of training
 and regression tests. The development commands default to `--split fix` and exclude copies of held-out utterances across the corpora.
-Use `--split held` for the final replay and aggregate scores. The saved results retain the historical runs, including the
+Use `--split held` for the final replay and aggregate scores; it leaves out held lines whose words a check pins. `qa/needle-test-overlap.jsonl`
+lists Needle test rows (PR #16) that this branch has already seen; leave them out of any score of these rules on those rows. The saved results retain the historical runs, including the
 pre-separation development rows. Lines whose `expected` is `Review`, `Stop` or `Human` are call-level readings that the stop,
 person and safety rules decide before Needle is asked; they are worth training on as negatives for the answer labels.
