@@ -73,6 +73,10 @@ public sealed class LiveCall
     int traceSeen;
     long promptToken, promptEnd, legSeen, legStart;
     bool callerGone;
+    // what the call has learned about who is on the line, across stages
+    internal bool childOnLine, notLeadOnLine, fetchingSomeone, distressHeard, deathHeard;
+    internal Intent lastIntent = Intent.None;
+    int questionsSeen;
     // the stand-in middle: a two-line pitch and one booking offer, driven by what the caller says
     readonly LiveMiddle mid;
     public bool Finished;
@@ -197,13 +201,23 @@ public sealed class LiveCall
         Pump(rt.Now + h.DurationMs, stopAtLineEnd: false, callerTalking: true);
         if (rt.Stage != RuntimeStage.Ended) rt.Hear(CallerSignal.StopsTalking);
         var stage = rt.Stage;
+        Learn(h.Intent);
         string sigs;
         if (stage == RuntimeStage.UnbuiltMiddle) sigs = mid.Hear(h.Intent);
+        else if (stage == RuntimeStage.Pickup && (h.Reason ?? "").Contains("likely_asr_hallucination"))
+            sigs = "(ignored: words speech-to-text makes up on noise)";
         else
         {
             var arr = Signals.For(h.Intent, stage == RuntimeStage.Ended ? RuntimeStage.Closing : stage);
+            if (stage is RuntimeStage.Closing or RuntimeStage.Ended)
+            {
+                // a yes from a child or from someone who isn't Mike is not Mike's yes: ask to call back for him
+                if (h.Intent == Intent.Yes && (childOnLine || notLeadOnLine)) arr = new[] { CallerSignal.OtherTime };
+                // nobody to call back once the line belongs to someone else or to nobody
+                if (rt.WrongPerson || deathHeard) arr = arr.Where(x => x != CallerSignal.OtherTime && x != CallerSignal.Yes).ToArray();
+            }
             foreach (var sg in arr) rt.Hear(sg);
-            sigs = string.Join(",", arr);
+            sigs = arr.Length == 0 ? "(none)" : string.Join(",", arr);
         }
         var e = Event("caller");
         e["said"] = clip.NoiseMs > 0 ? $"(noise {clip.NoiseMs} ms)" : clip.Text;
@@ -214,6 +228,23 @@ public sealed class LiveCall
         e["meant"] = meant; e["action"] = action;
         Log.Add(e);
         Collect();
+    }
+
+    void Learn(Intent i)
+    {
+        switch (i)
+        {
+            case Intent.Minor: childOnLine = true; break;
+            case Intent.Away: notLeadOnLine = true; break;
+            case Intent.Fetching: case Intent.Hold: fetchingSomeone = true; break;
+            case Intent.Back: case Intent.Hello: case Intent.Speaking:
+                if (fetchingSomeone) { childOnLine = false; notLeadOnLine = false; fetchingSomeone = false; }
+                break;
+            case Intent.Distress: distressHeard = true; break;
+            case Intent.Deceased: deathHeard = true; break;
+        }
+        if (i is not (Intent.Unclear or Intent.None or Intent.Ack)) lastIntent = i;
+        mid.Learned(this);
     }
 
     // ---- time ----
@@ -332,7 +363,7 @@ public sealed class LiveCall
                 case StepKind.Play:
                 {
                     var e = Event("agent", t.At);
-                    e["said"] = Render(t.What); e["key"] = t.What; e["status"] = "playing";
+                    e["said"] = Say(t.What); e["key"] = t.What; e["status"] = "playing";
                     playing[t.Id] = e; Log.Add(e); fresh.Add(e);
                     break;
                 }
@@ -342,7 +373,14 @@ public sealed class LiveCall
                 case StepKind.StopPlayback:
                     if (playing.Remove(t.Id, out var c)) { c["status"] = "cut off"; c["endedAt"] = t.At; linesDone++; Note("agent", "(stopped mid-line: " + c["said"] + ")", t.At); }
                     break;
-                case StepKind.StartTransfer: Note("agent", "(starts a transfer to a human)", t.At); break;
+                case StepKind.StartTransfer:
+                    if (lastSaidKey == null || !lastSaidKey.Contains("TRANSFERRING"))
+                    {
+                        var tl = Event("agent", t.At);
+                        tl["said"] = "Sure, I'll connect you with a person now. One moment."; tl["key"] = "Transfer.line"; tl["status"] = "said"; tl["endedAt"] = t.At;
+                        Log.Add(tl); fresh.Add(tl);
+                    }
+                    Note("agent", "(starts a transfer to a human)", t.At); break;
                 case StepKind.HangUpSent: Note("agent", "(hangs up)", t.At); break;
                 case StepKind.StageStart: Note("system", "stage: " + t.Stage, t.At, quiet: true); break;
                 case StepKind.Ended: Note("system", "call ended: " + t.What, t.At); break;
@@ -372,6 +410,39 @@ public sealed class LiveCall
         LastMiddleLine["status"] = status; LastMiddleLine["endedAt"] = rt.Now;
         if (status == "cut off") Note("agent", "(stopped mid-line: " + LastMiddleLine["said"] + ")");
         LastMiddleLine = null; linesDone++;
+    }
+
+    string lastSaidKey;
+    // The agent's words for a prompt key, knowing what the call has heard: condolences after a death, care after
+    // distress, and an answer before re-asking when the caller asked a question at a read-back.
+    string Say(string key)
+    {
+        lastSaidKey = key;
+        string text = Render(key);
+        var p = (key ?? "").Split(':');
+        string what = p.Length > 1 ? p[1] : key ?? "";
+        if (what is "Closing.POLITECLOSE" or "Closing.FINALGOODBYE" or "Closing.HANGINGUP" or "Pickup.goodbye")
+        {
+            if (deathHeard) return "I'm so sorry for your loss, and I'm sorry to have bothered you. We won't call again. Goodbye.";
+            if (distressHeard) return "I'm sorry, please take care of yourself. If anyone is in danger, please call 911 right away. Goodbye.";
+        }
+        if (what == "Closing.ACKNOWLEDGINGSTOP" && deathHeard)
+            return "I'm so sorry for your loss. I've taken this number off our list, and you won't hear from us again. Goodbye.";
+        if (what.StartsWith("Closing.CONFIRMING") && p.Length > 5 && int.TryParse(p[5], out int q))
+        {
+            if (q > questionsSeen)
+            {
+                questionsSeen = q;
+                string answer = lastIntent switch
+                {
+                    Intent.Identity => "I'm Ava, an AI assistant calling for Sunrise Solar.",
+                    Intent.Privacy => "We got your number from the solar savings request on our website, and you can say stop at any time.",
+                    _ => "Good question. Our specialist can go over all of that with you, and the visit is free.",
+                };
+                return answer + " " + text;
+            }
+        }
+        return text;
     }
 
     public static string Render(string key)
@@ -549,8 +620,15 @@ public sealed class LiveMiddle
         {
             decided = false; offered = false; callbackOffered = false; unclear = 0; questions = 0; silences = 0; acks = 0;
             call.Note("system", "stand-in middle re-entered after Closing");
-            queue.Enqueue("No problem. I'll have our specialist call you to find a time that suits you better.");
-            pending = MiddleOutcome.CallbackAsked;
+            if (call.lastIntent == Intent.Yes && !minor && !notLead)
+            {
+                queue.Enqueue("Of course. " + Offer);
+            }
+            else
+            {
+                queue.Enqueue("No problem. I'll have our specialist call you to find a time that suits you better.");
+                pending = MiddleOutcome.CallbackAsked;
+            }
             listenFrom = rt.Now;
             return;
         }
@@ -558,7 +636,7 @@ public sealed class LiveMiddle
         {
             long t = Math.Min(LineEnd, until);
             rt.Advance(Math.Max(0, t - rt.Now));
-            if (rt.Now >= LineEnd) { Playing = false; call.EndMiddleLine("said"); listenFrom = rt.Now; if (Current == Offer) offered = true; }
+            if (rt.Now >= LineEnd) { Playing = false; call.EndMiddleLine("said"); listenFrom = rt.Now; if (Current.EndsWith(Offer)) offered = true; }
             return;
         }
         if (queue.Count == 0 && pending is MiddleOutcome p) { pending = null; Decide(p); return; }
@@ -593,6 +671,13 @@ public sealed class LiveMiddle
     }
 
     // What the caller said in the middle, as caller signals for the stub or as a decision of the stand-in.
+    // carry what earlier stages learned about who is on the line into the middle
+    public void Learned(LiveCall c)
+    {
+        if (c.childOnLine) minor = true;
+        if (c.notLeadOnLine) notLead = true;
+    }
+
     public string Hear(Intent i)
     {
         var rt = call.Rt;
@@ -607,7 +692,9 @@ public sealed class LiveMiddle
             case Intent.NotInterested: case Intent.WrittenInfo: rt.Hear(CallerSignal.NotInterested); return "NotInterested";
             case Intent.Distress: rt.Hear(CallerSignal.Distress); return "Distress";
             case Intent.OtherTime: case Intent.Driving: rt.Hear(CallerSignal.OtherTime); return "OtherTime";
-            case Intent.WrongNumber: case Intent.Deceased: case Intent.Business: case Intent.Bot: case Intent.Machine:
+            case Intent.WrongNumber: case Intent.Deceased:
+                rt.Hear(CallerSignal.WrongNumber); return "WrongNumber (do not call back)";
+            case Intent.Business: case Intent.Bot: case Intent.Machine:
                 Decide(MiddleOutcome.Declined); return "Declined (not the homeowner)";
             case Intent.Bye: case Intent.No: Decide(MiddleOutcome.Declined); return "Declined";
             case Intent.Hold:

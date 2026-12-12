@@ -276,7 +276,7 @@ Vertex: Preamble
 - Initial State: Preamble.\<InitialState>
 
 ### Behaviors
-    enter / { segmentIndex = 0; bargeInCount = 0; maxBargeIns = 2; relayWaits = 0; maxRelayWaits = 2; }
+    enter / { segmentIndex = 0; bargeInCount = 0; maxBargeIns = 4; relayWaits = 0; maxRelayWaits = 2; }
 
     LEAD_FETCHING / { holdTicks = 0; } TransitionTo(WaitingForLead)
 

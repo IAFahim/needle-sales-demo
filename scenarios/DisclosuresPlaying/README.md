@@ -6,7 +6,7 @@ The fixed opening of every call: company, sales purpose, that the caller is an A
 
 The picture is stale: it is from before round 2 and round 3 (holds, fetching the homeowner, and the new exits) and could not be redrawn offline. The simulator is current.
 
-A part counts only if it plays to the end. If the caller talks over a part, that same part plays again once they stop. If they never stop, the runtime sends `TALK_TIMEOUT` after 30 s of talk (not measured) and the machine plays the part again, as if they had stopped, so an endless talker still runs out the interruption budget. On a relay call (`relayMode`, from Pickup) the machine waits through two more timeouts first, as Pickup gives a relay call two extra waits. After the third interruption the machine gives up in `CouldNotFinish`.
+A part counts only if it plays to the end. If the caller talks over a part, that same part plays again once they stop. If they never stop, the runtime sends `TALK_TIMEOUT` after 30 s of talk (not measured) and the machine plays the part again, as if they had stopped, so an endless talker still runs out the interruption budget. On a relay call (`relayMode`, from Pickup) the machine waits through two more timeouts first, as Pickup gives a relay call two extra waits. After the fifth interruption the machine gives up in `CouldNotFinish` (it was the third until red-team round 2, where friendly questions and "okay, got it" over the notice ended calls with willing callers; short backchannels like "uh huh" no longer count as interruptions at all).
 
 If the caller says "hold on" (`HOLD_ASKED`), the part stops and the machine waits in `OnHold`. The wait runs on the clock, not on silence: the runtime sends `SILENCE_TICK` every 15 s whether or not there is talk in the background, because talk in the room is not the caller coming back. When they are back (`CALLER_BACK`) the same part plays again from its start. After eight ticks (2 minutes) with nobody back, the machine ends in `CallerAway` and the call ends with a callback.
 
@@ -67,7 +67,7 @@ The hand-offs are in `checks/CallLinks.cs`. `relayMode` is carried on to the nex
 | `segmentCount` | how many parts this opening has |
 | `segmentIndex` | the part playing now; the host plays the fragment for it |
 | `bargeInCount` | how many times the caller has talked over a part |
-| `maxBargeIns` | how many interruptions are allowed (2) |
+| `maxBargeIns` | how many interruptions are allowed (4) |
 | `playing` | true while a part is playing |
 | `preambleComplete` | true once every part played through |
 | `stopRequested` | true if the caller said stop |

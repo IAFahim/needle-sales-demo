@@ -76,7 +76,7 @@ namespace Machines
             var b = Open();
             b.PlaybackDone(a.PlaybackToken);
             Assert("other session cannot acknowledge", b.SegmentIndex == 0 && b.PlaybackToken != a.PlaybackToken);
-            for (int i = 0; i < 3; ++i) { b.BargeIn(); b.CallerDone(); }
+            for (int i = 0; i < 5; ++i) { b.BargeIn(); b.CallerDone(); }
             Assert("interruption budget ends without continuing", b.Stage == CallStage.Closing
                 && b.ClosingState == ClosingSm.StateId.HANGINGUP && !b.CallBack && !b.PreambleComplete && b.PlaybackToken == 0);
             b.ClosingEvent(C.CALL_ENDED);

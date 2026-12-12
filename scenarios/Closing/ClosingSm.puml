@@ -92,6 +92,11 @@ state Closing {
         state GoodbyeHoldTick <<choice>>
         GoodbyeHoldTick --> GoodbyeHold : [holdTicks < maxHoldTicks]
         GoodbyeHoldTick --> HangingUp : else
+        ' after "I'm still here", give them time to talk: words that mean nothing to the goodbye get a spoken goodbye, not a hang-up
+        state ListeningAgain
+        ListeningAgain : enter / waitMs = 8000;
+        ListeningAgain --> FinalGoodbye : PERSON_SPEAKS
+        ListeningAgain --> HangingUp : SILENCE_TICK
 
         state WaitingForBye
         WaitingForBye : enter / waitMs = 2000; relayWaits = 0;
@@ -162,6 +167,9 @@ Closing --> HangingUp : SILENCE_TICK
 ' ---- goodbye
 AgentSpeaking --> WaitingForBye : SPEECH_DONE
 FinalGoodbye --> HangingUp : SPEECH_DONE
+StillHere --> ListeningAgain : SPEECH_DONE
+' a plain yes to the visit after saying no to it at the read-back: they changed their mind, so offer it again (once)
+Goodbye --> BackToBooking : CALLEE_YES [lastAsked == 1 && notInterested && !appointmentConfirmed && !appointmentTentative && !stopRequested && reschedules < maxReschedules] / notInterested = false; reschedules += 1;
 AnsweringAfterStop --> HangingUp : SPEECH_DONE
 AcknowledgingStop --> AnsweringAfterStop : SPEECH_DONE [stopQuestion]
 Goodbye --> HangingUp : BYE

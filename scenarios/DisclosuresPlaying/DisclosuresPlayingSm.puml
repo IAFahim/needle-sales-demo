@@ -56,7 +56,7 @@ state Opening {
         HoldTick --> OnHold : [holdTicks < maxHoldTicks]
         HoldTick --> CallerAway : else
     }
-    Preamble : enter / segmentIndex = 0; bargeInCount = 0; maxBargeIns = 2; relayWaits = 0; maxRelayWaits = 2;
+    Preamble : enter / segmentIndex = 0; bargeInCount = 0; maxBargeIns = 4; relayWaits = 0; maxRelayWaits = 2;
     Preamble --> WaitingForLead : LEAD_FETCHING / holdTicks = 0;
 
     state WaitingForLead

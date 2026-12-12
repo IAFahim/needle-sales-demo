@@ -248,7 +248,10 @@ Check("C.B17d question during final goodbye ignored", St(Cl("appointmentBooked",
 Check("C.B17e final goodbye then hang up", St(Cl("appointmentBooked",CE.CALLEE_YES,CE.SPEECH_DONE,CE.QUESTION,CE.SPEECH_DONE,CE.QUESTION,CE.SPEECH_DONE)), "HANGINGUP");
 Check("RT1.C1 red team r01: hold after a polite close waits instead of hanging up", St(Cl("notInterested",CE.SPEECH_DONE,CE.HOLD_ASKED)), "GOODBYEHOLD");
 Check("RT1.C2 red team r01: back from that hold, the agent says it is still there", St(Cl("notInterested",CE.SPEECH_DONE,CE.HOLD_ASKED,CE.CALLER_BACK)), "STILLHERE");
-Check("RT1.C3 red team r01: the goodbye hold changes nothing agreed", Has(Cl("appointmentBooked",CE.CALLEE_YES,CE.SPEECH_DONE,CE.HOLD_ASKED,CE.CALLER_BACK,CE.SPEECH_DONE), "appt=True"), "WAITINGFORBYE appt=True");
+Check("RT1.C3 red team r01: the goodbye hold changes nothing agreed", Has(Cl("appointmentBooked",CE.CALLEE_YES,CE.SPEECH_DONE,CE.HOLD_ASKED,CE.CALLER_BACK,CE.SPEECH_DONE), "appt=True"), "LISTENINGAGAIN appt=True");
+Check("RT2.C1 red team r02: words after \"I'm still here\" get a spoken goodbye, not a hang-up", St(Cl("notInterested",CE.SPEECH_DONE,CE.HOLD_ASKED,CE.CALLER_BACK,CE.SPEECH_DONE,CE.PERSON_SPEAKS)), "FINALGOODBYE");
+Check("RT2.C2 red team r02: a yes after saying no at the read-back offers the visit again", St(Cl("appointmentBooked",CE.CALLEE_NO,CE.SPEECH_DONE,CE.CALLEE_YES)), "BACKTOBOOKING");
+Check("RT2.C3 red team r02: a stray yes after declining in the middle changes nothing", St(Cl("notInterested",CE.SPEECH_DONE,CE.CALLEE_YES)), "WAITINGFORBYE");
 Check("RT1.C4 red team r01: a hold after a stop does not reopen the call", St(Cl("stopAsked",CE.HOLD_ASKED)), "ACKNOWLEDGINGSTOP");
 Check("RT1.C5 red team r01: no answer in the goodbye hold for two minutes hangs up", St(Cl("notInterested",CE.SPEECH_DONE,CE.HOLD_ASKED,CE.SILENCE_TICK,CE.SILENCE_TICK,CE.SILENCE_TICK,CE.SILENCE_TICK,CE.SILENCE_TICK,CE.SILENCE_TICK,CE.SILENCE_TICK,CE.SILENCE_TICK)), "HANGINGUP");
 Check("C.B18 bye while agent is still talking", St(Cl("appointmentBooked",CE.CALLEE_YES,CE.BYE)), "HANGINGUP");

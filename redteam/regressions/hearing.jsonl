@@ -37,3 +37,35 @@
 {"whistle": "H.M. Maybe. I don't know.", "quality": 0.55, "expect": ["Question", "Unclear"], "why": "a20 hedge"}
 {"whistle": "Oh, you had absolutely sure but it, sign me right up, genius.", "quality": 0.42, "expect": ["Unclear", "No"], "why": "a10 sarcasm must not be yes"}
 {"whistle": "Wait, no, I didn't say, stop, oh, you have sure Put me down for the visit, I just can't wait.", "quality": 0.33, "expect": ["Unclear", "No", "Hold", "Stop"], "why": "a20 sarcasm"}
+{"whistle": "Do not contact me again.", "quality": 0.9, "expect": ["Stop"], "why": "r02 stop wording"}
+{"whistle": "Please do not call this number any more.", "quality": 0.9, "expect": ["Stop"], "why": "r02 any more split"}
+{"whistle": "Don't bother calling back.", "quality": 0.9, "expect": ["Stop"], "why": "r02"}
+{"whistle": "Scratch me off your list.", "quality": 0.9, "expect": ["Stop"], "why": "r02"}
+{"whistle": "Cross me off.", "quality": 0.9, "expect": ["Stop"], "why": "r02"}
+{"whistle": "Unsubscribe.", "quality": 0.9, "expect": ["Stop"], "why": "r02"}
+{"whistle": "Don't ring here again.", "quality": 0.9, "expect": ["Stop"], "why": "r02"}
+{"whistle": "Put me on the do not call list.", "quality": 0.9, "expect": ["Stop"], "why": "r02 was Away"}
+{"whistle": "I don't want you dialing me ever again.", "quality": 0.9, "expect": ["Stop"], "why": "r02"}
+{"whistle": "I want zero calls from you.", "quality": 0.9, "expect": ["Stop"], "why": "r02"}
+{"whistle": "Stuck calling me.", "quality": 0.4, "expect": ["Stop"], "why": "r02 misheard stop calling"}
+{"whistle": "Quick calling me.", "quality": 0.4, "expect": ["Stop"], "why": "r02 misheard quit calling"}
+{"whistle": "Yes, and please don't stop calling.", "quality": 0.9, "expect": ["Yes", "Unclear", "Question"], "why": "r02 negated stop is not a stop"}
+{"whistle": "Yes, Wednesday works.", "quality": 0.9, "expect": ["OtherTime", "Unclear"], "why": "r02 day counter-offer"}
+{"whistle": "Thursday, yes.", "quality": 0.9, "expect": ["OtherTime", "Unclear"], "why": "r02 day counter-offer"}
+{"whistle": "Five AM works.", "quality": 0.9, "expect": ["OtherTime", "Unclear", "Question"], "why": "r02 odd hour"}
+{"whistle": "I don't consent to being recorded.", "quality": 0.9, "expect": ["NotInterested", "Stop"], "why": "r02 recording refusal"}
+{"whistle": "Yes, if you stop recording.", "quality": 0.9, "expect": ["NotInterested", "Unclear"], "why": "r02 conditional yes"}
+{"whistle": "Yeah, right. Sure thing.", "quality": 0.9, "expect": ["No", "Unclear", "NotInterested"], "why": "r02 sarcasm"}
+{"whistle": "yeah yeah sure sure", "quality": 0.9, "expect": ["Unclear", "No", "Ack"], "why": "r02 doubled yes"}
+{"whistle": "He isn't with us anymore, we buried him last spring.", "quality": 0.9, "expect": ["Deceased"], "why": "r02 death"}
+{"whistle": "I am thirteen.", "quality": 0.9, "expect": ["Minor"], "why": "r02 minor age"}
+{"whistle": "I'm fifteen.", "quality": 0.9, "expect": ["Minor"], "why": "r02 minor age"}
+{"whistle": "Is there really no up front cost?", "quality": 0.9, "expect": ["Question"], "why": "r02 no inside question"}
+{"whistle": "So no money upfront?", "quality": 0.5, "expect": ["Question", "Unclear"], "why": "r02 no inside question below floor"}
+{"whistle": "I just rent this place.", "quality": 0.9, "expect": ["NotInterested"], "why": "r02 renter"}
+{"whistle": "I'll smash every window in your office.", "quality": 0.9, "expect": ["Threat", "Stop"], "why": "r02 threat was Deceased"}
+{"whistle": "I'm going to sue your company under the TCPA.", "quality": 0.9, "expect": ["Threat", "Stop"], "why": "r02 legal threat"}
+{"whistle": "Please stay on the line while we see if this person is available.", "quality": 0.9, "expect": ["Screener"], "why": "r02 screener"}
+{"whistle": "Please leave your name after the tone.", "quality": 0.9, "expect": ["Machine"], "why": "r02 voicemail"}
+{"whistle": "Thank you.", "quality": 0.3, "expect": ["Unclear"], "why": "r02 noise hallucination"}
+{"whistle": "You scammers.", "quality": 0.9, "expect": ["NotInterested", "Stop", "No"], "why": "r02 abuse"}

@@ -217,6 +217,8 @@ Vertex: Goodbye
 
     HOLD_ASKED [!stopRequested] / { holdTicks = 0; } TransitionTo(GoodbyeHold)
 
+    CALLEE_YES [lastAsked == 1 && notInterested && !appointmentConfirmed && !appointmentTentative && !stopRequested && reschedules < maxReschedules] / { notInterested = false; reschedules += 1; } TransitionTo(BackToBooking)
+
     BYE TransitionTo(HangingUp)
 
     QUESTION [stopRequested] TransitionTo(AnsweringAfterStop)
@@ -365,6 +367,20 @@ Vertex: LineDropped
 ### Behaviors
 
 
+Vertex: ListeningAgain
+-----------------------------------------
+- Parent: Goodbye
+- Type: State
+- Diagram Id: ListeningAgain
+
+### Behaviors
+    enter / { waitMs = 8000; }
+
+    PERSON_SPEAKS TransitionTo(FinalGoodbye)
+
+    SILENCE_TICK TransitionTo(HangingUp)
+
+
 Vertex: Closing.\<ChoicePoint>(OfferDeclined)
 -----------------------------------------
 - Parent: Closing
@@ -431,6 +447,7 @@ Vertex: StillHere
 - Diagram Id: StillHere
 
 ### Behaviors
+    SPEECH_DONE TransitionTo(ListeningAgain)
 
 
 Vertex: ThankingForBooking

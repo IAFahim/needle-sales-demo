@@ -803,10 +803,10 @@ namespace Machines
             this.stateId = StateId.PREAMBLE;
 
             // Preamble behavior
-            // uml: enter / { segmentIndex = 0; bargeInCount = 0; maxBargeIns = 2; relayWaits = 0; maxRelayWaits = 2; }
+            // uml: enter / { segmentIndex = 0; bargeInCount = 0; maxBargeIns = 4; relayWaits = 0; maxRelayWaits = 2; }
             {
-                // Step 1: execute action `segmentIndex = 0; bargeInCount = 0; maxBargeIns = 2; relayWaits = 0; maxRelayWaits = 2;`
-                this.vars.segmentIndex = 0; this.vars.bargeInCount = 0; this.vars.maxBargeIns = 2; this.vars.relayWaits = 0; this.vars.maxRelayWaits = 2;
+                // Step 1: execute action `segmentIndex = 0; bargeInCount = 0; maxBargeIns = 4; relayWaits = 0; maxRelayWaits = 2;`
+                this.vars.segmentIndex = 0; this.vars.bargeInCount = 0; this.vars.maxBargeIns = 4; this.vars.relayWaits = 0; this.vars.maxRelayWaits = 2;
             } // end of behavior for Preamble
         }
 

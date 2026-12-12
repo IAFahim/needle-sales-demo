@@ -132,7 +132,7 @@ namespace Machines
             check("K2d a talk-over timeout: the machine resumes the part, as after the caller finishes",
                 Ds("", "SEGMENT_DONE", "BARGE_IN", "TALK_TIMEOUT"), "PLAYINGSEGMENT seg=1 barge=1");
             check("K2e an endless talker still runs out the interruption budget",
-                Ds("", "BARGE_IN", "TALK_TIMEOUT", "BARGE_IN", "TALK_TIMEOUT", "BARGE_IN", "TALK_TIMEOUT"), "COULDNOTFINISH seg=0 barge=3");
+                Ds("", "BARGE_IN", "TALK_TIMEOUT", "BARGE_IN", "TALK_TIMEOUT", "BARGE_IN", "TALK_TIMEOUT", "BARGE_IN", "TALK_TIMEOUT", "BARGE_IN", "TALK_TIMEOUT"), "COULDNOTFINISH seg=0 barge=5");
 
             rt = Call("xfer", "s:PersonSpeaks r r s:HumanAsked");
             check("K2f replay: a person asked for during the disclosures, transfer line free: on hold",

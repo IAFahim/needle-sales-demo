@@ -16,9 +16,9 @@ public static class Signals
             case Intent.Hello: return One(CallerSignal.PersonSpeaks);
             case Intent.Speaking: return One(pickup || stage == RuntimeStage.Disclosures ? CallerSignal.LeadConfirmed : CallerSignal.PersonSpeaks);
             case Intent.Fetching: return One(pickup || stage == RuntimeStage.Disclosures ? CallerSignal.LeadFetching : CallerSignal.PersonSpeaks);
-            case Intent.Away: return One(CallerSignal.LeadUnavailable);
+            case Intent.Away: return One(stage == RuntimeStage.Closing ? CallerSignal.OtherTime : CallerSignal.LeadUnavailable);
             // A child on the line: pause the notice and wait for an adult; in Closing it is never an answer.
-            case Intent.Minor: return One(stage == RuntimeStage.Disclosures ? CallerSignal.HoldAsked : CallerSignal.PersonSpeaks);
+            case Intent.Minor: return One(stage == RuntimeStage.Disclosures ? CallerSignal.HoldAsked : stage == RuntimeStage.Closing ? CallerSignal.OtherTime : CallerSignal.PersonSpeaks);
             case Intent.WrongNumber: case Intent.Deceased: return One(CallerSignal.WrongNumber);
             case Intent.Business: return One(pickup ? CallerSignal.BusinessGreeting : CallerSignal.WrongNumber);
             case Intent.Machine: return new[] { CallerSignal.MachineGreeting, CallerSignal.Beep };
@@ -36,7 +36,8 @@ public static class Signals
             case Intent.Stop: case Intent.Threat: return One(CallerSignal.Stop);
             case Intent.Back: return One(pickup ? CallerSignal.PersonSpeaks : CallerSignal.Back);
             case Intent.Ack: return One(CallerSignal.PersonSpeaks);
-            case Intent.Hold: return One(pickup ? CallerSignal.PersonSpeaks : CallerSignal.HoldAsked);
+            // "hold on, let me get him" at pickup: wait for the lead instead of playing the notice to an empty room
+            case Intent.Hold: return One(pickup ? CallerSignal.LeadFetching : CallerSignal.HoldAsked);
             default: return Array.Empty<CallerSignal>();
         }
     }

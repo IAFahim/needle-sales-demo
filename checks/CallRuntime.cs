@@ -90,7 +90,7 @@ namespace Machines
         DisclosuresPlayingSm disclosures;
         UnbuiltMiddleStub middle;
         ClosingSm closing;
-        bool lateStop, noiseOnly, scriptedBooking, hangUpCommand, callerTalking, quietReset, transferConnected;
+        bool lateStop, noiseOnly, scriptedBooking, hangUpCommand, callerTalking, quietReset, transferConnected, wrongPersonLater;
         string pickupEnd = "", closedBy = "";
         int instance, middleIndex, prompts;
         string promptKey;
@@ -177,10 +177,13 @@ namespace Machines
                     else if (s == CallerSignal.HumanAsked) middle.PersonAsked();
                     else if (s == CallerSignal.NotInterested || s == CallerSignal.Distress) middle.NotInterested();
                     else if (s == CallerSignal.OtherTime) middle.CallLater();
+                    // the lead isn't there and never will be (wrong number, moved, died): close and don't call again
+                    else if (s == CallerSignal.WrongNumber) { wrongPersonLater = true; middle.NotInterested(); }
                     else { Log(StepKind.Dropped, s.ToString()); break; }
                     Log(StepKind.Dispatch, "middle " + middle.Current);
                     break;
                 case RuntimeStage.Closing:
+                    if (s == CallerSignal.WrongNumber) { wrongPersonLater = true; ToClosing(C.NOT_INTERESTED); break; }
                     if (ClosingLabel(s, out var ce)) ToClosing(ce); else Log(StepKind.Dropped, s.ToString());
                     break;
             }
@@ -348,6 +351,9 @@ namespace Machines
             return Stage == RuntimeStage.Ended;
         }
 
+        // the lead can't be reached at this number: Pickup or the notice heard it, or the middle or Closing did later
+        public bool WrongPerson => pickupEnd == PickupSm.StateId.DONOTCALLBACK.ToString() || (disclosures.vars.wrongPerson) || wrongPersonLater;
+
         public CallOutcome Outcome()
         {
             var o = new CallOutcome { End = EndName(), ClosedBy = closedBy == "" ? "open" : closedBy, PickupEnd = pickupEnd, Effects = effects, DurationMs = Now, Prompts = prompts, ScriptedBooking = scriptedBooking };
@@ -368,7 +374,7 @@ namespace Machines
             {
                 o.CallBack = false; o.AppointmentConfirmed = false; o.AppointmentTentative = false; o.CallbackConfirmed = false; o.HumanCallback = false;
             }
-            bool doNotCall = pickupEnd == PickupSm.StateId.DONOTCALLBACK.ToString() || disclosures.vars.wrongPerson;
+            bool doNotCall = WrongPerson;
             o.Answer = o.StopRequested ? DialerAnswer.StopCalling
                 : doNotCall ? DialerAnswer.DoNotCallBack
                 : o.Transferred ? DialerAnswer.Transferred
