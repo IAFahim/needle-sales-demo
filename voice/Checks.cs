@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 
 namespace SalesVoice;
 
@@ -349,17 +350,19 @@ internal static class Checks
         var priorCulture = CultureInfo.CurrentCulture;
         try
         {
-            foreach (var (culture, expected, reason) in new[]
-            {
-                ("tr-TR", VoiceEvent.Unclear, "model_abstained"),
-                ("en-US", VoiceEvent.Yes, "answer"),
-                ("tr-TR", VoiceEvent.Unclear, "model_abstained"),
-                ("en-US", VoiceEvent.Yes, "answer"),
-            })
+            // The pattern cache must give what Regex's own static methods give under each culture, in either order, because a
+            // case-insensitive pattern takes its casing from the culture it was parsed under ("SAYING" under tr-TR and en-US).
+            foreach (string culture in new[] { "tr-TR", "en-US", "tr-TR", "en-US" })
             {
                 CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);
-                var decision = Boundary.Classify("Yesterday, he is SAYING yes.", true, 1, static (_, _) => default, topic: AnswerTopic.Solar);
-                Is(expected, reason, decision);
+                foreach (var (input, pattern) in new[] { ("he is SAYING yes", @"(?i)saying"), ("I", @"(?i)i"), ("i", "I"), ("SAYING", "saying") })
+                {
+                    if (Rx.IsMatch(input, pattern) != Regex.IsMatch(input, pattern))
+                        throw new Exception($"The pattern cache read {pattern} on \"{input}\" differently from Regex under {culture}.");
+                    if (Rx.IsMatch(input, pattern, RegexOptions.IgnoreCase) != Regex.IsMatch(input, pattern, RegexOptions.IgnoreCase))
+                        throw new Exception($"The pattern cache read {pattern} on \"{input}\" differently from Regex, ignoring case, under {culture}.");
+                }
+                count++;
             }
         }
         finally
