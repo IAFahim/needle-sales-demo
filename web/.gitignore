@@ -1,0 +1,6 @@
+asr-check/.venv/
+asr-check/data/
+node_modules/
+dist/
+.env
+*.env
