@@ -1,5 +1,3 @@
-"""Does Needle's confidence separate right picks from wrong ones? Accuracy of the question pass by confidence bin.
-python3 calib.py TESTSET RESULTS ARM"""
 import json, sys, collections
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
 from score import acceptable

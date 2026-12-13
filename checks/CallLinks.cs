@@ -44,7 +44,6 @@ namespace Machines
 
     public static class CallLinks
     {
-        // ---- Pickup -> Opening -> Qualify -> (middle) -> Closing: the linked call since the role-play fixes.
         public static bool OpeningAfterPickup(PickupSm p, out OpeningSm o)
         {
             o = new OpeningSm();
@@ -71,8 +70,6 @@ namespace Machines
             return true;
         }
 
-        // A caller who is not suitable (renter, another utility, credit, bill, behind on bills) gets the not-interested close: polite, no call back.
-        // Wrong person and still unclear get the plain polite close and keep the call back. No answer just hangs up.
         public static bool ClosingAfterOpening(OpeningSm o, bool transferAvailable, out ClosingSm c)
         {
             c = new ClosingSm();
@@ -90,6 +87,7 @@ namespace Machines
                 case OpeningSm.StateId.HUMANASKED: c.vars.humanAsked = true; c.vars.transferAvailable = transferAvailable; break;
                 case OpeningSm.StateId.NOANSWER: c.vars.justHangUp = true; break;
                 case OpeningSm.StateId.WRONGPERSON:
+                case OpeningSm.StateId.CALLBACKLATER:
                 case OpeningSm.StateId.COULDNOTCONFIRM: break;
                 default: return false;
             }
@@ -114,15 +112,14 @@ namespace Machines
                 case QualifySm.StateId.BILLSBEHIND: c.vars.notInterested = true; break;
                 case QualifySm.StateId.HUMANASKED: c.vars.humanAsked = true; c.vars.transferAvailable = transferAvailable; break;
                 case QualifySm.StateId.NOANSWER: c.vars.justHangUp = true; break;
-                case QualifySm.StateId.COULDNOTCONFIRM: break;
+                case QualifySm.StateId.COULDNOTCONFIRM:
+                case QualifySm.StateId.CALLBACKLATER: break;
                 default: return false;
             }
             c.Start();
             return true;
         }
 
-        // ---- Unused since the role-play fixes: the linked call no longer plays the disclosures (see docs/handoff/09-open-items.md).
-        // Kept, with their checks, until CallFlow and CallRuntime move to Opening as well.
         public static bool DisclosuresAfterPickup(PickupSm p, bool admtRequired, out DisclosuresPlayingSm d)
         {
             d = new DisclosuresPlayingSm();

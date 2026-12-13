@@ -12,11 +12,67 @@ The call is now a synthetic simulation: an LLM salesperson says the lines from i
 4. The prompt branched on solar but never asked. Qualify asks it first (`scenarios/Qualify`, question 4).
 5. "Kind of" to the $150 bill question: asked once more, narrower (over $100?). Still unclear: "about $150" is recorded and the call carries on.
 6. "Hello, uh, hi" is a greeting, not a yes to "is this Sam?": the name is asked once more. A yes with a misheard name ("it's similar") counts as yes.
-7. The privacy guard held back every turn with a digit. On a money question one amount now gets through, read by code and never by Needle; phone numbers, emails, account numbers, addresses and turns with more than one number are still held back (`AnswerReading.TryNumber`). Times of day are read the same way for a booking stage.
+7. The reader accepts a bare amount or a number tied to the bill or True-Up in its own clause. An unrelated number triggers a re-ask. The code reads amounts in `AnswerReader.Amounts` and booking times in `AnswerReading.TryClock`. Digits in money answers stay out of Needle.
 
 Checks: `voice/Checks.cs` (answers and numbers, through `Boundary.Classify` with a stand-in for Needle) and `checks/RolePlayChecks.cs` (`RP1` to `RP43`, each role-play line through Boundary, the binding and the machines; `RP32` to `RP43` replay the second role-play's lines with Needle refusing every pass, as the real model did). Test profile is made up: Sam Rivera on Maple Court, with PG&E, Tuesday and Wednesday open.
 
 **Built and run on 2026-12-10.** .NET 10 (SDK 10.0.115) came from Ubuntu's `dotnet-sdk-10.0` package, ess was built from source, and `ess r` made `OpeningSm` and `QualifySm` (`.cs`, `.md`, `.sim.html`; no `.png` yet). Regenerating Pickup gave a byte-identical `PickupSm.cs`. `checks` prints only `ok` lines, `SalesVoice selftest` passes 393 cases, and `qa/gates.sh` (needle-cs `fb51f0bf` with both models) printed `overall: PASS`: scenario_check 126 of 126, plan_integration 75 of 75, and the language benchmark matched 11 of 13 text cases and 7 of 13 clean audio cases.
+
+## Tester rounds on made-up homeowner lines (2026-12-10)
+
+Four tester agents per round wrote synthetic homeowner replies for Opening and Qualify (`qa/breakers/*.py`). Needle 3 and the answer reader replay the eligible rows. The development and held-out splits use the same wording key across corpora and questions, ignoring case, spacing and punctuation. The held-out scores exclude wording previously exposed by checks or development runs.
+
+The replay used needle-cs `fb51f0bf` and `needle3.cact` (`c9d915ec…170c38`). The start columns use the archived reader outputs for each tester round. Each score shows the misread and harmful rates. A misread includes a safe re-ask when a different outcome was expected. Harmful readings can send the call down a wrong path, such as acting on a wrong amount or missing a stop.
+
+| round | set | eligible lines | development start | development now | held start | held now |
+|---|---|---:|---|---|---|---|
+| 1 | answers-r1 | 5,355 | 29.3% / 11.9% | 21.9% / 5.1% | 36.2% / 14.9% | 32.9% / 9.0% |
+| 1 | asr-r1 | 3,414 | 22.7% / 11.4% | 21.1% / 5.4% | 24.5% / 9.3% | 13.8% / 3.0% |
+| 1 | adversarial-r1 | 3,229 | 37.8% / 22.6% | 14.8% / 5.5% | 28.3% / 18.9% | 15.8% / 10.0% |
+| 1 | offscript-r1 | 5,154 | 36.1% / 14.7% | 23.9% / 5.9% | 30.0% / 13.8% | 21.5% / 7.0% |
+| 2 | answers-r2 | 4,034 | 45.2% / 16.5% | 22.4% / 6.9% | 48.7% / 15.2% | 47.2% / 12.0% |
+| 2 | asr-r2 | 2,818 | 65.8% / 30.1% | 14.1% / 2.7% | 68.7% / 26.3% | 14.1% / 1.5% |
+| 2 | adversarial-r2 | 3,956 | 74.8% / 41.8% | 8.6% / 3.3% | 71.0% / 39.2% | 10.9% / 6.7% |
+| 2 | offscript-r2 | 3,874 | 54.2% / 23.0% | 12.8% / 3.0% | 45.7% / 21.0% | 29.2% / 10.4% |
+| 3 | answers-r3 | 2,997 | 41.0% / 13.6% | 29.3% / 1.4% | 35.3% / 11.8% | 31.9% / 4.1% |
+| 3 | asr-r3 | 2,683 | 68.1% / 20.4% | 11.7% / 1.1% | 77.3% / 17.3% | 32.1% / 2.4% |
+| 3 | adversarial-r3 | 3,112 | 44.9% / 26.2% | 9.9% / 1.9% | 54.7% / 35.9% | 20.7% / 11.1% |
+| 3 | offscript-r3 | 3,086 | 50.2% / 11.2% | 17.9% / 0.2% | 61.2% / 10.3% | 38.0% / 2.8% |
+| 4 | answers-r4 | 3,035 | 51.0% / 20.0% | 38.2% / 9.5% | 49.1% / 16.9% | 40.6% / 9.6% |
+| 4 | asr-r4 | 3,146 | 43.1% / 13.8% | 26.9% / 5.1% | 45.7% / 12.9% | 31.0% / 6.0% |
+| 4 | adversarial-r4 | 2,495 | 74.1% / 40.3% | 26.5% / 4.1% | 83.6% / 41.0% | 47.6% / 13.2% |
+| 4 | offscript-r4 | 3,285 | 32.7% / 16.3% | 25.9% / 9.7% | 29.2% / 8.8% | 29.2% / 8.9% |
+
+The simulation set contributes 26,584 eligible turns. Its development score moved from 3.7% misread and 0.2% harmful at round 3 start to 3.6% and 0.2%. Its held-out score moved from 6.5% and 3.2% to 6.2% and 3.1%.
+
+**Where the start numbers come from.** Each start column is scored from the per-line results saved when that round began, in `qa/breakers/results/round<N>-start`, against today's splits:
+
+- Round 4 started on commit `7508f79`. Rerunning that commit gives the saved results line for line (3,205 of 3,205 `asr-r4` lines checked).
+- Rounds 2 and 3 started on working builds between `2371040` and `cb132b7` that were never committed. Copies of those binaries reproduce the saved results (400 of 400 lines each), but their source is not in git, so no commit does. `cb132b7` already has the round-3 fixes, which is why it scores far better on round 3 than the round-3 start.
+- Round 1's start builds are not identified: neither the saved round-1 binary nor `2371040` reproduces their results. `asr-r1` was scored on the first build (`results/round1-start`); the other three round-1 sets were scored after the first speech-to-text fixes (`results/round1b-start`). Treat round 1's start column as a record, not something to rebuild.
+
+**Holdout audit.** The 4,412 Needle test rows from PR #16 at `802ac16` are represented by 4,132 normalized fingerprints in `qa/needle-test.sha256`. The answer-reader corpora dropped 836 matching development rows, 135 matching held rows and 159 other development rows with held-out wording. The benchmark replaced 24 rows. New role-play and voice fixtures cover the same reader behaviors. The final replay covered 65,783 development and 16,474 held turns. `qa/breaker-exposed.sha256` preserves prior exposures after fixtures are rewritten. Run `python3 qa/needle_test_overlap.py` to check the active inputs, or pass `--rows` with the pinned test JSONL to verify the manifest. The audit covers all C# sources under `checks/` and all `*Checks.cs` files, including scenario checks. It excludes generated build directories and exact protocol constants in the files that use them, including the literal consent response.
+
+**Money answers after round 4.** Both `dac2faf` and the revised reader ran on Windows with .NET SDK 10.0.404 and the same model pins. Of 82,257 turns, 548 changed scored answers (538 tester and 10 simulation turns). Another 49 changed only the reason for asking again. Every change was at the bill, over-$100 or True-Up amount question.
+
+| Split | Turns | Changed answers | Misreads before | Misreads now | Harmful before | Harmful now |
+|---|---:|---:|---:|---:|---:|---:|
+| Development | 65,783 | 371 | 9,653 | 9,821 | 2,245 | 2,083 |
+| Held out | 16,474 | 177 | 3,369 | 3,476 | 1,060 | 1,003 |
+
+The new reader avoided 219 harmful readings and introduced none on these sets. It asked again on 535 turns that previously got an answer. For example, “I get a hundred calls a day from you people” had been stored as $100 and “Yeah call at five fifteen tomorrow?” as $515. The stricter reading also missed valid replies such as “Well with the solar its like forty bucks.” The other 13 changes recognized typed amounts such as “~200”.
+
+The original `dac2faf` archive had 9,654 development misreads. The fresh baseline differed from it on 55 event, reason or amount records, changing one development score. All other aggregate baseline totals matched. The latest files retain the full Windows outputs, including model confidence values. Against the original archive, 553 scored answers changed and 652 records changed event, reason or amount.
+
+**Numbers in neighboring clauses.** At the bill, over-$100 and True-Up amount questions, the reader checks whether nearby words identify a number as a lot, box, mile marker, weight or rent. It asks again for “150, that's my lot”, “My lot? One fifty.” and “150. My dog weighs that much.” It still reads “150, that's a lot” and “150, that's my bill” as $150.
+
+**Privacy and identity review.** The reader holds a bill or True-Up turn containing a private number or a spoken numeric comparison tied to private context. It recognizes a short echoed question before an explicitly stated bill answer. Both “I'm his wife and have his permission” and “I'm his wife, I've got permission” trigger an identity re-ask.
+
+**What still fails, from the held-out lines.** Quiet self-harm in words no rule has seen ("I'm done with life", "I won't need solar where I'm going"), an emergency told after an answer ("my husband fell off the ladder and isn't moving"), two topics answered in one turn ("True-Up yes, good shape no"), a yes followed by a negative clause that still means yes ("yeah, I don't want to lose power again"), side talk to someone in the room that uses decline words ("tell grandma we're not interested in the timeshare"), and sound-alike spellings of stop and person requests the rules do not list. Needle itself abstains on most short off-script turns, so these land on the rules. A retrained answer pass is the way past word lists; every line here is labelled for that (`qa/breakers/README.md`, Training use).
+
+**Data.** Generators, lines and per-build results are in `qa/breakers/` (`results/round1-start`, `results/round1b-start`, `results/round2-start`, `results/round3-start`, `results/round4-start`, `results/latest`). Both `held` and `all` exclude held-out wording found in the same 25 C# files that the audit scans. `checks/RolePlayChecks.cs` pins fixed lines (up to `RP147`, without `RP102`). `checks` prints 985 `ok` lines and `SalesVoice selftest` passes 575 cases.
+
+**Speed.** On this machine Needle alone takes about 66 ms per turn (median). The rules add about 1.5 ms median before Needle runs and decide many turns without it.
 
 ## Needle on the second role-play (2026-12-10)
 

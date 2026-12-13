@@ -23,9 +23,12 @@ for g in host-checks calendar-checks plan-checks inquiry-checks seam-checks; do 
 step candidate-checks dotnet qa/candidate/bin/Release/net10.0/CandidateRunner.dll checks .
 step selftest dotnet voice/bin/Release/net10.0/SalesVoice.dll selftest
 step unittest python3 -m unittest discover -s qa -p 'test_*.py'
+step head-tests python3 -m unittest discover -s needle-training/tests -p 'test_head_*.py'
+step holdout-audit python3 qa/needle_test_overlap.py
 needle="$needle_cs/ref/hf/needle3.cact"
 whistle="$needle_cs/ref/hf/whistle/whistle.cact"
 if [ -f "$needle" ] && [ -f "$whistle" ]; then
+  step voice-stdin python3 qa/voice_stdin_check.py "$needle"
   step scenario-check python3 qa/scenario_check.py "$cli" --needle "$needle" --whistle "$whistle"
   step plan-integration python3 qa/plan_integration_check.py "$cli" --needle "$needle" --whistle "$whistle"
   step calendar-fuzz python3 qa/scenario_calendar_fuzz.py --cli "$cli" --needle "$needle"

@@ -25,7 +25,7 @@ Made by `ess r` (StateSmith 0.22.2): `QualifySm.cs`, `QualifySm.md` and the simu
 
 "Not yet" to question 4 is a no answer, not a decline: Needle's answer pass has a `no` label that is an answer, and a `decline` pick has to be backed by refusal words ("not interested", "no thanks").
 
-Each question works as in [Opening](../Opening/README.md), including the not-suitable events the salesperson sends when the caller volunteers them: the answer wait, one re-ask for a greeting, an unclear turn or a number on a yes-or-no question, two repeats, one re-ask after silence, and the same global exits. `Qualified` hands the call to the middle (still a stub) and the other endings go to Closing, as listed in `checks/CallLinks.cs`.
+Each question works as in [Opening](../Opening/README.md), including the not-suitable events the salesperson sends when the caller volunteers them: the answer wait, one re-ask for a greeting, an unclear turn or a number on a yes-or-no question, two repeats, one re-ask after silence, a short answer to "what is this about?" before the same question again, a polite close that keeps the call back for "call me later", and the same global exits. `Qualified` hands the call to the middle (still a stub) and the other endings go to Closing, as listed in `checks/CallLinks.cs`.
 
 ## Numbers
 

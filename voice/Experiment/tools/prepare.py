@@ -1,9 +1,3 @@
-"""Build the shared test set: seeds -> ids, a held-out split by seed, and speech-to-text style variants.
-
-python3 prepare.py OUTDIR seed1.jsonl seed2.jsonl ...
-Writes OUTDIR/seeds.jsonl (every seed with id and split) and OUTDIR/variants.jsonl (noisy copies, same split as their seed).
-The held-out split (about 20% of seeds per question and expected outcome) is never used to tune any arm.
-"""
 import json, random, re, sys, hashlib, collections
 
 out, files = sys.argv[1], sys.argv[2:]
@@ -13,7 +7,6 @@ for f in files:
         line = line.strip()
         if line:
             rows.append(json.loads(line))
-# stable ids and a stable split: hash of the text decides, within each (q, expect) group
 groups = collections.defaultdict(list)
 for r in rows:
     r["id"] = "s" + hashlib.sha1((r["q"] + "|" + r["text"]).encode()).hexdigest()[:10]
@@ -28,7 +21,7 @@ for key, items in groups.items():
 
 FILLERS = ["uh", "um", "uh", "like", "you know", "i mean", "uhh"]
 LEADS = ["oh", "well", "so", "uh", "um", "oh uh", "well uh", "hmm"]
-SUBS = [  # (pattern, replacement) sound-alike slips that keep the meaning
+SUBS = [
     (r"\bleased\b", "least"), (r"\blease\b", "lease"), (r"\bpg&e\b", "pg and e"), (r"\bpg&e\b", "pge"), (r"\bpg&e\b", "p g and e"),
     (r"\bsolar\b", "soler"), (r"\bshingles?\b", "single"), (r"\byeah\b", "yeah yeah"), (r"\byes\b", "yes yes"),
     (r"\bthey're\b", "there"), (r"\byou're\b", "your"), (r"\bit's\b", "its"), (r"\bdon't\b", "dont"), (r"\bi'm\b", "im"),
@@ -78,7 +71,6 @@ for r in rows:
     while len(seen) < 4 and tries < 20:
         tries += 1
         v = variant(r["text"], rng)
-        # a tail of "yeah" on a no, or a filler inside a short stop, could change the meaning: keep tails off non-answers and negatives
         if v.endswith(" yeah") and r["expect"] not in ("yes",):
             continue
         if v.lower() in seen:

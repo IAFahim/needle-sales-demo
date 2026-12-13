@@ -3,7 +3,6 @@ using System.Linq;
 
 namespace SalesVoice.Experiment
 {
-    // One question the machines ask. Its Needle labels live in a design file (designs/*.json), so label sets can be compared.
     public sealed record QuestionSpec(string Id, string Line, AnswerSlot Slot);
 
     public static class QuestionSets

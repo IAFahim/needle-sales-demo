@@ -2,12 +2,8 @@ using System;
 
 namespace SalesVoice
 {
-    // What one labelled turn means for the question the machine is waiting on.
-    public enum AnswerSignal { Ignore, Yes, No, Number, Unclear, Greeting, Repeat, Decline, Renter, Stop, Human, Review }
+    public enum AnswerSignal { Ignore, Yes, No, Number, Unclear, Greeting, Repeat, Decline, Renter, Stop, Human, Review, Purpose, CallBack, Disqualified }
 
-    // Reads each turn against the question just asked, and only that question.
-    // Ask() opens a question and returns its turn number; a decision made for an older turn is ignored as an answer.
-    // Stop, a request for a person, a refusal of the call and "I rent" always count, whatever was asked.
     public sealed class AnswerBinding
     {
         public int Question { get; private set; }
@@ -38,6 +34,8 @@ namespace SalesVoice
                 case VoiceEvent.Human: return AnswerSignal.Human;
                 case VoiceEvent.Decline: return AnswerSignal.Decline;
                 case VoiceEvent.Renter: return AnswerSignal.Renter;
+                case VoiceEvent.CallBack: return AnswerSignal.CallBack;
+                case VoiceEvent.Disqualified: return AnswerSignal.Disqualified;
                 case VoiceEvent.Cancel:
                 case VoiceEvent.IdentityQuestion:
                 case VoiceEvent.DncPolicy:
@@ -55,6 +53,7 @@ namespace SalesVoice
                 case VoiceEvent.Yes: return AnswerSignal.Yes;
                 case VoiceEvent.No: return AnswerSignal.No;
                 case VoiceEvent.Repeat: return AnswerSignal.Repeat;
+                case VoiceEvent.Purpose: return AnswerSignal.Purpose;
                 case VoiceEvent.Number:
                     return decision.Number.HasValue && (Slot == AnswerSlot.Dollars || Slot == AnswerSlot.TimeOfDay)
                         ? AnswerSignal.Number : AnswerSignal.Unclear;
