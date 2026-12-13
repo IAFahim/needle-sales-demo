@@ -168,11 +168,21 @@ Vertex: Introducing
     SPEECH_DONE TransitionTo(AskingHomeowner)
 
 
+Vertex: ROOT.\<InitialState>
+-----------------------------------------
+- Parent: ROOT
+- Type: InitialState
+- Diagram Id: line_3_column_0
+
+### Behaviors
+    TransitionTo(Opening)
+
+
 Vertex: Asking.\<InitialState>
 -----------------------------------------
 - Parent: Asking
 - Type: InitialState
-- Diagram Id: line_55_column_8
+- Diagram Id: line_44_column_8
 
 ### Behaviors
     TransitionTo(ConfirmingName)
@@ -182,20 +192,10 @@ Vertex: Opening.\<InitialState>
 -----------------------------------------
 - Parent: Opening
 - Type: InitialState
-- Diagram Id: line_72_column_4
+- Diagram Id: line_59_column_4
 
 ### Behaviors
     TransitionTo(Asking)
-
-
-Vertex: ROOT.\<InitialState>
------------------------------------------
-- Parent: ROOT
-- Type: InitialState
-- Diagram Id: line_8_column_0
-
-### Behaviors
-    TransitionTo(Opening)
 
 
 Vertex: NoAnswer

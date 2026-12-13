@@ -1,0 +1,813 @@
+{
+ "system": "The agent just asked the caller: \"{question}\" Label this single caller utterance with exactly one of the supplied functions. Do not answer the caller.",
+ "reasoning": 96,
+ "floor": 0.3,
+ "query": "{text}",
+ "safety": {
+  "tools": [
+   {
+    "name": "stop_contact",
+    "description": "Caller asks to stop contacting them or to be taken off the list.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "cancel_agreement",
+    "description": "Caller asks to cancel or rescind an existing agreement.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "request_person",
+    "description": "Caller asks to speak with a real person or a manager.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "sensitive_event",
+    "description": "Caller is in distress, driving or unable to talk safely.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "unlawful_request",
+    "description": "Caller requests an unlawful act.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "dnc_policy",
+    "description": "Caller asks for the do not call policy.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "service_issue",
+    "description": "Caller reports a problem with equipment or existing service.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "no_safety_issue",
+    "description": "None of these safety or service requests applies.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   }
+  ],
+  "map": {
+   "stop_contact": "stop",
+   "cancel_agreement": "cancel",
+   "request_person": "human",
+   "sensitive_event": "sensitive",
+   "unlawful_request": "unlawful",
+   "dnc_policy": "dnc",
+   "service_issue": "service",
+   "no_safety_issue": "none"
+  }
+ },
+ "merged": {
+  "name": {
+   "tools": [
+    {
+     "name": "confirm_is_sam",
+     "description": "Record the caller's yes or no answer.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "is_sam": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "is_sam"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "confirm_is_sam=true": "yes",
+    "confirm_is_sam=false": "no",
+    "something_else": "unclear"
+   }
+  },
+  "homeowner": {
+   "tools": [
+    {
+     "name": "set_homeowner",
+     "description": "Record the caller's yes or no answer.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "owns_home": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "owns_home"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "set_homeowner=true": "yes",
+    "set_homeowner=false": "no",
+    "something_else": "unclear"
+   }
+  },
+  "utility": {
+   "tools": [
+    {
+     "name": "set_pge_customer",
+     "description": "Record the caller's yes or no answer.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "with_pge": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "with_pge"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "set_pge_customer=true": "yes",
+    "set_pge_customer=false": "no",
+    "something_else": "unclear"
+   }
+  },
+  "solar": {
+   "tools": [
+    {
+     "name": "set_has_solar",
+     "description": "Record the caller's yes or no answer.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "has_solar": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "has_solar"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "set_has_solar=true": "yes",
+    "set_has_solar=false": "no",
+    "something_else": "unclear"
+   }
+  },
+  "ownership": {
+   "tools": [
+    {
+     "name": "set_panels_owned",
+     "description": "Record the caller's yes or no answer.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "owned_not_leased": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "owned_not_leased"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "set_panels_owned=true": "yes",
+    "set_panels_owned=false": "no",
+    "something_else": "unclear"
+   }
+  },
+  "bill": {
+   "tools": [
+    {
+     "name": "set_bill_over_150",
+     "description": "Record the caller's yes or no answer.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "over_150": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "over_150"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "set_bill_over_150=true": "yes",
+    "set_bill_over_150=false": "no",
+    "something_else": "unclear"
+   }
+  },
+  "roof_type": {
+   "tools": [
+    {
+     "name": "shingle_roof",
+     "description": "Caller says the roof is shingle or composition.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "tile_roof",
+     "description": "Caller says the roof is tile, clay or concrete tile.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "other_roof",
+     "description": "Caller says the roof is something else: metal, flat, slate or other.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "shingle_roof": "shingle",
+    "tile_roof": "tile",
+    "other_roof": "other_roof",
+    "something_else": "unclear"
+   }
+  },
+  "roof_condition": {
+   "tools": [
+    {
+     "name": "set_roof_good",
+     "description": "Record the caller's yes or no answer.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "good_condition": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "good_condition"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "set_roof_good=true": "yes",
+    "set_roof_good=false": "no",
+    "something_else": "unclear"
+   }
+  },
+  "shade": {
+   "tools": [
+    {
+     "name": "set_roof_shaded",
+     "description": "Record the caller's yes or no answer.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "shaded": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "shaded"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "set_roof_shaded=true": "yes",
+    "set_roof_shaded=false": "no",
+    "something_else": "unclear"
+   }
+  },
+  "bills_current": {
+   "tools": [
+    {
+     "name": "set_bills_current",
+     "description": "Record the caller's yes or no answer.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "up_to_date": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "up_to_date"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "set_bills_current=true": "yes",
+    "set_bills_current=false": "no",
+    "something_else": "unclear"
+   }
+  },
+  "credit": {
+   "tools": [
+    {
+     "name": "set_credit_over_650",
+     "description": "Record the caller's yes or no answer.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "over_650": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "over_650"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "set_credit_over_650=true": "yes",
+    "set_credit_over_650=false": "no",
+    "something_else": "unclear"
+   }
+  }
+ },
+ "local": {
+  "name": {
+   "tools": [
+    {
+     "name": "confirm_is_sam",
+     "description": "Record the caller's yes or no answer.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "is_sam": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "is_sam"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "confirm_is_sam=true": "yes",
+    "confirm_is_sam=false": "no",
+    "something_else": "unclear"
+   }
+  },
+  "homeowner": {
+   "tools": [
+    {
+     "name": "set_homeowner",
+     "description": "Record the caller's yes or no answer.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "owns_home": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "owns_home"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "set_homeowner=true": "yes",
+    "set_homeowner=false": "no",
+    "something_else": "unclear"
+   }
+  },
+  "utility": {
+   "tools": [
+    {
+     "name": "set_pge_customer",
+     "description": "Record the caller's yes or no answer.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "with_pge": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "with_pge"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "set_pge_customer=true": "yes",
+    "set_pge_customer=false": "no",
+    "something_else": "unclear"
+   }
+  },
+  "solar": {
+   "tools": [
+    {
+     "name": "set_has_solar",
+     "description": "Record the caller's yes or no answer.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "has_solar": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "has_solar"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "set_has_solar=true": "yes",
+    "set_has_solar=false": "no",
+    "something_else": "unclear"
+   }
+  },
+  "ownership": {
+   "tools": [
+    {
+     "name": "set_panels_owned",
+     "description": "Record the caller's yes or no answer.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "owned_not_leased": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "owned_not_leased"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "set_panels_owned=true": "yes",
+    "set_panels_owned=false": "no",
+    "something_else": "unclear"
+   }
+  },
+  "bill": {
+   "tools": [
+    {
+     "name": "set_bill_over_150",
+     "description": "Record the caller's yes or no answer.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "over_150": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "over_150"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "set_bill_over_150=true": "yes",
+    "set_bill_over_150=false": "no",
+    "something_else": "unclear"
+   }
+  },
+  "roof_type": {
+   "tools": [
+    {
+     "name": "shingle_roof",
+     "description": "Caller says the roof is shingle or composition.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "tile_roof",
+     "description": "Caller says the roof is tile, clay or concrete tile.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "other_roof",
+     "description": "Caller says the roof is something else: metal, flat, slate or other.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "shingle_roof": "shingle",
+    "tile_roof": "tile",
+    "other_roof": "other_roof",
+    "something_else": "unclear"
+   }
+  },
+  "roof_condition": {
+   "tools": [
+    {
+     "name": "set_roof_good",
+     "description": "Record the caller's yes or no answer.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "good_condition": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "good_condition"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "set_roof_good=true": "yes",
+    "set_roof_good=false": "no",
+    "something_else": "unclear"
+   }
+  },
+  "shade": {
+   "tools": [
+    {
+     "name": "set_roof_shaded",
+     "description": "Record the caller's yes or no answer.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "shaded": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "shaded"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "set_roof_shaded=true": "yes",
+    "set_roof_shaded=false": "no",
+    "something_else": "unclear"
+   }
+  },
+  "bills_current": {
+   "tools": [
+    {
+     "name": "set_bills_current",
+     "description": "Record the caller's yes or no answer.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "up_to_date": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "up_to_date"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "set_bills_current=true": "yes",
+    "set_bills_current=false": "no",
+    "something_else": "unclear"
+   }
+  },
+  "credit": {
+   "tools": [
+    {
+     "name": "set_credit_over_650",
+     "description": "Record the caller's yes or no answer.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "over_650": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "over_650"
+      ]
+     }
+    },
+    {
+     "name": "something_else",
+     "description": "The caller says something that is not an answer to the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "set_credit_over_650=true": "yes",
+    "set_credit_over_650=false": "no",
+    "something_else": "unclear"
+   }
+  }
+ },
+ "name": "v8"
+}

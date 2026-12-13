@@ -94,43 +94,32 @@ namespace Machines
         // State machine variables. Can be used for inputs, outputs, user variables...
         public struct Vars
         {
-            // set by the stage before (Pickup)
             public bool relayMode;
-            // the speaking contract: 0 while the agent speaks, otherwise how long to wait for an answer
             public int waitMs;
             public int answerWaitMs;
-            // the question being asked (0: none), and a count of every line the agent says
             public int question;
             public int line;
-            // counters and limits, per question
             public int reasks;
             public int maxReasks;
             public int repeats;
             public int maxRepeats;
             public int silences;
             public int maxSilences;
-            // purpose questions answered in this stage ("what is this call about?")
             public int purposes;
             public int maxPurposes;
             public bool heardGreeting;
-            // what we learned
             public bool nameConfirmed;
-            // someone else picked up and was asked once whether the lead can come to the phone
             public bool askedForLead;
             public bool homeowner;
             public bool withUtility;
             public bool openingComplete;
-            // how the opening ended (read by the next stage and by Closing)
             public bool stopRequested;
             public bool dncAsked;
             public bool notInterested;
             public bool humanAsked;
             public bool callBack;
-            // the caller asked to be called back later
             public bool callBackAsked;
-            // 1 not the homeowner, 2 not with the utility, 3 credit under 650, 4 bill under $100, 5 behind on utility bills
             public int notSuitable;
-            // the question still unclear after the re-ask
             public int unconfirmed;
         }
 

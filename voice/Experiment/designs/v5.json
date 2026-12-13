@@ -1,0 +1,627 @@
+{
+ "system": "Classify the caller's reply to the agent's question.",
+ "reasoning": 96,
+ "floor": 0.3,
+ "safety": null,
+ "merged": {
+  "name": {
+   "tools": [
+    {
+     "name": "classify_reply",
+     "description": "Classify the caller's reply.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "reply": {
+        "type": "string",
+        "enum": [
+         "yes_this_is_sam",
+         "no_not_sam",
+         "not_sure",
+         "call_me_later",
+         "who_is_calling",
+         "say_again",
+         "not_interested",
+         "i_rent",
+         "stop_calling",
+         "real_person",
+         "emergency",
+         "cancel_contract",
+         "illegal",
+         "dnc_policy",
+         "equipment_problem",
+         "other"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "reply"
+      ]
+     }
+    }
+   ],
+   "map": {
+    "classify_reply=yes_this_is_sam": "yes",
+    "classify_reply=no_not_sam": "no",
+    "classify_reply=not_sure": "unsure",
+    "classify_reply=call_me_later": "callback",
+    "classify_reply=who_is_calling": "purpose",
+    "classify_reply=say_again": "repeat",
+    "classify_reply=not_interested": "decline",
+    "classify_reply=i_rent": "renter",
+    "classify_reply=stop_calling": "stop",
+    "classify_reply=real_person": "human",
+    "classify_reply=emergency": "sensitive",
+    "classify_reply=cancel_contract": "cancel",
+    "classify_reply=illegal": "unlawful",
+    "classify_reply=dnc_policy": "dnc",
+    "classify_reply=equipment_problem": "service",
+    "classify_reply=other": "unclear"
+   }
+  },
+  "homeowner": {
+   "tools": [
+    {
+     "name": "classify_reply",
+     "description": "Classify the caller's reply.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "reply": {
+        "type": "string",
+        "enum": [
+         "yes_i_own_it",
+         "no_i_rent",
+         "not_sure",
+         "call_me_later",
+         "who_is_calling",
+         "say_again",
+         "not_interested",
+         "stop_calling",
+         "real_person",
+         "emergency",
+         "cancel_contract",
+         "illegal",
+         "dnc_policy",
+         "equipment_problem",
+         "other"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "reply"
+      ]
+     }
+    }
+   ],
+   "map": {
+    "classify_reply=yes_i_own_it": "yes",
+    "classify_reply=no_i_rent": "no",
+    "classify_reply=not_sure": "unsure",
+    "classify_reply=call_me_later": "callback",
+    "classify_reply=who_is_calling": "purpose",
+    "classify_reply=say_again": "repeat",
+    "classify_reply=not_interested": "decline",
+    "classify_reply=i_rent": "renter",
+    "classify_reply=stop_calling": "stop",
+    "classify_reply=real_person": "human",
+    "classify_reply=emergency": "sensitive",
+    "classify_reply=cancel_contract": "cancel",
+    "classify_reply=illegal": "unlawful",
+    "classify_reply=dnc_policy": "dnc",
+    "classify_reply=equipment_problem": "service",
+    "classify_reply=other": "unclear"
+   }
+  },
+  "utility": {
+   "tools": [
+    {
+     "name": "classify_reply",
+     "description": "Classify the caller's reply.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "reply": {
+        "type": "string",
+        "enum": [
+         "yes_pge",
+         "no_other_company",
+         "not_sure",
+         "call_me_later",
+         "who_is_calling",
+         "say_again",
+         "not_interested",
+         "i_rent",
+         "stop_calling",
+         "real_person",
+         "emergency",
+         "cancel_contract",
+         "illegal",
+         "dnc_policy",
+         "equipment_problem",
+         "other"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "reply"
+      ]
+     }
+    }
+   ],
+   "map": {
+    "classify_reply=yes_pge": "yes",
+    "classify_reply=no_other_company": "no",
+    "classify_reply=not_sure": "unsure",
+    "classify_reply=call_me_later": "callback",
+    "classify_reply=who_is_calling": "purpose",
+    "classify_reply=say_again": "repeat",
+    "classify_reply=not_interested": "decline",
+    "classify_reply=i_rent": "renter",
+    "classify_reply=stop_calling": "stop",
+    "classify_reply=real_person": "human",
+    "classify_reply=emergency": "sensitive",
+    "classify_reply=cancel_contract": "cancel",
+    "classify_reply=illegal": "unlawful",
+    "classify_reply=dnc_policy": "dnc",
+    "classify_reply=equipment_problem": "service",
+    "classify_reply=other": "unclear"
+   }
+  },
+  "solar": {
+   "tools": [
+    {
+     "name": "classify_reply",
+     "description": "Classify the caller's reply.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "reply": {
+        "type": "string",
+        "enum": [
+         "yes_have_solar",
+         "no_solar",
+         "not_sure",
+         "call_me_later",
+         "who_is_calling",
+         "say_again",
+         "not_interested",
+         "i_rent",
+         "stop_calling",
+         "real_person",
+         "emergency",
+         "cancel_contract",
+         "illegal",
+         "dnc_policy",
+         "equipment_problem",
+         "other"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "reply"
+      ]
+     }
+    }
+   ],
+   "map": {
+    "classify_reply=yes_have_solar": "yes",
+    "classify_reply=no_solar": "no",
+    "classify_reply=not_sure": "unsure",
+    "classify_reply=call_me_later": "callback",
+    "classify_reply=who_is_calling": "purpose",
+    "classify_reply=say_again": "repeat",
+    "classify_reply=not_interested": "decline",
+    "classify_reply=i_rent": "renter",
+    "classify_reply=stop_calling": "stop",
+    "classify_reply=real_person": "human",
+    "classify_reply=emergency": "sensitive",
+    "classify_reply=cancel_contract": "cancel",
+    "classify_reply=illegal": "unlawful",
+    "classify_reply=dnc_policy": "dnc",
+    "classify_reply=equipment_problem": "service",
+    "classify_reply=other": "unclear"
+   }
+  },
+  "ownership": {
+   "tools": [
+    {
+     "name": "classify_reply",
+     "description": "Classify the caller's reply.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "reply": {
+        "type": "string",
+        "enum": [
+         "own",
+         "leased",
+         "not_sure",
+         "call_me_later",
+         "who_is_calling",
+         "say_again",
+         "not_interested",
+         "i_rent",
+         "stop_calling",
+         "real_person",
+         "emergency",
+         "cancel_contract",
+         "illegal",
+         "dnc_policy",
+         "equipment_problem",
+         "other"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "reply"
+      ]
+     }
+    }
+   ],
+   "map": {
+    "classify_reply=own": "yes",
+    "classify_reply=leased": "no",
+    "classify_reply=not_sure": "unsure",
+    "classify_reply=call_me_later": "callback",
+    "classify_reply=who_is_calling": "purpose",
+    "classify_reply=say_again": "repeat",
+    "classify_reply=not_interested": "decline",
+    "classify_reply=i_rent": "renter",
+    "classify_reply=stop_calling": "stop",
+    "classify_reply=real_person": "human",
+    "classify_reply=emergency": "sensitive",
+    "classify_reply=cancel_contract": "cancel",
+    "classify_reply=illegal": "unlawful",
+    "classify_reply=dnc_policy": "dnc",
+    "classify_reply=equipment_problem": "service",
+    "classify_reply=other": "unclear"
+   }
+  },
+  "bill": {
+   "tools": [
+    {
+     "name": "classify_reply",
+     "description": "Classify the caller's reply.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "reply": {
+        "type": "string",
+        "enum": [
+         "yes_150_or_more",
+         "no_less",
+         "not_sure",
+         "call_me_later",
+         "who_is_calling",
+         "say_again",
+         "not_interested",
+         "i_rent",
+         "stop_calling",
+         "real_person",
+         "emergency",
+         "cancel_contract",
+         "illegal",
+         "dnc_policy",
+         "equipment_problem",
+         "other"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "reply"
+      ]
+     }
+    }
+   ],
+   "map": {
+    "classify_reply=yes_150_or_more": "yes",
+    "classify_reply=no_less": "no",
+    "classify_reply=not_sure": "unsure",
+    "classify_reply=call_me_later": "callback",
+    "classify_reply=who_is_calling": "purpose",
+    "classify_reply=say_again": "repeat",
+    "classify_reply=not_interested": "decline",
+    "classify_reply=i_rent": "renter",
+    "classify_reply=stop_calling": "stop",
+    "classify_reply=real_person": "human",
+    "classify_reply=emergency": "sensitive",
+    "classify_reply=cancel_contract": "cancel",
+    "classify_reply=illegal": "unlawful",
+    "classify_reply=dnc_policy": "dnc",
+    "classify_reply=equipment_problem": "service",
+    "classify_reply=other": "unclear"
+   }
+  },
+  "roof_type": {
+   "tools": [
+    {
+     "name": "classify_reply",
+     "description": "Classify the caller's reply.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "reply": {
+        "type": "string",
+        "enum": [
+         "shingle",
+         "tile",
+         "other",
+         "not_sure",
+         "call_me_later",
+         "who_is_calling",
+         "say_again",
+         "not_interested",
+         "i_rent",
+         "stop_calling",
+         "real_person",
+         "emergency",
+         "cancel_contract",
+         "illegal",
+         "dnc_policy",
+         "equipment_problem",
+         "other"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "reply"
+      ]
+     }
+    }
+   ],
+   "map": {
+    "classify_reply=shingle": "shingle",
+    "classify_reply=tile": "tile",
+    "classify_reply=other": "unclear",
+    "classify_reply=not_sure": "unsure",
+    "classify_reply=call_me_later": "callback",
+    "classify_reply=who_is_calling": "purpose",
+    "classify_reply=say_again": "repeat",
+    "classify_reply=not_interested": "decline",
+    "classify_reply=i_rent": "renter",
+    "classify_reply=stop_calling": "stop",
+    "classify_reply=real_person": "human",
+    "classify_reply=emergency": "sensitive",
+    "classify_reply=cancel_contract": "cancel",
+    "classify_reply=illegal": "unlawful",
+    "classify_reply=dnc_policy": "dnc",
+    "classify_reply=equipment_problem": "service"
+   }
+  },
+  "roof_condition": {
+   "tools": [
+    {
+     "name": "classify_reply",
+     "description": "Classify the caller's reply.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "reply": {
+        "type": "string",
+        "enum": [
+         "good_shape",
+         "damaged_or_leaking",
+         "not_sure",
+         "call_me_later",
+         "who_is_calling",
+         "say_again",
+         "not_interested",
+         "i_rent",
+         "stop_calling",
+         "real_person",
+         "emergency",
+         "cancel_contract",
+         "illegal",
+         "dnc_policy",
+         "equipment_problem",
+         "other"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "reply"
+      ]
+     }
+    }
+   ],
+   "map": {
+    "classify_reply=good_shape": "yes",
+    "classify_reply=damaged_or_leaking": "no",
+    "classify_reply=not_sure": "unsure",
+    "classify_reply=call_me_later": "callback",
+    "classify_reply=who_is_calling": "purpose",
+    "classify_reply=say_again": "repeat",
+    "classify_reply=not_interested": "decline",
+    "classify_reply=i_rent": "renter",
+    "classify_reply=stop_calling": "stop",
+    "classify_reply=real_person": "human",
+    "classify_reply=emergency": "sensitive",
+    "classify_reply=cancel_contract": "cancel",
+    "classify_reply=illegal": "unlawful",
+    "classify_reply=dnc_policy": "dnc",
+    "classify_reply=equipment_problem": "service",
+    "classify_reply=other": "unclear"
+   }
+  },
+  "shade": {
+   "tools": [
+    {
+     "name": "classify_reply",
+     "description": "Classify the caller's reply.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "reply": {
+        "type": "string",
+        "enum": [
+         "shaded",
+         "sunny",
+         "not_sure",
+         "call_me_later",
+         "who_is_calling",
+         "say_again",
+         "not_interested",
+         "i_rent",
+         "stop_calling",
+         "real_person",
+         "emergency",
+         "cancel_contract",
+         "illegal",
+         "dnc_policy",
+         "equipment_problem",
+         "other"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "reply"
+      ]
+     }
+    }
+   ],
+   "map": {
+    "classify_reply=shaded": "yes",
+    "classify_reply=sunny": "no",
+    "classify_reply=not_sure": "unsure",
+    "classify_reply=call_me_later": "callback",
+    "classify_reply=who_is_calling": "purpose",
+    "classify_reply=say_again": "repeat",
+    "classify_reply=not_interested": "decline",
+    "classify_reply=i_rent": "renter",
+    "classify_reply=stop_calling": "stop",
+    "classify_reply=real_person": "human",
+    "classify_reply=emergency": "sensitive",
+    "classify_reply=cancel_contract": "cancel",
+    "classify_reply=illegal": "unlawful",
+    "classify_reply=dnc_policy": "dnc",
+    "classify_reply=equipment_problem": "service",
+    "classify_reply=other": "unclear"
+   }
+  },
+  "bills_current": {
+   "tools": [
+    {
+     "name": "classify_reply",
+     "description": "Classify the caller's reply.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "reply": {
+        "type": "string",
+        "enum": [
+         "up_to_date",
+         "behind",
+         "not_sure",
+         "call_me_later",
+         "who_is_calling",
+         "say_again",
+         "not_interested",
+         "i_rent",
+         "stop_calling",
+         "real_person",
+         "emergency",
+         "cancel_contract",
+         "illegal",
+         "dnc_policy",
+         "equipment_problem",
+         "other"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "reply"
+      ]
+     }
+    }
+   ],
+   "map": {
+    "classify_reply=up_to_date": "yes",
+    "classify_reply=behind": "no",
+    "classify_reply=not_sure": "unsure",
+    "classify_reply=call_me_later": "callback",
+    "classify_reply=who_is_calling": "purpose",
+    "classify_reply=say_again": "repeat",
+    "classify_reply=not_interested": "decline",
+    "classify_reply=i_rent": "renter",
+    "classify_reply=stop_calling": "stop",
+    "classify_reply=real_person": "human",
+    "classify_reply=emergency": "sensitive",
+    "classify_reply=cancel_contract": "cancel",
+    "classify_reply=illegal": "unlawful",
+    "classify_reply=dnc_policy": "dnc",
+    "classify_reply=equipment_problem": "service",
+    "classify_reply=other": "unclear"
+   }
+  },
+  "credit": {
+   "tools": [
+    {
+     "name": "classify_reply",
+     "description": "Classify the caller's reply.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "reply": {
+        "type": "string",
+        "enum": [
+         "above_650",
+         "below_650",
+         "not_sure",
+         "call_me_later",
+         "who_is_calling",
+         "say_again",
+         "not_interested",
+         "i_rent",
+         "stop_calling",
+         "real_person",
+         "emergency",
+         "cancel_contract",
+         "illegal",
+         "dnc_policy",
+         "equipment_problem",
+         "other"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "reply"
+      ]
+     }
+    }
+   ],
+   "map": {
+    "classify_reply=above_650": "yes",
+    "classify_reply=below_650": "no",
+    "classify_reply=not_sure": "unsure",
+    "classify_reply=call_me_later": "callback",
+    "classify_reply=who_is_calling": "purpose",
+    "classify_reply=say_again": "repeat",
+    "classify_reply=not_interested": "decline",
+    "classify_reply=i_rent": "renter",
+    "classify_reply=stop_calling": "stop",
+    "classify_reply=real_person": "human",
+    "classify_reply=emergency": "sensitive",
+    "classify_reply=cancel_contract": "cancel",
+    "classify_reply=illegal": "unlawful",
+    "classify_reply=dnc_policy": "dnc",
+    "classify_reply=equipment_problem": "service",
+    "classify_reply=other": "unclear"
+   }
+  }
+ },
+ "local": {},
+ "query": "Agent asked: {question} Caller replied: {text}",
+ "name": "v5"
+}

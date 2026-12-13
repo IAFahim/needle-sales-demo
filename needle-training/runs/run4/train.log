@@ -1,0 +1,62 @@
+  backend   gpu  float32
+  depth     20 layers
+  data      55576 examples  seq_len 1024  cap 1024
+  numerics  CQ W4 STE + A8 (matches export)
+  lora      rank 16  alpha 32  5 weight groups
+  holdout   1111 examples for validation
+  schedule  6809 steps  warmup 340  cosine decay  clip 1.0  (compiling...)
+  step      136/6809  loss 0.7006
+  step      272/6809  loss 0.1024
+  step      408/6809  loss 0.0487
+  step      544/6809  loss 0.0481
+  step      680/6809  loss 0.0732
+  step      816/6809  loss 0.0557
+  step      952/6809  loss 0.0242
+  step      1088/6809  loss 0.0425
+  step      1224/6809  loss 0.0267
+  step      1360/6809  loss 0.0160
+  step      1496/6809  loss 0.0195
+  step      1632/6809  loss 0.0431
+  step      1768/6809  loss 0.0698
+  step      1904/6809  loss 0.0190
+  step      2040/6809  loss 0.0148
+  step      2176/6809  loss 0.0194
+  step      2312/6809  loss 0.0239
+  step      2448/6809  loss 0.0146
+  step      2584/6809  loss 0.0069
+  step      2720/6809  loss 0.0718
+  step      2856/6809  loss 0.0503
+  step      2992/6809  loss 0.0495
+  step      3128/6809  loss 0.0557
+  step      3264/6809  loss 0.0266
+  step      3400/6809  loss 0.0256
+  step      3536/6809  loss 0.0259
+  step      3672/6809  loss 0.0463
+  step      3808/6809  loss 0.0397
+  step      3944/6809  loss 0.0120
+  step      4080/6809  loss 0.0190
+  step      4216/6809  loss 0.0073
+  step      4352/6809  loss 0.0270
+  step      4488/6809  loss 0.0159
+  step      4624/6809  loss 0.0178
+  step      4760/6809  loss 0.0062
+  step      4896/6809  loss 0.0306
+  step      5032/6809  loss 0.0144
+  step      5168/6809  loss 0.0110
+  step      5304/6809  loss 0.0406
+  step      5440/6809  loss 0.0072
+  step      5576/6809  loss 0.0372
+  step      5712/6809  loss 0.0059
+  step      5848/6809  loss 0.0067
+  step      5984/6809  loss 0.0102
+  step      6120/6809  loss 0.0301
+  step      6256/6809  loss 0.0274
+  step      6392/6809  loss 0.0128
+  step      6528/6809  loss 0.0023
+  step      6664/6809  loss 0.0084
+  step      6800/6809  loss 0.0086
+  epoch     1/1  loss 0.0118  val 0.0186
+  accuracy  887/1111 held-out calls exact, scored on the W4 weights the archive ships
+  adapter   /content/run/needle-sales-w4-e1-lora.safetensors
+  next      needle build checkpoints/needle3-from-cact.safetensors --lora /content/run/needle-sales-w4-e1-lora.safetensors
+  note      local tuning leaves the confidence head untrained; needle build drops it and confidence reports None

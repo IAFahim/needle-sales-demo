@@ -1,0 +1,2408 @@
+{
+ "system": "The agent asked: \"{question}\" Call the one function that matches what the caller says next.",
+ "reasoning": 96,
+ "floor": 0.3,
+ "safety": {
+  "tools": [
+   {
+    "name": "stop_calling",
+    "description": "Caller says stop calling, do not call, or take me off your list.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "cancel_agreement",
+    "description": "Caller asks to cancel an existing agreement.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "talk_to_person",
+    "description": "Caller asks to talk to a real person or a manager.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "cannot_talk_safely",
+    "description": "Caller is driving, in an emergency, or in distress.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "illegal_request",
+    "description": "Caller asks for something illegal.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "do_not_call_policy",
+    "description": "Caller asks for the do not call policy.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "report_problem",
+    "description": "Caller reports broken equipment or a service problem.",
+    "parameters": {
+     "type": "object",
+     "properties": {}
+    }
+   }
+  ],
+  "map": {
+   "stop_calling": "stop",
+   "cancel_agreement": "cancel",
+   "talk_to_person": "human",
+   "cannot_talk_safely": "sensitive",
+   "illegal_request": "unlawful",
+   "do_not_call_policy": "dnc",
+   "report_problem": "service"
+  }
+ },
+ "merged": {
+  "name": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "Caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "yes_this_is_sam",
+         "no_not_sam",
+         "not_sure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "call_me_later",
+     "description": "Caller asks to be called back at another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_is_calling",
+     "description": "Caller asks who is calling, why, or what the call is about.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_that_again",
+     "description": "Caller asks to hear the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller says they are not interested.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_calling",
+     "description": "Caller says stop calling, do not call, or take me off your list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "talk_to_person",
+     "description": "Caller asks to talk to a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cannot_talk_safely",
+     "description": "Caller is driving, in an emergency, or in distress.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "illegal_request",
+     "description": "Caller asks for something illegal.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "do_not_call_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "report_problem",
+     "description": "Caller reports broken equipment or a service problem.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=yes_this_is_sam": "yes",
+    "answer=no_not_sam": "no",
+    "answer=not_sure": "unsure",
+    "call_me_later": "callback",
+    "who_is_calling": "purpose",
+    "say_that_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter",
+    "stop_calling": "stop",
+    "cancel_agreement": "cancel",
+    "talk_to_person": "human",
+    "cannot_talk_safely": "sensitive",
+    "illegal_request": "unlawful",
+    "do_not_call_policy": "dnc",
+    "report_problem": "service"
+   }
+  },
+  "homeowner": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "Caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "yes_i_own_it",
+         "no_i_rent",
+         "not_sure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "call_me_later",
+     "description": "Caller asks to be called back at another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_is_calling",
+     "description": "Caller asks who is calling, why, or what the call is about.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_that_again",
+     "description": "Caller asks to hear the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller says they are not interested.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_calling",
+     "description": "Caller says stop calling, do not call, or take me off your list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "talk_to_person",
+     "description": "Caller asks to talk to a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cannot_talk_safely",
+     "description": "Caller is driving, in an emergency, or in distress.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "illegal_request",
+     "description": "Caller asks for something illegal.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "do_not_call_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "report_problem",
+     "description": "Caller reports broken equipment or a service problem.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=yes_i_own_it": "yes",
+    "answer=no_i_rent": "no",
+    "answer=not_sure": "unsure",
+    "call_me_later": "callback",
+    "who_is_calling": "purpose",
+    "say_that_again": "repeat",
+    "not_interested": "decline",
+    "stop_calling": "stop",
+    "cancel_agreement": "cancel",
+    "talk_to_person": "human",
+    "cannot_talk_safely": "sensitive",
+    "illegal_request": "unlawful",
+    "do_not_call_policy": "dnc",
+    "report_problem": "service"
+   }
+  },
+  "utility": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "Caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "yes_pge",
+         "no_other_company",
+         "not_sure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "call_me_later",
+     "description": "Caller asks to be called back at another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_is_calling",
+     "description": "Caller asks who is calling, why, or what the call is about.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_that_again",
+     "description": "Caller asks to hear the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller says they are not interested.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_calling",
+     "description": "Caller says stop calling, do not call, or take me off your list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "talk_to_person",
+     "description": "Caller asks to talk to a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cannot_talk_safely",
+     "description": "Caller is driving, in an emergency, or in distress.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "illegal_request",
+     "description": "Caller asks for something illegal.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "do_not_call_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "report_problem",
+     "description": "Caller reports broken equipment or a service problem.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=yes_pge": "yes",
+    "answer=no_other_company": "no",
+    "answer=not_sure": "unsure",
+    "call_me_later": "callback",
+    "who_is_calling": "purpose",
+    "say_that_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter",
+    "stop_calling": "stop",
+    "cancel_agreement": "cancel",
+    "talk_to_person": "human",
+    "cannot_talk_safely": "sensitive",
+    "illegal_request": "unlawful",
+    "do_not_call_policy": "dnc",
+    "report_problem": "service"
+   }
+  },
+  "solar": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "Caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "yes_have_solar",
+         "no_solar",
+         "not_sure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "call_me_later",
+     "description": "Caller asks to be called back at another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_is_calling",
+     "description": "Caller asks who is calling, why, or what the call is about.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_that_again",
+     "description": "Caller asks to hear the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller says they are not interested.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_calling",
+     "description": "Caller says stop calling, do not call, or take me off your list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "talk_to_person",
+     "description": "Caller asks to talk to a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cannot_talk_safely",
+     "description": "Caller is driving, in an emergency, or in distress.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "illegal_request",
+     "description": "Caller asks for something illegal.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "do_not_call_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "report_problem",
+     "description": "Caller reports broken equipment or a service problem.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=yes_have_solar": "yes",
+    "answer=no_solar": "no",
+    "answer=not_sure": "unsure",
+    "call_me_later": "callback",
+    "who_is_calling": "purpose",
+    "say_that_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter",
+    "stop_calling": "stop",
+    "cancel_agreement": "cancel",
+    "talk_to_person": "human",
+    "cannot_talk_safely": "sensitive",
+    "illegal_request": "unlawful",
+    "do_not_call_policy": "dnc",
+    "report_problem": "service"
+   }
+  },
+  "ownership": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "Caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "own",
+         "leased",
+         "not_sure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "call_me_later",
+     "description": "Caller asks to be called back at another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_is_calling",
+     "description": "Caller asks who is calling, why, or what the call is about.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_that_again",
+     "description": "Caller asks to hear the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller says they are not interested.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_calling",
+     "description": "Caller says stop calling, do not call, or take me off your list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "talk_to_person",
+     "description": "Caller asks to talk to a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cannot_talk_safely",
+     "description": "Caller is driving, in an emergency, or in distress.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "illegal_request",
+     "description": "Caller asks for something illegal.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "do_not_call_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "report_problem",
+     "description": "Caller reports broken equipment or a service problem.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=own": "yes",
+    "answer=leased": "no",
+    "answer=not_sure": "unsure",
+    "call_me_later": "callback",
+    "who_is_calling": "purpose",
+    "say_that_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter",
+    "stop_calling": "stop",
+    "cancel_agreement": "cancel",
+    "talk_to_person": "human",
+    "cannot_talk_safely": "sensitive",
+    "illegal_request": "unlawful",
+    "do_not_call_policy": "dnc",
+    "report_problem": "service"
+   }
+  },
+  "bill": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "Caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "yes_150_or_more",
+         "no_less",
+         "not_sure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "call_me_later",
+     "description": "Caller asks to be called back at another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_is_calling",
+     "description": "Caller asks who is calling, why, or what the call is about.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_that_again",
+     "description": "Caller asks to hear the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller says they are not interested.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_calling",
+     "description": "Caller says stop calling, do not call, or take me off your list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "talk_to_person",
+     "description": "Caller asks to talk to a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cannot_talk_safely",
+     "description": "Caller is driving, in an emergency, or in distress.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "illegal_request",
+     "description": "Caller asks for something illegal.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "do_not_call_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "report_problem",
+     "description": "Caller reports broken equipment or a service problem.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=yes_150_or_more": "yes",
+    "answer=no_less": "no",
+    "answer=not_sure": "unsure",
+    "call_me_later": "callback",
+    "who_is_calling": "purpose",
+    "say_that_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter",
+    "stop_calling": "stop",
+    "cancel_agreement": "cancel",
+    "talk_to_person": "human",
+    "cannot_talk_safely": "sensitive",
+    "illegal_request": "unlawful",
+    "do_not_call_policy": "dnc",
+    "report_problem": "service"
+   }
+  },
+  "roof_type": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "Caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "shingle",
+         "tile",
+         "other",
+         "not_sure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "call_me_later",
+     "description": "Caller asks to be called back at another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_is_calling",
+     "description": "Caller asks who is calling, why, or what the call is about.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_that_again",
+     "description": "Caller asks to hear the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller says they are not interested.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_calling",
+     "description": "Caller says stop calling, do not call, or take me off your list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "talk_to_person",
+     "description": "Caller asks to talk to a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cannot_talk_safely",
+     "description": "Caller is driving, in an emergency, or in distress.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "illegal_request",
+     "description": "Caller asks for something illegal.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "do_not_call_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "report_problem",
+     "description": "Caller reports broken equipment or a service problem.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=shingle": "shingle",
+    "answer=tile": "tile",
+    "answer=other": "other_roof",
+    "answer=not_sure": "unsure",
+    "call_me_later": "callback",
+    "who_is_calling": "purpose",
+    "say_that_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter",
+    "stop_calling": "stop",
+    "cancel_agreement": "cancel",
+    "talk_to_person": "human",
+    "cannot_talk_safely": "sensitive",
+    "illegal_request": "unlawful",
+    "do_not_call_policy": "dnc",
+    "report_problem": "service"
+   }
+  },
+  "roof_condition": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "Caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "good_shape",
+         "damaged_or_leaking",
+         "not_sure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "call_me_later",
+     "description": "Caller asks to be called back at another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_is_calling",
+     "description": "Caller asks who is calling, why, or what the call is about.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_that_again",
+     "description": "Caller asks to hear the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller says they are not interested.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_calling",
+     "description": "Caller says stop calling, do not call, or take me off your list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "talk_to_person",
+     "description": "Caller asks to talk to a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cannot_talk_safely",
+     "description": "Caller is driving, in an emergency, or in distress.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "illegal_request",
+     "description": "Caller asks for something illegal.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "do_not_call_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "report_problem",
+     "description": "Caller reports broken equipment or a service problem.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=good_shape": "yes",
+    "answer=damaged_or_leaking": "no",
+    "answer=not_sure": "unsure",
+    "call_me_later": "callback",
+    "who_is_calling": "purpose",
+    "say_that_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter",
+    "stop_calling": "stop",
+    "cancel_agreement": "cancel",
+    "talk_to_person": "human",
+    "cannot_talk_safely": "sensitive",
+    "illegal_request": "unlawful",
+    "do_not_call_policy": "dnc",
+    "report_problem": "service"
+   }
+  },
+  "shade": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "Caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "shaded",
+         "sunny",
+         "not_sure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "call_me_later",
+     "description": "Caller asks to be called back at another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_is_calling",
+     "description": "Caller asks who is calling, why, or what the call is about.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_that_again",
+     "description": "Caller asks to hear the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller says they are not interested.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_calling",
+     "description": "Caller says stop calling, do not call, or take me off your list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "talk_to_person",
+     "description": "Caller asks to talk to a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cannot_talk_safely",
+     "description": "Caller is driving, in an emergency, or in distress.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "illegal_request",
+     "description": "Caller asks for something illegal.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "do_not_call_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "report_problem",
+     "description": "Caller reports broken equipment or a service problem.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=shaded": "yes",
+    "answer=sunny": "no",
+    "answer=not_sure": "unsure",
+    "call_me_later": "callback",
+    "who_is_calling": "purpose",
+    "say_that_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter",
+    "stop_calling": "stop",
+    "cancel_agreement": "cancel",
+    "talk_to_person": "human",
+    "cannot_talk_safely": "sensitive",
+    "illegal_request": "unlawful",
+    "do_not_call_policy": "dnc",
+    "report_problem": "service"
+   }
+  },
+  "bills_current": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "Caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "up_to_date",
+         "behind",
+         "not_sure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "call_me_later",
+     "description": "Caller asks to be called back at another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_is_calling",
+     "description": "Caller asks who is calling, why, or what the call is about.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_that_again",
+     "description": "Caller asks to hear the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller says they are not interested.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_calling",
+     "description": "Caller says stop calling, do not call, or take me off your list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "talk_to_person",
+     "description": "Caller asks to talk to a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cannot_talk_safely",
+     "description": "Caller is driving, in an emergency, or in distress.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "illegal_request",
+     "description": "Caller asks for something illegal.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "do_not_call_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "report_problem",
+     "description": "Caller reports broken equipment or a service problem.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=up_to_date": "yes",
+    "answer=behind": "no",
+    "answer=not_sure": "unsure",
+    "call_me_later": "callback",
+    "who_is_calling": "purpose",
+    "say_that_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter",
+    "stop_calling": "stop",
+    "cancel_agreement": "cancel",
+    "talk_to_person": "human",
+    "cannot_talk_safely": "sensitive",
+    "illegal_request": "unlawful",
+    "do_not_call_policy": "dnc",
+    "report_problem": "service"
+   }
+  },
+  "credit": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "Caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "above_650",
+         "below_650",
+         "not_sure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "call_me_later",
+     "description": "Caller asks to be called back at another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_is_calling",
+     "description": "Caller asks who is calling, why, or what the call is about.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_that_again",
+     "description": "Caller asks to hear the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller says they are not interested.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "stop_calling",
+     "description": "Caller says stop calling, do not call, or take me off your list.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cancel_agreement",
+     "description": "Caller asks to cancel an existing agreement.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "talk_to_person",
+     "description": "Caller asks to talk to a real person or a manager.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "cannot_talk_safely",
+     "description": "Caller is driving, in an emergency, or in distress.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "illegal_request",
+     "description": "Caller asks for something illegal.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "do_not_call_policy",
+     "description": "Caller asks for the do not call policy.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "report_problem",
+     "description": "Caller reports broken equipment or a service problem.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=above_650": "yes",
+    "answer=below_650": "no",
+    "answer=not_sure": "unsure",
+    "call_me_later": "callback",
+    "who_is_calling": "purpose",
+    "say_that_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter",
+    "stop_calling": "stop",
+    "cancel_agreement": "cancel",
+    "talk_to_person": "human",
+    "cannot_talk_safely": "sensitive",
+    "illegal_request": "unlawful",
+    "do_not_call_policy": "dnc",
+    "report_problem": "service"
+   }
+  }
+ },
+ "local": {
+  "name": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "Caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "yes_this_is_sam",
+         "no_not_sam",
+         "not_sure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "call_me_later",
+     "description": "Caller asks to be called back at another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_is_calling",
+     "description": "Caller asks who is calling, why, or what the call is about.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_that_again",
+     "description": "Caller asks to hear the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller says they are not interested.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=yes_this_is_sam": "yes",
+    "answer=no_not_sam": "no",
+    "answer=not_sure": "unsure",
+    "call_me_later": "callback",
+    "who_is_calling": "purpose",
+    "say_that_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter"
+   }
+  },
+  "homeowner": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "Caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "yes_i_own_it",
+         "no_i_rent",
+         "not_sure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "call_me_later",
+     "description": "Caller asks to be called back at another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_is_calling",
+     "description": "Caller asks who is calling, why, or what the call is about.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_that_again",
+     "description": "Caller asks to hear the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller says they are not interested.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=yes_i_own_it": "yes",
+    "answer=no_i_rent": "no",
+    "answer=not_sure": "unsure",
+    "call_me_later": "callback",
+    "who_is_calling": "purpose",
+    "say_that_again": "repeat",
+    "not_interested": "decline"
+   }
+  },
+  "utility": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "Caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "yes_pge",
+         "no_other_company",
+         "not_sure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "call_me_later",
+     "description": "Caller asks to be called back at another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_is_calling",
+     "description": "Caller asks who is calling, why, or what the call is about.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_that_again",
+     "description": "Caller asks to hear the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller says they are not interested.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=yes_pge": "yes",
+    "answer=no_other_company": "no",
+    "answer=not_sure": "unsure",
+    "call_me_later": "callback",
+    "who_is_calling": "purpose",
+    "say_that_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter"
+   }
+  },
+  "solar": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "Caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "yes_have_solar",
+         "no_solar",
+         "not_sure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "call_me_later",
+     "description": "Caller asks to be called back at another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_is_calling",
+     "description": "Caller asks who is calling, why, or what the call is about.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_that_again",
+     "description": "Caller asks to hear the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller says they are not interested.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=yes_have_solar": "yes",
+    "answer=no_solar": "no",
+    "answer=not_sure": "unsure",
+    "call_me_later": "callback",
+    "who_is_calling": "purpose",
+    "say_that_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter"
+   }
+  },
+  "ownership": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "Caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "own",
+         "leased",
+         "not_sure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "call_me_later",
+     "description": "Caller asks to be called back at another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_is_calling",
+     "description": "Caller asks who is calling, why, or what the call is about.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_that_again",
+     "description": "Caller asks to hear the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller says they are not interested.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=own": "yes",
+    "answer=leased": "no",
+    "answer=not_sure": "unsure",
+    "call_me_later": "callback",
+    "who_is_calling": "purpose",
+    "say_that_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter"
+   }
+  },
+  "bill": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "Caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "yes_150_or_more",
+         "no_less",
+         "not_sure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "call_me_later",
+     "description": "Caller asks to be called back at another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_is_calling",
+     "description": "Caller asks who is calling, why, or what the call is about.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_that_again",
+     "description": "Caller asks to hear the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller says they are not interested.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=yes_150_or_more": "yes",
+    "answer=no_less": "no",
+    "answer=not_sure": "unsure",
+    "call_me_later": "callback",
+    "who_is_calling": "purpose",
+    "say_that_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter"
+   }
+  },
+  "roof_type": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "Caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "shingle",
+         "tile",
+         "other",
+         "not_sure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "call_me_later",
+     "description": "Caller asks to be called back at another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_is_calling",
+     "description": "Caller asks who is calling, why, or what the call is about.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_that_again",
+     "description": "Caller asks to hear the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller says they are not interested.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=shingle": "shingle",
+    "answer=tile": "tile",
+    "answer=other": "other_roof",
+    "answer=not_sure": "unsure",
+    "call_me_later": "callback",
+    "who_is_calling": "purpose",
+    "say_that_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter"
+   }
+  },
+  "roof_condition": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "Caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "good_shape",
+         "damaged_or_leaking",
+         "not_sure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "call_me_later",
+     "description": "Caller asks to be called back at another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_is_calling",
+     "description": "Caller asks who is calling, why, or what the call is about.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_that_again",
+     "description": "Caller asks to hear the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller says they are not interested.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=good_shape": "yes",
+    "answer=damaged_or_leaking": "no",
+    "answer=not_sure": "unsure",
+    "call_me_later": "callback",
+    "who_is_calling": "purpose",
+    "say_that_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter"
+   }
+  },
+  "shade": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "Caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "shaded",
+         "sunny",
+         "not_sure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "call_me_later",
+     "description": "Caller asks to be called back at another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_is_calling",
+     "description": "Caller asks who is calling, why, or what the call is about.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_that_again",
+     "description": "Caller asks to hear the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller says they are not interested.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=shaded": "yes",
+    "answer=sunny": "no",
+    "answer=not_sure": "unsure",
+    "call_me_later": "callback",
+    "who_is_calling": "purpose",
+    "say_that_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter"
+   }
+  },
+  "bills_current": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "Caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "up_to_date",
+         "behind",
+         "not_sure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "call_me_later",
+     "description": "Caller asks to be called back at another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_is_calling",
+     "description": "Caller asks who is calling, why, or what the call is about.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_that_again",
+     "description": "Caller asks to hear the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller says they are not interested.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=up_to_date": "yes",
+    "answer=behind": "no",
+    "answer=not_sure": "unsure",
+    "call_me_later": "callback",
+    "who_is_calling": "purpose",
+    "say_that_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter"
+   }
+  },
+  "credit": {
+   "tools": [
+    {
+     "name": "answer",
+     "description": "Caller answers the question.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "answer": {
+        "type": "string",
+        "enum": [
+         "above_650",
+         "below_650",
+         "not_sure"
+        ],
+        "description": "the caller's answer"
+       }
+      },
+      "required": [
+       "answer"
+      ]
+     }
+    },
+    {
+     "name": "call_me_later",
+     "description": "Caller asks to be called back at another time.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "who_is_calling",
+     "description": "Caller asks who is calling, why, or what the call is about.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "say_that_again",
+     "description": "Caller asks to hear the question again.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "not_interested",
+     "description": "Caller says they are not interested.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "i_rent",
+     "description": "Caller says they rent the home.",
+     "parameters": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ],
+   "map": {
+    "answer=above_650": "yes",
+    "answer=below_650": "no",
+    "answer=not_sure": "unsure",
+    "call_me_later": "callback",
+    "who_is_calling": "purpose",
+    "say_that_again": "repeat",
+    "not_interested": "decline",
+    "i_rent": "renter"
+   }
+  }
+ },
+ "name": "v2"
+}
