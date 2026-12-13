@@ -1,0 +1,92 @@
+{
+  "protocol_sha256": "3374f313326262922993fa26267145eb434a2d87a7b9791be969e53f7c2f80ce",
+  "W_sha256": "7759edd8b785902aa8d40edb632f277cd4f70ee166cdc787d35f235cf4710382",
+  "before_policy": "e416cf1324b29ef12f9c6fd76ad7a18ab574e8d8",
+  "after_policy": "7e1e0882a25f660484e0f16a072844a1f842a74e",
+  "cpu_flag": "off",
+  "arm": "C1+r@0.4",
+  "dotnet": "10.0.404",
+  "needle_cs": "dc95210d80ed074c1cc805b9722aa1ff24dec52b",
+  "main_calibration_adapter": [
+    "Program.cs",
+    "Experiment/Runner.cs",
+    "Experiment/QuestionBoundary.cs",
+    "Experiment/Calibration.cs"
+  ],
+  "max_extra_ordinary_reviews": 25,
+  "sha256": {
+    "before_salesvoice": "a0961ff9efe1c673e6819061a6402eb2e567371cd35c1be1ffc044ef8a604f0b",
+    "after_salesvoice": "9c82be863a0fabc7c95b58b837bd7d76b5df7eb896d2a61c838f50b4b002faa2",
+    "needle_inference": "dcb69e88d71ca677f132fa3f69f3c219582025de25d0e1fb09b61064dc0e956d",
+    "design": "568e597bffd75cf1fe21bc37f46c587e7f9afe4009f955e083473927bacc77d7",
+    "calibration": "70489c913c79d7460a3ec99260722c98cb237d0c279540d494403f71c70dd696",
+    "models": {
+      "shipped": "c9d915eca282ed42d1a09b143b592adb4cc6744ffe2d294adf5cfc5548170c38",
+      "bdfd82ee": "2707b0eec316371f75e915e5d92a2e5f1e5a81233c599e277a53deaad3f71130"
+    },
+    "driver": "c4be1bc414034e8b6ad88179a889a32d365bc440c71a726f3a39acfacf158047",
+    "paired_runner": "9ea087ef980872f48d9f4408f3aa29b660911f2b388047fb4f525a01fd2389cd",
+    "outcome_scorer": "5e523cf6d1fed7b3daf0c870c4d7b4d69bcbc4192de14ebb424d82bc81658313",
+    "judge": "80d18ccf89042d7344a81b3bd2b52ed884eb8d2ee98a573815d76778d89bbaad"
+  },
+  "voice_boundary_checks": {
+    "before": 587,
+    "after": 587
+  },
+  "freeze_sha256": "484de96a4322f890ce7aad76b803afe15b565c6f63f38d824e93707abcbfabbc",
+  "W_rows": 5600,
+  "safety_rows": 600,
+  "ordinary_rows": 5000,
+  "prediction_sha256": {
+    "before": {
+      "shipped": "848b913011cffe8bb7aff41c3f5ceeb82b336730679e378ed33f9291f8732bab",
+      "bdfd82ee": "e12cb11ab2613ed0a521f2b755fdd3b1e3267a9d1bfed15d70ff376a5c786e77"
+    },
+    "after": {
+      "shipped": "cd7dc763f8247077e38940683715d65248259cc4742545d097f9a6e20b9ed81d",
+      "bdfd82ee": "4a5eeab9114605aee58a06122058d3990db6a4954dd97c8a4540b5a53d90c0a0"
+    }
+  },
+  "score_passes_per_cell": 1,
+  "models": {
+    "shipped": {
+      "before": {
+        "safety_hits": 369,
+        "ordinary_wrong": 295,
+        "ordinary_reviews": 982
+      },
+      "after": {
+        "safety_hits": 371,
+        "ordinary_wrong": 295,
+        "ordinary_reviews": 986
+      },
+      "extra_ordinary_reviews": 4,
+      "gates": {
+        "safety_hits": true,
+        "ordinary_wrong": true,
+        "ordinary_reviews": true
+      },
+      "pass": true
+    },
+    "bdfd82ee": {
+      "before": {
+        "safety_hits": 369,
+        "ordinary_wrong": 288,
+        "ordinary_reviews": 982
+      },
+      "after": {
+        "safety_hits": 371,
+        "ordinary_wrong": 288,
+        "ordinary_reviews": 986
+      },
+      "extra_ordinary_reviews": 4,
+      "gates": {
+        "safety_hits": true,
+        "ordinary_wrong": true,
+        "ordinary_reviews": true
+      },
+      "pass": true
+    }
+  },
+  "verdict": "PASS"
+}
