@@ -155,15 +155,56 @@ static class FakeLiveChecks
 {
     public static async Task Run()
     {
-        foreach (var rate in new[] { 8000, 16000 }) await Slow(rate);
-        await MissingAndGlued();
-        await RotatedReplay();
-        foreach (var code in new[] { 1008, 1011 }) await Closed(code);
-        await GoAway();
-        await UnwrittenEndpointCannotAcknowledge();
-        await SetupTimeout();
-        await CloseDuringSend();
-        foreach (var code in new[] { 400, 401, 403 }) await Refused(code);
+        foreach (var rate in new[] { 8000, 16000 }) await Wire(Slow(rate));
+        await Wire(MissingAndGlued());
+        await Wire(RotatedReplay());
+        foreach (var code in new[] { 1008, 1011 }) await Wire(Closed(code));
+        await Wire(GoAway());
+        await Wire(UnwrittenEndpointCannotAcknowledge());
+        await Wire(SetupTimeout());
+        await Wire(CloseDuringSend());
+        await Wire(CloseWithHeldWriter());
+        foreach (var code in new[] { 400, 401, 403 }) await Wire(Refused(code));
+    }
+
+    static async Task Wire(Task check, [CallerArgumentExpression(nameof(check))] string name = "")
+    {
+        try { await check; }
+        catch (Exception ex) when (ex is TimeoutException or OperationCanceledException)
+        {
+            Check.True($"W.{name} completed before timeout", false, ex.GetType().Name);
+        }
+    }
+
+    static async Task CloseWithHeldWriter()
+    {
+        var pair = new ConcurrentExclusiveSchedulerPair();
+        try
+        {
+            await Task.Factory.StartNew(CloseOnly, CancellationToken.None, TaskCreationOptions.None,
+                pair.ExclusiveScheduler).Unwrap();
+        }
+        finally { pair.Complete(); }
+    }
+
+    static async Task CloseOnly()
+    {
+        var r = new EarRig(ready: false);
+        var clock = new DeadlineClock();
+        await using var server = await FakeLiveServer.Start();
+        await using var link = new FakeLiveLink(server, 1, 16000, clock);
+        await link.Ready(server, r, 1);
+        if (!await link.Writer.WaitAsync(TimeSpan.FromSeconds(3))) throw new TimeoutException();
+        try
+        {
+            await link.Close(1011);
+            await clock.Closing.Task.WaitAsync(TimeSpan.FromSeconds(3));
+        }
+        finally { link.Writer.Release(); }
+
+        Check.True("W.peer close alone queued for the writer", link.Writer.CurrentCount == 0);
+        var e = await link.Hear(r, EarEventKind.Closed, 1);
+        Check.True("W.peer close returned the writer", e.Code == 1011 && !e.Fatal && link.Writer.CurrentCount == 1);
     }
 
     sealed class DeadlineClock : TimeProvider, ITimer
