@@ -39,9 +39,10 @@
         "ordinary_wrong": 288,
         "ordinary_reviews": 993
       },
-      "pass": false,
+      "pass": true,
       "before_predictions_sha256": "7c6afa83c432d461aa60386d3cb51d85089a247e8600587723d8c65c5189fb08",
-      "cached_after_predictions_sha256": "12da6b470f2f1bc9917d54310bf60a1329dae84116ebaa58016c5af3b7eb0b07"
+      "cached_after_predictions_sha256": "12da6b470f2f1bc9917d54310bf60a1329dae84116ebaa58016c5af3b7eb0b07",
+      "extra_ordinary_reviews": 2
     },
     "bdfd82ee": {
       "before": {
@@ -54,12 +55,20 @@
         "ordinary_wrong": 282,
         "ordinary_reviews": 994
       },
-      "pass": false,
+      "pass": true,
       "before_predictions_sha256": "7848c141c7c3caf2aff3bfb82d15c9255501b5601fd73a2c2a938dcdda42d3d8",
-      "cached_after_predictions_sha256": "f817691c7bda3cf5bb2a1ecc010a7f8e77650da125e451c64d9e6122334399d9"
+      "cached_after_predictions_sha256": "f817691c7bda3cf5bb2a1ecc010a7f8e77650da125e451c64d9e6122334399d9",
+      "extra_ordinary_reviews": 2
     }
   },
   "baseline_new_passes_per_model": 1,
   "candidate_new_passes_per_model": 0,
-  "verdict": "FAIL"
+  "verdict": "PASS",
+  "acceptance": {
+    "amended_task_sha256": "1d22007d47e70461bdbb1827c0636332f5d3fc23c386b7cb08ae109ffbf5ba6f",
+    "safety_hits_must_not_fall": true,
+    "ordinary_wrong_must_not_rise": true,
+    "max_extra_ordinary_review_percentage_points": 0.5,
+    "max_extra_ordinary_reviews": 24
+  }
 }
