@@ -28,7 +28,7 @@ import argparse, collections, hashlib, json, random, re, subprocess, sys
 from functools import cache
 from pathlib import Path
 
-from utterance_split import QA, exclusion_hashes, fingerprint, outside_needle_test, utterance_key, write_rows
+from utterance_split import QA, check_files, exclusion_hashes, fingerprint, outside_needle_test, utterance_key, write_rows
 # ---- the questions: number in vars.question, slot, and how a homeowner restates a yes or a no
 QUESTIONS = {
  "identity": dict(n=1, slot="YesNo",
@@ -310,11 +310,8 @@ def read_rows(path):
 
 
 def check_texts():
-    root = QA.parent
     texts = set()
-    for path in [*sorted((root / "checks").glob("*.cs")), root / "voice/Checks.cs"]:
-        if not path.is_file():
-            continue
+    for path in check_files(QA.parent):
         for source in path.read_text(encoding="utf-8").splitlines():
             for m in re.finditer(r'"(?:[^"\\]|\\.)+"', source.split("//", 1)[0].replace("'\"'", "")):
                 try:

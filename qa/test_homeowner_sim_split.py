@@ -42,6 +42,26 @@ class HomeownerSplitTests(unittest.TestCase):
 
 
 class PinnedHeldTests(unittest.TestCase):
+    def test_scenario_and_nested_checks_exclude_seen_wording_from_held_and_all(self):
+        rows = [
+            {"id": "scenario", "split": "held", "question": "solar", "text": "Thats a copper fixture!"},
+            {"id": "nested", "split": "held", "question": "bill", "text": "Another bronze fixture"},
+            {"id": "fresh", "split": "held", "question": "credit", "text": "Distinct pewter fixture"},
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name, text in [("scenario/NewChecks.cs", "That’s a copper fixture"),
+                               ("checks/nested/Extra.cs", "Another, bronze fixture.")]:
+                source = root / name
+                source.parent.mkdir(parents=True, exist_ok=True)
+                source.write_text(f'Read("{text}");', encoding="utf-8")
+            corpus = root / "lines.jsonl"
+            corpus.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+            with patch("homeowner_sim.QA", root / "qa"):
+                for split in ("held", "all"):
+                    with self.subTest(split=split):
+                        self.assertEqual(select_rows(corpus, split), rows[2:])
+
     def test_held_lines_pinned_by_checks_are_not_scored(self):
         row = {"id": "x", "split": "held", "question": "solar", "text": "A new example with copper trim!"}
         with tempfile.TemporaryDirectory() as directory, patch("homeowner_sim.check_texts", return_value={utterance_key(row["text"])}):
@@ -56,3 +76,4 @@ class PinnedHeldTests(unittest.TestCase):
             corpus = Path(directory) / "corpus.jsonl"
             corpus.write_text(json.dumps(row) + "\n", encoding="utf-8")
             self.assertEqual(select_rows(corpus, "held"), [])
+            self.assertEqual(select_rows(corpus, "all"), [])

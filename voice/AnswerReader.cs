@@ -1196,7 +1196,7 @@ namespace SalesVoice
             {
                 string context = FamilyMember.Replace(w, " ");
                 if (topic == AnswerTopic.Identity && Regex.IsMatch(context,
-                    " (?:(?:i|i've|ive|we|we've) (?:have |got |have got |been given )(?:his |her |their |full )?permission|" +
+                    " (?:(?:i|i've|ive|we|we've|and) (?:have(?: got| been given)?|got|been given) (?:his |her |their )?(?:full )?permission|" +
                     "(?:he|she|they|he's|she's|they've) (?:gave|gives|given|has given|have given) (?:me|us) (?:(?:his |her |their |full )?permission|the ok|the okay|the go ahead)|" +
                     "(?:he|she|they|sam) (?:said|told me) i could (?:speak|answer|decide)|with (?:his|her|their) permission|" +
                     "(?:i'm|im|i am) (?:authorized|authorised|allowed|on the account)|i can (?:speak|answer|decide) for (?:him|her|them)) ", RegexOptions.CultureInvariant))
@@ -1891,16 +1891,40 @@ namespace SalesVoice
             @"i (?:think|believe|guess|wanna say)|i'd say|i'?m pretty sure|probably|maybe|give or take|on average|these days|now|or|ish|even|plus|tops|max|something|some odd|at (?:the (?:very |bare )?)?(?:least|most|minimum|maximum)|" +
             @"oh|no|yes|yeah|nope|huh|lol|for sure|easily|why|what|what's|last time|sorry|there's|we've|we|it's)(?: |$)");
 
+        const string OtherNumberLabel = @"(?:(?:my|our|the|his|her|their) )?(?:(?:lot|unit|flat|(?:p ?o |post office )?box|(?:mile[ -])?marker)(?: number)?|(?:[a-z]+'s )?weight|rent)";
+        static readonly Regex OtherNumberPhrase = R(
+            @"^(?:" + OtherNumberLabel + @"|(?:[a-z']+ ){1,4}weighs?)(?: (?:is|was|about|around|roughly|approximately|actually))*(?: \?)?$");
+        static readonly Regex OtherNumberReference = R(
+            @"^(?:(?:and|but|oh|no|sorry|wait|actually|i mean) )*(?:(?:that|it|this|which)(?:'?s| is| was) " +
+            @"(?:" + OtherNumberLabel + @"|(?:what|how much) (?:[a-z']+ ){1,4}weighs?|what (?:i|we) pay (?:in|for) rent)|" +
+            @"(?:[a-z']+ ){1,4}weighs? (?:that|this|as) much)(?: |$)");
+
         static bool AmountContext(List<string> t, HashSet<int> breaks, Num amount, int from = 0)
         {
-            int left = amount.Start, right = amount.End;
             bool Separator(string token) => token is "?" or "cause" || Array.IndexOf(Joins, token) >= 0;
+            int ClauseEnd(int start)
+            {
+                int end = start;
+                while (end < t.Count && (end == start || !breaks.Contains(end)) && !Separator(t[end])) end++;
+                return end;
+            }
+            int left = amount.Start;
             while (left > from && (!breaks.Contains(left) || t[left - 1] is "is" or "was") && !Separator(t[left - 1])) left--;
-            while (right < t.Count && !breaks.Contains(right) && !Separator(t[right])) right++;
             string lead = " " + string.Join(' ', t.GetRange(left, amount.Start - left)) + " ";
             if (left != amount.Start && !AmountLead.IsMatch(AmountBound.Replace(lead, " "))) return false;
+            if (left > from && (breaks.Contains(left) || t[left - 1] == "?"))
+            {
+                int previous = left - 1;
+                while (previous > from && !breaks.Contains(previous) && !Separator(t[previous - 1])) previous--;
+                if (OtherNumberPhrase.IsMatch(string.Join(' ', t.GetRange(previous, amount.Start - previous)))) return false;
+            }
+            int right = breaks.Contains(amount.End) ? amount.End : ClauseEnd(amount.End);
             string tail = AmountUnits.Replace(string.Join(' ', t.GetRange(amount.End, right - amount.End)), "");
-            return tail.Length == 0 || AmountTail.IsMatch(tail);
+            if (tail.Length != 0 && (!AmountTail.IsMatch(tail) || OtherNumberReference.IsMatch(tail))) return false;
+            if (right < t.Count && Separator(t[right])) right++;
+            if (right == t.Count) return true;
+            return !OtherNumberReference.IsMatch(string.Join(' ', t.GetRange(right, t.Count - right))) &&
+                !OtherNumberPhrase.IsMatch(string.Join(' ', t.GetRange(right, ClauseEnd(right) - right)));
         }
 
         static Amount? Amounts(string prepared, AnswerTopic topic, out bool echo, out bool many)

@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 
 from homeowner_sim import corpus_held_keys, read_rows
-from utterance_split import QA, exclusion_hashes, fingerprint, needle_test_keys, utterance_key
+from utterance_split import QA, check_files, exclusion_hashes, fingerprint, needle_test_keys, utterance_key
 
 
 CHECK_CONSTANTS = {
@@ -14,15 +14,6 @@ CHECK_CONSTANTS = {
     "checks/OfflineSalesPath.cs": {"yes"},
     "checks/OfflineSalesPathChecks.cs": {"yes", "yes?"},
 }
-
-
-def check_files(root):
-    for path in sorted(root.rglob("*.cs")):
-        relative = path.relative_to(root)
-        if {"bin", "obj"} & set(relative.parts):
-            continue
-        if relative.parts[0] == "checks" or path.stem.endswith("Checks"):
-            yield path
 
 
 def reader_fixtures(path):

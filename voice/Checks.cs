@@ -339,9 +339,15 @@ internal static class Checks
                 "Mile marker 150, and the bill is high", "My bill is high, I'm at 150 Oak", "My house is 150 Elm",
                 "My dog weighs about one fifty", "My package weighs over two hundred and the true-up is high",
                 "150 Elm", "My rent is 150 dollars", "My bill is high and the shed is around 150",
-                "My dog weighs actually 150", "My house is, 150", "I pay 150 a month for rent" })
+                "My dog weighs actually 150", "My house is, 150", "I pay 150 a month for rent",
+                "150, that's my lot", "Yeah, 150. That's the mile marker by my house.", "150. My dog weighs that much.",
+                "One fifty, that is our lot number.", "150, it's my lot", "150 and that's my lot", "150, that's our PO box",
+                "150, that's how much my dog weighs", "150. That's my unit number.", "150, my lot number",
+                "150, that's my lot. My bill is high.", "150, my lot. The bill is much higher.", "150, that's what I pay in rent",
+                "My lot is 150", "My lot is one fifty", "My lot, 150", "My lot is about, 150", "My lot? One fifty." })
                 Is(VoiceEvent.Unclear, "private_or_numeric_turn", Boundary.Classify(line, true, 1, Fail, topic: topic));
-            foreach (string line in new[] { "150", "about one fifty", "It's 150", "150, it's high", "I pay $150 a month" })
+            foreach (string line in new[] { "150", "about one fifty", "It's 150", "150, it's high", "I pay $150 a month",
+                "150, that's my bill", "150, that's a lot", "150, that's what I pay", "I pay 150, my lot is small" })
                 Is(VoiceEvent.Number, "answer", Boundary.Classify(line, true, 1, Fail, topic: topic), 150);
         }
         foreach (string line in new[] { "my bill is 150", "my bill is high, around 150", "Our power bill runs about one fifty" })
@@ -354,8 +360,15 @@ internal static class Checks
         Is(VoiceEvent.Unclear, "private_or_numeric_turn", Boundary.Classify("In the summer my bill is 150 my dog is 160", true, 1, Fail, topic: AnswerTopic.Bill));
         Is(VoiceEvent.Number, "answer", Boundary.Classify("400 in the summer, 200 in the winter", true, 1, Fail, topic: AnswerTopic.Bill), 300);
         Is(VoiceEvent.Number, "answer", Boundary.Classify("One fifty, no wait, two twenty", true, 1, Fail, topic: AnswerTopic.Bill), 220);
+        Is(VoiceEvent.Number, "answer", Boundary.Classify("My lot is 150, no wait, my bill is 220", true, 1, Fail, topic: AnswerTopic.Bill), 220);
         Is(VoiceEvent.Stop, "direct_stop", Boundary.Classify("My house is 150 Elm, stop calling me", true, 1, Fail, topic: AnswerTopic.Bill));
+        Is(VoiceEvent.Stop, "direct_stop", Boundary.Classify("150, that's my lot, stop calling me.", true, 1, Fail, topic: AnswerTopic.Bill));
         Is(VoiceEvent.Unclear, "answer_unclear", Boundary.Classify("I'm his wife, I've got permission", true, 1, Fail, AnswerSlot.YesNo, AnswerTopic.Identity));
+        Is(VoiceEvent.Unclear, "answer_unclear", Boundary.Classify("I'm his wife and have his permission", true, 1, Fail, topic: AnswerTopic.Identity));
+        Is(VoiceEvent.Unclear, "answer_unclear", Boundary.Classify("I'm her husband and have her permission.", true, 1, Fail, topic: AnswerTopic.Identity));
+        Is(VoiceEvent.Unclear, "answer_unclear", Boundary.Classify("I am his wife and have been given his full permission.", true, 1, Fail, topic: AnswerTopic.Identity));
+        Is(VoiceEvent.No, "answer", Boundary.Classify("I'm his wife and don't have his permission.", true, 1, Fail, topic: AnswerTopic.Identity));
+        Is(VoiceEvent.Stop, "direct_stop", Boundary.Classify("I am his wife and have his permission, stop calling me.", true, 1, Fail, topic: AnswerTopic.Identity));
         Is(VoiceEvent.Unclear, "answer_unclear", Boundary.Classify("I am his wife and he told me I could answer for him.", true, 1, Fail, topic: AnswerTopic.Identity));
         Eq(VoiceEvent.Unclear, Ask("It's 150, write to sam@example.com", AnswerSlot.Dollars, Fail));
         Is(VoiceEvent.Unclear, "private_or_numeric_turn", Ask("It's $150.", AnswerSlot.YesNo, Answers("yes")));
