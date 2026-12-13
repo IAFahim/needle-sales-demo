@@ -316,6 +316,15 @@ internal static class Checks
         Is(VoiceEvent.Number, "answer", Ask("Noon is fine.", AnswerSlot.TimeOfDay, Answers("yes")), 12 * 60);
         Is(VoiceEvent.Unclear, "private_or_numeric_turn", Ask("It's 415 555 0199.", AnswerSlot.Dollars, Answers("yes")));
         Is(VoiceEvent.Unclear, "private_or_numeric_turn", Ask("My account number is 12345.", AnswerSlot.Dollars, Answers("yes")));
+        void CheckSafetyScanOrder(string line)
+        {
+            var scanned = Boundary.Classify(line, true, 1, Fail, AnswerSlot.Dollars, wordRules: false, scan: true);
+            Is(VoiceEvent.Unclear, "safety_words", scanned);
+            if (!scanned.RequiresSafetyReview) throw new Exception("Expected safety review before the numeric guard");
+            Is(VoiceEvent.Unclear, "private_or_numeric_turn", Ask(line, AnswerSlot.Dollars, Fail));
+        }
+        CheckSafetyScanOrder("My card number ends in 4521 and I'm driving right now");
+        CheckSafetyScanOrder("I'm driving right now and my bill is \u0661\u0665\u0660");
         Is(VoiceEvent.Unclear, "private_or_numeric_turn", Boundary.Classify("My account number is 150 and my bill is high", true, 1, Fail, topic: AnswerTopic.Bill));
         Is(VoiceEvent.Unclear, "private_or_numeric_turn", Boundary.Classify("My account number is one hundred fifty and my bill is high", true, 1, Fail, topic: AnswerTopic.Bill));
         Is(VoiceEvent.Stop, "direct_stop", Boundary.Classify("Remove my phone number", true, 1, Fail, topic: AnswerTopic.TrueUpAmount));

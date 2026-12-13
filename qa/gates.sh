@@ -28,6 +28,7 @@ step holdout-audit python3 qa/needle_test_overlap.py
 needle="$needle_cs/ref/hf/needle3.cact"
 whistle="$needle_cs/ref/hf/whistle/whistle.cact"
 if [ -f "$needle" ] && [ -f "$whistle" ]; then
+  step voice-stdin python3 qa/voice_stdin_check.py "$needle"
   step scenario-check python3 qa/scenario_check.py "$cli" --needle "$needle" --whistle "$whistle"
   step plan-integration python3 qa/plan_integration_check.py "$cli" --needle "$needle" --whistle "$whistle"
   step calendar-fuzz python3 qa/scenario_calendar_fuzz.py --cli "$cli" --needle "$needle"

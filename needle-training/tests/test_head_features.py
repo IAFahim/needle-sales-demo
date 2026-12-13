@@ -67,6 +67,22 @@ class HeadFeaturesTests(unittest.TestCase):
                         head_features.main()
                     return run.call_count
 
+    @unittest.skipUnless(sys.platform == "win32", "Windows file locking")
+    def test_windows_lock_waits_past_ten_retries(self):
+        import msvcrt
+
+        with (self.out / ".head.lock").open("a+b") as holder:
+            msvcrt.locking(holder.fileno(), msvcrt.LK_NBLCK, 1)
+            with patch.object(head_features.time, "sleep") as wait:
+                def release_after_contention(_):
+                    if wait.call_count == 12:
+                        msvcrt.locking(holder.fileno(), msvcrt.LK_UNLCK, 1)
+                    self.assertLessEqual(wait.call_count, 12)
+
+                wait.side_effect = release_after_contention
+                with head_features.lock_output(self.out):
+                    self.assertEqual(wait.call_count, 12)
+
     def test_matching_summary_reuses_outputs(self):
         self.generate_fixture()
         self.assertEqual(self.invoke("0.4"), 0)

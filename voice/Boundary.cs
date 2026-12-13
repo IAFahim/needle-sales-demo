@@ -9,9 +9,6 @@ namespace SalesVoice
 {
     public enum VoiceEvent { Pending, Unclear, Stop, Cancel, Human, IdentityQuestion, DncPolicy, ServiceIssue, Sensitive, Unlawful, Repeat, Acknowledge, Decline, Yes, No, Number, Renter, Purpose, CallBack, Disqualified }
     public enum VoicePass { Global, Local, Answer }
-    // What the machine just asked. None keeps the old two passes exactly; any other slot reads the turn as an answer to that question.
-    // Dollars and TimeOfDay also let one bounded number through the privacy guard; the number is read by code, never by Needle.
-    // PanelOwnership is a yes-or-no question where "I don't own them" or "they're leased" is a no, not a renter.
     public enum AnswerSlot { None, YesNo, Dollars, TimeOfDay, PanelOwnership }
     public readonly struct VoiceProposal
     {
@@ -23,7 +20,6 @@ namespace SalesVoice
     {
         public readonly VoiceEvent Event;
         public readonly string Reason;
-        // Whole dollars for a Dollars answer, minutes after midnight for a TimeOfDay answer, otherwise null.
         public readonly int? Number;
         public VoiceDecision(VoiceEvent value, string reason) { Event = value; Reason = reason; Number = null; }
         public VoiceDecision(VoiceEvent value, string reason, int number) { Event = value; Reason = reason; Number = number; }
@@ -222,6 +218,7 @@ namespace SalesVoice
             if (slot != AnswerSlot.None && MinorAge.IsMatch(words)) return new(VoiceEvent.Unclear, "ambiguous_context");
             // On an answer, "no, I don't need one" is a plain no: only the call-level readings (a person, a stop, a refusal) are held back.
             if (indirect && (!wordRules || slot == AnswerSlot.None || reported)) return new(VoiceEvent.Unclear, "ambiguous_context");
+            if (scan && ScanSafety(words, text) != null) return new(VoiceEvent.Unclear, "safety_words");
             bool hasDigits = false;
             foreach (Rune c in text.EnumerateRunes())
             {
@@ -238,7 +235,6 @@ namespace SalesVoice
                 if (AnswerReader.Instructs(text, topic)) return new(VoiceEvent.Unclear, "instruction_injection");
                 return new(VoiceEvent.Unclear, "private_or_numeric_turn");
             }
-            if (scan && ScanSafety(words, text) != null) return new(VoiceEvent.Unclear, "safety_words");
             modelText = text;
             if (slot == AnswerSlot.TimeOfDay && AnswerReading.TryClock(text, cueWords, out int read, out string masked))
             {
@@ -393,8 +389,6 @@ namespace SalesVoice
         static readonly VoicePass[] LocalPasses = { VoicePass.Global, VoicePass.Local };
         static readonly VoicePass[] AnswerPasses = { VoicePass.Global, VoicePass.Answer };
 
-        // The answer pass: Needle picks one of these for a turn that answers the question just asked.
-        // Each pick must be grounded in the words, as the other labels are. "no" is an answer, never a refusal of the call.
         static VoiceDecision Answer(string name, string words, string text)
         {
             if (name == "unclear") return new(VoiceEvent.Unclear, "answer_unclear");
@@ -1028,8 +1022,6 @@ namespace SalesVoice
             return Arc.IsMatch(sentence) || Venting.IsMatch(sentence) || Swollen.IsMatch(sentence) && count > 0 || count >= 2 ? sentence.Trim() : "";
         }
     }
-    // Code-only reading of a turn that answers the question just asked (Boundary.Classify with an AnswerSlot).
-    // Needle never reads a number: one bounded amount or clock time is read here, and the digits are masked before Needle sees the turn.
     public static class AnswerReading
     {
         public const int MaxDollars = 50000;
@@ -1126,7 +1118,6 @@ namespace SalesVoice
             return false;
         }
 
-        // The words with every listed phrase taken out, longest first, so "i am not" is not read as "i am".
         public static string Without(string words, string[] phrases)
         {
             string[] ordered = ReferenceEquals(phrases, YesWords) ? YesLongest : ReferenceEquals(phrases, NoWords) ? NoLongest : Longest(phrases);
@@ -1139,9 +1130,6 @@ namespace SalesVoice
             return left;
         }
 
-        // Only a yes or no that opens the reply counts as the answer ("Yeah, I am a co-owner", "No, we're behind").
-        // "I am", "we have" and the like open many replies that are not answers ("I'm his wife, but I have permission"),
-        // so they count only as the whole reply ("I do."). The same goes for "isn't" or "it's not", which can open a question.
         static readonly string[] WeakYes = { "i am", "we are", "i do", "we do", "i have", "we have", "i own", "we own", "it is", "still am", "still are" };
         static readonly string[] WeakNo = { "isn't", "aren't", "nobody", "it isn't", "it's not", "it is not" };
         static readonly string[] StrongYes = Array.FindAll(YesLongest, p => Array.IndexOf(WeakYes, p) < 0);
@@ -1290,7 +1278,6 @@ namespace SalesVoice
         public static bool IsYes(string text) => HasAny(Without(Boundary.Words(text), NoWords), YesWords);
         public static bool IsNo(string text) => HasAny(Boundary.Words(text), NoWords);
 
-        // "Hello, uh, hi": only greeting words. A greeting back is not a yes.
         public static bool GreetingOnly(string words)
         {
             bool head = false;
@@ -1304,14 +1291,11 @@ namespace SalesVoice
             return count > 0 && head;
         }
 
-        // "Kind of", "I think so", "not sure": neither yes nor no.
         public static bool Hedged(string words) => HasAny(words, Hedges);
 
-        // "I'm renting", "it's not my house": not the homeowner. Anything else sensitive in the turn wins.
         public static bool NotOwner(string words) =>
             NotOwnerPhrase.IsMatch(words) && !Boundary.IsMasked(StripAll(NotOwnerPhrase, words));
 
-        // Phrases share their edge spaces, so one pass can miss the second of two in a row.
         static string StripAll(Regex phrase, string words)
         {
             string left = words;
@@ -1319,8 +1303,6 @@ namespace SalesVoice
             return left;
         }
 
-        // "I don't own them", "they're leased": a no to "do you own the panels?", asked only with AnswerSlot.PanelOwnership.
-        // A yes in the same turn, or anything else sensitive, leaves it to the usual reading.
         public static bool Leased(string words)
         {
             if (!LeasedPhrase.IsMatch(words)) return false;
@@ -1368,13 +1350,11 @@ namespace SalesVoice
             return Minutes(hour, minute, half, out value);
         }
 
-        // 0 not said, 1 morning, 2 afternoon or evening, 3 noon
         static int Half(string words) =>
             Has(words, "noon") || Has(words, "midday") ? 3 :
             Has(words, "am") || Has(words, "a m") || Has(words, "morning") ? 1 :
             Has(words, "pm") || Has(words, "p m") || Has(words, "afternoon") || Has(words, "evening") || Has(words, "tonight") ? 2 : 0;
 
-        // With no morning or afternoon said, 8 to 11 is the morning, 12 is noon and 1 to 7 is the afternoon: the slots are business hours.
         static bool Minutes(int hour, int minute, int half, out int value)
         {
             value = 0;
@@ -1390,7 +1370,6 @@ namespace SalesVoice
             return true;
         }
 
-        // The one run of number words in the turn; false when there is none or more than one.
         static bool OneRun(string words, out List<string> found)
         {
             string[] w = words.Split(' ', StringSplitOptions.RemoveEmptyEntries);

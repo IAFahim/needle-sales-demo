@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
+using System.IO;
 using System.Linq;
+using System.Text;
 using System.Text.Json;
 using Needle;
 
@@ -175,8 +177,9 @@ namespace SalesVoice.Experiment
         public static int RunAll(string needlePath, string[] arms, string designPath, string? llama, double[]? floors, string? headDumpPrefix = null, int headRows = 0)
         {
             using var runner = new Runner(needlePath, DesignSpec.Load(designPath), llama == null ? null : new Fallback(llama), headDumpPrefix, headRows);
+            using var input = new StreamReader(Console.OpenStandardInput(), Encoding.UTF8);
             string? line;
-            while ((line = Console.ReadLine()) != null)
+            while ((line = input.ReadLine()) != null)
             {
                 if (line.Trim().Length == 0) continue;
                 using var doc = JsonDocument.Parse(line);

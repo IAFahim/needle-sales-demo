@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 using Needle;
 using SalesVoice;
@@ -33,16 +34,21 @@ try
         return 2;
     }
     using var models = new Models(args[1], args[0] is "wav" or "wav-batch" ? args[2] : null);
+    if (args[0] == "wav")
+    {
+        Emit(Audio(models, args[3], true), models);
+        return 0;
+    }
+    using var input = new StreamReader(Console.OpenStandardInput(), Encoding.UTF8);
     if (args[0] == "text")
     {
-        string line = Console.ReadLine() ?? "";
+        string line = input.ReadLine() ?? "";
         Emit(models.Text(line, true, 1), models);
     }
-    else if (args[0] == "wav") Emit(Audio(models, args[3], true), models);
     else
     {
         string? line;
-        while ((line = Console.ReadLine()) != null)
+        while ((line = input.ReadLine()) != null)
         {
             if (line.Length > 8192) throw new InvalidDataException();
             using var doc = JsonDocument.Parse(line);
