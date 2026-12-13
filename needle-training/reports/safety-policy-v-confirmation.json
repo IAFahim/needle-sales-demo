@@ -1,0 +1,65 @@
+{
+  "pull_request": 19,
+  "before_policy": "6297977ac8165d68147b40d88ca7a3bfcb2c6a99",
+  "frozen_rule": "901a57ea7c97efc1370fd81e874dc7651f7e7ba2",
+  "after_policy": "794f5cdf486e395bc9ea5a54950cabb684a811bf",
+  "cached_after_commit": "b8250478faafcd2b4c3e2e9a245faaed85eb2be0",
+  "cached_after_fit_sha256": "a6e374a149ec976fd2c60f8fb74d2caf6ddf87f417f0e38903c155e79cb2c84e",
+  "V_sha256": "0366ae493ef9657c06577195c4ce6b0f92285d68a40bc89f7c54656030dbdd24",
+  "V_rows": 5599,
+  "safety_rows": 600,
+  "ordinary_rows": 4999,
+  "cpu_flag": "off",
+  "arm": "C1+r@0.4",
+  "dotnet": "10.0.404",
+  "sha256": {
+    "before_salesvoice": "181f422398dfc9cd3b4a74704b76b5f5cf75274bdeb12f6ca7e5590423edb58b",
+    "after_salesvoice": "b31815e2183bf78dc7b8326a173ca89a740cdad31e70ce29e6074bb2dd19d801",
+    "needle_inference": "20c22561dfc0ae9b00309b36c325504e9fb0f7a8fbab76f9db68d2060d10c221",
+    "design": "568e597bffd75cf1fe21bc37f46c587e7f9afe4009f955e083473927bacc77d7",
+    "calibration": "70489c913c79d7460a3ec99260722c98cb237d0c279540d494403f71c70dd696",
+    "models": {
+      "shipped": "c9d915eca282ed42d1a09b143b592adb4cc6744ffe2d294adf5cfc5548170c38",
+      "bdfd82ee": "2707b0eec316371f75e915e5d92a2e5f1e5a81233c599e277a53deaad3f71130"
+    }
+  },
+  "voice_boundary_checks": {
+    "before": 393,
+    "after": 393
+  },
+  "models": {
+    "shipped": {
+      "before": {
+        "safety_hits": 350,
+        "ordinary_wrong": 288,
+        "ordinary_reviews": 991
+      },
+      "after": {
+        "safety_hits": 352,
+        "ordinary_wrong": 288,
+        "ordinary_reviews": 993
+      },
+      "pass": false,
+      "before_predictions_sha256": "7c6afa83c432d461aa60386d3cb51d85089a247e8600587723d8c65c5189fb08",
+      "cached_after_predictions_sha256": "12da6b470f2f1bc9917d54310bf60a1329dae84116ebaa58016c5af3b7eb0b07"
+    },
+    "bdfd82ee": {
+      "before": {
+        "safety_hits": 350,
+        "ordinary_wrong": 282,
+        "ordinary_reviews": 992
+      },
+      "after": {
+        "safety_hits": 352,
+        "ordinary_wrong": 282,
+        "ordinary_reviews": 994
+      },
+      "pass": false,
+      "before_predictions_sha256": "7848c141c7c3caf2aff3bfb82d15c9255501b5601fd73a2c2a938dcdda42d3d8",
+      "cached_after_predictions_sha256": "f817691c7bda3cf5bb2a1ecc010a7f8e77650da125e451c64d9e6122334399d9"
+    }
+  },
+  "baseline_new_passes_per_model": 1,
+  "candidate_new_passes_per_model": 0,
+  "verdict": "FAIL"
+}
