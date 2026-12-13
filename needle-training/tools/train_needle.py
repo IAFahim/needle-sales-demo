@@ -300,6 +300,7 @@ def main():
     ap.add_argument("--epochs", type=int, default=1)
     ap.add_argument("--warmup-frac", type=float, default=0.05)
     ap.add_argument("--save-seconds", type=int, default=600)
+    ap.add_argument("--save-every", type=int, default=0)
     ap.add_argument("--eval-every", type=int, default=500)
     ap.add_argument("--patience", type=int, default=4)
     ap.add_argument("--no-early-stop", action="store_true")
@@ -483,6 +484,20 @@ def main():
             "seed": int(args.seed),
         }
 
+    def save_step_adapter(step, cur_lora):
+        path = adapters_dir / f"adapter-step-{step:06d}.safetensors"
+        write_adapter_verified(write_adapter, path, make_adapter_dict(cur_lora))
+        return path
+
+    if restored is not None:
+        restored_adapter = adapters_dir / f"adapter-step-{step_i:06d}.safetensors"
+        receipt = restored_adapter.with_suffix(".safetensors.sha256")
+        if (
+            not restored_adapter.is_file() or not receipt.is_file()
+            or receipt.read_text(encoding="utf-8").split()[:1] != [sha256_of(restored_adapter)]
+        ):
+            save_step_adapter(step_i, lora)
+
     def build_status(stage, cur_step, loss_val, sec_per_step, elapsed, early_stopped):
         rem_steps = max(0, total_steps - cur_step)
         eta = rem_steps * sec_per_step if sec_per_step is not None else None
@@ -576,9 +591,11 @@ def main():
 
             need_eval = bool(args.dev_jsonl) and args.eval_every > 0 and (step_i % args.eval_every == 0) and (step_i < total_steps)
             need_time_ckpt = (time.monotonic() - last_save_wall) >= args.save_seconds
+            need_step_ckpt = args.save_every > 0 and step_i % args.save_every == 0
             need_end_ckpt = (step_i == total_steps) or (args.stop_after > 0 and step_i == args.stop_after)
 
-            if need_eval or need_time_ckpt or need_end_ckpt:
+            if need_eval or need_time_ckpt or need_step_ckpt or need_end_ckpt:
+                step_adapter = save_step_adapter(step_i, lora)
                 ckpt_p, ckpt_sha_p, ckpt_sha = save_checkpoint(
                     ckpt_dir, step_i, next_epoch, next_offset, order, rng, lora, opt_state, expected_meta
                 )
@@ -593,8 +610,6 @@ def main():
                         print(f"  {'pubwarn':<9} {exc}", flush=True)
 
             if need_eval and step_i not in eval_history:
-                step_adapter = adapters_dir / f"adapter-step-{step_i:06d}.safetensors"
-                write_adapter_verified(write_adapter, step_adapter, make_adapter_dict(lora))
                 ev = run_eval_subprocess(args, step_adapter, step_i, run_dir)
                 eval_history[step_i] = ev
                 improved = is_better_eval(ev, best_eval)
@@ -645,6 +660,7 @@ def main():
 
     final_ckpt = ckpt_dir / f"step-{step_i:06d}.npz"
     if not final_ckpt.exists():
+        save_step_adapter(step_i, lora)
         ckpt_p, ckpt_sha_p, ckpt_sha = save_checkpoint(
             ckpt_dir, step_i, args.epochs, 0, np.arange(count, dtype=np.int64), rng, lora, opt_state, expected_meta
         )

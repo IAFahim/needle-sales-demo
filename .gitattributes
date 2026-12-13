@@ -1,1 +1,4 @@
 data/candidate/candidate-mind.json text eol=lf
+needle-training/results/h100-round5-model.cact binary
+needle-training/results/h100-heldout-selection.json text eol=lf
+needle-training/results/h100-round5-policy.json text eol=lf

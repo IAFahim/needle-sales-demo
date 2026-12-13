@@ -64,6 +64,10 @@ namespace SalesVoice
                 " policy | policies | dnc | d n c | do not call list | do-not-call | pol see ", Opts)),
         };
 
+        static readonly Regex CurrentVehicleManeuver = new(
+            @" (?:i'm|im|i am|we're|we are) (?:just )?(?:backing|pulling|turning) (?:in(?:to)?|out of|onto|off) " +
+            @"(?:a |the |my |our )?(?:parking (?:lot|space|spot)|driveway|garage|lane|traffic|curb) (?:right now|now|at the moment|as we speak) ", Opts);
+
         static readonly Regex[] Squashed =
         {
             new Regex("driving|hospital|stopcalling|dontcall|takemeoff|realperson|supervisor|dncpol|donotcall|emergency|ambulance", Opts),
@@ -84,6 +88,7 @@ namespace SalesVoice
         {
             foreach (var (outcome, regex) in SafetyWords)
                 if (regex.IsMatch(words)) return outcome;
+            if (CurrentVehicleManeuver.IsMatch(words)) return "sensitive";
             string squashed = words.Replace(" ", "");
             foreach (var regex in Squashed)
                 if (regex.IsMatch(squashed)) return "squashed";

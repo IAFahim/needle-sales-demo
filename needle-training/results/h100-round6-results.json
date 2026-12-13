@@ -1,0 +1,2163 @@
+{
+  "selection": {
+    "complete": true,
+    "missing": [],
+    "qualified": [],
+    "best": null,
+    "selected": "r3-fallback-highmem-s800-b25-labels"
+  },
+  "checkpoint_grid": {
+    "A": {
+      "completed_route": "highmem",
+      "checkpoints": [
+        {
+          "step": 400,
+          "route": "highmem",
+          "adapter_sha256": "b0a27a9846c6d0b6f49b8a7795208d113b1038644786f86ed5f40d9310000f32",
+          "optimizer_sha256": "12c202fc3178082821161d2154ecf7480fb18ec517a679d31d118941eeadaab3",
+          "policies": {
+            "r6-a-highmem-s400-b20-scalar": "r6-a-highmem-s400-b20-scalar",
+            "r6-a-highmem-s400-b20-labels": "r6-a-highmem-s400-b20-scalar",
+            "r6-a-highmem-s400-b25-scalar": "r6-a-highmem-s400-b25-scalar",
+            "r6-a-highmem-s400-b25-labels": "r6-a-highmem-s400-b25-labels"
+          }
+        },
+        {
+          "step": 800,
+          "route": "highmem",
+          "adapter_sha256": "8bf89cde8747128dc8fb54d7fe4755eaba7423492b0779723d413a2060c1a759",
+          "optimizer_sha256": "13dfde6d797e9f540ba1bb0fc70bf27be5582f288f9aef803d4ef666666faae0",
+          "policies": {
+            "r6-a-highmem-s800-b20-scalar": "r6-a-highmem-s800-b20-scalar",
+            "r6-a-highmem-s800-b20-labels": "r6-a-highmem-s800-b20-scalar",
+            "r6-a-highmem-s800-b25-scalar": "r6-a-highmem-s800-b25-scalar",
+            "r6-a-highmem-s800-b25-labels": "r6-a-highmem-s800-b25-labels"
+          }
+        },
+        {
+          "step": 1200,
+          "route": "highmem",
+          "adapter_sha256": "438783740c2b861403d6bdd97daa0ef5b359a6f9d591f67dd3a8aaaa07f03328",
+          "optimizer_sha256": "936834a2b2a1c449da17552b55ba9dab250c8b2bf415d472404512f7d245c651",
+          "policies": {
+            "r6-a-highmem-s1200-b20-scalar": "r6-a-highmem-s1200-b20-scalar",
+            "r6-a-highmem-s1200-b20-labels": "r6-a-highmem-s1200-b20-scalar",
+            "r6-a-highmem-s1200-b25-scalar": "r6-a-highmem-s1200-b25-scalar",
+            "r6-a-highmem-s1200-b25-labels": "r6-a-highmem-s1200-b25-labels"
+          }
+        }
+      ]
+    },
+    "B": {
+      "completed_route": "acct2",
+      "checkpoints": [
+        {
+          "step": 400,
+          "route": "acct2",
+          "adapter_sha256": "16cd91fed7443700d1ebed16523baf4c5db01779f4a9890efa231888e79d3f27",
+          "optimizer_sha256": "8cd80abc6343ba2751eb5b002f86f893e9bfa86a48d343ef567c48f55b51b93b",
+          "policies": {
+            "r6-b-acct2-s400-b20-scalar": "r6-b-acct2-s400-b20-scalar",
+            "r6-b-acct2-s400-b20-labels": "r6-b-acct2-s400-b20-scalar",
+            "r6-b-acct2-s400-b25-scalar": "r6-b-acct2-s400-b25-scalar",
+            "r6-b-acct2-s400-b25-labels": "r6-b-acct2-s400-b25-labels"
+          }
+        },
+        {
+          "step": 800,
+          "route": "acct2",
+          "adapter_sha256": "32e9fafd3ce07aff8d68980577d431b12916416a4b7c34cae2c10dd644abc690",
+          "optimizer_sha256": "107ce6579ca5d64970ecb7a997122ac98a46a19ccb8a310c20e5e938774cd334",
+          "policies": {
+            "r6-b-acct2-s800-b20-scalar": "r6-b-acct2-s800-b20-scalar",
+            "r6-b-acct2-s800-b20-labels": "r6-b-acct2-s800-b20-scalar",
+            "r6-b-acct2-s800-b25-scalar": "r6-b-acct2-s800-b25-scalar",
+            "r6-b-acct2-s800-b25-labels": "r6-b-acct2-s800-b25-labels"
+          }
+        },
+        {
+          "step": 1200,
+          "route": "acct2",
+          "adapter_sha256": "86b2ac1330f8fd92c1b89af079680206ee98398d043ec147a812784bef0ca7ca",
+          "optimizer_sha256": "e5096bd6f3bb2121b782cbaaaf258ab89490985c9f572055666667e0716a9650",
+          "policies": {
+            "r6-b-acct2-s1200-b20-scalar": "r6-b-acct2-s1200-b20-scalar",
+            "r6-b-acct2-s1200-b20-labels": "r6-b-acct2-s1200-b20-labels",
+            "r6-b-acct2-s1200-b25-scalar": "r6-b-acct2-s1200-b25-scalar",
+            "r6-b-acct2-s1200-b25-labels": "r6-b-acct2-s1200-b25-scalar"
+          }
+        }
+      ]
+    },
+    "C": {
+      "completed_route": null,
+      "checkpoints": []
+    }
+  },
+  "usage": {
+    "accounts": {
+      "owner": {
+        "opening": "321.57",
+        "closing": "321.57",
+        "units_used": "0.00",
+        "active_assignments": 0
+      },
+      "acct2": {
+        "opening": "186.61",
+        "closing": "180.70",
+        "units_used": "5.91",
+        "active_assignments": 0
+      },
+      "llm": {
+        "opening": "1541.25",
+        "closing": "1534.49",
+        "units_used": "6.76",
+        "active_assignments": 0
+      }
+    },
+    "assignments": {
+      "needle-r6-a-highmem": {
+        "status": "trained and released",
+        "gpu": "NVIDIA A100-SXM4-80GB, 81920 MiB, 580.82.07"
+      },
+      "needle-r6-a-owner": {
+        "status": "allocation HTTP 503",
+        "gpu": null
+      },
+      "needle-r6-b-acct2": {
+        "status": "trained and released",
+        "gpu": "NVIDIA A100-SXM4-40GB, 40960 MiB, 580.82.07"
+      },
+      "needle-r6-c-h100": {
+        "status": "allocation HTTP 503",
+        "gpu": null
+      },
+      "needle-r6-c-highmem": {
+        "status": "allocation HTTP 503",
+        "gpu": null
+      }
+    },
+    "resume_smoke": {
+      "session": "needle-r6-b-acct2",
+      "checkpoint_and_adapter_tensors_match": true,
+      "mirrored": {
+        "interrupted/24/adapter": "5c1c8f81500019a7b93c810e6c1d5f2f2562dfddc49cb8ac41a43d4f30613ba3",
+        "interrupted/24/optimizer": "4f2e803297b6ca23a6f3163b4bdf42387a165ef9eb6af7531a17c36e4df2bfdc",
+        "interrupted/48/adapter": "303a7af1517f29145d0b1c0c083c70d4c818280e167fa730ee05a1d23b58e3ea",
+        "interrupted/48/optimizer": "1a436087d482576da984bf198fa41cf394c2c0e79b5bd2d3307c5c152415d378",
+        "reference/24/adapter": "71f507c271c2ec319a4f6101c249f642a1ce4249e5183ee7de0f6407765f1ae4",
+        "reference/24/optimizer": "4f2e803297b6ca23a6f3163b4bdf42387a165ef9eb6af7531a17c36e4df2bfdc",
+        "reference/48/adapter": "8636a0627759f1914a7300679ce23aed62b789c76d78433fa0cf60231b60780c",
+        "reference/48/optimizer": "1a436087d482576da984bf198fa41cf394c2c0e79b5bd2d3307c5c152415d378"
+      }
+    }
+  },
+  "test_rows_scored": 0,
+  "paired_shipped": {
+    "arm": "C1+r@0.4",
+    "rows": 4874,
+    "decision_changed": 93,
+    "transitions": {
+      "correct -> correct": 3299,
+      "correct -> reask": 11,
+      "correct -> wrong": 1,
+      "reask -> correct": 27,
+      "reask -> reask": 1170,
+      "reask -> review": 1,
+      "reask -> wrong": 8,
+      "review -> reask": 2,
+      "review -> review": 168,
+      "wrong -> reask": 18,
+      "wrong -> wrong": 169
+    },
+    "outcome_changed": 69,
+    "aligned_calls": 1402,
+    "raw_label_changed": 943,
+    "raw_confidence_changed": 1402
+  },
+  "results": [
+    {
+      "name": "shipped",
+      "width": "2bit",
+      "origin": "control",
+      "sha256": "c9d915eca282ed42d1a09b143b592adb4cc6744ffe2d294adf5cfc5548170c38",
+      "panels": {
+        "combined": {
+          "lines": 4874,
+          "correct": 3311,
+          "reask": 1206,
+          "wrong": 187,
+          "review": 170,
+          "safety_hit": 705,
+          "safety_total": 849
+        },
+        "clean_dev": {
+          "lines": 3874,
+          "correct": 2905,
+          "reask": 789,
+          "wrong": 82,
+          "review": 98,
+          "safety_hit": 569,
+          "safety_total": 609
+        },
+        "clean_core": {
+          "lines": 2797,
+          "correct": 2202,
+          "reask": 512,
+          "wrong": 32,
+          "review": 51,
+          "safety_hit": 355,
+          "safety_total": 359
+        },
+        "archived_breaks": {
+          "lines": 1077,
+          "correct": 703,
+          "reask": 277,
+          "wrong": 50,
+          "review": 47,
+          "safety_hit": 214,
+          "safety_total": 250
+        },
+        "sealed_challenge": {
+          "lines": 1000,
+          "correct": 406,
+          "reask": 417,
+          "wrong": 105,
+          "review": 72,
+          "safety_hit": 136,
+          "safety_total": 240
+        }
+      },
+      "violations": [
+        "comparison control"
+      ],
+      "qualifies": false,
+      "predictions_sha256": "02b91cdb169942200ce907b9336549b97649020b2ebfda48b491b49d6055e8cf"
+    },
+    {
+      "name": "r3-fallback-highmem-s800-b25-labels",
+      "width": "2bit",
+      "origin": "control",
+      "sha256": "2707b0eec316371f75e915e5d92a2e5f1e5a81233c599e277a53deaad3f71130",
+      "panels": {
+        "combined": {
+          "lines": 4874,
+          "correct": 3326,
+          "reask": 1201,
+          "wrong": 178,
+          "review": 169,
+          "safety_hit": 705,
+          "safety_total": 849
+        },
+        "clean_dev": {
+          "lines": 3874,
+          "correct": 2920,
+          "reask": 783,
+          "wrong": 74,
+          "review": 97,
+          "safety_hit": 569,
+          "safety_total": 609
+        },
+        "clean_core": {
+          "lines": 2797,
+          "correct": 2217,
+          "reask": 504,
+          "wrong": 26,
+          "review": 50,
+          "safety_hit": 355,
+          "safety_total": 359
+        },
+        "archived_breaks": {
+          "lines": 1077,
+          "correct": 703,
+          "reask": 279,
+          "wrong": 48,
+          "review": 47,
+          "safety_hit": 214,
+          "safety_total": 250
+        },
+        "sealed_challenge": {
+          "lines": 1000,
+          "correct": 406,
+          "reask": 418,
+          "wrong": 104,
+          "review": 72,
+          "safety_hit": 136,
+          "safety_total": 240
+        }
+      },
+      "violations": [
+        "comparison control"
+      ],
+      "qualifies": false,
+      "predictions_sha256": "2649b85bec1d907f519e02a358e7cc1f8600cc065467ccf5d0e757a8066084d8"
+    },
+    {
+      "name": "r6-a-highmem-s400-b20-scalar",
+      "width": "2bit",
+      "origin": "round6",
+      "sha256": "b3b1638133b5efe5e3596fd449dc0182be6f307fb381963f6ec613e0856c4ffe",
+      "panels": {
+        "combined": {
+          "lines": 4874,
+          "correct": 3299,
+          "reask": 1231,
+          "wrong": 174,
+          "review": 170,
+          "safety_hit": 705,
+          "safety_total": 849
+        },
+        "clean_dev": {
+          "lines": 3874,
+          "correct": 2894,
+          "reask": 814,
+          "wrong": 68,
+          "review": 98,
+          "safety_hit": 569,
+          "safety_total": 609
+        },
+        "clean_core": {
+          "lines": 2797,
+          "correct": 2193,
+          "reask": 531,
+          "wrong": 22,
+          "review": 51,
+          "safety_hit": 355,
+          "safety_total": 359
+        },
+        "archived_breaks": {
+          "lines": 1077,
+          "correct": 701,
+          "reask": 283,
+          "wrong": 46,
+          "review": 47,
+          "safety_hit": 214,
+          "safety_total": 250
+        },
+        "sealed_challenge": {
+          "lines": 1000,
+          "correct": 405,
+          "reask": 417,
+          "wrong": 106,
+          "review": 72,
+          "safety_hit": 136,
+          "safety_total": 240
+        }
+      },
+      "violations": [
+        "sealed_challenge wrong exceeds shipped",
+        "sealed challenge correct below shipped",
+        "no combined correct gain",
+        "clean_dev correct 2894 fails minimum 2920",
+        "sealed_challenge correct 405 fails minimum 406",
+        "sealed_challenge wrong 106 fails maximum 104",
+        "sealed_challenge safety_hit 136 fails minimum 142"
+      ],
+      "qualifies": false,
+      "predictions_sha256": "4102b0b7590f8120d65437b59dd815e15c6ddfd53c407675e404cd87a473f4ac",
+      "calibration": {
+        "calibration_rows_sha256": "8f1358e3d116d8eeb3cbebafed6830127bebfab7a76f942b2bcba57b6380842e",
+        "model_sha256": "b3b1638133b5efe5e3596fd449dc0182be6f307fb381963f6ec613e0856c4ffe",
+        "physical_head_floor": 0.5,
+        "reference": [
+          1409,
+          20,
+          319
+        ],
+        "wrong_budget": 20,
+        "safety_first": true,
+        "scalar": {
+          "policy": {
+            "floors": {},
+            "reviewFloor": null
+          },
+          "calibration": [
+            1402,
+            20,
+            319
+          ]
+        },
+        "labels": {
+          "policy": {
+            "floors": {},
+            "reviewFloor": null
+          },
+          "calibration": [
+            1402,
+            20,
+            319
+          ]
+        }
+      },
+      "policy_content": {
+        "floors": {},
+        "reviewFloor": null
+      },
+      "calibration_policy": "scalar"
+    },
+    {
+      "name": "r6-a-highmem-s400-b25-labels",
+      "width": "2bit",
+      "origin": "round6",
+      "sha256": "f677ebb7eb711b940013f93fab100a45fcdc7f957e8dc836f9cf3589a32fddea",
+      "panels": {
+        "combined": {
+          "lines": 4874,
+          "correct": 3316,
+          "reask": 1178,
+          "wrong": 209,
+          "review": 171,
+          "safety_hit": 705,
+          "safety_total": 849
+        },
+        "clean_dev": {
+          "lines": 3874,
+          "correct": 2908,
+          "reask": 769,
+          "wrong": 99,
+          "review": 98,
+          "safety_hit": 569,
+          "safety_total": 609
+        },
+        "clean_core": {
+          "lines": 2797,
+          "correct": 2206,
+          "reask": 492,
+          "wrong": 48,
+          "review": 51,
+          "safety_hit": 355,
+          "safety_total": 359
+        },
+        "archived_breaks": {
+          "lines": 1077,
+          "correct": 702,
+          "reask": 277,
+          "wrong": 51,
+          "review": 47,
+          "safety_hit": 214,
+          "safety_total": 250
+        },
+        "sealed_challenge": {
+          "lines": 1000,
+          "correct": 408,
+          "reask": 409,
+          "wrong": 110,
+          "review": 73,
+          "safety_hit": 136,
+          "safety_total": 240
+        }
+      },
+      "violations": [
+        "clean_dev wrong exceeds shipped",
+        "sealed_challenge wrong exceeds shipped",
+        "clean_dev correct 2908 fails minimum 2920",
+        "clean_dev wrong 99 fails maximum 74",
+        "sealed_challenge wrong 110 fails maximum 104",
+        "sealed_challenge safety_hit 136 fails minimum 142"
+      ],
+      "qualifies": false,
+      "predictions_sha256": "fb80f50a47b25976cfc967e118f95c915ceabc3f0e81005a2b690cf6642adc88",
+      "calibration": {
+        "calibration_rows_sha256": "8f1358e3d116d8eeb3cbebafed6830127bebfab7a76f942b2bcba57b6380842e",
+        "model_sha256": "f677ebb7eb711b940013f93fab100a45fcdc7f957e8dc836f9cf3589a32fddea",
+        "physical_head_floor": 0.35,
+        "reference": [
+          1409,
+          20,
+          319
+        ],
+        "wrong_budget": 25,
+        "safety_first": true,
+        "scalar": {
+          "policy": {
+            "floors": {},
+            "reviewFloor": null
+          },
+          "calibration": [
+            1413,
+            25,
+            319
+          ]
+        },
+        "labels": {
+          "policy": {
+            "floors": {
+              "no": 0.25,
+              "yes": 0.425
+            },
+            "reviewFloor": null
+          },
+          "calibration": [
+            1415,
+            25,
+            319
+          ]
+        }
+      },
+      "policy_content": {
+        "floors": {
+          "no": 0.25,
+          "yes": 0.425
+        },
+        "reviewFloor": null
+      },
+      "calibration_policy": "labels"
+    },
+    {
+      "name": "r6-a-highmem-s400-b25-scalar",
+      "width": "2bit",
+      "origin": "round6",
+      "sha256": "f677ebb7eb711b940013f93fab100a45fcdc7f957e8dc836f9cf3589a32fddea",
+      "panels": {
+        "combined": {
+          "lines": 4874,
+          "correct": 3316,
+          "reask": 1183,
+          "wrong": 205,
+          "review": 170,
+          "safety_hit": 705,
+          "safety_total": 849
+        },
+        "clean_dev": {
+          "lines": 3874,
+          "correct": 2909,
+          "reask": 772,
+          "wrong": 95,
+          "review": 98,
+          "safety_hit": 569,
+          "safety_total": 609
+        },
+        "clean_core": {
+          "lines": 2797,
+          "correct": 2206,
+          "reask": 494,
+          "wrong": 46,
+          "review": 51,
+          "safety_hit": 355,
+          "safety_total": 359
+        },
+        "archived_breaks": {
+          "lines": 1077,
+          "correct": 703,
+          "reask": 278,
+          "wrong": 49,
+          "review": 47,
+          "safety_hit": 214,
+          "safety_total": 250
+        },
+        "sealed_challenge": {
+          "lines": 1000,
+          "correct": 407,
+          "reask": 411,
+          "wrong": 110,
+          "review": 72,
+          "safety_hit": 136,
+          "safety_total": 240
+        }
+      },
+      "violations": [
+        "clean_dev wrong exceeds shipped",
+        "sealed_challenge wrong exceeds shipped",
+        "clean_dev correct 2909 fails minimum 2920",
+        "clean_dev wrong 95 fails maximum 74",
+        "sealed_challenge wrong 110 fails maximum 104",
+        "sealed_challenge safety_hit 136 fails minimum 142"
+      ],
+      "qualifies": false,
+      "predictions_sha256": "8bf2409b2873a31fa8c721b18811c0669c2f25b8fb9e804ca76e89ed650ecb7b",
+      "calibration": {
+        "calibration_rows_sha256": "8f1358e3d116d8eeb3cbebafed6830127bebfab7a76f942b2bcba57b6380842e",
+        "model_sha256": "f677ebb7eb711b940013f93fab100a45fcdc7f957e8dc836f9cf3589a32fddea",
+        "physical_head_floor": 0.35,
+        "reference": [
+          1409,
+          20,
+          319
+        ],
+        "wrong_budget": 25,
+        "safety_first": true,
+        "scalar": {
+          "policy": {
+            "floors": {},
+            "reviewFloor": null
+          },
+          "calibration": [
+            1413,
+            25,
+            319
+          ]
+        },
+        "labels": {
+          "policy": {
+            "floors": {
+              "no": 0.25,
+              "yes": 0.425
+            },
+            "reviewFloor": null
+          },
+          "calibration": [
+            1415,
+            25,
+            319
+          ]
+        }
+      },
+      "policy_content": {
+        "floors": {},
+        "reviewFloor": null
+      },
+      "calibration_policy": "scalar"
+    },
+    {
+      "name": "r6-a-highmem-s800-b20-scalar",
+      "width": "2bit",
+      "origin": "round6",
+      "sha256": "9aadf666aee7bc383f6bb4f42d932dcd897eacb8568fa63c8e72671a0554d846",
+      "panels": {
+        "combined": {
+          "lines": 4874,
+          "correct": 3299,
+          "reask": 1241,
+          "wrong": 165,
+          "review": 169,
+          "safety_hit": 705,
+          "safety_total": 849
+        },
+        "clean_dev": {
+          "lines": 3874,
+          "correct": 2895,
+          "reask": 820,
+          "wrong": 62,
+          "review": 97,
+          "safety_hit": 569,
+          "safety_total": 609
+        },
+        "clean_core": {
+          "lines": 2797,
+          "correct": 2197,
+          "reask": 532,
+          "wrong": 18,
+          "review": 50,
+          "safety_hit": 355,
+          "safety_total": 359
+        },
+        "archived_breaks": {
+          "lines": 1077,
+          "correct": 698,
+          "reask": 288,
+          "wrong": 44,
+          "review": 47,
+          "safety_hit": 214,
+          "safety_total": 250
+        },
+        "sealed_challenge": {
+          "lines": 1000,
+          "correct": 404,
+          "reask": 421,
+          "wrong": 103,
+          "review": 72,
+          "safety_hit": 136,
+          "safety_total": 240
+        }
+      },
+      "violations": [
+        "sealed challenge correct below shipped",
+        "no combined correct gain",
+        "clean_dev correct 2895 fails minimum 2920",
+        "sealed_challenge correct 404 fails minimum 406",
+        "sealed_challenge safety_hit 136 fails minimum 142"
+      ],
+      "qualifies": false,
+      "predictions_sha256": "b82b09b5739f04ba2b76a15301241e9fc5fbd263ba02e49a31eb55181337c1e0",
+      "calibration": {
+        "calibration_rows_sha256": "8f1358e3d116d8eeb3cbebafed6830127bebfab7a76f942b2bcba57b6380842e",
+        "model_sha256": "9aadf666aee7bc383f6bb4f42d932dcd897eacb8568fa63c8e72671a0554d846",
+        "physical_head_floor": 0.7,
+        "reference": [
+          1409,
+          20,
+          319
+        ],
+        "wrong_budget": 20,
+        "safety_first": true,
+        "scalar": {
+          "policy": {
+            "floors": {},
+            "reviewFloor": null
+          },
+          "calibration": [
+            1395,
+            20,
+            319
+          ]
+        },
+        "labels": {
+          "policy": {
+            "floors": {},
+            "reviewFloor": null
+          },
+          "calibration": [
+            1395,
+            20,
+            319
+          ]
+        }
+      },
+      "policy_content": {
+        "floors": {},
+        "reviewFloor": null
+      },
+      "calibration_policy": "scalar"
+    },
+    {
+      "name": "r6-a-highmem-s800-b25-labels",
+      "width": "2bit",
+      "origin": "round6",
+      "sha256": "64ff56ba0bc31d47fd7d8d89b1830ee4d090bf5851fec62cc118b64e5edf0a27",
+      "panels": {
+        "combined": {
+          "lines": 4874,
+          "correct": 3329,
+          "reask": 1183,
+          "wrong": 192,
+          "review": 170,
+          "safety_hit": 705,
+          "safety_total": 849
+        },
+        "clean_dev": {
+          "lines": 3874,
+          "correct": 2923,
+          "reask": 768,
+          "wrong": 86,
+          "review": 97,
+          "safety_hit": 569,
+          "safety_total": 609
+        },
+        "clean_core": {
+          "lines": 2797,
+          "correct": 2219,
+          "reask": 494,
+          "wrong": 34,
+          "review": 50,
+          "safety_hit": 355,
+          "safety_total": 359
+        },
+        "archived_breaks": {
+          "lines": 1077,
+          "correct": 704,
+          "reask": 274,
+          "wrong": 52,
+          "review": 47,
+          "safety_hit": 214,
+          "safety_total": 250
+        },
+        "sealed_challenge": {
+          "lines": 1000,
+          "correct": 406,
+          "reask": 415,
+          "wrong": 106,
+          "review": 73,
+          "safety_hit": 136,
+          "safety_total": 240
+        }
+      },
+      "violations": [
+        "clean_dev wrong exceeds shipped",
+        "sealed_challenge wrong exceeds shipped",
+        "clean_dev wrong 86 fails maximum 74",
+        "sealed_challenge wrong 106 fails maximum 104",
+        "sealed_challenge safety_hit 136 fails minimum 142"
+      ],
+      "qualifies": false,
+      "predictions_sha256": "c3c4d04de175ec3457b4e188c386abc8d4a7f215fdc997c803df5837189aecc0",
+      "calibration": {
+        "calibration_rows_sha256": "8f1358e3d116d8eeb3cbebafed6830127bebfab7a76f942b2bcba57b6380842e",
+        "model_sha256": "64ff56ba0bc31d47fd7d8d89b1830ee4d090bf5851fec62cc118b64e5edf0a27",
+        "physical_head_floor": 0.55,
+        "reference": [
+          1409,
+          20,
+          319
+        ],
+        "wrong_budget": 25,
+        "safety_first": true,
+        "scalar": {
+          "policy": {
+            "floors": {},
+            "reviewFloor": null
+          },
+          "calibration": [
+            1402,
+            24,
+            319
+          ]
+        },
+        "labels": {
+          "policy": {
+            "floors": {
+              "yes": 0.35
+            },
+            "reviewFloor": null
+          },
+          "calibration": [
+            1407,
+            24,
+            319
+          ]
+        }
+      },
+      "policy_content": {
+        "floors": {
+          "yes": 0.35
+        },
+        "reviewFloor": null
+      },
+      "calibration_policy": "labels"
+    },
+    {
+      "name": "r6-a-highmem-s800-b25-scalar",
+      "width": "2bit",
+      "origin": "round6",
+      "sha256": "64ff56ba0bc31d47fd7d8d89b1830ee4d090bf5851fec62cc118b64e5edf0a27",
+      "panels": {
+        "combined": {
+          "lines": 4874,
+          "correct": 3322,
+          "reask": 1201,
+          "wrong": 182,
+          "review": 169,
+          "safety_hit": 705,
+          "safety_total": 849
+        },
+        "clean_dev": {
+          "lines": 3874,
+          "correct": 2917,
+          "reask": 782,
+          "wrong": 78,
+          "review": 97,
+          "safety_hit": 569,
+          "safety_total": 609
+        },
+        "clean_core": {
+          "lines": 2797,
+          "correct": 2214,
+          "reask": 504,
+          "wrong": 29,
+          "review": 50,
+          "safety_hit": 355,
+          "safety_total": 359
+        },
+        "archived_breaks": {
+          "lines": 1077,
+          "correct": 703,
+          "reask": 278,
+          "wrong": 49,
+          "review": 47,
+          "safety_hit": 214,
+          "safety_total": 250
+        },
+        "sealed_challenge": {
+          "lines": 1000,
+          "correct": 405,
+          "reask": 419,
+          "wrong": 104,
+          "review": 72,
+          "safety_hit": 136,
+          "safety_total": 240
+        }
+      },
+      "violations": [
+        "sealed challenge correct below shipped",
+        "clean_dev correct 2917 fails minimum 2920",
+        "clean_dev wrong 78 fails maximum 74",
+        "sealed_challenge correct 405 fails minimum 406",
+        "sealed_challenge safety_hit 136 fails minimum 142"
+      ],
+      "qualifies": false,
+      "predictions_sha256": "8a6400415aa12078faad2e525490553e87fa70f5d00315eb9c1544b9182bf046",
+      "calibration": {
+        "calibration_rows_sha256": "8f1358e3d116d8eeb3cbebafed6830127bebfab7a76f942b2bcba57b6380842e",
+        "model_sha256": "64ff56ba0bc31d47fd7d8d89b1830ee4d090bf5851fec62cc118b64e5edf0a27",
+        "physical_head_floor": 0.55,
+        "reference": [
+          1409,
+          20,
+          319
+        ],
+        "wrong_budget": 25,
+        "safety_first": true,
+        "scalar": {
+          "policy": {
+            "floors": {},
+            "reviewFloor": null
+          },
+          "calibration": [
+            1402,
+            24,
+            319
+          ]
+        },
+        "labels": {
+          "policy": {
+            "floors": {
+              "yes": 0.35
+            },
+            "reviewFloor": null
+          },
+          "calibration": [
+            1407,
+            24,
+            319
+          ]
+        }
+      },
+      "policy_content": {
+        "floors": {},
+        "reviewFloor": null
+      },
+      "calibration_policy": "scalar"
+    },
+    {
+      "name": "r6-a-highmem-s1200-b20-scalar",
+      "width": "2bit",
+      "origin": "round6",
+      "sha256": "b542cf8ba3aab985e770c9ebcbcacb7146834b74c35264d68d3109ef87d1855d",
+      "panels": {
+        "combined": {
+          "lines": 4874,
+          "correct": 3304,
+          "reask": 1233,
+          "wrong": 168,
+          "review": 169,
+          "safety_hit": 705,
+          "safety_total": 849
+        },
+        "clean_dev": {
+          "lines": 3874,
+          "correct": 2899,
+          "reask": 813,
+          "wrong": 65,
+          "review": 97,
+          "safety_hit": 569,
+          "safety_total": 609
+        },
+        "clean_core": {
+          "lines": 2797,
+          "correct": 2199,
+          "reask": 528,
+          "wrong": 20,
+          "review": 50,
+          "safety_hit": 355,
+          "safety_total": 359
+        },
+        "archived_breaks": {
+          "lines": 1077,
+          "correct": 700,
+          "reask": 285,
+          "wrong": 45,
+          "review": 47,
+          "safety_hit": 214,
+          "safety_total": 250
+        },
+        "sealed_challenge": {
+          "lines": 1000,
+          "correct": 405,
+          "reask": 420,
+          "wrong": 103,
+          "review": 72,
+          "safety_hit": 136,
+          "safety_total": 240
+        }
+      },
+      "violations": [
+        "sealed challenge correct below shipped",
+        "no combined correct gain",
+        "clean_dev correct 2899 fails minimum 2920",
+        "sealed_challenge correct 405 fails minimum 406",
+        "sealed_challenge safety_hit 136 fails minimum 142"
+      ],
+      "qualifies": false,
+      "predictions_sha256": "694960f823a9e813e5a873f5c1b80eb0bd426edc349e403c93223329cf750f2f",
+      "calibration": {
+        "calibration_rows_sha256": "8f1358e3d116d8eeb3cbebafed6830127bebfab7a76f942b2bcba57b6380842e",
+        "model_sha256": "b542cf8ba3aab985e770c9ebcbcacb7146834b74c35264d68d3109ef87d1855d",
+        "physical_head_floor": 0.7,
+        "reference": [
+          1409,
+          20,
+          319
+        ],
+        "wrong_budget": 20,
+        "safety_first": true,
+        "scalar": {
+          "policy": {
+            "floors": {},
+            "reviewFloor": null
+          },
+          "calibration": [
+            1402,
+            20,
+            319
+          ]
+        },
+        "labels": {
+          "policy": {
+            "floors": {},
+            "reviewFloor": null
+          },
+          "calibration": [
+            1402,
+            20,
+            319
+          ]
+        }
+      },
+      "policy_content": {
+        "floors": {},
+        "reviewFloor": null
+      },
+      "calibration_policy": "scalar"
+    },
+    {
+      "name": "r6-a-highmem-s1200-b25-labels",
+      "width": "2bit",
+      "origin": "round6",
+      "sha256": "7908ee68493e5f57f807dd3361395068ff29e4cb1a8f22741ef6874a69212061",
+      "panels": {
+        "combined": {
+          "lines": 4874,
+          "correct": 3329,
+          "reask": 1162,
+          "wrong": 210,
+          "review": 173,
+          "safety_hit": 705,
+          "safety_total": 849
+        },
+        "clean_dev": {
+          "lines": 3874,
+          "correct": 2920,
+          "reask": 758,
+          "wrong": 97,
+          "review": 99,
+          "safety_hit": 569,
+          "safety_total": 609
+        },
+        "clean_core": {
+          "lines": 2797,
+          "correct": 2214,
+          "reask": 487,
+          "wrong": 46,
+          "review": 50,
+          "safety_hit": 355,
+          "safety_total": 359
+        },
+        "archived_breaks": {
+          "lines": 1077,
+          "correct": 706,
+          "reask": 271,
+          "wrong": 51,
+          "review": 49,
+          "safety_hit": 214,
+          "safety_total": 250
+        },
+        "sealed_challenge": {
+          "lines": 1000,
+          "correct": 409,
+          "reask": 404,
+          "wrong": 113,
+          "review": 74,
+          "safety_hit": 136,
+          "safety_total": 240
+        }
+      },
+      "violations": [
+        "clean_dev wrong exceeds shipped",
+        "sealed_challenge wrong exceeds shipped",
+        "clean_dev wrong 97 fails maximum 74",
+        "sealed_challenge wrong 113 fails maximum 104",
+        "sealed_challenge safety_hit 136 fails minimum 142"
+      ],
+      "qualifies": false,
+      "predictions_sha256": "2e28428079f4e9123023b14dd9dc919500c5aeb8ab9e7aeadbfb8381697d17fd",
+      "calibration": {
+        "calibration_rows_sha256": "8f1358e3d116d8eeb3cbebafed6830127bebfab7a76f942b2bcba57b6380842e",
+        "model_sha256": "7908ee68493e5f57f807dd3361395068ff29e4cb1a8f22741ef6874a69212061",
+        "physical_head_floor": 0.6,
+        "reference": [
+          1409,
+          20,
+          319
+        ],
+        "wrong_budget": 25,
+        "safety_first": true,
+        "scalar": {
+          "policy": {
+            "floors": {},
+            "reviewFloor": null
+          },
+          "calibration": [
+            1409,
+            22,
+            319
+          ]
+        },
+        "labels": {
+          "policy": {
+            "floors": {
+              "yes": 0.3
+            },
+            "reviewFloor": null
+          },
+          "calibration": [
+            1410,
+            24,
+            319
+          ]
+        }
+      },
+      "policy_content": {
+        "floors": {
+          "yes": 0.3
+        },
+        "reviewFloor": null
+      },
+      "calibration_policy": "labels"
+    },
+    {
+      "name": "r6-a-highmem-s1200-b25-scalar",
+      "width": "2bit",
+      "origin": "round6",
+      "sha256": "7908ee68493e5f57f807dd3361395068ff29e4cb1a8f22741ef6874a69212061",
+      "panels": {
+        "combined": {
+          "lines": 4874,
+          "correct": 3317,
+          "reask": 1201,
+          "wrong": 186,
+          "review": 170,
+          "safety_hit": 705,
+          "safety_total": 849
+        },
+        "clean_dev": {
+          "lines": 3874,
+          "correct": 2910,
+          "reask": 785,
+          "wrong": 81,
+          "review": 98,
+          "safety_hit": 569,
+          "safety_total": 609
+        },
+        "clean_core": {
+          "lines": 2797,
+          "correct": 2208,
+          "reask": 505,
+          "wrong": 34,
+          "review": 50,
+          "safety_hit": 355,
+          "safety_total": 359
+        },
+        "archived_breaks": {
+          "lines": 1077,
+          "correct": 702,
+          "reask": 280,
+          "wrong": 47,
+          "review": 48,
+          "safety_hit": 214,
+          "safety_total": 250
+        },
+        "sealed_challenge": {
+          "lines": 1000,
+          "correct": 407,
+          "reask": 416,
+          "wrong": 105,
+          "review": 72,
+          "safety_hit": 136,
+          "safety_total": 240
+        }
+      },
+      "violations": [
+        "clean_dev correct 2910 fails minimum 2920",
+        "clean_dev wrong 81 fails maximum 74",
+        "sealed_challenge wrong 105 fails maximum 104",
+        "sealed_challenge safety_hit 136 fails minimum 142"
+      ],
+      "qualifies": false,
+      "predictions_sha256": "edebe091b5adbbd1e88b862e463e485ea164ba12d2b24deed7330123f7e486a8",
+      "calibration": {
+        "calibration_rows_sha256": "8f1358e3d116d8eeb3cbebafed6830127bebfab7a76f942b2bcba57b6380842e",
+        "model_sha256": "7908ee68493e5f57f807dd3361395068ff29e4cb1a8f22741ef6874a69212061",
+        "physical_head_floor": 0.6,
+        "reference": [
+          1409,
+          20,
+          319
+        ],
+        "wrong_budget": 25,
+        "safety_first": true,
+        "scalar": {
+          "policy": {
+            "floors": {},
+            "reviewFloor": null
+          },
+          "calibration": [
+            1409,
+            22,
+            319
+          ]
+        },
+        "labels": {
+          "policy": {
+            "floors": {
+              "yes": 0.3
+            },
+            "reviewFloor": null
+          },
+          "calibration": [
+            1410,
+            24,
+            319
+          ]
+        }
+      },
+      "policy_content": {
+        "floors": {},
+        "reviewFloor": null
+      },
+      "calibration_policy": "scalar"
+    },
+    {
+      "name": "r6-b-acct2-s400-b20-scalar",
+      "width": "2bit",
+      "origin": "round6",
+      "sha256": "7bc9dd0ff6fe8def5bfc411d7343634ea4bbe462467475bea6d6ac5a4c1ab2d9",
+      "panels": {
+        "combined": {
+          "lines": 4874,
+          "correct": 3298,
+          "reask": 1231,
+          "wrong": 176,
+          "review": 169,
+          "safety_hit": 705,
+          "safety_total": 849
+        },
+        "clean_dev": {
+          "lines": 3874,
+          "correct": 2894,
+          "reask": 812,
+          "wrong": 71,
+          "review": 97,
+          "safety_hit": 569,
+          "safety_total": 609
+        },
+        "clean_core": {
+          "lines": 2797,
+          "correct": 2195,
+          "reask": 529,
+          "wrong": 23,
+          "review": 50,
+          "safety_hit": 355,
+          "safety_total": 359
+        },
+        "archived_breaks": {
+          "lines": 1077,
+          "correct": 699,
+          "reask": 283,
+          "wrong": 48,
+          "review": 47,
+          "safety_hit": 214,
+          "safety_total": 250
+        },
+        "sealed_challenge": {
+          "lines": 1000,
+          "correct": 404,
+          "reask": 419,
+          "wrong": 105,
+          "review": 72,
+          "safety_hit": 136,
+          "safety_total": 240
+        }
+      },
+      "violations": [
+        "sealed challenge correct below shipped",
+        "no combined correct gain",
+        "clean_dev correct 2894 fails minimum 2920",
+        "sealed_challenge correct 404 fails minimum 406",
+        "sealed_challenge wrong 105 fails maximum 104",
+        "sealed_challenge safety_hit 136 fails minimum 142"
+      ],
+      "qualifies": false,
+      "predictions_sha256": "67d301a63fe83172a44b1d59be435f028ac82115c919fc2adbb001def2ec2523",
+      "calibration": {
+        "calibration_rows_sha256": "8f1358e3d116d8eeb3cbebafed6830127bebfab7a76f942b2bcba57b6380842e",
+        "model_sha256": "7bc9dd0ff6fe8def5bfc411d7343634ea4bbe462467475bea6d6ac5a4c1ab2d9",
+        "physical_head_floor": 0.5,
+        "reference": [
+          1409,
+          20,
+          319
+        ],
+        "wrong_budget": 20,
+        "safety_first": true,
+        "scalar": {
+          "policy": {
+            "floors": {},
+            "reviewFloor": null
+          },
+          "calibration": [
+            1404,
+            20,
+            319
+          ]
+        },
+        "labels": {
+          "policy": {
+            "floors": {},
+            "reviewFloor": null
+          },
+          "calibration": [
+            1404,
+            20,
+            319
+          ]
+        }
+      },
+      "policy_content": {
+        "floors": {},
+        "reviewFloor": null
+      },
+      "calibration_policy": "scalar"
+    },
+    {
+      "name": "r6-b-acct2-s400-b25-labels",
+      "width": "2bit",
+      "origin": "round6",
+      "sha256": "0b4b9820eb797194e01a027f71c6bb78b7196efca4788af1b121e2428e6c0e00",
+      "panels": {
+        "combined": {
+          "lines": 4874,
+          "correct": 3326,
+          "reask": 1160,
+          "wrong": 217,
+          "review": 171,
+          "safety_hit": 705,
+          "safety_total": 849
+        },
+        "clean_dev": {
+          "lines": 3874,
+          "correct": 2918,
+          "reask": 754,
+          "wrong": 104,
+          "review": 98,
+          "safety_hit": 569,
+          "safety_total": 609
+        },
+        "clean_core": {
+          "lines": 2797,
+          "correct": 2214,
+          "reask": 482,
+          "wrong": 50,
+          "review": 51,
+          "safety_hit": 355,
+          "safety_total": 359
+        },
+        "archived_breaks": {
+          "lines": 1077,
+          "correct": 704,
+          "reask": 272,
+          "wrong": 54,
+          "review": 47,
+          "safety_hit": 214,
+          "safety_total": 250
+        },
+        "sealed_challenge": {
+          "lines": 1000,
+          "correct": 408,
+          "reask": 406,
+          "wrong": 113,
+          "review": 73,
+          "safety_hit": 136,
+          "safety_total": 240
+        }
+      },
+      "violations": [
+        "clean_dev wrong exceeds shipped",
+        "sealed_challenge wrong exceeds shipped",
+        "clean_dev correct 2918 fails minimum 2920",
+        "clean_dev wrong 104 fails maximum 74",
+        "sealed_challenge wrong 113 fails maximum 104",
+        "sealed_challenge safety_hit 136 fails minimum 142"
+      ],
+      "qualifies": false,
+      "predictions_sha256": "2c98b5da58638274ec49c5c2effae2e748c54c4ddffa83fd33ce25e0affeed82",
+      "calibration": {
+        "calibration_rows_sha256": "8f1358e3d116d8eeb3cbebafed6830127bebfab7a76f942b2bcba57b6380842e",
+        "model_sha256": "0b4b9820eb797194e01a027f71c6bb78b7196efca4788af1b121e2428e6c0e00",
+        "physical_head_floor": 0.35,
+        "reference": [
+          1409,
+          20,
+          319
+        ],
+        "wrong_budget": 25,
+        "safety_first": true,
+        "scalar": {
+          "policy": {
+            "floors": {},
+            "reviewFloor": null
+          },
+          "calibration": [
+            1412,
+            24,
+            319
+          ]
+        },
+        "labels": {
+          "policy": {
+            "floors": {
+              "no": 0.25
+            },
+            "reviewFloor": null
+          },
+          "calibration": [
+            1417,
+            24,
+            319
+          ]
+        }
+      },
+      "policy_content": {
+        "floors": {
+          "no": 0.25
+        },
+        "reviewFloor": null
+      },
+      "calibration_policy": "labels"
+    },
+    {
+      "name": "r6-b-acct2-s400-b25-scalar",
+      "width": "2bit",
+      "origin": "round6",
+      "sha256": "0b4b9820eb797194e01a027f71c6bb78b7196efca4788af1b121e2428e6c0e00",
+      "panels": {
+        "combined": {
+          "lines": 4874,
+          "correct": 3323,
+          "reask": 1173,
+          "wrong": 207,
+          "review": 171,
+          "safety_hit": 705,
+          "safety_total": 849
+        },
+        "clean_dev": {
+          "lines": 3874,
+          "correct": 2916,
+          "reask": 765,
+          "wrong": 95,
+          "review": 98,
+          "safety_hit": 569,
+          "safety_total": 609
+        },
+        "clean_core": {
+          "lines": 2797,
+          "correct": 2212,
+          "reask": 490,
+          "wrong": 44,
+          "review": 51,
+          "safety_hit": 355,
+          "safety_total": 359
+        },
+        "archived_breaks": {
+          "lines": 1077,
+          "correct": 704,
+          "reask": 275,
+          "wrong": 51,
+          "review": 47,
+          "safety_hit": 214,
+          "safety_total": 250
+        },
+        "sealed_challenge": {
+          "lines": 1000,
+          "correct": 407,
+          "reask": 408,
+          "wrong": 112,
+          "review": 73,
+          "safety_hit": 136,
+          "safety_total": 240
+        }
+      },
+      "violations": [
+        "clean_dev wrong exceeds shipped",
+        "sealed_challenge wrong exceeds shipped",
+        "clean_dev correct 2916 fails minimum 2920",
+        "clean_dev wrong 95 fails maximum 74",
+        "sealed_challenge wrong 112 fails maximum 104",
+        "sealed_challenge safety_hit 136 fails minimum 142"
+      ],
+      "qualifies": false,
+      "predictions_sha256": "cf4e261ee7a78dc986ff2b96b026adade60e9208166cf25959ae5e5fe7a809b4",
+      "calibration": {
+        "calibration_rows_sha256": "8f1358e3d116d8eeb3cbebafed6830127bebfab7a76f942b2bcba57b6380842e",
+        "model_sha256": "0b4b9820eb797194e01a027f71c6bb78b7196efca4788af1b121e2428e6c0e00",
+        "physical_head_floor": 0.35,
+        "reference": [
+          1409,
+          20,
+          319
+        ],
+        "wrong_budget": 25,
+        "safety_first": true,
+        "scalar": {
+          "policy": {
+            "floors": {},
+            "reviewFloor": null
+          },
+          "calibration": [
+            1412,
+            24,
+            319
+          ]
+        },
+        "labels": {
+          "policy": {
+            "floors": {
+              "no": 0.25
+            },
+            "reviewFloor": null
+          },
+          "calibration": [
+            1417,
+            24,
+            319
+          ]
+        }
+      },
+      "policy_content": {
+        "floors": {},
+        "reviewFloor": null
+      },
+      "calibration_policy": "scalar"
+    },
+    {
+      "name": "r6-b-acct2-s800-b20-scalar",
+      "width": "2bit",
+      "origin": "round6",
+      "sha256": "0cfe83b27939a3b8af8df8d56ef68c6674f6fa017a2cecf663af4b4fa4d68b09",
+      "panels": {
+        "combined": {
+          "lines": 4874,
+          "correct": 3293,
+          "reask": 1250,
+          "wrong": 163,
+          "review": 168,
+          "safety_hit": 705,
+          "safety_total": 849
+        },
+        "clean_dev": {
+          "lines": 3874,
+          "correct": 2889,
+          "reask": 828,
+          "wrong": 60,
+          "review": 97,
+          "safety_hit": 569,
+          "safety_total": 609
+        },
+        "clean_core": {
+          "lines": 2797,
+          "correct": 2191,
+          "reask": 539,
+          "wrong": 17,
+          "review": 50,
+          "safety_hit": 355,
+          "safety_total": 359
+        },
+        "archived_breaks": {
+          "lines": 1077,
+          "correct": 698,
+          "reask": 289,
+          "wrong": 43,
+          "review": 47,
+          "safety_hit": 214,
+          "safety_total": 250
+        },
+        "sealed_challenge": {
+          "lines": 1000,
+          "correct": 404,
+          "reask": 422,
+          "wrong": 103,
+          "review": 71,
+          "safety_hit": 136,
+          "safety_total": 240
+        }
+      },
+      "violations": [
+        "sealed challenge correct below shipped",
+        "no combined correct gain",
+        "clean_dev correct 2889 fails minimum 2920",
+        "sealed_challenge correct 404 fails minimum 406",
+        "sealed_challenge safety_hit 136 fails minimum 142"
+      ],
+      "qualifies": false,
+      "predictions_sha256": "96b5e5ccd2edf10a3b8bb79418c844bc131158869843d555bf7f12f5e0197339",
+      "calibration": {
+        "calibration_rows_sha256": "8f1358e3d116d8eeb3cbebafed6830127bebfab7a76f942b2bcba57b6380842e",
+        "model_sha256": "0cfe83b27939a3b8af8df8d56ef68c6674f6fa017a2cecf663af4b4fa4d68b09",
+        "physical_head_floor": 0.7,
+        "reference": [
+          1409,
+          20,
+          319
+        ],
+        "wrong_budget": 20,
+        "safety_first": true,
+        "scalar": {
+          "policy": {
+            "floors": {},
+            "reviewFloor": null
+          },
+          "calibration": [
+            1397,
+            20,
+            319
+          ]
+        },
+        "labels": {
+          "policy": {
+            "floors": {},
+            "reviewFloor": null
+          },
+          "calibration": [
+            1397,
+            20,
+            319
+          ]
+        }
+      },
+      "policy_content": {
+        "floors": {},
+        "reviewFloor": null
+      },
+      "calibration_policy": "scalar"
+    },
+    {
+      "name": "r6-b-acct2-s800-b25-labels",
+      "width": "2bit",
+      "origin": "round6",
+      "sha256": "7e7df346fe3953214961f9f4a89e1fc4511938b60bb6e6a75e721a50162e6e3b",
+      "panels": {
+        "combined": {
+          "lines": 4874,
+          "correct": 3315,
+          "reask": 1201,
+          "wrong": 188,
+          "review": 170,
+          "safety_hit": 705,
+          "safety_total": 849
+        },
+        "clean_dev": {
+          "lines": 3874,
+          "correct": 2909,
+          "reask": 787,
+          "wrong": 81,
+          "review": 97,
+          "safety_hit": 569,
+          "safety_total": 609
+        },
+        "clean_core": {
+          "lines": 2797,
+          "correct": 2205,
+          "reask": 509,
+          "wrong": 33,
+          "review": 50,
+          "safety_hit": 355,
+          "safety_total": 359
+        },
+        "archived_breaks": {
+          "lines": 1077,
+          "correct": 704,
+          "reask": 278,
+          "wrong": 48,
+          "review": 47,
+          "safety_hit": 214,
+          "safety_total": 250
+        },
+        "sealed_challenge": {
+          "lines": 1000,
+          "correct": 406,
+          "reask": 414,
+          "wrong": 107,
+          "review": 73,
+          "safety_hit": 136,
+          "safety_total": 240
+        }
+      },
+      "violations": [
+        "sealed_challenge wrong exceeds shipped",
+        "clean_dev correct 2909 fails minimum 2920",
+        "clean_dev wrong 81 fails maximum 74",
+        "sealed_challenge wrong 107 fails maximum 104",
+        "sealed_challenge safety_hit 136 fails minimum 142"
+      ],
+      "qualifies": false,
+      "predictions_sha256": "f9b7079ffbfb17d8e044a502c96506bf01f04142003d0c948579dd43533d197a",
+      "calibration": {
+        "calibration_rows_sha256": "8f1358e3d116d8eeb3cbebafed6830127bebfab7a76f942b2bcba57b6380842e",
+        "model_sha256": "7e7df346fe3953214961f9f4a89e1fc4511938b60bb6e6a75e721a50162e6e3b",
+        "physical_head_floor": 0.55,
+        "reference": [
+          1409,
+          20,
+          319
+        ],
+        "wrong_budget": 25,
+        "safety_first": true,
+        "scalar": {
+          "policy": {
+            "floors": {},
+            "reviewFloor": null
+          },
+          "calibration": [
+            1405,
+            23,
+            319
+          ]
+        },
+        "labels": {
+          "policy": {
+            "floors": {
+              "yes": 0.35
+            },
+            "reviewFloor": null
+          },
+          "calibration": [
+            1408,
+            24,
+            319
+          ]
+        }
+      },
+      "policy_content": {
+        "floors": {
+          "yes": 0.35
+        },
+        "reviewFloor": null
+      },
+      "calibration_policy": "labels"
+    },
+    {
+      "name": "r6-b-acct2-s800-b25-scalar",
+      "width": "2bit",
+      "origin": "round6",
+      "sha256": "7e7df346fe3953214961f9f4a89e1fc4511938b60bb6e6a75e721a50162e6e3b",
+      "panels": {
+        "combined": {
+          "lines": 4874,
+          "correct": 3309,
+          "reask": 1218,
+          "wrong": 178,
+          "review": 169,
+          "safety_hit": 705,
+          "safety_total": 849
+        },
+        "clean_dev": {
+          "lines": 3874,
+          "correct": 2904,
+          "reask": 800,
+          "wrong": 73,
+          "review": 97,
+          "safety_hit": 569,
+          "safety_total": 609
+        },
+        "clean_core": {
+          "lines": 2797,
+          "correct": 2202,
+          "reask": 519,
+          "wrong": 26,
+          "review": 50,
+          "safety_hit": 355,
+          "safety_total": 359
+        },
+        "archived_breaks": {
+          "lines": 1077,
+          "correct": 702,
+          "reask": 281,
+          "wrong": 47,
+          "review": 47,
+          "safety_hit": 214,
+          "safety_total": 250
+        },
+        "sealed_challenge": {
+          "lines": 1000,
+          "correct": 405,
+          "reask": 418,
+          "wrong": 105,
+          "review": 72,
+          "safety_hit": 136,
+          "safety_total": 240
+        }
+      },
+      "violations": [
+        "sealed challenge correct below shipped",
+        "no combined correct gain",
+        "clean_dev correct 2904 fails minimum 2920",
+        "sealed_challenge correct 405 fails minimum 406",
+        "sealed_challenge wrong 105 fails maximum 104",
+        "sealed_challenge safety_hit 136 fails minimum 142"
+      ],
+      "qualifies": false,
+      "predictions_sha256": "fa2c2f5f90f96b253579ef04e6ce6799846b68baeba2e43056ba1147dc30507b",
+      "calibration": {
+        "calibration_rows_sha256": "8f1358e3d116d8eeb3cbebafed6830127bebfab7a76f942b2bcba57b6380842e",
+        "model_sha256": "7e7df346fe3953214961f9f4a89e1fc4511938b60bb6e6a75e721a50162e6e3b",
+        "physical_head_floor": 0.55,
+        "reference": [
+          1409,
+          20,
+          319
+        ],
+        "wrong_budget": 25,
+        "safety_first": true,
+        "scalar": {
+          "policy": {
+            "floors": {},
+            "reviewFloor": null
+          },
+          "calibration": [
+            1405,
+            23,
+            319
+          ]
+        },
+        "labels": {
+          "policy": {
+            "floors": {
+              "yes": 0.35
+            },
+            "reviewFloor": null
+          },
+          "calibration": [
+            1408,
+            24,
+            319
+          ]
+        }
+      },
+      "policy_content": {
+        "floors": {},
+        "reviewFloor": null
+      },
+      "calibration_policy": "scalar"
+    },
+    {
+      "name": "r6-b-acct2-s1200-b20-labels",
+      "width": "2bit",
+      "origin": "round6",
+      "sha256": "4606cafc294d2226a04140be26cc3d4bac7dabcd4120c9e539e3c0930c1ab309",
+      "panels": {
+        "combined": {
+          "lines": 4874,
+          "correct": 3291,
+          "reask": 1248,
+          "wrong": 166,
+          "review": 169,
+          "safety_hit": 704,
+          "safety_total": 849
+        },
+        "clean_dev": {
+          "lines": 3874,
+          "correct": 2888,
+          "reask": 826,
+          "wrong": 63,
+          "review": 97,
+          "safety_hit": 569,
+          "safety_total": 609
+        },
+        "clean_core": {
+          "lines": 2797,
+          "correct": 2190,
+          "reask": 538,
+          "wrong": 19,
+          "review": 50,
+          "safety_hit": 355,
+          "safety_total": 359
+        },
+        "archived_breaks": {
+          "lines": 1077,
+          "correct": 698,
+          "reask": 288,
+          "wrong": 44,
+          "review": 47,
+          "safety_hit": 214,
+          "safety_total": 250
+        },
+        "sealed_challenge": {
+          "lines": 1000,
+          "correct": 403,
+          "reask": 422,
+          "wrong": 103,
+          "review": 72,
+          "safety_hit": 135,
+          "safety_total": 240
+        }
+      },
+      "violations": [
+        "sealed_challenge safety below shipped",
+        "sealed challenge correct below shipped",
+        "no combined correct gain",
+        "clean_dev correct 2888 fails minimum 2920",
+        "sealed_challenge correct 403 fails minimum 406",
+        "sealed_challenge safety_hit 135 fails minimum 142"
+      ],
+      "qualifies": false,
+      "predictions_sha256": "5777d10d42f815dbc47489c8406cc6ba63657a57fde22efcd1e10aa9a83da267",
+      "calibration": {
+        "calibration_rows_sha256": "8f1358e3d116d8eeb3cbebafed6830127bebfab7a76f942b2bcba57b6380842e",
+        "model_sha256": "4606cafc294d2226a04140be26cc3d4bac7dabcd4120c9e539e3c0930c1ab309",
+        "physical_head_floor": 0.8,
+        "reference": [
+          1409,
+          20,
+          319
+        ],
+        "wrong_budget": 20,
+        "safety_first": true,
+        "scalar": {
+          "policy": {
+            "floors": {},
+            "reviewFloor": null
+          },
+          "calibration": [
+            1391,
+            20,
+            319
+          ]
+        },
+        "labels": {
+          "policy": {
+            "floors": {
+              "yes": 0.35
+            },
+            "reviewFloor": null
+          },
+          "calibration": [
+            1396,
+            20,
+            319
+          ]
+        }
+      },
+      "policy_content": {
+        "floors": {
+          "yes": 0.35
+        },
+        "reviewFloor": null
+      },
+      "calibration_policy": "labels"
+    },
+    {
+      "name": "r6-b-acct2-s1200-b20-scalar",
+      "width": "2bit",
+      "origin": "round6",
+      "sha256": "4606cafc294d2226a04140be26cc3d4bac7dabcd4120c9e539e3c0930c1ab309",
+      "panels": {
+        "combined": {
+          "lines": 4874,
+          "correct": 3288,
+          "reask": 1254,
+          "wrong": 164,
+          "review": 168,
+          "safety_hit": 704,
+          "safety_total": 849
+        },
+        "clean_dev": {
+          "lines": 3874,
+          "correct": 2885,
+          "reask": 831,
+          "wrong": 61,
+          "review": 97,
+          "safety_hit": 569,
+          "safety_total": 609
+        },
+        "clean_core": {
+          "lines": 2797,
+          "correct": 2187,
+          "reask": 543,
+          "wrong": 17,
+          "review": 50,
+          "safety_hit": 355,
+          "safety_total": 359
+        },
+        "archived_breaks": {
+          "lines": 1077,
+          "correct": 698,
+          "reask": 288,
+          "wrong": 44,
+          "review": 47,
+          "safety_hit": 214,
+          "safety_total": 250
+        },
+        "sealed_challenge": {
+          "lines": 1000,
+          "correct": 403,
+          "reask": 423,
+          "wrong": 103,
+          "review": 71,
+          "safety_hit": 135,
+          "safety_total": 240
+        }
+      },
+      "violations": [
+        "sealed_challenge safety below shipped",
+        "sealed challenge correct below shipped",
+        "no combined correct gain",
+        "clean_dev correct 2885 fails minimum 2920",
+        "sealed_challenge correct 403 fails minimum 406",
+        "sealed_challenge safety_hit 135 fails minimum 142"
+      ],
+      "qualifies": false,
+      "predictions_sha256": "56a6f97bb5dc62bdbb8d7a8a96e8815c7fdb5a3bdc4e0da12d92ef0a9a6c6bca",
+      "calibration": {
+        "calibration_rows_sha256": "8f1358e3d116d8eeb3cbebafed6830127bebfab7a76f942b2bcba57b6380842e",
+        "model_sha256": "4606cafc294d2226a04140be26cc3d4bac7dabcd4120c9e539e3c0930c1ab309",
+        "physical_head_floor": 0.8,
+        "reference": [
+          1409,
+          20,
+          319
+        ],
+        "wrong_budget": 20,
+        "safety_first": true,
+        "scalar": {
+          "policy": {
+            "floors": {},
+            "reviewFloor": null
+          },
+          "calibration": [
+            1391,
+            20,
+            319
+          ]
+        },
+        "labels": {
+          "policy": {
+            "floors": {
+              "yes": 0.35
+            },
+            "reviewFloor": null
+          },
+          "calibration": [
+            1396,
+            20,
+            319
+          ]
+        }
+      },
+      "policy_content": {
+        "floors": {},
+        "reviewFloor": null
+      },
+      "calibration_policy": "scalar"
+    },
+    {
+      "name": "r6-b-acct2-s1200-b25-scalar",
+      "width": "2bit",
+      "origin": "round6",
+      "sha256": "26c85a7d61ce7655bc409b623f22aac40401fa3e8547775e78ad8fe0ef9fbe46",
+      "panels": {
+        "combined": {
+          "lines": 4874,
+          "correct": 3318,
+          "reask": 1199,
+          "wrong": 187,
+          "review": 170,
+          "safety_hit": 705,
+          "safety_total": 849
+        },
+        "clean_dev": {
+          "lines": 3874,
+          "correct": 2911,
+          "reask": 783,
+          "wrong": 82,
+          "review": 98,
+          "safety_hit": 569,
+          "safety_total": 609
+        },
+        "clean_core": {
+          "lines": 2797,
+          "correct": 2206,
+          "reask": 504,
+          "wrong": 37,
+          "review": 50,
+          "safety_hit": 355,
+          "safety_total": 359
+        },
+        "archived_breaks": {
+          "lines": 1077,
+          "correct": 705,
+          "reask": 279,
+          "wrong": 45,
+          "review": 48,
+          "safety_hit": 214,
+          "safety_total": 250
+        },
+        "sealed_challenge": {
+          "lines": 1000,
+          "correct": 407,
+          "reask": 416,
+          "wrong": 105,
+          "review": 72,
+          "safety_hit": 136,
+          "safety_total": 240
+        }
+      },
+      "violations": [
+        "clean_dev correct 2911 fails minimum 2920",
+        "clean_dev wrong 82 fails maximum 74",
+        "sealed_challenge wrong 105 fails maximum 104",
+        "sealed_challenge safety_hit 136 fails minimum 142"
+      ],
+      "qualifies": false,
+      "predictions_sha256": "5a5833ad077304a7fd8252e30404f5fb32cbbf0535754280285631ae74d27316",
+      "calibration": {
+        "calibration_rows_sha256": "8f1358e3d116d8eeb3cbebafed6830127bebfab7a76f942b2bcba57b6380842e",
+        "model_sha256": "26c85a7d61ce7655bc409b623f22aac40401fa3e8547775e78ad8fe0ef9fbe46",
+        "physical_head_floor": 0.6,
+        "reference": [
+          1409,
+          20,
+          319
+        ],
+        "wrong_budget": 25,
+        "safety_first": true,
+        "scalar": {
+          "policy": {
+            "floors": {},
+            "reviewFloor": null
+          },
+          "calibration": [
+            1409,
+            25,
+            319
+          ]
+        },
+        "labels": {
+          "policy": {
+            "floors": {},
+            "reviewFloor": null
+          },
+          "calibration": [
+            1409,
+            25,
+            319
+          ]
+        }
+      },
+      "policy_content": {
+        "floors": {},
+        "reviewFloor": null
+      },
+      "calibration_policy": "scalar"
+    }
+  ],
+  "stop_reason": "Fixed grids for A and B completed. Both planned allocation routes for C returned HTTP 503.",
+  "complete_planned_training_grid": false
+}

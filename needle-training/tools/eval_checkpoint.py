@@ -32,6 +32,87 @@ def write_text_atomic(path, text):
     os.replace(tmp, p)
 
 
+def restricted_dev_spec(args, rows, root, stage):
+    if args.selection_commit is not None:
+        raise ValueError("round 5 dev scoring accepts no held-out selection commit")
+    manifest_path = root / "needle-training" / "results" / "h100-round5-inputs.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    receipt = manifest["scoring"][stage]
+    spec = scoring_fingerprint(args, stage)
+    expected = {
+        **manifest["runtime"], "dataset_sha256": receipt["dataset_sha256"],
+        "stage": stage, "floors": receipt["floors"],
+    }
+    if spec != expected or len(rows) != receipt["rows"] or len({r["id"] for r in rows}) != len(rows):
+        raise ValueError("round 5 scorer input or runtime does not match its committed fingerprint")
+    return spec, None
+
+
+def scoring_fingerprint(args, stage):
+    dll = Path(args.salesvoice_dll)
+    needle_dll = dll.with_name("Needle.Inference.dll")
+    return {
+        "stage": stage,
+        "dataset_sha256": sha256_file(args.dataset),
+        "salesvoice_sha256": sha256_file(dll),
+        "needle_inference_sha256": sha256_file(needle_dll) if needle_dll.is_file() else None,
+        "design_sha256": sha256_file(args.design),
+        "arms": args.arms.split(","),
+        "floors": [f.strip() for f in args.floors.split(",") if f.strip()],
+    }
+
+
+def evaluation_spec(args, rows):
+    root = Path(args.repo_root)
+    if getattr(args, "round5_input", None) is not None:
+        return restricted_dev_spec(args, rows, root, args.round5_input)
+    data = root / "needle-training" / "data"
+    ids = {row["id"] for row in rows}
+
+    def overlaps(path):
+        if not path.is_file():
+            return False
+        with path.open(encoding="utf-8") as source:
+            return any(json.loads(line)["id"] in ids for line in source if line.strip())
+
+    if overlaps(data / "rows-test.jsonl"):
+        raise ValueError("the original 4,412-line test set is closed")
+    declared = {row.get("split") for row in rows}
+    role_play = bool(declared & {"role-play", "roleplay"}) or any(overlaps(data / name) for name in (
+        "rows-test-sim.jsonl", "test-sim-experiment.jsonl",
+    ))
+    stage = "role-play" if role_play else "test" if declared & {"heldout", "fresh", "test"} else "dev"
+    policy_sha = sha256_file(args.calibration) if args.calibration else None
+    spec = scoring_fingerprint(args, stage)
+    commit = args.selection_commit
+    selection = None
+    if commit is not None:
+        if len(commit) != 40 or any(c not in "0123456789abcdef" for c in commit):
+            raise ValueError("selection commit must be a full Git SHA")
+        try:
+            selection = json.loads(subprocess.check_output(
+                ["git", "-C", str(root), "show", f"{commit}:needle-training/results/h100-heldout-selection.json"],
+                text=True, stderr=subprocess.DEVNULL,
+            ))
+        except subprocess.CalledProcessError as exc:
+            raise ValueError("selection commit lacks the held-out selection manifest") from exc
+        if (
+            selection.get("selection_closed") is not True
+            or spec["dataset_sha256"] not in selection.get("sealed_dataset_sha256", [])
+            or selection.get("salesvoice_sha256") != spec["salesvoice_sha256"]
+            or selection.get("needle_inference_sha256") != spec["needle_inference_sha256"]
+            or selection.get("design_sha256") != spec["design_sha256"]
+            or selection.get("arms") != spec["arms"]
+            or selection.get("floors") != spec["floors"]
+        ):
+            raise ValueError("evaluation does not match the committed selection")
+        selection["evaluated_policy_sha256"] = policy_sha
+        spec["selection_commit"] = commit
+    elif stage in {"role-play", "test"}:
+        raise ValueError(f"{stage} scoring requires a committed, closed dev selection")
+    return spec, selection
+
+
 def export_cact(repo_root, base, adapter, shipped_cact, mode, out_cact):
     tools_dir = Path(repo_root) / "needle-training" / "tools"
     sys.path.insert(0, str(tools_dir))
@@ -61,7 +142,7 @@ def export_cact(repo_root, base, adapter, shipped_cact, mode, out_cact):
     return out_p, sha
 
 
-def run_shard(salesvoice_dll, cact_path, cact_sha, design, floors, lines_chunk):
+def run_shard(salesvoice_dll, cact_path, cact_sha, design, floors, lines_chunk, arms="C1,C1+r", calibration=None):
     inp = "".join(lines_chunk)
     env = {
         "DOTNET_ROOT": "/home/os/.dotnet",
@@ -78,10 +159,11 @@ def run_shard(salesvoice_dll, cact_path, cact_sha, design, floors, lines_chunk):
             str(salesvoice_dll),
             "experiment",
             str(cact_path),
-            "C1,C1+r",
+            arms,
             str(design),
             "--floors",
             floors,
+            *(["--calibration", calibration] if calibration else []),
         ],
         input=inp,
         capture_output=True,
@@ -200,6 +282,36 @@ def score_predictions(repo_root, rows, pred_lines, floors_list):
     }
 
 
+def reuse_round5_clean_predictions(args, rows, spec, cact_sha):
+    if args.round5_input != "dev":
+        raise ValueError("clean prediction reuse requires round 5 dev inputs")
+    manifest_path = Path(args.repo_root) / "needle-training/results/h100-round5-inputs.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    path = Path(args.reuse_clean_predictions)
+    previous = json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
+    expected = {**spec, "dataset_sha256": manifest["clean_dev_sha256"]}
+    policy_sha = sha256_file(args.calibration) if args.calibration else None
+    if (
+        previous.get("evaluation") != expected or previous["mode"] != args.mode
+        or previous["cact_sha256"] != cact_sha or previous.get("calibration_sha256") != policy_sha
+    ):
+        raise ValueError("clean prediction cache uses different rows, runtime, model or policy")
+    cached_rows = [r for r in rows if r["panel"] in {"core", "challenge"}]
+    fresh_rows = [r for r in rows if r["panel"] == "sealed-challenge"]
+    with path.open(encoding="utf-8") as handle:
+        cached_lines = [line.rstrip("\n") for line in handle if line.strip()]
+    predictions = [json.loads(line) for line in cached_lines]
+    ids = {r["id"] for r in cached_rows}
+    if (
+        len(cached_rows) != 3874 or len(fresh_rows) != manifest["challenge_rows"]
+        or len(predictions) != len(ids) or {p["id"] for p in predictions} != ids
+        or any(p["result"]["arm"] != "C1+r@0.4" for p in predictions)
+        or score_predictions(args.repo_root, cached_rows, cached_lines, ["0.4"])["primary"] != previous["primary"]
+    ):
+        raise ValueError("clean prediction cache does not reproduce its pinned scores")
+    return fresh_rows, cached_lines
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo-root", default="/home/os/train/needle-rebuild")
@@ -215,22 +327,36 @@ def main():
     ap.add_argument("--salesvoice-dll", default="/home/os/train/needle-rebuild/voice/bin/Release/net10.0/SalesVoice.dll")
     ap.add_argument("--design", default="/home/os/train/needle-rebuild/voice/Experiment/designs/v10.json")
     ap.add_argument("--floors", default="0.4,0.5,0.6,0.7,0.8,0.9,0.95,0.97,0.98,0.99")
+    ap.add_argument("--arms", choices=["C1,C1+r", "C1+r"], default="C1,C1+r")
+    ap.add_argument("--calibration")
+    ap.add_argument("--selection-commit")
+    ap.add_argument("--round5-input", choices=("dev", "calibration"))
+    ap.add_argument("--reuse-clean-predictions")
     ap.add_argument("--batch-size", type=int, default=400)
     ap.add_argument("--shards", type=int, default=4)
     args = ap.parse_args()
 
-    cact_path, cact_sha = export_cact(
-        args.repo_root, args.base, args.adapter, args.shipped_cact, args.mode, args.out_cact
-    )
     with open(args.dataset, encoding="utf-8") as f:
         raw_lines = [l for l in f if l.strip()]
     rows = [json.loads(l) for l in raw_lines]
+    spec, selection = evaluation_spec(args, rows)
+    cact_path, cact_sha = export_cact(
+        args.repo_root, args.base, args.adapter, args.shipped_cact, args.mode, args.out_cact
+    )
+    if selection is not None:
+        allowed = {(selection.get("model_sha256"), selection.get("policy_sha256"))}
+        if "baseline_model_sha256" in selection:
+            allowed.add((selection["baseline_model_sha256"], selection.get("baseline_policy_sha256")))
+        if (cact_sha, selection["evaluated_policy_sha256"]) not in allowed:
+            raise ValueError("model and policy digests do not match the committed selection")
+    inference_rows, pred_lines = rows, []
+    if args.reuse_clean_predictions:
+        inference_rows, pred_lines = reuse_round5_clean_predictions(args, rows, spec, cact_sha)
     slim_lines = [
         json.dumps({"id": r["id"], "q": r["q"], "text": r["text"]}, ensure_ascii=False) + "\n"
-        for r in rows
+        for r in inference_rows
     ]
 
-    pred_lines = []
     for start in range(0, len(slim_lines), args.batch_size):
         chunk = slim_lines[start : start + args.batch_size]
         n_workers = min(args.shards, max(1, len(chunk) // 40)) if len(chunk) >= 40 else 1
@@ -240,7 +366,7 @@ def main():
             outs = list(
                 ex.map(
                     lambda sc: run_shard(
-                        args.salesvoice_dll, cact_path, cact_sha, args.design, args.floors, sc
+                        args.salesvoice_dll, cact_path, cact_sha, args.design, args.floors, sc, args.arms, args.calibration
                     ),
                     sub_chunks,
                 )
@@ -259,9 +385,14 @@ def main():
     metrics["cact_path"] = str(cact_path)
     metrics["cact_sha256"] = cact_sha
     metrics["dataset"] = args.dataset
+    metrics["evaluation"] = spec
+    if args.reuse_clean_predictions:
+        metrics["reused_clean_predictions_sha256"] = sha256_file(args.reuse_clean_predictions)
+    if args.calibration:
+        metrics["calibration_sha256"] = sha256_file(args.calibration)
 
     arms_md = ",".join(
-        [f"C1+r@{f}" for f in floors_list] + [f"C1@{f}" for f in floors_list]
+        f"{arm}@{f}" for arm in ("C1+r", "C1") if arm in args.arms.split(",") for f in floors_list
     )
     score_py = Path(args.repo_root) / "voice" / "Experiment" / "tools" / "score.py"
     Path(args.out_md).parent.mkdir(parents=True, exist_ok=True)

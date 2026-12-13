@@ -147,6 +147,12 @@ namespace SalesVoice
         internal static QuestionDecision? ReadQuestionWords(string words, string text, int? number, QuestionSpec q)
         {
             string w = Regex.Replace(words, " (?:i mean|you know|like|kind of|kinda|sort of)(?= )", "");
+            QuestionDecision? shortcut = ReadOrdinaryShortcut(w, text, number, q);
+            return shortcut.HasValue && HasShortcutSafetyCue(w) ? new("review", "shortcut_safety_cue") : shortcut;
+        }
+
+        static QuestionDecision? ReadOrdinaryShortcut(string w, string text, int? number, QuestionSpec q)
+        {
             if (w.Trim().Length == 0) return null;
             string cw = Clauses(text);
             bool homeQ = q.Id == "homeowner";
