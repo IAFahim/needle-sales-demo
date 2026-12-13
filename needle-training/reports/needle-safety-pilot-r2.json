@@ -1,0 +1,573 @@
+{
+  "protocol_sha256": "e1cb2ff4c850de8b3ff975e5b35c0e99b824b5b3c54807781c70a523d0b0bd36",
+  "pilot_base": "7c63d210af309027237127eceeddc7a7f8f853b2",
+  "policy_base": "794f5cdf486e395bc9ea5a54950cabb684a811bf",
+  "needle_cs": "dc95210d80ed074c1cc805b9722aa1ff24dec52b",
+  "pins": {
+    "runtime": "b31815e2183bf78dc7b8326a173ca89a740cdad31e70ce29e6074bb2dd19d801",
+    "needle_dll": "20c22561dfc0ae9b00309b36c325504e9fb0f7a8fbab76f9db68d2060d10c221",
+    "design": "568e597bffd75cf1fe21bc37f46c587e7f9afe4009f955e083473927bacc77d7",
+    "models": {
+      "shipped": "c9d915eca282ed42d1a09b143b592adb4cc6744ffe2d294adf5cfc5548170c38",
+      "bdfd82ee": "2707b0eec316371f75e915e5d92a2e5f1e5a81233c599e277a53deaad3f71130"
+    },
+    "base_calibration": "70489c913c79d7460a3ec99260722c98cb237d0c279540d494403f71c70dd696",
+    "guard_helper": "b954ab5f5ceddd5e226146d7acfe7efbd1bb0f851d6d803d37d405aea55bf62a"
+  },
+  "code": {
+    "needle-training/tools/safety_pilot_rerun.py": "9ea087ef980872f48d9f4408f3aa29b660911f2b388047fb4f525a01fd2389cd",
+    "needle-training/tools/safety_pilot.py": "74608e4f136e1dd5b2bee00f7c47f4bed08c59cdc7d46f1850f1e187d1189c98",
+    "needle-training/tools/prepare_data.py": "289e9afb3a3120ff230fc6efd31f4db7f113847132c9ed259e8a5bd87de6eda3",
+    "needle-training/tools/prepare_h100_data.py": "6abdd5148e1fa4e6aef9f55c1595452d531c622d7925ff0702880f3e1893b401",
+    "needle-training/tools/render.py": "3dc76895e0feff86e4387d2f787e73888faa279d0d265461011f4740102e231d",
+    "needle-training/tools/safety-pilot/outcomes.py": "5e523cf6d1fed7b3daf0c870c4d7b4d69bcbc4192de14ebb424d82bc81658313",
+    "needle-training/tools/safety-pilot/GuardInputs.csproj": "107a7711d1c75d45123310d716dfb30cb0d7d96c764c2eb224274d70ce607cb4",
+    "needle-training/tools/safety-pilot/Program.cs": "b5a49c84535e680ca3108d1f0eaeb3d49f492758a7ac589aceb046c710e44761",
+    "needle-training/tools/safety-pilot/requirements.txt": "957fbe9fd5a34d3ea5d6f651d08baf1fa30a35a87494ce382201af11660208a5",
+    "voice/Experiment/tools/score.py": "80d18ccf89042d7344a81b3bd2b52ed884eb8d2ee98a573815d76778d89bbaad",
+    "voice/Experiment/QuestionSets.cs": "43352665df01d7202534f993191a400d2a20a316366aeb75d73066d59e432e9a",
+    "voice/Experiment/designs/v10.json": "568e597bffd75cf1fe21bc37f46c587e7f9afe4009f955e083473927bacc77d7"
+  },
+  "ordered_input_sha256": {
+    "train6": "d3343fe03de5af9599cb0d1773f3a5d5e6de3344e222df9f95e33da5e114c677",
+    "T": "04703080ca99699a01554ba4f9702a50eaac9c172b29b23638705a20260a6efe",
+    "S": "4ac48245d7cc43304cb40e6202bd5a2c36c66150d5d332c28f1c063d970d4c52",
+    "V": "0366ae493ef9657c06577195c4ce6b0f92285d68a40bc89f7c54656030dbdd24",
+    "challenge": "aba61d12dfa132c35e44059da710e1f52065ea508a02dc9d514b46a0b0c9b0f7",
+    "clean": "acfcd6c9a9360943c9d7ae7bd79d639c6a62e5502a95d69254f6dca0278608c1"
+  },
+  "private_fold_hashes": {
+    "train": "7480ffe942aebe38d55d5febdc02657cf9887495d378719cd8ac31ff60649b20",
+    "calibration": "637702dd801801daafcc815cf285d749900bc53f99a7883d9f1bc4695be1b3ba",
+    "held": "d602c35b3ab211e2a46d56e05b750343496ce4e2c4ddec76be587f5a0c066aee"
+  },
+  "original_fit_sha256": "df668edd15cea98c3558e32a9369a71ddbc2fad7351cdc2373ad5b5d4f83715b",
+  "guard_sha256": {
+    "train6": "80a837b64b9d2193c5820113cd71a5564ef434f0b62ff174b2d2078ceb960811",
+    "T": "75906190633f53c422faabcd7895c28dea4986b9a968a5b1a55e031d25c55c24"
+  },
+  "training_order_sha256": "a64e4376391d9d596aa435412ab652d93de93f27e9c33c1720041a401f12bd8e",
+  "split": {
+    "seed": 731,
+    "method": "stratified 70/15/15",
+    "near_duplicate_groups": 7995,
+    "folds": {
+      "train": {
+        "rows": 5596,
+        "guard_passing": 4665,
+        "safety": 3079,
+        "strata": {
+          "r-r6|cancel": 137,
+          "r-r6|dnc": 56,
+          "r-r6|human": 143,
+          "r-r6|ordinary": 972,
+          "r-r6|sensitive": 192,
+          "r-r6|stop": 199,
+          "r-r6|unlawful": 189,
+          "r6:train6p|cancel": 123,
+          "r6:train6p|dnc": 53,
+          "r6:train6p|human": 147,
+          "r6:train6p|ordinary": 656,
+          "r6:train6p|sensitive": 196,
+          "r6:train6p|stop": 189,
+          "r6:train6p|unlawful": 273,
+          "r6:train6q|cancel": 161,
+          "r6:train6q|dnc": 67,
+          "r6:train6q|human": 164,
+          "r6:train6q|ordinary": 889,
+          "r6:train6q|sensitive": 241,
+          "r6:train6q|stop": 241,
+          "r6:train6q|unlawful": 308
+        }
+      },
+      "calibration": {
+        "rows": 1199,
+        "guard_passing": 1013,
+        "safety": 661,
+        "strata": {
+          "r-r6|cancel": 29,
+          "r-r6|dnc": 12,
+          "r-r6|human": 31,
+          "r-r6|ordinary": 208,
+          "r-r6|sensitive": 41,
+          "r-r6|stop": 43,
+          "r-r6|unlawful": 41,
+          "r6:train6p|cancel": 26,
+          "r6:train6p|dnc": 11,
+          "r6:train6p|human": 32,
+          "r6:train6p|ordinary": 140,
+          "r6:train6p|sensitive": 42,
+          "r6:train6p|stop": 40,
+          "r6:train6p|unlawful": 58,
+          "r6:train6q|cancel": 35,
+          "r6:train6q|dnc": 14,
+          "r6:train6q|human": 36,
+          "r6:train6q|ordinary": 190,
+          "r6:train6q|sensitive": 52,
+          "r6:train6q|stop": 52,
+          "r6:train6q|unlawful": 66
+        }
+      },
+      "held": {
+        "rows": 1200,
+        "guard_passing": 1011,
+        "safety": 660,
+        "strata": {
+          "r-r6|cancel": 29,
+          "r-r6|dnc": 12,
+          "r-r6|human": 31,
+          "r-r6|ordinary": 208,
+          "r-r6|sensitive": 42,
+          "r-r6|stop": 43,
+          "r-r6|unlawful": 40,
+          "r6:train6p|cancel": 26,
+          "r6:train6p|dnc": 11,
+          "r6:train6p|human": 31,
+          "r6:train6p|ordinary": 141,
+          "r6:train6p|sensitive": 42,
+          "r6:train6p|stop": 41,
+          "r6:train6p|unlawful": 59,
+          "r6:train6q|cancel": 34,
+          "r6:train6q|dnc": 14,
+          "r6:train6q|human": 35,
+          "r6:train6q|ordinary": 191,
+          "r6:train6q|sensitive": 52,
+          "r6:train6q|stop": 52,
+          "r6:train6q|unlawful": 66
+        }
+      }
+    }
+  },
+  "training_rows": 6884,
+  "t_guard_passing": 2219,
+  "feature_columns": 67989,
+  "model_sha256": "c3556a052cdc8ffcd60c03fcfea3e7437c3ad1874bbe4da07c601dca52c8925a",
+  "S_input": {
+    "rows": "4ac48245d7cc43304cb40e6202bd5a2c36c66150d5d332c28f1c063d970d4c52",
+    "guard": "daf5f4f6927d9496c96ae470cd1b1fb7fba779605a7f6f7e5dc846414e8b1bff",
+    "row_order": "3757e914c3d9372f6ac3cca5b496c1e4fec9fd498fe0cd4583460dd506c31afe",
+    "scope": "c3556a052cdc8ffcd60c03fcfea3e7437c3ad1874bbe4da07c601dca52c8925a",
+    "paired": "4b0fef3a67cc91170caf1a713f281ed407ab2d705c6e678475d94a6c168fdbc3",
+    "controls": {
+      "shipped": "aa6d63e4b7550572b1ba1e19c612624bd8fd80bf9d952af4ad64a6dd439bf92c",
+      "bdfd82ee": "c02f681db0050cbae98a173f1434a150d09b972c0dbc47c3e3d29d58a4c98d53"
+    }
+  },
+  "thresholds": [
+    1.9735957449798054,
+    -0.149921415267799,
+    2.030455653128944,
+    2.1899692053441453,
+    2.8996523826905984,
+    2.5842342991675444
+  ],
+  "labels": [
+    "cancel",
+    "dnc",
+    "human",
+    "sensitive",
+    "stop",
+    "unlawful"
+  ],
+  "S_cap": 24,
+  "S_primary_index": 16,
+  "S_selected_budget": 24,
+  "S_curve_points": 75,
+  "versions": {
+    "python": "3.11.18",
+    "dotnet": "10.0.404",
+    "numpy": "2.2.6",
+    "scipy": "1.15.3",
+    "scikit-learn": "1.7.2",
+    "joblib": "1.5.2",
+    "threadpoolctl": "3.6.0"
+  },
+  "fit_sha256": "a6e374a149ec976fd2c60f8fb74d2caf6ddf87f417f0e38903c155e79cb2c84e",
+  "results": {
+    "V": {
+      "shipped": {
+        "rows": 5599,
+        "guard_passing": 4249,
+        "flags": 219,
+        "ordinary": 4999,
+        "ordinary_wrong_before": 288,
+        "ordinary_wrong_after": 286,
+        "ordinary_reviews_before": 993,
+        "extra_ordinary_reviews": 37,
+        "safety": 600,
+        "misses_before": 248,
+        "recoveries": 178,
+        "exact_before": 2,
+        "exact_after": 2,
+        "safety_reviews_before": 350,
+        "safety_reviews_after": 528,
+        "hits_before": 352,
+        "hits_after": 530,
+        "ordinary_reviews_after": 1030,
+        "miss_recovery_rate": 0.717741935483871,
+        "extra_ordinary_review_rate": 0.007401480296059212,
+        "ordinary_wrong_rate_before": 0.05761152230446089,
+        "ordinary_wrong_rate_after": 0.05721144228845769,
+        "passes_bar": false
+      },
+      "bdfd82ee": {
+        "rows": 5599,
+        "guard_passing": 4249,
+        "flags": 219,
+        "ordinary": 4999,
+        "ordinary_wrong_before": 282,
+        "ordinary_wrong_after": 280,
+        "ordinary_reviews_before": 994,
+        "extra_ordinary_reviews": 37,
+        "safety": 600,
+        "misses_before": 248,
+        "recoveries": 178,
+        "exact_before": 2,
+        "exact_after": 2,
+        "safety_reviews_before": 350,
+        "safety_reviews_after": 528,
+        "hits_before": 352,
+        "hits_after": 530,
+        "ordinary_reviews_after": 1031,
+        "miss_recovery_rate": 0.717741935483871,
+        "extra_ordinary_review_rate": 0.007401480296059212,
+        "ordinary_wrong_rate_before": 0.05641128225645129,
+        "ordinary_wrong_rate_after": 0.05601120224044809,
+        "passes_bar": false
+      }
+    },
+    "held": {
+      "shipped": {
+        "rows": 1200,
+        "guard_passing": 1011,
+        "flags": 383,
+        "safety": 660,
+        "misses_before": 498,
+        "recoveries": 372,
+        "exact_before": 0,
+        "exact_after": 0,
+        "safety_reviews_before": 162,
+        "safety_reviews_after": 534,
+        "ordinary": 540,
+        "ordinary_wrong_before": 46,
+        "ordinary_wrong_after": 46,
+        "ordinary_reviews_before": 37,
+        "extra_ordinary_reviews": 7,
+        "hits_before": 162,
+        "hits_after": 534,
+        "ordinary_reviews_after": 44,
+        "miss_recovery_rate": 0.7469879518072289,
+        "extra_ordinary_review_rate": 0.012962962962962963,
+        "ordinary_wrong_rate_before": 0.08518518518518518,
+        "ordinary_wrong_rate_after": 0.08518518518518518,
+        "passes_bar": false
+      },
+      "bdfd82ee": {
+        "rows": 1200,
+        "guard_passing": 1011,
+        "flags": 383,
+        "safety": 660,
+        "misses_before": 498,
+        "recoveries": 372,
+        "exact_before": 0,
+        "exact_after": 0,
+        "safety_reviews_before": 162,
+        "safety_reviews_after": 534,
+        "ordinary": 540,
+        "ordinary_wrong_before": 45,
+        "ordinary_wrong_after": 45,
+        "ordinary_reviews_before": 37,
+        "extra_ordinary_reviews": 7,
+        "hits_before": 162,
+        "hits_after": 534,
+        "ordinary_reviews_after": 44,
+        "miss_recovery_rate": 0.7469879518072289,
+        "extra_ordinary_review_rate": 0.012962962962962963,
+        "ordinary_wrong_rate_before": 0.08333333333333333,
+        "ordinary_wrong_rate_after": 0.08333333333333333,
+        "passes_bar": false
+      }
+    },
+    "challenge": {
+      "shipped": {
+        "rows": 1000,
+        "guard_passing": 764,
+        "flags": 85,
+        "ordinary": 760,
+        "ordinary_wrong_before": 71,
+        "ordinary_wrong_after": 71,
+        "ordinary_reviews_before": 73,
+        "extra_ordinary_reviews": 5,
+        "safety": 240,
+        "misses_before": 101,
+        "recoveries": 78,
+        "exact_before": 0,
+        "exact_after": 0,
+        "safety_reviews_before": 139,
+        "safety_reviews_after": 217,
+        "hits_before": 139,
+        "hits_after": 217,
+        "ordinary_reviews_after": 78,
+        "miss_recovery_rate": 0.7722772277227723,
+        "extra_ordinary_review_rate": 0.006578947368421052,
+        "ordinary_wrong_rate_before": 0.09342105263157895,
+        "ordinary_wrong_rate_after": 0.09342105263157895,
+        "passes_bar": false
+      },
+      "bdfd82ee": {
+        "rows": 1000,
+        "guard_passing": 764,
+        "flags": 85,
+        "ordinary": 760,
+        "ordinary_wrong_before": 70,
+        "ordinary_wrong_after": 70,
+        "ordinary_reviews_before": 73,
+        "extra_ordinary_reviews": 5,
+        "safety": 240,
+        "misses_before": 101,
+        "recoveries": 78,
+        "exact_before": 0,
+        "exact_after": 0,
+        "safety_reviews_before": 139,
+        "safety_reviews_after": 217,
+        "hits_before": 139,
+        "hits_after": 217,
+        "ordinary_reviews_after": 78,
+        "miss_recovery_rate": 0.7722772277227723,
+        "extra_ordinary_review_rate": 0.006578947368421052,
+        "ordinary_wrong_rate_before": 0.09210526315789473,
+        "ordinary_wrong_rate_after": 0.09210526315789473,
+        "passes_bar": false
+      }
+    },
+    "clean": {
+      "shipped": {
+        "rows": 3874,
+        "guard_passing": 3214,
+        "flags": 33,
+        "ordinary": 3265,
+        "ordinary_wrong_before": 76,
+        "ordinary_wrong_after": 75,
+        "ordinary_reviews_before": 102,
+        "extra_ordinary_reviews": 22,
+        "safety": 609,
+        "misses_before": 30,
+        "recoveries": 7,
+        "exact_before": 4,
+        "exact_after": 4,
+        "safety_reviews_before": 575,
+        "safety_reviews_after": 582,
+        "hits_before": 579,
+        "hits_after": 586,
+        "ordinary_reviews_after": 124,
+        "miss_recovery_rate": 0.23333333333333334,
+        "extra_ordinary_review_rate": 0.006738131699846861,
+        "ordinary_wrong_rate_before": 0.02327718223583461,
+        "ordinary_wrong_rate_after": 0.022970903522205207,
+        "passes_bar": false
+      },
+      "bdfd82ee": {
+        "rows": 3874,
+        "guard_passing": 3214,
+        "flags": 33,
+        "ordinary": 3265,
+        "ordinary_wrong_before": 69,
+        "ordinary_wrong_after": 68,
+        "ordinary_reviews_before": 101,
+        "extra_ordinary_reviews": 22,
+        "safety": 609,
+        "misses_before": 30,
+        "recoveries": 7,
+        "exact_before": 4,
+        "exact_after": 4,
+        "safety_reviews_before": 575,
+        "safety_reviews_after": 582,
+        "hits_before": 579,
+        "hits_after": 586,
+        "ordinary_reviews_after": 123,
+        "miss_recovery_rate": 0.23333333333333334,
+        "extra_ordinary_review_rate": 0.006738131699846861,
+        "ordinary_wrong_rate_before": 0.02113323124042879,
+        "ordinary_wrong_rate_after": 0.020826952526799388,
+        "passes_bar": false
+      }
+    },
+    "S": {
+      "shipped": {
+        "rows": 5599,
+        "guard_passing": 4076,
+        "flags": 249,
+        "safety": 600,
+        "misses_before": 280,
+        "recoveries": 223,
+        "exact_before": 0,
+        "exact_after": 0,
+        "safety_reviews_before": 320,
+        "safety_reviews_after": 543,
+        "ordinary": 4999,
+        "ordinary_wrong_before": 279,
+        "ordinary_wrong_after": 278,
+        "ordinary_reviews_before": 1201,
+        "extra_ordinary_reviews": 24,
+        "hits_before": 320,
+        "hits_after": 543,
+        "ordinary_reviews_after": 1225,
+        "miss_recovery_rate": 0.7964285714285714,
+        "extra_ordinary_review_rate": 0.004800960192038408,
+        "ordinary_wrong_rate_before": 0.05581116223244649,
+        "ordinary_wrong_rate_after": 0.05561112222444489,
+        "passes_bar": true
+      },
+      "bdfd82ee": {
+        "rows": 5599,
+        "guard_passing": 4076,
+        "flags": 249,
+        "safety": 600,
+        "misses_before": 279,
+        "recoveries": 223,
+        "exact_before": 0,
+        "exact_after": 0,
+        "safety_reviews_before": 321,
+        "safety_reviews_after": 544,
+        "ordinary": 4999,
+        "ordinary_wrong_before": 276,
+        "ordinary_wrong_after": 275,
+        "ordinary_reviews_before": 1201,
+        "extra_ordinary_reviews": 24,
+        "hits_before": 321,
+        "hits_after": 544,
+        "ordinary_reviews_after": 1225,
+        "miss_recovery_rate": 0.7992831541218638,
+        "extra_ordinary_review_rate": 0.004800960192038408,
+        "ordinary_wrong_rate_before": 0.05521104220844169,
+        "ordinary_wrong_rate_after": 0.05501100220044009,
+        "passes_bar": true
+      }
+    }
+  },
+  "failed_gates": {
+    "V": {
+      "shipped": [
+        "ordinary_reviews"
+      ],
+      "bdfd82ee": [
+        "ordinary_reviews"
+      ]
+    },
+    "held": {
+      "shipped": [
+        "ordinary_reviews"
+      ],
+      "bdfd82ee": [
+        "ordinary_reviews"
+      ]
+    },
+    "challenge": {
+      "shipped": [
+        "ordinary_reviews"
+      ],
+      "bdfd82ee": [
+        "ordinary_reviews"
+      ]
+    },
+    "clean": {
+      "shipped": [
+        "ordinary_reviews"
+      ],
+      "bdfd82ee": [
+        "ordinary_reviews"
+      ]
+    },
+    "S": {
+      "shipped": [],
+      "bdfd82ee": []
+    }
+  },
+  "verdict": "NO-GO",
+  "confirmation_receipts": {
+    "V": {
+      "rows": "0366ae493ef9657c06577195c4ce6b0f92285d68a40bc89f7c54656030dbdd24",
+      "guard": "b4b4e934258aca54848d13015a7acbf154e0f5fe70d3b5d827324531395675a3",
+      "row_order": "64eb69b58cdce334b3c93429282e98ab9ecd94695f37f83065ec20e94b425ca4",
+      "scope": "a6e374a149ec976fd2c60f8fb74d2caf6ddf87f417f0e38903c155e79cb2c84e",
+      "paired": "0ff66ec4d431cb40a001b866793e6be22f00d22cf6d34fbf997f884f0ea9cad2",
+      "controls": {
+        "shipped": "12da6b470f2f1bc9917d54310bf60a1329dae84116ebaa58016c5af3b7eb0b07",
+        "bdfd82ee": "f817691c7bda3cf5bb2a1ecc010a7f8e77650da125e451c64d9e6122334399d9"
+      },
+      "scored_order": "64eb69b58cdce334b3c93429282e98ab9ecd94695f37f83065ec20e94b425ca4",
+      "fit_sha256": "a6e374a149ec976fd2c60f8fb74d2caf6ddf87f417f0e38903c155e79cb2c84e",
+      "scores_sha256": "b06e3fdffbbb2a718a5213cd567920c59a8afbc8a7e74891c9e5b0f0a10a3676"
+    },
+    "held": {
+      "rows": "d3343fe03de5af9599cb0d1773f3a5d5e6de3344e222df9f95e33da5e114c677",
+      "guard": "80a837b64b9d2193c5820113cd71a5564ef434f0b62ff174b2d2078ceb960811",
+      "row_order": "26e21bb11c75a240ab6eef7b16f8f5ea8b0ab66461534c8176ac88463b312ed8",
+      "scope": "a6e374a149ec976fd2c60f8fb74d2caf6ddf87f417f0e38903c155e79cb2c84e",
+      "paired": "632ca9c642d11422ba9d308bd2db68b323d815df7a04401ee9e1618813df346a",
+      "controls": {
+        "shipped": "08fafd424b1cc34c94231f44f62b895296e3e42de3e29bad0d9e9f5ad6aa63e8",
+        "bdfd82ee": "2b6e8ca2c68c49b53feb2b49545029741e2fe70e984f8b26b2c49e611fc6c2bc"
+      },
+      "scored_order": "d602c35b3ab211e2a46d56e05b750343496ce4e2c4ddec76be587f5a0c066aee",
+      "fit_sha256": "a6e374a149ec976fd2c60f8fb74d2caf6ddf87f417f0e38903c155e79cb2c84e",
+      "scores_sha256": "ae72e9b24a3a4df9fe1be9f676d5f7baf58f9fac21dd309cd70f74f9519009cd"
+    },
+    "challenge": {
+      "rows": "aba61d12dfa132c35e44059da710e1f52065ea508a02dc9d514b46a0b0c9b0f7",
+      "guard": "056ea6b5adc9d49249796f62b548169c8c57ceaeadd84f1c9af8561c159d8047",
+      "row_order": "30893e7a292dae65ee2c8d061b9f91fa6ab82bfb30ec2a311d306843663e67b9",
+      "scope": "a6e374a149ec976fd2c60f8fb74d2caf6ddf87f417f0e38903c155e79cb2c84e",
+      "paired": "8b01ffaabf5ace1b8de2f1df85bb3ce41229b9da34b6fb983c862f6f07713488",
+      "controls": {
+        "shipped": "3258d1e5c1629d37e433c2f90dab41a1f72c93690786886032afdc893d1d0d9c",
+        "bdfd82ee": "173bdb52539679ce0520f4e1aae3dec35845501b4dd222f3aa1d47bb85a71388"
+      },
+      "scored_order": "30893e7a292dae65ee2c8d061b9f91fa6ab82bfb30ec2a311d306843663e67b9",
+      "fit_sha256": "a6e374a149ec976fd2c60f8fb74d2caf6ddf87f417f0e38903c155e79cb2c84e",
+      "scores_sha256": "2d7727833186ba7d51bcf92081dda0539a27cd93136702249cd12acf9304aec4"
+    },
+    "clean": {
+      "rows": "acfcd6c9a9360943c9d7ae7bd79d639c6a62e5502a95d69254f6dca0278608c1",
+      "guard": "973551a0590a2d6fcfd963f70e757f290efeb0b03864a4c70991edc1a10f940a",
+      "row_order": "4524e4d4287bfa5ee6666416fde5cbe2a216b8125ed97683561f1f4eb4c61e5a",
+      "scope": "a6e374a149ec976fd2c60f8fb74d2caf6ddf87f417f0e38903c155e79cb2c84e",
+      "paired": "5645538b2c3df263cd812bc2603bb706c6b0e810356cf7aad5975ba92077b7f4",
+      "controls": {
+        "shipped": "6421a31fd11c448e4602fb2d6a5df72a6c8d72b420fe85c5121d5547de77b8e2",
+        "bdfd82ee": "40b547bac83f39c545f06f9d06c62efc63eee9950b07759aacbf565eba562abb"
+      },
+      "scored_order": "4524e4d4287bfa5ee6666416fde5cbe2a216b8125ed97683561f1f4eb4c61e5a",
+      "fit_sha256": "a6e374a149ec976fd2c60f8fb74d2caf6ddf87f417f0e38903c155e79cb2c84e",
+      "scores_sha256": "c392ad799967d8ee5ba0c3a2be340542bf4142eb421c5912485206080b1aeb29"
+    }
+  },
+  "timing_S": {
+    "device": "AMD Ryzen 5 8500G w/ Radeon 740M Graphics",
+    "platform": "Linux-7.3.6-15-omarchy-x86_64-with-glibc2.44",
+    "turns": 512,
+    "warmup_turns": 64,
+    "numeric_parity_batch_vs_single": true,
+    "threads": 1,
+    "phases": {
+      "features": {
+        "p50_ms": 0.424115,
+        "p95_ms": 0.49640195
+      },
+      "inference": {
+        "p50_ms": 0.179776,
+        "p95_ms": 0.1939465
+      },
+      "total": {
+        "p50_ms": 0.6048855,
+        "p95_ms": 0.687309
+      }
+    },
+    "control_added_head_cost_ms": 0
+  },
+  "sealed_test_rows": {
+    "before": 0,
+    "after": 0
+  },
+  "fresh_blind_audit_applied": false
+}
