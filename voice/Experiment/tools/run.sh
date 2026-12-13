@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# run.sh IN.jsonl OUT.jsonl ARMS DESIGN [EXTRA]  — runs SalesVoice experiment in 4 parallel shards, model loaded once per shard.
 set -euo pipefail
 in=$1; out=$2; arms=${3:--}; design=${4:?design json}; extra=${5:-}
 dll=${SALESVOICE_DLL:-voice/bin/Release/net10.0/SalesVoice.dll}

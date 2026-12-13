@@ -314,14 +314,14 @@ namespace SalesVoice
             t = Word.Replace(t, Slip);
             foreach (var (re, to) in AmountFixes) t = re.Replace(t, to);
             t = NumFiller.Replace(t, "$1 ");
-            t = Regex.Replace(t, @"\b(a|per)\s+(?:a\s+)+(day|week|quarter)\b", "$1 $2", RegexOptions.IgnoreCase);
+            t = Rx.Replace(t, @"\b(a|per)\s+(?:a\s+)+(day|week|quarter)\b", "$1 $2", RegexOptions.IgnoreCase);
             t = PeriodAfter.Replace(t, Monthly);
             t = PeriodBefore.Replace(t, Monthly);
             t = PointWords.Replace(t, m => Digit[m.Groups[1].Value].ToString() + "." + Digit[m.Groups[2].Value] + (m.Groups[3].Success ? "k" : ""));
-            t = SpokenDigits.Replace(t, m => new string(Regex.Split(m.Value.Trim(), @"[\s-]+").Select(x => Digit[x]).ToArray()));
+            t = SpokenDigits.Replace(t, m => new string(Rx.Split(m.Value.Trim(), @"[\s-]+").Select(x => Digit[x]).ToArray()));
             t = DigitBeforeWord.Replace(t, m => Units[m.Groups[1].Value[0] - '0'] + " " + m.Groups[2].Value);
             t = DigitsAfterScale.Replace(t, m => m.Groups[1].Value + m.Groups[2].Value + " " + Spell(int.Parse(m.Groups[3].Value)));
-            return Regex.Replace(t, @"\s{2,}", " ").Trim();
+            return Rx.Replace(t, @"\s{2,}", " ").Trim();
         }
     }
 }

@@ -2,14 +2,8 @@ using System;
 
 namespace SalesVoice
 {
-    // What one labelled turn means for the question the machine is waiting on.
     public enum AnswerSignal { Ignore, Yes, No, Number, Unclear, Greeting, Repeat, Decline, Renter, Stop, Human, Review, Purpose, CallBack, Disqualified }
 
-    // Reads each turn against the question just asked, and only that question.
-    // Ask() opens a question and returns its turn number; a decision made for an older turn is ignored as an answer.
-    // Stop, a request for a person, a refusal of the call, "I rent", "call me later" and a fact that rules the caller out
-    // (low credit, behind on the bills, another utility) always count, whatever was asked. A purpose question counts only as
-    // a turn on the open question: the agent answers it and asks again.
     public sealed class AnswerBinding
     {
         public int Question { get; private set; }

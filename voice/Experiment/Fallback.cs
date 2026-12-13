@@ -8,10 +8,6 @@ using System.Text.Json;
 
 namespace SalesVoice.Experiment
 {
-    // Arm D: a small LLM (MiniCPM5-15B-A2.5B, Q4_K_M, served by llama.cpp's llama-server) asked only when Needle abstains.
-    // It sees the open question and the caller's words, and must answer with one label from that question's small set:
-    // the reply is constrained by a JSON schema whose only property is an enum of those labels, so it cannot write anything else.
-    // Its pick then goes through the same safety and word checks as a Needle pick; the state machine still decides what happens.
     public sealed class Fallback
     {
         readonly HttpClient http;
@@ -24,7 +20,6 @@ namespace SalesVoice.Experiment
             http = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
         }
 
-        // The labels the LLM may choose, by question. Safety labels are always offered so it can flag them; Boundary grounds them.
         static readonly (string Label, string Meaning)[] Common =
         {
             ("unsure", "does not know or has to check"),
@@ -51,7 +46,6 @@ namespace SalesVoice.Experiment
             _ => new[] { ("yes", "yes to the question"), ("no", "no to the question") },
         };
 
-        // Every answer label from every question, for the arm that gives the LLM one shared set instead of the question's own.
         static readonly (string Label, string Meaning)[] AllAnswers =
         {
             ("yes", "yes to the question, or they own it"), ("no", "no to the question, or it is leased or owned by a company"),

@@ -1,5 +1,3 @@
-"""Raw Needle picks, ignoring the confidence floor and every word check: how often is the model's own label right?
-python3 raw.py TESTSET RESULTS [--split dev] — for A (global pick, or the answer pick after no_global), C1 (merged pick), C2 (safety pick if not none, else local pick)."""
 import json, sys, collections, argparse
 sys.path.insert(0, __file__.rsplit("/",1)[0])
 from score import acceptable, SAFETY

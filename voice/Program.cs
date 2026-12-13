@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 using Needle;
 using SalesVoice;
@@ -22,10 +23,10 @@ try
     if (args is ["selftest"]) return Checks.Run();
     if (args.Length >= 4 && args[0] == "experiment")
     {
-        // experiment NEEDLE ARMS DESIGN [--llama URL] [--floors 0.3,0.55]: see voice/Experiment/README.md
         string? Flag(string name) { int at = Array.IndexOf(args, name); return at > 0 && at + 1 < args.Length ? args[at + 1] : null; }
         var floors = Flag("--floors")?.Split(',').Select(f => double.Parse(f, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
-        return SalesVoice.Experiment.Runner.RunAll(args[1], args[2] == "-" ? SalesVoice.Experiment.Runner.AllArms : args[2].Split(','), args[3], Flag("--llama"), floors);
+        var headRows = Flag("--head-rows") is string rows ? int.Parse(rows, System.Globalization.CultureInfo.InvariantCulture) : 0;
+        return SalesVoice.Experiment.Runner.RunAll(args[1], args[2] == "-" ? SalesVoice.Experiment.Runner.AllArms : args[2].Split(','), args[3], Flag("--llama"), floors, Flag("--head-dump"), headRows);
     }
     if (args is not (["text", _] or ["batch", _] or ["wav", _, _, _] or ["wav-batch", _, _]))
     {
@@ -33,16 +34,21 @@ try
         return 2;
     }
     using var models = new Models(args[1], args[0] is "wav" or "wav-batch" ? args[2] : null);
+    if (args[0] == "wav")
+    {
+        Emit(Audio(models, args[3], true), models);
+        return 0;
+    }
+    using var input = new StreamReader(Console.OpenStandardInput(), Encoding.UTF8);
     if (args[0] == "text")
     {
-        string line = Console.ReadLine() ?? "";
+        string line = input.ReadLine() ?? "";
         Emit(models.Text(line, true, 1), models);
     }
-    else if (args[0] == "wav") Emit(Audio(models, args[3], true), models);
     else
     {
         string? line;
-        while ((line = Console.ReadLine()) != null)
+        while ((line = input.ReadLine()) != null)
         {
             if (line.Length > 8192) throw new InvalidDataException();
             using var doc = JsonDocument.Parse(line);

@@ -112,30 +112,22 @@ namespace Machines
         // State machine variables. Can be used for inputs, outputs, user variables...
         public struct Vars
         {
-            // set by the stage before (the Opening)
             public bool relayMode;
-            // the speaking contract: 0 while the agent speaks, otherwise how long to wait for an answer
             public int waitMs;
             public int answerWaitMs;
-            // the question being asked (0: none), and a count of every line the agent says
             public int question;
             public int line;
-            // a spoken amount in whole dollars, set by the runtime just before NUMBER
             public int amount;
-            // counters and limits, per question
             public int reasks;
             public int maxReasks;
             public int repeats;
             public int maxRepeats;
             public int silences;
             public int maxSilences;
-            // purpose questions answered in this stage ("what is this call about?")
             public int purposes;
             public int maxPurposes;
-            // 1 path A (no solar), 2 path B1 (owns panels, True-Up), 3 path B2 (battery)
             public int path;
             public bool hasSolar;
-            // path A. billBand: 0 not asked, 1 unsure (recorded as about $150), 2 $100 to $149, 3 $150 or more
             public int billBand;
             public int billAmount;
             public bool billUnder150;
@@ -148,7 +140,6 @@ namespace Machines
             public bool billsCurrent;
             public bool billsBehind;
             public bool creditOk;
-            // path B. trueUpBand: 0 not asked, 1 under $1,800, 2 $1,800 or more
             public bool ownsPanels;
             public bool leased;
             public bool trueUp;
@@ -159,18 +150,14 @@ namespace Machines
             public bool hasEv;
             public bool panelsEnough;
             public bool panelsShort;
-            // how qualifying ended (read by the next stage and by Closing)
             public bool qualified;
             public bool stopRequested;
             public bool dncAsked;
             public bool notInterested;
             public bool humanAsked;
             public bool callBack;
-            // the caller asked to be called back later
             public bool callBackAsked;
-            // 1 not the homeowner, 2 not with the utility, 3 credit under 650, 4 bill under $100, 5 behind on utility bills
             public int notSuitable;
-            // the question still unclear after the re-ask
             public int unconfirmed;
         }
 

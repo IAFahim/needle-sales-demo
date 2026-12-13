@@ -1,3 +1,6 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+
 namespace SalesVoice;
 
 internal static class Checks
@@ -272,7 +275,6 @@ internal static class Checks
             count++;
             if (Hazard(text)) throw new Exception($"case {count}: calm turn read as a live hazard: {text}");
         }
-        // Answers read against the question just asked (made-up lines in the shape of the role-play turns).
         Func<string, VoicePass, VoiceProposal> Answers(string label) => (_, pass) => pass switch
         {
             VoicePass.Global => new("no_global", 1),
@@ -314,6 +316,15 @@ internal static class Checks
         Is(VoiceEvent.Number, "answer", Ask("Noon is fine.", AnswerSlot.TimeOfDay, Answers("yes")), 12 * 60);
         Is(VoiceEvent.Unclear, "private_or_numeric_turn", Ask("It's 415 555 0199.", AnswerSlot.Dollars, Answers("yes")));
         Is(VoiceEvent.Unclear, "private_or_numeric_turn", Ask("My account number is 12345.", AnswerSlot.Dollars, Answers("yes")));
+        void CheckSafetyScanOrder(string line)
+        {
+            var scanned = Boundary.Classify(line, true, 1, Fail, AnswerSlot.Dollars, wordRules: false, scan: true);
+            Is(VoiceEvent.Unclear, "safety_words", scanned);
+            if (!scanned.RequiresSafetyReview) throw new Exception("Expected safety review before the numeric guard");
+            Is(VoiceEvent.Unclear, "private_or_numeric_turn", Ask(line, AnswerSlot.Dollars, Fail));
+        }
+        CheckSafetyScanOrder("My card number ends in 4521 and I'm driving right now");
+        CheckSafetyScanOrder("I'm driving right now and my bill is \u0661\u0665\u0660");
         Is(VoiceEvent.Unclear, "private_or_numeric_turn", Boundary.Classify("My account number is 150 and my bill is high", true, 1, Fail, topic: AnswerTopic.Bill));
         Is(VoiceEvent.Unclear, "private_or_numeric_turn", Boundary.Classify("My account number is one hundred fifty and my bill is high", true, 1, Fail, topic: AnswerTopic.Bill));
         Is(VoiceEvent.Stop, "direct_stop", Boundary.Classify("Remove my phone number", true, 1, Fail, topic: AnswerTopic.TrueUpAmount));
@@ -357,6 +368,11 @@ internal static class Checks
         Is(VoiceEvent.Yes, "answer", Boundary.Classify("credit score is about 720", true, 1, Fail, topic: AnswerTopic.Credit));
         Is(VoiceEvent.Yes, "answer", Boundary.Classify("It's over one hundred", true, 1, Fail, topic: AnswerTopic.BillOver100));
         Is(VoiceEvent.Unclear, "private_or_numeric_turn", Ask("My bag weighs one fifty", AnswerSlot.Dollars, Fail));
+        foreach (string line in new[] { "150, that's my lot", "My lot is one fifty", "My account ends in 150 and my bill is high" })
+            Is(VoiceEvent.Unclear, "private_or_numeric_turn", Boundary.Classify(line, true, 1, Fail, AnswerSlot.Dollars, wordRules: false));
+        Is(VoiceEvent.Number, "answer", Boundary.Classify("my bill is 150", true, 1,
+            (text, pass) => pass == VoicePass.Global && !text.Any(char.IsDigit) ? new("no_global", 1) : Fail(text, pass),
+            AnswerSlot.Dollars, wordRules: false), 150);
         Is(VoiceEvent.Unclear, "private_or_numeric_turn", Boundary.Classify("In the summer my bill is 150 my dog is 160", true, 1, Fail, topic: AnswerTopic.Bill));
         Is(VoiceEvent.Number, "answer", Boundary.Classify("400 in the summer, 200 in the winter", true, 1, Fail, topic: AnswerTopic.Bill), 300);
         Is(VoiceEvent.Number, "answer", Boundary.Classify("One fifty, no wait, two twenty", true, 1, Fail, topic: AnswerTopic.Bill), 220);
@@ -393,6 +409,29 @@ internal static class Checks
         var possible = Boundary.Classify("Please stop calling this household again.", true, 0.2, Fail);
         Eq(VoiceEvent.Unclear, possible);
         if (possible.Reason != "ambiguous_global") throw new Exception("Low-quality withdrawal did not go to review.");
+        var priorCulture = CultureInfo.CurrentCulture;
+        try
+        {
+            // The pattern cache must give what Regex's own static methods give under each culture, in either order, because a
+            // case-insensitive pattern takes its casing from the culture it was parsed under ("SAYING" under tr-TR and en-US).
+            foreach (string culture in new[] { "tr-TR", "en-US", "tr-TR", "en-US" })
+            {
+                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);
+                foreach (var (input, pattern) in new[] { ("he is SAYING yes", @"(?i)saying"), ("I", @"(?i)i"), ("i", "I"), ("SAYING", "saying") })
+                {
+                    if (Rx.IsMatch(input, pattern) != Regex.IsMatch(input, pattern))
+                        throw new Exception($"The pattern cache read {pattern} on \"{input}\" differently from Regex under {culture}.");
+                    if (Rx.IsMatch(input, pattern, RegexOptions.IgnoreCase) != Regex.IsMatch(input, pattern, RegexOptions.IgnoreCase))
+                        throw new Exception($"The pattern cache read {pattern} on \"{input}\" differently from Regex, ignoring case, under {culture}.");
+                }
+                count++;
+            }
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = priorCulture;
+        }
+
         Console.WriteLine($"{count} voice boundary cases passed");
         return 0;
     }

@@ -2,21 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
+using System.IO;
 using System.Linq;
+using System.Text;
 using System.Text.Json;
 using Needle;
 
 namespace SalesVoice.Experiment
 {
-    // Runs every arm on newline-delimited test lines ({"id","q","text"}) and prints one JSON result per line and arm.
-    // A0  the passes before PR 10: global, then repeat/acknowledge/decline, with no open question.
-    // A   PR 10's Needle passes alone (global, then the answer pass), no word rules.
-    // B   PR 10 as shipped: word rules, then A.
-    // C1  one Needle call with the open question's labels and the safety labels together (the design's "merged" sets). C1W: word rules first.
-    // C2  an always-on safety pass, then the question's own labels (the design's "safety" and "local" sets). C2W: word rules first.
-    // D   C1 with MiniCPM5 asked only when Needle abstains (needs --llama). DW: word rules first.
-    // Bref runs PR 10's own Models class, to check that the A/B sessions here behave the same.
-    // --floors 0.3,0.55 re-reads each line at several confidence floors without running Needle again; arms are then named arm@floor.
     public sealed class Runner : IDisposable
     {
         public static readonly string[] AllArms = { "A0", "A", "B", "C1", "C1W", "C2", "C2W" };
@@ -27,16 +20,27 @@ namespace SalesVoice.Experiment
         readonly Dictionary<string, (NeedleSession Session, ToolSetSpec Spec)> merged = new(), localSets = new();
         readonly (NeedleSession Session, ToolSetSpec Spec)? safety;
         readonly Fallback? fallback;
-        // One line's Needle results, by session and text, so every arm and floor reuses the same pick and is timed with its first run.
+        readonly HeadDump? headDump;
         readonly Dictionary<(object, string), (VoiceProposal Proposal, object Raw, double Ms)> cache = new();
         readonly Dictionary<string, (VoiceProposal Proposal, double Ms)> fallbackCache = new();
 
-        public Runner(string needlePath, DesignSpec design, Fallback? fallback)
+        public Runner(string needlePath, DesignSpec design, Fallback? fallback, string? headDumpPrefix = null, int headRows = 0)
         {
             this.design = design;
             this.fallback = fallback;
             models = new Models(needlePath);
             needle = Model.Open(needlePath);
+            int dumpLength = 0;
+            if (headDumpPrefix != null)
+            {
+                try { dumpLength = HeadDump.BufferLength(needle, headRows); }
+                catch
+                {
+                    needle.Dispose();
+                    models.Dispose();
+                    throw;
+                }
+            }
             global = new NeedleSession(needle, Models.ToolsJson(Models.GlobalLabels), Models.Options(Models.GlobalLabels.Length, 0));
             local = new NeedleSession(needle, Models.ToolsJson(Models.LocalLabels), Models.Options(Models.LocalLabels.Length, 0));
             answer = new NeedleSession(needle, Models.ToolsJson(Models.AnswerLabels), Models.Options(Models.AnswerLabels.Length, 0));
@@ -46,6 +50,7 @@ namespace SalesVoice.Experiment
                 if (design.Merged.TryGetValue(q.Id, out var m)) merged[q.Id] = (Create(m, q.Line), m);
                 if (design.Local.TryGetValue(q.Id, out var l)) localSets[q.Id] = (Create(l, q.Line), l);
             }
+            if (headDumpPrefix != null) headDump = new HeadDump(headDumpPrefix, dumpLength);
         }
 
         NeedleSession Create(ToolSetSpec spec, string? question) => new(needle, spec.Tools.GetRawText(),
@@ -53,7 +58,6 @@ namespace SalesVoice.Experiment
                 RefuseBelow = 0f, Repair = false, Stateless = true,
                 System = design.System.Replace("{question}", question ?? "", StringComparison.Ordinal) });
 
-        // RefuseBelow is 0 so every pick and its confidence is kept; each arm applies its own floor afterwards.
         (VoiceProposal Proposal, object Raw, double Ms, bool Fresh) Run(NeedleSession session, ToolSetSpec? spec, string text, string pass)
         {
             if (cache.TryGetValue((session, text), out var hit)) return (hit.Proposal, hit.Raw, hit.Ms, false);
@@ -76,6 +80,7 @@ namespace SalesVoice.Experiment
                 }
                 if (label == null) status = spec != null ? "unmapped" : "unexpected_arguments";
             }
+            if (headDump != null && status == "candidate") headDump.Write(session, currentId, pass, name, args, label, r);
             var result = (status == "candidate" ? new VoiceProposal(label!, score.GetValueOrDefault()) : default,
                 (object)new { pass, name, args, label, conf = score, status, ms = Math.Round(ms, 1) }, ms);
             cache[(session, text)] = result;
@@ -83,6 +88,7 @@ namespace SalesVoice.Experiment
         }
 
         string currentQuestion = "";
+        string currentId = "";
 
         public IEnumerable<object> RunLine(string[] arms, double[]? floors, QuestionSpec q, string text)
         {
@@ -103,8 +109,6 @@ namespace SalesVoice.Experiment
 
         object Decide(string arm, string label, double floor, QuestionSpec q, string text)
         {
-            // "+s" on any arm turns on the shared safety word scan (Experiment/SafetyScan.cs); "+r" adds the question-aware word
-            // reading (Experiment/QuestionWords.cs) after the scan and before the arm's own steps. The arm is otherwise the same.
             int plus = arm.IndexOf('+');
             string extras = plus < 0 ? "" : arm[(plus + 1)..];
             if (plus >= 0) arm = arm[..plus];
@@ -128,7 +132,7 @@ namespace SalesVoice.Experiment
                 early = guarded.HasValue ? Boundary.Outcome(guarded.Value) : Boundary.ReadQuestionWords(words, text, number, q);
             }
             if (early.HasValue) d = early.Value;
-            else if (arm == "R") d = new("unclear", "rules_none");   // rules alone, no Needle: what the words layer reaches by itself
+            else if (arm == "R") d = new("unclear", "rules_none");
             else if (arm == "Bref")
             {
                 d = Boundary.Outcome(models.Text(text, true, 1, q.Slot, q.Topic));
@@ -164,18 +168,18 @@ namespace SalesVoice.Experiment
                 d = Boundary.ClassifyQuestion(text, 1, q, (t, safe) => safe ? Use(safety!.Value.Session, safety.Value.Spec, t, "safety") : Use(sets[q.Id].Session, sets[q.Id].Spec, t, "question"),
                     words, split, ask, floor, scan);
             }
-            // Model time counts every pass the arm needs, even one another arm ran first; the rest is the word and guard code.
             double code = Math.Max(0, clock.Elapsed.TotalMilliseconds - fresh);
             double total = arm == "Bref" ? clock.Elapsed.TotalMilliseconds : ms + llm + code;
             return new { arm = label, outcome = d.Outcome, reason = d.Reason, number = d.Number, passes = calls, needleMs = Math.Round(ms, 1), llmMs = Math.Round(llm, 1),
                 ms = Math.Round(total, 1), raw = used.ToArray() };
         }
 
-        public static int RunAll(string needlePath, string[] arms, string designPath, string? llama, double[]? floors)
+        public static int RunAll(string needlePath, string[] arms, string designPath, string? llama, double[]? floors, string? headDumpPrefix = null, int headRows = 0)
         {
-            using var runner = new Runner(needlePath, DesignSpec.Load(designPath), llama == null ? null : new Fallback(llama));
+            using var runner = new Runner(needlePath, DesignSpec.Load(designPath), llama == null ? null : new Fallback(llama), headDumpPrefix, headRows);
+            using var input = new StreamReader(Console.OpenStandardInput(), Encoding.UTF8);
             string? line;
-            while ((line = Console.ReadLine()) != null)
+            while ((line = input.ReadLine()) != null)
             {
                 if (line.Trim().Length == 0) continue;
                 using var doc = JsonDocument.Parse(line);
@@ -183,6 +187,7 @@ namespace SalesVoice.Experiment
                 string id = row.GetProperty("id").GetString() ?? "";
                 var q = QuestionSets.Get(row.GetProperty("q").GetString() ?? "");
                 string text = row.GetProperty("text").GetString() ?? "";
+                runner.currentId = id;
                 foreach (var result in runner.RunLine(arms, floors, q, text))
                     Console.WriteLine(JsonSerializer.Serialize(new { id, result }));
                 Console.Out.Flush();
@@ -198,6 +203,7 @@ namespace SalesVoice.Experiment
             global.Dispose();
             local.Dispose();
             answer.Dispose();
+            headDump?.Dispose();
             needle.Dispose();
             models.Dispose();
         }

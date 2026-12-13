@@ -10,6 +10,8 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../voice/SalesVoice.csproj" AdditionalProperties="NeedleRoot=$(NeedleRoot)" />
+    <ProjectReference Include="$(NeedleRoot)/src/Needle/Needle.csproj"
+                      AdditionalProperties="NeedleRoot=$(NeedleRoot);CustomAfterMicrosoftCommonTargets=$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', '..', 'voice', 'NeedleExtensions', 'NeedleExtensions.targets'))" />
     <Compile Include="../scenarios/*/*.cs" />
     <Compile Include="../checks/CallFlow.cs;../checks/Stages.cs;../checks/OfflineSalesPath.cs;../checks/VoiceFlow.cs" />
     <Compile Include="../voice/WavInput.cs" />
