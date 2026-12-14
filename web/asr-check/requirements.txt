@@ -1,0 +1,7 @@
+ctranslate2==4.9.2
+faster-whisper==1.2.1
+google-genai==3.9.0
+numpy==2.4.6
+soundfile==0.14.0
+websockets==17.4
+whisper_normalizer==1.0.1

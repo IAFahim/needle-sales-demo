@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <NoWarn>$(NoWarn);CS0162</NoWarn>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NeedleRoot Condition="'$(NeedleRoot)' == ''">$(MSBuildThisFileDirectory)../../../needle-cs</NeedleRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../mind/SalesMind.csproj" AdditionalProperties="NeedleRoot=$(NeedleRoot)" />
+    <Compile Include="../../scenarios/*/*.cs" />
+    <Compile Include="../../checks/CallRuntime.cs;../../checks/CallLinks.cs;../../checks/Stages.cs" />
+    <Compile Include="../../scenario/Seams.cs;../../scenario/CaseInput.cs;../../scenario/CandidateMind.cs" />
+    <Compile Include="../../scenario/CalendarProbe.cs;../../scenario/CalendarProbeSpoken.cs;../../scenario/InquiryProbe.cs" />
+    <Compile Include="../../voice/WavInput.cs" />
+    <Compile Include="Live/*.cs;Ear/*.cs" />
+  </ItemGroup>
+</Project>

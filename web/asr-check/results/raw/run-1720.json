@@ -1,0 +1,589 @@
+{
+  "clips": [
+    {
+      "id": "librispeech-6930-75918-0001",
+      "file": "librispeech-6930-75918-0001.wav",
+      "source": "openslr/librispeech_asr",
+      "config": "clean",
+      "split": "test",
+      "row": 1,
+      "license": "CC BY 4.0",
+      "kind": "read speech, studio quality",
+      "seconds": 14.23,
+      "sha256": "8c927335380a0a3e1398a6a9d188df98adf3eeddb2c8377098b454ccb4b44511",
+      "text": "THE ENGLISH FORWARDED TO THE FRENCH BASKETS OF FLOWERS OF WHICH THEY HAD MADE A PLENTIFUL PROVISION TO GREET THE ARRIVAL OF THE YOUNG PRINCESS THE FRENCH IN RETURN INVITED THE ENGLISH TO A SUPPER WHICH WAS TO BE GIVEN THE NEXT DAY"
+    },
+    {
+      "id": "librispeech-7176-92135-0040",
+      "file": "librispeech-7176-92135-0040.wav",
+      "source": "openslr/librispeech_asr",
+      "config": "clean",
+      "split": "test",
+      "row": 701,
+      "license": "CC BY 4.0",
+      "kind": "read speech, studio quality",
+      "seconds": 10.35,
+      "sha256": "a697fb8efad2b1aafdd0ce70ad23ed68954e1960450a6f071550058924bfc8e3",
+      "text": "HOSTESS REPLACES LUMP AND INCLINES EMPTY TEAPOT OVER TRAY FOR A MOMENT THEN HANDS HIM A CUP PAINTED BROWN INSIDE THUS DECEIVING THE GENTLEMAN WITH THE TELESCOPE IN THE UPPER CIRCLE"
+    },
+    {
+      "id": "librispeech-7021-79730-0001",
+      "file": "librispeech-7021-79730-0001.wav",
+      "source": "openslr/librispeech_asr",
+      "config": "clean",
+      "split": "test",
+      "row": 1400,
+      "license": "CC BY 4.0",
+      "kind": "read speech, studio quality",
+      "seconds": 11.49,
+      "sha256": "17abc655a673e55c9dd66ec329495623a098ef06dd023a36918e31d6ff604553",
+      "text": "TO SUPPOSE THAT THE OBJECT OF THIS WORK IS TO AID IN EFFECTING SUCH A SUBSTITUTION AS THAT IS ENTIRELY TO MISTAKE ITS NATURE AND DESIGN"
+    },
+    {
+      "id": "librispeech-4970-29093-0007",
+      "file": "librispeech-4970-29093-0007.wav",
+      "source": "openslr/librispeech_asr",
+      "config": "clean",
+      "split": "test",
+      "row": 2100,
+      "license": "CC BY 4.0",
+      "kind": "read speech, studio quality",
+      "seconds": 7.0,
+      "sha256": "f303b41638ef80c83dcedd73939bd01cdc8eb63ed6f8942819975c22886479c2",
+      "text": "IT IS SUCH A NOBLE AMBITION THAT IT IS A PITY IT HAS USUALLY SUCH A SHALLOW FOUNDATION"
+    },
+    {
+      "id": "earnings22-4483297-62",
+      "file": "earnings22-4483297-62.wav",
+      "source": "distil-whisper/earnings22",
+      "config": "chunked",
+      "split": "test",
+      "row": 5000,
+      "license": "CC BY-SA 4.0",
+      "kind": "conversational speech from public earnings calls, many accents",
+      "seconds": 14.64,
+      "sha256": "7da60dddd4dec664967e88fc101812360db835bd9507f241895d51869b26dce7",
+      "text": "Our food beverages and human health businesses had an excellent year and the team has done a terrific job in executing on the strategic direction while also capitalizing on the supportive market conditions."
+    },
+    {
+      "id": "earnings22-4474506-237",
+      "file": "earnings22-4474506-237.wav",
+      "source": "distil-whisper/earnings22",
+      "config": "chunked",
+      "split": "test",
+      "row": 20000,
+      "license": "CC BY-SA 4.0",
+      "kind": "conversational speech from public earnings calls, many accents",
+      "seconds": 6.72,
+      "sha256": "3cf8e563781c1f88bc203d3f04fa0d2766e95cf336b74d06695326c4e29aef5b",
+      "text": "We actually got, as the buyer said, it took a little extra work, but we've got all the cream cheese we need."
+    },
+    {
+      "id": "earnings22-4481967-367",
+      "file": "earnings22-4481967-367.wav",
+      "source": "distil-whisper/earnings22",
+      "config": "chunked",
+      "split": "test",
+      "row": 35000,
+      "license": "CC BY-SA 4.0",
+      "kind": "conversational speech from public earnings calls, many accents",
+      "seconds": 4.88,
+      "sha256": "f52aadc0b321d768d9624da8252a82b03f2be9932e044dd46cecb948bd25c54f",
+      "text": "Uh, I have a question for the, the mobile of the MX this division."
+    },
+    {
+      "id": "earnings22-4426736-114",
+      "file": "earnings22-4426736-114.wav",
+      "source": "distil-whisper/earnings22",
+      "config": "chunked",
+      "split": "test",
+      "row": 50001,
+      "license": "CC BY-SA 4.0",
+      "kind": "conversational speech from public earnings calls, many accents",
+      "seconds": 6.1,
+      "sha256": "9665514d6fe1b1b78f99fe2b4d1a370bd383c32080cb8bfa46c0aaa386ecb3e1",
+      "text": "So, uh, we will use, uh, maximize the usage of this new spectrum to strengthen both 4G and 5G."
+    }
+  ],
+  "runs": [
+    {
+      "system": "Gemini Transcribe Live 1",
+      "rate": 16000,
+      "results": {
+        "librispeech-6930-75918-0001": {
+          "text": "The English forwarded to the French baskets of flowers of which they had made a plentiful provision to greet the arrival of the young princess. The French in return invited the English to a supper which was to be given the next day.",
+          "finals": 1,
+          "interims": 34,
+          "first_interim_ms": 832,
+          "final_after_speech_ms": 440,
+          "other_messages": [
+            "generationComplete",
+            "voiceActivity"
+          ],
+          "closed": null
+        },
+        "librispeech-7176-92135-0040": {
+          "text": "",
+          "finals": 0,
+          "interims": 26,
+          "first_interim_ms": 949,
+          "final_after_speech_ms": null,
+          "other_messages": [
+            "voiceActivity"
+          ],
+          "closed": null
+        },
+        "librispeech-7021-79730-0001": {
+          "text": "Hostess replaces lump and inclines empty teapot over tray for a moment, then hands him a cup painted brown inside, thus deceiving the gentleman with the telescope in the upper circle. To suppose that the object of this work is to aid in effecting such a substitution as that is entirely to mistake its nature and design.",
+          "finals": 1,
+          "interims": 28,
+          "first_interim_ms": 865,
+          "final_after_speech_ms": 828,
+          "other_messages": [
+            "generationComplete",
+            "voiceActivity"
+          ],
+          "closed": null
+        },
+        "librispeech-4970-29093-0007": {
+          "text": "It is such a noble ambition that it is a pity it has usually such a shallow foundation.",
+          "finals": 1,
+          "interims": 18,
+          "first_interim_ms": 1140,
+          "final_after_speech_ms": 432,
+          "other_messages": [
+            "generationComplete",
+            "voiceActivity"
+          ],
+          "closed": null
+        },
+        "earnings22-4483297-62": {
+          "text": "Our food, beverages and human health businesses had an excellent year, and the team has done a terrific job in executing on the strategic direction while also capitalizing on the supportive market conditions.",
+          "finals": 1,
+          "interims": 36,
+          "first_interim_ms": 537,
+          "final_after_speech_ms": 466,
+          "other_messages": [
+            "generationComplete",
+            "voiceActivity"
+          ],
+          "closed": null
+        },
+        "earnings22-4474506-237": {
+          "text": "Sale We actually got it as the buyer said, it took a little extra work, but we've got all the cream cheese we need.",
+          "finals": 1,
+          "interims": 19,
+          "first_interim_ms": 555,
+          "final_after_speech_ms": 446,
+          "other_messages": [
+            "generationComplete",
+            "voiceActivity"
+          ],
+          "closed": null
+        },
+        "earnings22-4481967-367": {
+          "text": "So I have a question for the the mobile the MX division.",
+          "finals": 1,
+          "interims": 14,
+          "first_interim_ms": 752,
+          "final_after_speech_ms": 451,
+          "other_messages": [
+            "generationComplete",
+            "voiceActivity"
+          ],
+          "closed": null
+        },
+        "earnings22-4426736-114": {
+          "text": "So we will use uh maximize the usage of this new spectrum to strengthen both 4G and 5G.",
+          "finals": 1,
+          "interims": 16,
+          "first_interim_ms": 1229,
+          "final_after_speech_ms": 454,
+          "other_messages": [
+            "generationComplete",
+            "voiceActivity"
+          ],
+          "closed": null
+        }
+      }
+    },
+    {
+      "system": "Gemini Transcribe Live 1, server VAD",
+      "rate": 16000,
+      "results": {
+        "librispeech-6930-75918-0001": {
+          "text": "The English forwarded to the French baskets of flowers of which they had made a plentiful provision to greet the arrival of the young princess. The French in return invited the English to a supper which was to be given the next day.",
+          "finals": 1,
+          "interims": 34,
+          "first_interim_ms": 818,
+          "final_after_speech_ms": 733,
+          "other_messages": [
+            "generationComplete",
+            "voiceActivity"
+          ],
+          "closed": null
+        },
+        "librispeech-7176-92135-0040": {
+          "text": "",
+          "finals": 0,
+          "interims": 26,
+          "first_interim_ms": 773,
+          "final_after_speech_ms": null,
+          "other_messages": [
+            "voiceActivity"
+          ],
+          "closed": null
+        },
+        "librispeech-7021-79730-0001": {
+          "text": "Hostess replaces lump and inclines empty teapot over tray for a moment, then hands him a cup painted brown inside, thus deceiving the gentleman with the telescope in the upper circle. To suppose that the object of this work is to aid in effecting such a substitution as that is entirely to mistake its nature and design.",
+          "finals": 1,
+          "interims": 28,
+          "first_interim_ms": 820,
+          "final_after_speech_ms": 1234,
+          "other_messages": [
+            "generationComplete",
+            "voiceActivity"
+          ],
+          "closed": null
+        },
+        "librispeech-4970-29093-0007": {
+          "text": "It is such a noble ambition that it is a pity it has usually such a shallow foundation.",
+          "finals": 1,
+          "interims": 16,
+          "first_interim_ms": 1108,
+          "final_after_speech_ms": 570,
+          "other_messages": [
+            "generationComplete",
+            "voiceActivity"
+          ],
+          "closed": null
+        },
+        "earnings22-4483297-62": {
+          "text": "Our food, beverages and human health businesses had an excellent year, and the team has done a terrific job in executing on the strategic direction while also capitalizing on the supportive market conditions.",
+          "finals": 1,
+          "interims": 36,
+          "first_interim_ms": 565,
+          "final_after_speech_ms": 1182,
+          "other_messages": [
+            "generationComplete",
+            "voiceActivity"
+          ],
+          "closed": null
+        },
+        "earnings22-4474506-237": {
+          "text": "Say We actually got it as the buyer said, it took a little extra work, but we've got all the cream cheese we need.",
+          "finals": 1,
+          "interims": 18,
+          "first_interim_ms": 629,
+          "final_after_speech_ms": 944,
+          "other_messages": [
+            "generationComplete",
+            "voiceActivity"
+          ],
+          "closed": null
+        },
+        "earnings22-4481967-367": {
+          "text": "So Oh, I have a question for the the mobile the MX division.",
+          "finals": 1,
+          "interims": 15,
+          "first_interim_ms": 589,
+          "final_after_speech_ms": 998,
+          "other_messages": [
+            "generationComplete",
+            "voiceActivity"
+          ],
+          "closed": null
+        },
+        "earnings22-4426736-114": {
+          "text": "So, we will use uh maximize the usage of this new spectrum to strengthen both 4G and 5G.",
+          "finals": 1,
+          "interims": 17,
+          "first_interim_ms": 654,
+          "final_after_speech_ms": 1156,
+          "other_messages": [
+            "generationComplete",
+            "voiceActivity"
+          ],
+          "closed": null
+        }
+      }
+    },
+    {
+      "system": "Gemini Transcribe 1",
+      "rate": 16000,
+      "results": {
+        "librispeech-6930-75918-0001": {
+          "text": "",
+          "ms": null,
+          "error": "400 INVALID_ARGUMENT. {'error': {'code': 400, 'message': 'Invalid JSON payload received. Unknown name \"audioTranscriptionConfig\" at \\'generation_config\\': Cannot find field.', 'status': 'INVALID_ARGUMENT', 'details': [{'@type': 'type.googleapis.com/google.rpc.BadRequest', 'fieldViolations': [{'field"
+        },
+        "librispeech-7176-92135-0040": {
+          "text": "",
+          "ms": null,
+          "error": "400 INVALID_ARGUMENT. {'error': {'code': 400, 'message': 'Invalid JSON payload received. Unknown name \"audioTranscriptionConfig\" at \\'generation_config\\': Cannot find field.', 'status': 'INVALID_ARGUMENT', 'details': [{'@type': 'type.googleapis.com/google.rpc.BadRequest', 'fieldViolations': [{'field"
+        },
+        "librispeech-7021-79730-0001": {
+          "text": "",
+          "ms": null,
+          "error": "400 INVALID_ARGUMENT. {'error': {'code': 400, 'message': 'Invalid JSON payload received. Unknown name \"audioTranscriptionConfig\" at \\'generation_config\\': Cannot find field.', 'status': 'INVALID_ARGUMENT', 'details': [{'@type': 'type.googleapis.com/google.rpc.BadRequest', 'fieldViolations': [{'field"
+        },
+        "librispeech-4970-29093-0007": {
+          "text": "",
+          "ms": null,
+          "error": "400 INVALID_ARGUMENT. {'error': {'code': 400, 'message': 'Invalid JSON payload received. Unknown name \"audioTranscriptionConfig\" at \\'generation_config\\': Cannot find field.', 'status': 'INVALID_ARGUMENT', 'details': [{'@type': 'type.googleapis.com/google.rpc.BadRequest', 'fieldViolations': [{'field"
+        },
+        "earnings22-4483297-62": {
+          "text": "",
+          "ms": null,
+          "error": "400 INVALID_ARGUMENT. {'error': {'code': 400, 'message': 'Invalid JSON payload received. Unknown name \"audioTranscriptionConfig\" at \\'generation_config\\': Cannot find field.', 'status': 'INVALID_ARGUMENT', 'details': [{'@type': 'type.googleapis.com/google.rpc.BadRequest', 'fieldViolations': [{'field"
+        },
+        "earnings22-4474506-237": {
+          "text": "",
+          "ms": null,
+          "error": "400 INVALID_ARGUMENT. {'error': {'code': 400, 'message': 'Invalid JSON payload received. Unknown name \"audioTranscriptionConfig\" at \\'generation_config\\': Cannot find field.', 'status': 'INVALID_ARGUMENT', 'details': [{'@type': 'type.googleapis.com/google.rpc.BadRequest', 'fieldViolations': [{'field"
+        },
+        "earnings22-4481967-367": {
+          "text": "",
+          "ms": null,
+          "error": "400 INVALID_ARGUMENT. {'error': {'code': 400, 'message': 'Invalid JSON payload received. Unknown name \"audioTranscriptionConfig\" at \\'generation_config\\': Cannot find field.', 'status': 'INVALID_ARGUMENT', 'details': [{'@type': 'type.googleapis.com/google.rpc.BadRequest', 'fieldViolations': [{'field"
+        },
+        "earnings22-4426736-114": {
+          "text": "",
+          "ms": null,
+          "error": "400 INVALID_ARGUMENT. {'error': {'code': 400, 'message': 'Invalid JSON payload received. Unknown name \"audioTranscriptionConfig\" at \\'generation_config\\': Cannot find field.', 'status': 'INVALID_ARGUMENT', 'details': [{'@type': 'type.googleapis.com/google.rpc.BadRequest', 'fieldViolations': [{'field"
+        }
+      }
+    },
+    {
+      "system": "Whisper large-v3-turbo (CPU int8)",
+      "rate": 16000,
+      "results": {
+        "librispeech-6930-75918-0001": {
+          "text": "the english forwarded to the french baskets of flowers of which they had made a plentiful provision to greet the arrival of the young princess the french in return invited the english to a supper which was to be given the next day",
+          "ms": 4992
+        },
+        "librispeech-7176-92135-0040": {
+          "text": "Hostess replaces Lump and inclines empty teapot over tray for a moment, then hands him a cup painted brown inside, thus deceiving the gentleman with a telescope in the upper circle.",
+          "ms": 4725
+        },
+        "librispeech-7021-79730-0001": {
+          "text": "To suppose that the object of this work is to aid in effecting such a substitution as that is entirely to mistake its nature and design.",
+          "ms": 4698
+        },
+        "librispeech-4970-29093-0007": {
+          "text": "it is such a noble ambition that it is a pity it has usually such a shallow foundation",
+          "ms": 4589
+        },
+        "earnings22-4483297-62": {
+          "text": "Our food, beverages and human health businesses had an excellent year and the team has done a terrific job in executing on the strategic direction while also capitalizing on the supportive market conditions.",
+          "ms": 4788
+        },
+        "earnings22-4474506-237": {
+          "text": "We actually got, as the buyer said, it took a little extra work, but we've got all the cream cheese we need.",
+          "ms": 4691
+        },
+        "earnings22-4481967-367": {
+          "text": "I have a question for the mobile, the MX division.",
+          "ms": 4745
+        },
+        "earnings22-4426736-114": {
+          "text": "So we will maximize the usage of this new spectrum to strengthen both 4G and 5G.",
+          "ms": 4689
+        }
+      }
+    },
+    {
+      "system": "Gemini Transcribe Live 1",
+      "rate": 8000,
+      "results": {
+        "librispeech-6930-75918-0001": {
+          "text": "The English forwarded to the French baskets of flowers of which they had made a plentiful provision to greet the arrival of the young princess. The French in return invited the English to a supper which was to be given the next day.",
+          "finals": 1,
+          "interims": 34,
+          "first_interim_ms": 812,
+          "final_after_speech_ms": 501,
+          "other_messages": [
+            "generationComplete",
+            "voiceActivity"
+          ],
+          "closed": null
+        },
+        "librispeech-7176-92135-0040": {
+          "text": "",
+          "finals": 0,
+          "interims": 25,
+          "first_interim_ms": 1202,
+          "final_after_speech_ms": null,
+          "other_messages": [
+            "voiceActivity"
+          ],
+          "closed": null
+        },
+        "librispeech-7021-79730-0001": {
+          "text": "Hostess replaces lump and inclines empty teapot over tray for a moment, then hands him a cup painted brown inside, thus deceiving the gentleman with the telescope in the upper circle. To suppose that the object of this work is to aid in effecting such a substitution as that is entirely to mistake its nature and design.",
+          "finals": 1,
+          "interims": 28,
+          "first_interim_ms": 810,
+          "final_after_speech_ms": 795,
+          "other_messages": [
+            "generationComplete",
+            "voiceActivity"
+          ],
+          "closed": null
+        },
+        "librispeech-4970-29093-0007": {
+          "text": "It is such a noble ambition that it is a pity it has usually such a shallow foundation.",
+          "finals": 1,
+          "interims": 18,
+          "first_interim_ms": 1129,
+          "final_after_speech_ms": 572,
+          "other_messages": [
+            "generationComplete",
+            "voiceActivity"
+          ],
+          "closed": null
+        },
+        "earnings22-4483297-62": {
+          "text": "Our food, beverages and human health businesses had an excellent year and the team has done a terrific job in executing on the strategic direction while also capitalizing on the supportive market conditions.",
+          "finals": 1,
+          "interims": 36,
+          "first_interim_ms": 504,
+          "final_after_speech_ms": 524,
+          "other_messages": [
+            "generationComplete",
+            "voiceActivity"
+          ],
+          "closed": null
+        },
+        "earnings22-4474506-237": {
+          "text": "We actually got to as the buyer said, it took a little extra work, but we've got all the cream cheese we need.",
+          "finals": 1,
+          "interims": 18,
+          "first_interim_ms": 749,
+          "final_after_speech_ms": 676,
+          "other_messages": [
+            "generationComplete",
+            "voiceActivity"
+          ],
+          "closed": null
+        },
+        "earnings22-4481967-367": {
+          "text": "So I have a question for the the mobile the MX division.",
+          "finals": 1,
+          "interims": 14,
+          "first_interim_ms": 809,
+          "final_after_speech_ms": 481,
+          "other_messages": [
+            "generationComplete",
+            "voiceActivity"
+          ],
+          "closed": null
+        },
+        "earnings22-4426736-114": {
+          "text": "So we will use maximize the usage of this new spectrum to strengthen both 4G and 5G.",
+          "finals": 1,
+          "interims": 16,
+          "first_interim_ms": 1051,
+          "final_after_speech_ms": 463,
+          "other_messages": [
+            "generationComplete",
+            "voiceActivity"
+          ],
+          "closed": null
+        }
+      }
+    },
+    {
+      "system": "Gemini Transcribe 1",
+      "rate": 8000,
+      "results": {
+        "librispeech-6930-75918-0001": {
+          "text": "",
+          "ms": null,
+          "error": "400 INVALID_ARGUMENT. {'error': {'code': 400, 'message': 'Invalid JSON payload received. Unknown name \"audioTranscriptionConfig\" at \\'generation_config\\': Cannot find field.', 'status': 'INVALID_ARGUMENT', 'details': [{'@type': 'type.googleapis.com/google.rpc.BadRequest', 'fieldViolations': [{'field"
+        },
+        "librispeech-7176-92135-0040": {
+          "text": "",
+          "ms": null,
+          "error": "400 INVALID_ARGUMENT. {'error': {'code': 400, 'message': 'Invalid JSON payload received. Unknown name \"audioTranscriptionConfig\" at \\'generation_config\\': Cannot find field.', 'status': 'INVALID_ARGUMENT', 'details': [{'@type': 'type.googleapis.com/google.rpc.BadRequest', 'fieldViolations': [{'field"
+        },
+        "librispeech-7021-79730-0001": {
+          "text": "",
+          "ms": null,
+          "error": "400 INVALID_ARGUMENT. {'error': {'code': 400, 'message': 'Invalid JSON payload received. Unknown name \"audioTranscriptionConfig\" at \\'generation_config\\': Cannot find field.', 'status': 'INVALID_ARGUMENT', 'details': [{'@type': 'type.googleapis.com/google.rpc.BadRequest', 'fieldViolations': [{'field"
+        },
+        "librispeech-4970-29093-0007": {
+          "text": "",
+          "ms": null,
+          "error": "400 INVALID_ARGUMENT. {'error': {'code': 400, 'message': 'Invalid JSON payload received. Unknown name \"audioTranscriptionConfig\" at \\'generation_config\\': Cannot find field.', 'status': 'INVALID_ARGUMENT', 'details': [{'@type': 'type.googleapis.com/google.rpc.BadRequest', 'fieldViolations': [{'field"
+        },
+        "earnings22-4483297-62": {
+          "text": "",
+          "ms": null,
+          "error": "400 INVALID_ARGUMENT. {'error': {'code': 400, 'message': 'Invalid JSON payload received. Unknown name \"audioTranscriptionConfig\" at \\'generation_config\\': Cannot find field.', 'status': 'INVALID_ARGUMENT', 'details': [{'@type': 'type.googleapis.com/google.rpc.BadRequest', 'fieldViolations': [{'field"
+        },
+        "earnings22-4474506-237": {
+          "text": "",
+          "ms": null,
+          "error": "400 INVALID_ARGUMENT. {'error': {'code': 400, 'message': 'Invalid JSON payload received. Unknown name \"audioTranscriptionConfig\" at \\'generation_config\\': Cannot find field.', 'status': 'INVALID_ARGUMENT', 'details': [{'@type': 'type.googleapis.com/google.rpc.BadRequest', 'fieldViolations': [{'field"
+        },
+        "earnings22-4481967-367": {
+          "text": "",
+          "ms": null,
+          "error": "400 INVALID_ARGUMENT. {'error': {'code': 400, 'message': 'Invalid JSON payload received. Unknown name \"audioTranscriptionConfig\" at \\'generation_config\\': Cannot find field.', 'status': 'INVALID_ARGUMENT', 'details': [{'@type': 'type.googleapis.com/google.rpc.BadRequest', 'fieldViolations': [{'field"
+        },
+        "earnings22-4426736-114": {
+          "text": "",
+          "ms": null,
+          "error": "400 INVALID_ARGUMENT. {'error': {'code': 400, 'message': 'Invalid JSON payload received. Unknown name \"audioTranscriptionConfig\" at \\'generation_config\\': Cannot find field.', 'status': 'INVALID_ARGUMENT', 'details': [{'@type': 'type.googleapis.com/google.rpc.BadRequest', 'fieldViolations': [{'field"
+        }
+      }
+    },
+    {
+      "system": "Whisper large-v3-turbo (CPU int8)",
+      "rate": 8000,
+      "results": {
+        "librispeech-6930-75918-0001": {
+          "text": "the english forwarded to the french baskets of flowers of which they had made a plentiful provision to greet the arrival of the young princess the french in return invited the english to a supper which was to be given the next day",
+          "ms": 4507
+        },
+        "librispeech-7176-92135-0040": {
+          "text": "hostess replaces lump and inclines empty teapot over tray for a moment then hands him a cup painted brown inside thus deceiving the gentleman with the telescope in the upper circle",
+          "ms": 4475
+        },
+        "librispeech-7021-79730-0001": {
+          "text": "to suppose that the object of this work is to aid in effecting such a substitution as that is entirely to mistake its nature and design",
+          "ms": 4298
+        },
+        "librispeech-4970-29093-0007": {
+          "text": "it is such a noble ambition that it is a pity it has usually such a shallow foundation",
+          "ms": 4187
+        },
+        "earnings22-4483297-62": {
+          "text": "Our food, beverages and human health businesses had an excellent year and the team has done a terrific job in executing on the strategic direction while also capitalizing on the supportive market conditions.",
+          "ms": 4388
+        },
+        "earnings22-4474506-237": {
+          "text": "We actually got, as the buyer said, it took a little extra work, but we've got all the cream cheese we need.",
+          "ms": 4285
+        },
+        "earnings22-4481967-367": {
+          "text": "I have a question for the mobile, the MX division.",
+          "ms": 4170
+        },
+        "earnings22-4426736-114": {
+          "text": "So we will maximize the usage of this new spectrum to strengthen both 4G and 5G.",
+          "ms": 4215
+        }
+      }
+    }
+  ],
+  "notes": [
+    "live 8 kHz stream-end try 1: closed after 1 clips: 1011 This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "Gemini Transcribe Live 1 at 16 kHz returned an empty transcript for at least one clip",
+    "Gemini Transcribe Live 1, server VAD at 16 kHz returned an empty transcript for at least one clip",
+    "Gemini Transcribe 1 at 16 kHz returned an empty transcript for at least one clip",
+    "Gemini Transcribe Live 1 at 8 kHz returned an empty transcript for at least one clip",
+    "Gemini Transcribe 1 at 8 kHz returned an empty transcript for at least one clip"
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "clips": [
+    {
+      "id": "librispeech-6930-75918-0001",
+      "file": "librispeech-6930-75918-0001.wav",
+      "source": "openslr/librispeech_asr",
+      "config": "clean",
+      "split": "test",
+      "row": 1,
+      "license": "CC BY 4.0",
+      "kind": "read speech, studio quality",
+      "seconds": 14.23,
+      "sha256": "8c927335380a0a3e1398a6a9d188df98adf3eeddb2c8377098b454ccb4b44511",
+      "text": "THE ENGLISH FORWARDED TO THE FRENCH BASKETS OF FLOWERS OF WHICH THEY HAD MADE A PLENTIFUL PROVISION TO GREET THE ARRIVAL OF THE YOUNG PRINCESS THE FRENCH IN RETURN INVITED THE ENGLISH TO A SUPPER WHICH WAS TO BE GIVEN THE NEXT DAY"
+    },
+    {
+      "id": "librispeech-7176-92135-0040",
+      "file": "librispeech-7176-92135-0040.wav",
+      "source": "openslr/librispeech_asr",
+      "config": "clean",
+      "split": "test",
+      "row": 701,
+      "license": "CC BY 4.0",
+      "kind": "read speech, studio quality",
+      "seconds": 10.35,
+      "sha256": "a697fb8efad2b1aafdd0ce70ad23ed68954e1960450a6f071550058924bfc8e3",
+      "text": "HOSTESS REPLACES LUMP AND INCLINES EMPTY TEAPOT OVER TRAY FOR A MOMENT THEN HANDS HIM A CUP PAINTED BROWN INSIDE THUS DECEIVING THE GENTLEMAN WITH THE TELESCOPE IN THE UPPER CIRCLE"
+    },
+    {
+      "id": "librispeech-7021-79730-0001",
+      "file": "librispeech-7021-79730-0001.wav",
+      "source": "openslr/librispeech_asr",
+      "config": "clean",
+      "split": "test",
+      "row": 1400,
+      "license": "CC BY 4.0",
+      "kind": "read speech, studio quality",
+      "seconds": 11.49,
+      "sha256": "17abc655a673e55c9dd66ec329495623a098ef06dd023a36918e31d6ff604553",
+      "text": "TO SUPPOSE THAT THE OBJECT OF THIS WORK IS TO AID IN EFFECTING SUCH A SUBSTITUTION AS THAT IS ENTIRELY TO MISTAKE ITS NATURE AND DESIGN"
+    },
+    {
+      "id": "librispeech-4970-29093-0007",
+      "file": "librispeech-4970-29093-0007.wav",
+      "source": "openslr/librispeech_asr",
+      "config": "clean",
+      "split": "test",
+      "row": 2100,
+      "license": "CC BY 4.0",
+      "kind": "read speech, studio quality",
+      "seconds": 7.0,
+      "sha256": "f303b41638ef80c83dcedd73939bd01cdc8eb63ed6f8942819975c22886479c2",
+      "text": "IT IS SUCH A NOBLE AMBITION THAT IT IS A PITY IT HAS USUALLY SUCH A SHALLOW FOUNDATION"
+    },
+    {
+      "id": "earnings22-4483297-62",
+      "file": "earnings22-4483297-62.wav",
+      "source": "distil-whisper/earnings22",
+      "config": "chunked",
+      "split": "test",
+      "row": 5000,
+      "license": "CC BY-SA 4.0",
+      "kind": "conversational speech from public earnings calls, many accents",
+      "seconds": 14.64,
+      "sha256": "7da60dddd4dec664967e88fc101812360db835bd9507f241895d51869b26dce7",
+      "text": "Our food beverages and human health businesses had an excellent year and the team has done a terrific job in executing on the strategic direction while also capitalizing on the supportive market conditions."
+    },
+    {
+      "id": "earnings22-4474506-237",
+      "file": "earnings22-4474506-237.wav",
+      "source": "distil-whisper/earnings22",
+      "config": "chunked",
+      "split": "test",
+      "row": 20000,
+      "license": "CC BY-SA 4.0",
+      "kind": "conversational speech from public earnings calls, many accents",
+      "seconds": 6.72,
+      "sha256": "3cf8e563781c1f88bc203d3f04fa0d2766e95cf336b74d06695326c4e29aef5b",
+      "text": "We actually got, as the buyer said, it took a little extra work, but we've got all the cream cheese we need."
+    },
+    {
+      "id": "earnings22-4481967-367",
+      "file": "earnings22-4481967-367.wav",
+      "source": "distil-whisper/earnings22",
+      "config": "chunked",
+      "split": "test",
+      "row": 35000,
+      "license": "CC BY-SA 4.0",
+      "kind": "conversational speech from public earnings calls, many accents",
+      "seconds": 4.88,
+      "sha256": "f52aadc0b321d768d9624da8252a82b03f2be9932e044dd46cecb948bd25c54f",
+      "text": "Uh, I have a question for the, the mobile of the MX this division."
+    },
+    {
+      "id": "earnings22-4426736-114",
+      "file": "earnings22-4426736-114.wav",
+      "source": "distil-whisper/earnings22",
+      "config": "chunked",
+      "split": "test",
+      "row": 50001,
+      "license": "CC BY-SA 4.0",
+      "kind": "conversational speech from public earnings calls, many accents",
+      "seconds": 6.1,
+      "sha256": "9665514d6fe1b1b78f99fe2b4d1a370bd383c32080cb8bfa46c0aaa386ecb3e1",
+      "text": "So, uh, we will use, uh, maximize the usage of this new spectrum to strengthen both 4G and 5G."
+    }
+  ]
+}

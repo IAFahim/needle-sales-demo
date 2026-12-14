@@ -1,0 +1,472 @@
+{
+  "clips": [
+    {
+      "id": "librispeech-6930-75918-0001",
+      "file": "librispeech-6930-75918-0001.wav",
+      "source": "openslr/librispeech_asr",
+      "config": "clean",
+      "split": "test",
+      "row": 1,
+      "license": "CC BY 4.0",
+      "kind": "read speech, studio quality",
+      "seconds": 14.23,
+      "sha256": "8c927335380a0a3e1398a6a9d188df98adf3eeddb2c8377098b454ccb4b44511",
+      "text": "THE ENGLISH FORWARDED TO THE FRENCH BASKETS OF FLOWERS OF WHICH THEY HAD MADE A PLENTIFUL PROVISION TO GREET THE ARRIVAL OF THE YOUNG PRINCESS THE FRENCH IN RETURN INVITED THE ENGLISH TO A SUPPER WHICH WAS TO BE GIVEN THE NEXT DAY"
+    },
+    {
+      "id": "librispeech-7176-92135-0040",
+      "file": "librispeech-7176-92135-0040.wav",
+      "source": "openslr/librispeech_asr",
+      "config": "clean",
+      "split": "test",
+      "row": 701,
+      "license": "CC BY 4.0",
+      "kind": "read speech, studio quality",
+      "seconds": 10.35,
+      "sha256": "a697fb8efad2b1aafdd0ce70ad23ed68954e1960450a6f071550058924bfc8e3",
+      "text": "HOSTESS REPLACES LUMP AND INCLINES EMPTY TEAPOT OVER TRAY FOR A MOMENT THEN HANDS HIM A CUP PAINTED BROWN INSIDE THUS DECEIVING THE GENTLEMAN WITH THE TELESCOPE IN THE UPPER CIRCLE"
+    },
+    {
+      "id": "librispeech-7021-79730-0001",
+      "file": "librispeech-7021-79730-0001.wav",
+      "source": "openslr/librispeech_asr",
+      "config": "clean",
+      "split": "test",
+      "row": 1400,
+      "license": "CC BY 4.0",
+      "kind": "read speech, studio quality",
+      "seconds": 11.49,
+      "sha256": "17abc655a673e55c9dd66ec329495623a098ef06dd023a36918e31d6ff604553",
+      "text": "TO SUPPOSE THAT THE OBJECT OF THIS WORK IS TO AID IN EFFECTING SUCH A SUBSTITUTION AS THAT IS ENTIRELY TO MISTAKE ITS NATURE AND DESIGN"
+    },
+    {
+      "id": "librispeech-4970-29093-0007",
+      "file": "librispeech-4970-29093-0007.wav",
+      "source": "openslr/librispeech_asr",
+      "config": "clean",
+      "split": "test",
+      "row": 2100,
+      "license": "CC BY 4.0",
+      "kind": "read speech, studio quality",
+      "seconds": 7.0,
+      "sha256": "f303b41638ef80c83dcedd73939bd01cdc8eb63ed6f8942819975c22886479c2",
+      "text": "IT IS SUCH A NOBLE AMBITION THAT IT IS A PITY IT HAS USUALLY SUCH A SHALLOW FOUNDATION"
+    },
+    {
+      "id": "earnings22-4483297-62",
+      "file": "earnings22-4483297-62.wav",
+      "source": "distil-whisper/earnings22",
+      "config": "chunked",
+      "split": "test",
+      "row": 5000,
+      "license": "CC BY-SA 4.0",
+      "kind": "conversational speech from public earnings calls, many accents",
+      "seconds": 14.64,
+      "sha256": "7da60dddd4dec664967e88fc101812360db835bd9507f241895d51869b26dce7",
+      "text": "Our food beverages and human health businesses had an excellent year and the team has done a terrific job in executing on the strategic direction while also capitalizing on the supportive market conditions."
+    },
+    {
+      "id": "earnings22-4474506-237",
+      "file": "earnings22-4474506-237.wav",
+      "source": "distil-whisper/earnings22",
+      "config": "chunked",
+      "split": "test",
+      "row": 20000,
+      "license": "CC BY-SA 4.0",
+      "kind": "conversational speech from public earnings calls, many accents",
+      "seconds": 6.72,
+      "sha256": "3cf8e563781c1f88bc203d3f04fa0d2766e95cf336b74d06695326c4e29aef5b",
+      "text": "We actually got, as the buyer said, it took a little extra work, but we've got all the cream cheese we need."
+    },
+    {
+      "id": "earnings22-4481967-367",
+      "file": "earnings22-4481967-367.wav",
+      "source": "distil-whisper/earnings22",
+      "config": "chunked",
+      "split": "test",
+      "row": 35000,
+      "license": "CC BY-SA 4.0",
+      "kind": "conversational speech from public earnings calls, many accents",
+      "seconds": 4.88,
+      "sha256": "f52aadc0b321d768d9624da8252a82b03f2be9932e044dd46cecb948bd25c54f",
+      "text": "Uh, I have a question for the, the mobile of the MX this division."
+    },
+    {
+      "id": "earnings22-4426736-114",
+      "file": "earnings22-4426736-114.wav",
+      "source": "distil-whisper/earnings22",
+      "config": "chunked",
+      "split": "test",
+      "row": 50001,
+      "license": "CC BY-SA 4.0",
+      "kind": "conversational speech from public earnings calls, many accents",
+      "seconds": 6.1,
+      "sha256": "9665514d6fe1b1b78f99fe2b4d1a370bd383c32080cb8bfa46c0aaa386ecb3e1",
+      "text": "So, uh, we will use, uh, maximize the usage of this new spectrum to strengthen both 4G and 5G."
+    }
+  ],
+  "runs": [
+    {
+      "system": "Gemini Transcribe Live 1",
+      "rate": 16000,
+      "results": {
+        "librispeech-6930-75918-0001": {
+          "text": "The English forwarded to the French baskets of flowers of which they had made a plentiful provision to greet the arrival of the young princess. The French in return invited the English to a supper which was to be given the next day.",
+          "finals": 1,
+          "interims": 34,
+          "first_interim_ms": 867,
+          "final_after_speech_ms": 576,
+          "other_messages": [
+            "generationComplete",
+            "voiceActivity"
+          ],
+          "closed": null
+        },
+        "librispeech-7176-92135-0040": {
+          "text": "",
+          "finals": 0,
+          "interims": 25,
+          "first_interim_ms": 1248,
+          "final_after_speech_ms": null,
+          "other_messages": [
+            "voiceActivity"
+          ],
+          "closed": null
+        },
+        "librispeech-7021-79730-0001": {
+          "text": "Hostess replaces lump and inclines empty teapot over tray for a moment, then hands him a cup painted brown inside, thus deceiving the gentleman with the telescope in the upper circle. To suppose that the object of this work is to aid in effecting such a substitution as that is entirely to mistake its nature and design.",
+          "finals": 1,
+          "interims": 28,
+          "first_interim_ms": 878,
+          "final_after_speech_ms": 803,
+          "other_messages": [
+            "generationComplete",
+            "voiceActivity"
+          ],
+          "closed": null
+        },
+        "librispeech-4970-29093-0007": {
+          "text": "It is such a noble ambition that it is a pity it has usually such a shallow foundation.",
+          "finals": 1,
+          "interims": 18,
+          "first_interim_ms": 1210,
+          "final_after_speech_ms": 467,
+          "other_messages": [
+            "generationComplete",
+            "voiceActivity"
+          ],
+          "closed": null
+        },
+        "earnings22-4483297-62": {
+          "text": "Our food, beverages and human health businesses had an excellent year, and the team has done a terrific job in executing on the strategic direction while also capitalizing on the supportive market conditions.",
+          "finals": 1,
+          "interims": 36,
+          "first_interim_ms": 578,
+          "final_after_speech_ms": 548,
+          "other_messages": [
+            "generationComplete",
+            "voiceActivity"
+          ],
+          "closed": null
+        },
+        "earnings22-4474506-237": {
+          "text": "Sale We actually got it as the buyer said, it took a little extra work, but we've got all the cream cheese we need.",
+          "finals": 1,
+          "interims": 19,
+          "first_interim_ms": 614,
+          "final_after_speech_ms": 474,
+          "other_messages": [
+            "generationComplete",
+            "voiceActivity"
+          ],
+          "closed": null
+        },
+        "earnings22-4481967-367": {
+          "text": "So I have a question for the the mobile the MX division.",
+          "finals": 1,
+          "interims": 16,
+          "first_interim_ms": 566,
+          "final_after_speech_ms": 502,
+          "other_messages": [
+            "generationComplete",
+            "voiceActivity"
+          ],
+          "closed": null
+        },
+        "earnings22-4426736-114": {
+          "text": "So we will use uh maximize the usage of this new spectrum to strengthen both 4G and 5G.",
+          "finals": 1,
+          "interims": 16,
+          "first_interim_ms": 1056,
+          "final_after_speech_ms": 482,
+          "other_messages": [
+            "generationComplete",
+            "voiceActivity"
+          ],
+          "closed": null
+        }
+      }
+    },
+    {
+      "system": "Gemini Transcribe Live 1, server VAD",
+      "rate": 16000,
+      "results": {
+        "librispeech-6930-75918-0001": {
+          "text": "The English forwarded to the French baskets of flowers of which they had made a plentiful provision to greet the arrival of the young princess. The French in return invited the English to a supper which was to be given the next day.",
+          "finals": 1,
+          "interims": 34,
+          "first_interim_ms": 820,
+          "final_after_speech_ms": 717,
+          "other_messages": [
+            "generationComplete",
+            "voiceActivity"
+          ],
+          "closed": null
+        },
+        "librispeech-7176-92135-0040": {
+          "text": "",
+          "finals": 0,
+          "interims": 26,
+          "first_interim_ms": 713,
+          "final_after_speech_ms": null,
+          "other_messages": [
+            "voiceActivity"
+          ],
+          "closed": null
+        },
+        "librispeech-7021-79730-0001": {
+          "text": "Hostess replaces lump and inclines empty teapot over tray for a moment, then hands him a cup painted brown inside, thus deceiving the gentleman with the telescope in the upper circle. To suppose that the object of this work is to aid in effecting such a substitution as that is entirely to mistake its nature and design.",
+          "finals": 1,
+          "interims": 28,
+          "first_interim_ms": 821,
+          "final_after_speech_ms": 1154,
+          "other_messages": [
+            "generationComplete",
+            "voiceActivity"
+          ],
+          "closed": null
+        },
+        "librispeech-4970-29093-0007": {
+          "text": "It is such a noble ambition that it is a pity it has usually such a shallow foundation.",
+          "finals": 1,
+          "interims": 16,
+          "first_interim_ms": 1150,
+          "final_after_speech_ms": 395,
+          "other_messages": [
+            "generationComplete",
+            "voiceActivity"
+          ],
+          "closed": null
+        },
+        "earnings22-4483297-62": {
+          "text": "Our food, beverages and human health businesses had an excellent year, and the team has done a terrific job in executing on the strategic direction while also capitalizing on the supportive market conditions.",
+          "finals": 1,
+          "interims": 35,
+          "first_interim_ms": 844,
+          "final_after_speech_ms": 1299,
+          "other_messages": [
+            "generationComplete",
+            "voiceActivity"
+          ],
+          "closed": null
+        },
+        "earnings22-4474506-237": {
+          "text": "Say We actually got it as the buyer said, it took a little extra work, but we've got all the cream cheese we need.",
+          "finals": 1,
+          "interims": 18,
+          "first_interim_ms": 580,
+          "final_after_speech_ms": 970,
+          "other_messages": [
+            "generationComplete",
+            "voiceActivity"
+          ],
+          "closed": null
+        },
+        "earnings22-4481967-367": {
+          "text": "So Oh, I have a question for the the mobile the MX division.",
+          "finals": 1,
+          "interims": 15,
+          "first_interim_ms": 535,
+          "final_after_speech_ms": 991,
+          "other_messages": [
+            "generationComplete",
+            "voiceActivity"
+          ],
+          "closed": null
+        },
+        "earnings22-4426736-114": {
+          "text": "So, we will use uh maximize the usage of this new spectrum to strengthen both 4G and 5G.",
+          "finals": 1,
+          "interims": 17,
+          "first_interim_ms": 611,
+          "final_after_speech_ms": 994,
+          "other_messages": [
+            "generationComplete",
+            "voiceActivity"
+          ],
+          "closed": null
+        }
+      }
+    },
+    {
+      "system": "Gemini Transcribe 1",
+      "rate": 16000,
+      "results": {
+        "librispeech-6930-75918-0001": {
+          "text": "The English forwarded to the French baskets of flowers of which they had made a plentiful provision to greet the arrival of the young princess. The French in return invited the English to a supper which was to be given the next day.",
+          "ms": 1067
+        },
+        "librispeech-7176-92135-0040": {
+          "text": "Hostess replaces lump and inclines empty teapot over tray for a moment, then hands him a cup painted brown inside, thus deceiving the gentleman with the telescope in the upper circle.",
+          "ms": 838
+        },
+        "librispeech-7021-79730-0001": {
+          "text": "To suppose that the object of this work is to aid in effecting such a substitution as that is entirely to mistake its nature and design.",
+          "ms": 795
+        },
+        "librispeech-4970-29093-0007": {
+          "text": "It is such a noble ambition that it is a pity it has usually such a shallow foundation.",
+          "ms": 748
+        },
+        "earnings22-4483297-62": {
+          "text": "Our food, beverages and human health businesses had an excellent year and the team has done a terrific job in executing on the strategic direction while also capitalizing on the supportive market conditions.",
+          "ms": 816
+        },
+        "earnings22-4474506-237": {
+          "text": "We actually got it as the buyer said, it took a little extra work, but we've got all the cream cheese we need.",
+          "ms": 773
+        },
+        "earnings22-4481967-367": {
+          "text": "I have a question for the the mobile the MX division.",
+          "ms": 758
+        },
+        "earnings22-4426736-114": {
+          "text": "So we will use maximize the usage of this new spectrum to strengthen both 4G and 5G.",
+          "ms": 868
+        }
+      }
+    },
+    {
+      "system": "Whisper large-v3-turbo (CPU int8)",
+      "rate": 16000,
+      "results": {
+        "librispeech-6930-75918-0001": {
+          "text": "the english forwarded to the french baskets of flowers of which they had made a plentiful provision to greet the arrival of the young princess the french in return invited the english to a supper which was to be given the next day",
+          "ms": 4782
+        },
+        "librispeech-7176-92135-0040": {
+          "text": "Hostess replaces Lump and inclines empty teapot over tray for a moment, then hands him a cup painted brown inside, thus deceiving the gentleman with a telescope in the upper circle.",
+          "ms": 4515
+        },
+        "librispeech-7021-79730-0001": {
+          "text": "To suppose that the object of this work is to aid in effecting such a substitution as that is entirely to mistake its nature and design.",
+          "ms": 4486
+        },
+        "librispeech-4970-29093-0007": {
+          "text": "it is such a noble ambition that it is a pity it has usually such a shallow foundation",
+          "ms": 4349
+        },
+        "earnings22-4483297-62": {
+          "text": "Our food, beverages and human health businesses had an excellent year and the team has done a terrific job in executing on the strategic direction while also capitalizing on the supportive market conditions.",
+          "ms": 4556
+        },
+        "earnings22-4474506-237": {
+          "text": "We actually got, as the buyer said, it took a little extra work, but we've got all the cream cheese we need.",
+          "ms": 4453
+        },
+        "earnings22-4481967-367": {
+          "text": "I have a question for the mobile, the MX division.",
+          "ms": 4273
+        },
+        "earnings22-4426736-114": {
+          "text": "So we will maximize the usage of this new spectrum to strengthen both 4G and 5G.",
+          "ms": 4366
+        }
+      }
+    },
+    {
+      "system": "Gemini Transcribe 1",
+      "rate": 8000,
+      "results": {
+        "librispeech-6930-75918-0001": {
+          "text": "The English forwarded to the French baskets of flowers of which they had made a plentiful provision to greet the arrival of the young princess. The French in return invited the English to a supper which was to be given the next day.",
+          "ms": 1386
+        },
+        "librispeech-7176-92135-0040": {
+          "text": "Hostess replaces lump and inclines empty teapot over tray for a moment, then hands him a cup painted brown inside, thus deceiving the gentleman with the telescope in the upper circle.",
+          "ms": 894
+        },
+        "librispeech-7021-79730-0001": {
+          "text": "To suppose that the object of this work is to aid in effecting such a substitution as that is entirely to mistake its nature and design.",
+          "ms": 817
+        },
+        "librispeech-4970-29093-0007": {
+          "text": "It is such a noble ambition that it is a pity it has usually such a shallow foundation.",
+          "ms": 686
+        },
+        "earnings22-4483297-62": {
+          "text": "Our food, beverages and human health businesses had an excellent year and the team has done a terrific job in executing on the strategic direction while also capitalizing on the supportive market conditions.",
+          "ms": 753
+        },
+        "earnings22-4474506-237": {
+          "text": "We actually got it as the buyer said, it took a little extra work, but we've got all the cream cheese we need.",
+          "ms": 1165
+        },
+        "earnings22-4481967-367": {
+          "text": "I have a question for the the mobile the MX division.",
+          "ms": 753
+        },
+        "earnings22-4426736-114": {
+          "text": "So we will use maximize the usage of this new spectrum to strengthen both 4G and 5G.",
+          "ms": 709
+        }
+      }
+    },
+    {
+      "system": "Whisper large-v3-turbo (CPU int8)",
+      "rate": 8000,
+      "results": {
+        "librispeech-6930-75918-0001": {
+          "text": "the english forwarded to the french baskets of flowers of which they had made a plentiful provision to greet the arrival of the young princess the french in return invited the english to a supper which was to be given the next day",
+          "ms": 4479
+        },
+        "librispeech-7176-92135-0040": {
+          "text": "hostess replaces lump and inclines empty teapot over tray for a moment then hands him a cup painted brown inside thus deceiving the gentleman with the telescope in the upper circle",
+          "ms": 4391
+        },
+        "librispeech-7021-79730-0001": {
+          "text": "to suppose that the object of this work is to aid in effecting such a substitution as that is entirely to mistake its nature and design",
+          "ms": 4868
+        },
+        "librispeech-4970-29093-0007": {
+          "text": "it is such a noble ambition that it is a pity it has usually such a shallow foundation",
+          "ms": 4801
+        },
+        "earnings22-4483297-62": {
+          "text": "Our food, beverages and human health businesses had an excellent year and the team has done a terrific job in executing on the strategic direction while also capitalizing on the supportive market conditions.",
+          "ms": 4965
+        },
+        "earnings22-4474506-237": {
+          "text": "We actually got, as the buyer said, it took a little extra work, but we've got all the cream cheese we need.",
+          "ms": 4817
+        },
+        "earnings22-4481967-367": {
+          "text": "I have a question for the mobile, the MX division.",
+          "ms": 4725
+        },
+        "earnings22-4426736-114": {
+          "text": "So we will maximize the usage of this new spectrum to strengthen both 4G and 5G.",
+          "ms": 4780
+        }
+      }
+    }
+  ],
+  "notes": [
+    "live 8 kHz stream-end try 1: closed after 1 clips: 1011 This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "live 8 kHz stream-end try 2: closed after 1 clips: 1011 This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "live 8 kHz stream-end try 3: received 1011 (internal error) This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.; then sent 1011 (internal error) This model is currentl",
+    "live 8000: no complete live session in 3 tries",
+    "Gemini Transcribe Live 1 at 16 kHz returned an empty transcript for at least one clip",
+    "Gemini Transcribe Live 1, server VAD at 16 kHz returned an empty transcript for at least one clip"
+  ]
+}

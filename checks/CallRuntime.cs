@@ -89,7 +89,7 @@ namespace Machines
         DisclosuresPlayingSm disclosures;
         UnbuiltMiddleStub middle;
         ClosingSm closing;
-        bool lateStop, noiseOnly, scriptedBooking, hangUpCommand, callerTalking, quietReset, transferConnected;
+        bool followUpHeld, lateStop, noiseOnly, scriptedBooking, hangUpCommand, callerTalking, quietReset, transferConnected;
         string pickupEnd = "", closedBy = "";
         int instance, middleIndex, prompts;
         string promptKey;
@@ -337,6 +337,8 @@ namespace Machines
             return Stage == RuntimeStage.Ended;
         }
 
+        internal void HoldFollowUp() => followUpHeld = true;
+
         public CallOutcome Outcome()
         {
             var o = new CallOutcome { End = EndName(), ClosedBy = closedBy == "" ? "open" : closedBy, PickupEnd = pickupEnd, Effects = effects, DurationMs = Now, Prompts = prompts, ScriptedBooking = scriptedBooking };
@@ -351,11 +353,12 @@ namespace Machines
             }
             else if (endedIn == RuntimeStage.UnbuiltMiddle) o.CallBack = middle.CallBack;
             else o.CallBack = pickup.vars.callBack;
-            if (lateStop) o.StopRequested = true;
-            if (o.StopRequested)
+            if (lateStop || followUpHeld && StopHeard) o.StopRequested = true;
+            if (o.StopRequested || followUpHeld)
             {
                 o.CallBack = false; o.AppointmentConfirmed = false; o.AppointmentTentative = false; o.CallbackConfirmed = false; o.HumanCallback = false;
             }
+            if (followUpHeld) o.ScriptedBooking = false;
             bool doNotCall = pickupEnd == PickupSm.StateId.DONOTCALLBACK.ToString();
             o.Answer = o.StopRequested ? DialerAnswer.StopCalling
                 : doNotCall ? DialerAnswer.DoNotCallBack
