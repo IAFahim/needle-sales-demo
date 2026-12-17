@@ -26,8 +26,13 @@ With the app running, use the Python 3 runner to create a separate session and r
 
 ```sh
 python3 web/replay.py
+python3 web/replay.py --case web/basic-cases.json
 python3 web/replay.py --url http://localhost:8875 --case path/to/cases.json > trace.jsonl
 ```
+
+`basic-cases.json` holds everyday calls that must never go wrong: "thank you" or "hi" before an answer, "what?", a moment to think, two unclear answers in a row, a roof described in words, and a booking in plain speech. Run it after any change to `Call.cs` or `Courtesy.cs`.
+
+Small talk is handled in `Courtesy.cs`. A turn that is only small talk ("Thank you.", "Hi, how are you?") gets a short reply and the same question, and it doesn't use up a retry. Small talk around an answer ("Yes, thank you.") is taken off before the answer is read. "No thanks" is never treated as small talk. Each question also gets one spare re-ask on top of the scenario machine's one, so a caller is asked three times before the call ends.
 
 A file can describe one case or a list of cases. Give each case a `name` and `turns`. Each turn has either `text` or a `wav` path relative to the case file. Use `--case -` to read JSON from stdin, with WAV paths relative to the working directory.
 

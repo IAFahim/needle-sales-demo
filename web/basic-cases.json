@@ -1,0 +1,110 @@
+[
+  {
+    "name": "Thank you at the start never ends the call",
+    "turns": [
+      {"text": "Thank you.", "expect": {"applied": "Courtesy", "after": "Opening.CONFIRMINGNAME", "ended": false}},
+      {"text": "Thank you.", "expect": {"applied": "Courtesy", "after": "Opening.CONFIRMINGNAME", "ended": false}},
+      {"text": "Yes.", "expect": {"after": "Opening.ASKINGHOMEOWNER", "ended": false}}
+    ]
+  },
+  {
+    "name": "Hi and how are you get a friendly answer",
+    "turns": [
+      {"text": "Hi.", "expect": {"applied": "Courtesy", "replyContains": "Hi there", "ended": false}},
+      {"text": "Hey, how are you?", "expect": {"applied": "Courtesy", "replyContains": "doing well", "ended": false}},
+      {"text": "I'm good, thanks. Yes, this is Sam.", "expect": {"after": "Opening.ASKINGHOMEOWNER", "ended": false}}
+    ]
+  },
+  {
+    "name": "Thanks around an answer still counts as the answer",
+    "turns": [
+      {"text": "Oh, thank you. Yes, this is Sam.", "expect": {"after": "Opening.ASKINGHOMEOWNER"}},
+      {"text": "Thanks, yes I own it.", "expect": {"after": "Opening.ASKINGUTILITY"}},
+      {"text": "Yes, thank you.", "expect": {"after": "Qualify.ASKINGSOLAR"}},
+      {"text": "Yes, there are panels, thanks.", "expect": {"after": "Qualify.ASKINGOWNERSHIP", "ended": false}}
+    ]
+  },
+  {
+    "name": "Yes. Thank you. confirms the name",
+    "turns": [
+      {"text": "Yes. Thank you.", "expect": {"after": "Opening.ASKINGHOMEOWNER", "ended": false}}
+    ]
+  },
+  {
+    "name": "Asking to hear it again repeats the question",
+    "turns": [
+      {"text": "What?", "expect": {"applied": "Courtesy", "replyContains": "Sam Rivera", "ended": false}},
+      {"text": "Sorry, I didn't catch that.", "expect": {"applied": "Courtesy", "ended": false}},
+      {"text": "Yes, speaking.", "expect": {"after": "Opening.ASKINGHOMEOWNER"}}
+    ]
+  },
+  {
+    "name": "A moment to think is not an answer",
+    "turns": [
+      {"text": "Yes."}, {"text": "Yes."}, {"text": "Yes."},
+      {"text": "Hmm, let me think.", "expect": {"applied": "Courtesy", "replyContains": "take your time", "after": "Qualify.ASKINGSOLAR"}},
+      {"text": "Yes.", "expect": {"after": "Qualify.ASKINGOWNERSHIP"}}
+    ]
+  },
+  {
+    "name": "Two unclear answers re-ask; the third ends politely",
+    "turns": [
+      {"text": "Yes."}, {"text": "Yes."}, {"text": "Yes."},
+      {"text": "Hmm, maybe.", "expect": {"after": "Qualify.ASKINGSOLAR", "ended": false}},
+      {"text": "Hmm, maybe.", "expect": {"after": "Qualify.ASKINGSOLAR", "ended": false}},
+      {"text": "Hmm, maybe.", "expect": {"ended": true, "replyContains": "trouble following"}}
+    ]
+  },
+  {
+    "name": "No thank you still declines",
+    "turns": [
+      {"text": "No thank you.", "expect": {"applied": "Decline", "ended": true}}
+    ]
+  },
+  {
+    "name": "Thanks with a decline still declines",
+    "turns": [
+      {"text": "Thank you, but I'm not interested.", "expect": {"applied": "Decline", "ended": true}}
+    ]
+  },
+  {
+    "name": "Stop still stops after small talk",
+    "turns": [
+      {"text": "Thank you."},
+      {"text": "Stop calling me.", "expect": {"ended": true}}
+    ]
+  },
+  {
+    "name": "Describing the roof answers the roof questions",
+    "turns": [
+      {"text": "Yes."}, {"text": "Yes."}, {"text": "Yes."}, {"text": "No."}, {"text": "Yes."},
+      {"text": "Yeah, asphalt shingles.", "expect": {"after": "Qualify.ASKINGROOFCONDITION"}},
+      {"text": "Pretty good, it's only five years old.", "expect": {"applied": "Yes", "after": "Qualify.ASKINGSHADE"}},
+      {"text": "It's pretty sunny.", "expect": {"applied": "No", "after": "Qualify.ASKINGBILLSCURRENT"}}
+    ]
+  },
+  {
+    "name": "A leaking roof is a no",
+    "turns": [
+      {"text": "Yes."}, {"text": "Yes."}, {"text": "Yes."}, {"text": "No."}, {"text": "Yes."}, {"text": "Yes."},
+      {"text": "It's old and leaks a bit.", "expect": {"applied": "No"}}
+    ]
+  },
+  {
+    "name": "Booking in everyday words",
+    "turns": [
+      {"text": "Yes."}, {"text": "Yes."}, {"text": "Yes."}, {"text": "Yes."}, {"text": "Yes."}, {"text": "Yes."},
+      {"text": "Yes.", "expect": {"after": "Booking.Day"}},
+      {"text": "Thank you.", "expect": {"applied": "Courtesy", "after": "Booking.Day"}},
+      {"text": "Let me check my calendar.", "expect": {"applied": "Courtesy", "after": "Booking.Day"}},
+      {"text": "Sure, Tuesday works.", "expect": {"after": "Booking.Time"}},
+      {"text": "How about 4 PM?", "expect": {"after": "Booking.Format"}},
+      {"text": "A video call is fine.", "expect": {"after": "Booking.Confirm", "replyContains": "Tuesday at 4 PM"}},
+      {"text": "No.", "expect": {"after": "Booking.Day", "replyContains": "No problem"}},
+      {"text": "Either works.", "expect": {"after": "Booking.Time", "replyContains": "Tuesday"}},
+      {"text": "Noon works for me.", "expect": {"after": "Booking.Format"}},
+      {"text": "In person, please.", "expect": {"after": "Booking.Confirm", "replyContains": "home visit"}},
+      {"text": "Yes, thank you.", "expect": {"ended": true, "applied": "Simulated confirmation"}}
+    ]
+  }
+]
