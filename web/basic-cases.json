@@ -3797,5 +3797,221 @@
         }
       }
     ]
+  },
+  {
+    "name": "Utility: naming another utility is a no",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Edison.",
+        "expect": {
+          "applied": "No",
+          "ended": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "Utility: asking about another utility gets an answer",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Is Edison okay?",
+        "expect": {
+          "after": "Opening.ASKINGUTILITY",
+          "replyContains": "only for PG&E customers",
+          "ended": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "Shade: a big tree is shade",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Shingle."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "There's a big oak tree in the back",
+        "expect": {
+          "applied": "Yes",
+          "after": "Qualify.ASKINGBILLSCURRENT"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Shade: a clear sentence is asked again plainly",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Shingle."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "There's a big tree but it doesn't touch the roof",
+        "expect": {
+          "after": "Qualify.ASKINGSHADE",
+          "replyContains": "Just to check"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Bills: always on time is current",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Shingle."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Always on time",
+        "expect": {
+          "applied": "Yes",
+          "after": "Qualify.ASKINGCREDIT"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Credit: pretty good is a yes",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Shingle."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Pretty good I'd say",
+        "expect": {
+          "applied": "Yes"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Credit: pretty bad is a no",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Shingle."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Honestly it's pretty bad",
+        "expect": {
+          "applied": "No",
+          "ended": true
+        }
+      }
+    ]
   }
 ]

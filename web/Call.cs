@@ -468,6 +468,14 @@ sealed class Call
                     reply = (aside == true ? who : "I'm checking whether a solar assessment would fit the home. ") + reply;
                 else if (clarification is not null)
                     reply = clarification + " " + reply;
+                // "Is Edison okay?" gets a straight answer before the question again.
+                else if (before == after && applied is "Unclear" && asked == Questions.Utility && words.Contains('?') && OtherUtility.IsMatch(words))
+                    reply = "This program is only for PG&E customers. " + reply;
+                // A clear sentence that just didn't settle the question was heard fine; "Sorry, I didn't
+                // catch that" would sound like a bad line. Ask again plainly instead.
+                else if (before == after && applied is "Unclear" && safeText && decision.Reason is "model_abstained" or "ungrounded" &&
+                         words.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length >= 4)
+                    reply = (unclearTurns++ % 2 == 0 ? "Just to check, " : "So, ") + char.ToLowerInvariant(reply[0]) + reply[1..];
                 else if (before == after && applied is "Unclear" or "Greeting")
                     reply = decision.Reason != "hedged_answer" ? Clarify[unclearTurns++ % Clarify.Length] + reply
                         : !lastHedged ? "A best guess is fine. " + reply
@@ -582,7 +590,7 @@ sealed class Call
     static readonly Regex RoofNotBad = Pattern(@"^(?:(?:oh|um|uh|well|yeah)[,. ]+)*(?:it's |it is )?(?:not bad|no complaints|no problems?|no leaks|no issues)(?: at all)?[.! ]*$");
     static readonly Regex LittleShade = Pattern(@"\b(?:hardly any|barely any|not (?:much|a lot|really)|very little|a little|a bit|minimal|almost none|only (?:a little|a bit|in the (?:morning|afternoon|evening|late afternoon)))\b");
     static readonly Regex BillsBehind = Pattern(@"\b(?:behind|past due|overdue|in arrears|late on|missed (?:a|some|one|two|a couple of) (?:payments?|bills?)|(?:we|i) owe)\b");
-    static readonly Regex BillsPaid = Pattern(@"\b(?:all paid|paid up|caught up|current|up to date|autopay|auto pay|always pay)\b");
+    static readonly Regex BillsPaid = Pattern(@"\b(?:all paid|paid up|caught up|current|up to date|autopay|auto pay|always pay|on time)\b");
     static readonly Regex BatteryLater = Pattern(@"\b(?:maybe later|not (?:right )?now|not at the moment|not today|not yet|already (?:have|got) (?:one|a battery|a powerwall|batteries|storage)|(?:have|got) a powerwall|no need|i'll pass|pass on (?:that|it))\b");
     static readonly Regex BatteryKeen = Pattern(@"\b(?:sounds (?:good|great|interesting|nice)|interested|i'd (?:like|love) (?:that|one|it)|definitely|why not|count me in)\b");
     static readonly Regex Approve = Pattern(@"^(?:(?:oh|ok|okay|yeah|yes|yep)[,. ]+)*(?:perfect|great|awesome|sounds (?:good|great|perfect)|that works|works for me|wonderful|excellent|lovely|all good|looks good|that's right|that's correct|correct)\b");
@@ -598,13 +606,16 @@ sealed class Call
     static readonly Regex BillAmount = Pattern(@"\$?(?<n>[0-9][0-9,]*)(?<unit> ?(?:years?|kwh|kilowatts?|percent|%|months?|days?|hours?|am|pm|a\.m\.|p\.m\.))?");
     static readonly Regex CreditRange = Pattern(@"\b(?:the )?(?:(?<part>low|lower|mid|middle|high|upper)[- ])?(?<h>three|four|five|six|seven|eight|[345678])(?: hundreds|00s|00's)\b");
     static readonly Regex SunAllDay = Pattern(@"\b(?:gets?|getting|has|have|in) (?:full |direct |good |plenty of |lots of )?(?:sun|sunlight|sunshine)(?: (?:pretty much|basically|just about|almost|nearly|most of|all of))*(?: the)? (?:all day|the whole day|whole day|day long|most of the day|all afternoon)\b");
-    static readonly Regex Shady = Pattern(@"\b(?:shady|shaded|lots of (?:trees|shade)|trees? (?:cover|over|block|around)|a lot of (?:trees|shade)|in the shade)\b");
+    static readonly Regex Shady = Pattern(@"\b(?:shady|shaded|lots of (?:trees|shade)|trees? (?:cover|over|block|around)|a lot of (?:trees|shade)|in the shade|(?:big|tall|huge) (?:[a-z]+ )?trees?)\b");
     static readonly Regex Sunny = Pattern(@"\b(?:sunny|full sun|no trees|no shade|direct sun|sun all day|gets the sun)\b");
     static readonly Regex HasEv = Pattern(@"\b(?:tesla|nissan leaf|a leaf|chevy bolt|a bolt|rivian|ioniq|mustang mach|plug-in|electric car|(?:two|one|a couple) of them|we (?:have|got) (?:one|two)|charge it at home)\b");
     static readonly Regex NoEvYet = Pattern(@"\b(?:thinking (?:about|of) (?:one|it|getting)|planning (?:to|on)|someday|eventually|gas car|want one|would like one)\b");
     static readonly Regex PanelsShort = Pattern(@"\b(?:not quite|not (?:in|during) (?:the )?(?:winter|summer)|(?:they|it) used to|not (?:anymore|any more|enough|all of it|fully|completely)|(?:we|i) still (?:pay|get a bill|owe))\b");
     static readonly Regex PanelsCover = Pattern(@"^(?:(?:um|uh|well|oh|yeah|yes)[,. ]+)*(?:mostly|pretty much|most of it|almost all(?: of it)?|nearly all(?: of it)?|basically|for the most part)(?: yeah| yes)?[.! ]*$");
     static readonly Regex NoPanelsAnyMore = Pattern(@"\b(?:thinking (?:about|of) (?:it|getting (?:them|some|solar))|had them (?:removed|taken (?:off|down))|(?:my |our |the )?neighbors? (?:does|do|has|have)(?: them| solar| panels)?|looking into it)\b");
+    static readonly Regex OtherUtility = Pattern(@"\b(?:smud|sacramento municipal|edison|sce|socal edison|sdg ?& ?e|sdge|san diego gas|ladwp|dwp|water and power|silicon valley power|municipal utility|city utilit(?:y|ies)|irrigation district)\b");
+    static readonly Regex CreditGood = Pattern(@"^(?:(?:it's|its|it is|my credit is|my credit's|our credit is|i'd say|i think|honestly|yeah|oh|um)[,. ]+)*(?:pretty |really |very |quite )?(?:good|great|excellent|solid|strong)(?: credit)?(?:[,. ]+(?:i'd say|i think|i guess|actually|thankfully))?[.! ]*$");
+    static readonly Regex CreditPoor = Pattern(@"^(?:(?:it's|its|it is|my credit is|my credit's|our credit is|i'd say|honestly|um|oh)[,. ]+)*(?:pretty |really |very )?(?:bad|poor|terrible|awful|rough)(?: credit)?(?:[,. ]+(?:i'd say|i think|honestly|unfortunately))?[.! ]*$");
     static readonly Regex PgeNamed = Pattern(@"\b(?:pg ?& ?e|p\.? ?g\.?(?: and| &) ?[ed]\b|pge|p g e|pacific gas)\b");
     static readonly Regex UtilityObvious = Pattern(@"\b(?:who else would it be|what else would it be|(?:it's )?the only one(?: here| around)?)\b");
     static readonly Regex OwnerWith = Pattern(@"^(?:(?:yes|yeah|yep)[,. ]+)?(?:(?:my|our) (?:wife|husband|partner|spouse) and (?:i|me)|(?:i|we|both of us) do|we both do|me and my (?:wife|husband|partner|spouse))(?: do| own it)?[.! ]*$");
@@ -732,6 +743,11 @@ sealed class Call
             case Questions.Solar when HasPanels.IsMatch(words) && !Negation.IsMatch(words): return VoiceEvent.Yes;
             case Questions.Utility when UtilityHedge.IsMatch(words) || UtilityObvious.IsMatch(words): return VoiceEvent.Yes;
             case Questions.Utility when PgeNamed.IsMatch(words) && !Negation.IsMatch(words): return VoiceEvent.Yes;
+            // "Edison." or "SMUD" names another utility, so it's a no to PG&E.
+            case Questions.Utility when OtherUtility.IsMatch(words) && !PgeNamed.IsMatch(words) && !words.Contains('?'): return VoiceEvent.No;
+            // "Pretty good, I'd say" or "excellent" is a yes to 650 or higher; "bad" or "poor" is a no.
+            case Questions.Credit when CreditGood.IsMatch(words): return VoiceEvent.Yes;
+            case Questions.Credit when CreditPoor.IsMatch(words): return VoiceEvent.No;
             case Questions.Solar when NoPanelsAnyMore.IsMatch(words): return VoiceEvent.No;
             case Questions.Bill or Questions.BillOver100 when !Hypothetical.IsMatch(words) && !words.Contains('?') && BillAmounts(words) is { Count: > 0 } amounts:
                 int line = question == Questions.Bill ? 150 : 100;
