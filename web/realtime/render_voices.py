@@ -58,6 +58,17 @@ def prompts():
         yield 'Sorry, I want to make sure I heard you. ' + question
         yield 'A best guess is fine. ' + question
     yield 'This is Emma, the AI salesperson in this solar assessment simulation. Is this Sam Rivera?'
+    yield "That's okay. I need that detail to check the fit, so I'll let you go for now. Thanks for your time. Goodbye."
+    yield 'Of course. I\'ll end this call here. A callback is noted for this simulation.'
+    answers = ['Your number is on the fictional test profile for this solar assessment simulation. ',
+               "It's not. This is a practice call in a solar assessment simulation, and nothing is bought or charged. ",
+               'This is Emma, the AI salesperson in this solar assessment simulation. ']
+    for question in questions:
+        yield "That's okay. If you had to guess, " + question[0].lower() + question[1:]
+        for answer in answers:
+            yield answer + question
+    for answer in answers:
+        yield answer + 'Am I speaking with Sam Rivera?'
     for name in ['TrueUpExplained', 'BatteryExplained']:
         line = re.search(r'const string ' + name + r' = "([^"]+)";', source).group(1)
         question = 'Do you get a yearly True-Up bill?' if name == 'TrueUpExplained' else 'Would you be interested in battery storage?'
