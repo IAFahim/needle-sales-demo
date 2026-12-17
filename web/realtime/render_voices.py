@@ -62,7 +62,9 @@ def prompts():
     yield 'Of course. I\'ll end this call here. A callback is noted for this simulation.'
     answers = ['Your number is on the fictional test profile for this solar assessment simulation. ',
                "It's not. This is a practice call in a solar assessment simulation, and nothing is bought or charged. ",
-               'This is Emma, the AI salesperson in this solar assessment simulation. ']
+               'This is Emma, the AI salesperson in this solar assessment simulation. ',
+               "That's something the assessment would go over for your home. ",
+               'Just a few more questions. ', 'Sure. ']
     for question in questions:
         yield "That's okay. If you had to guess, " + question[0].lower() + question[1:]
         for answer in answers:
@@ -96,6 +98,7 @@ def prompts():
     yield 'Great. Which works better, Tuesday or Wednesday?'
     yield 'No problem. This simulation only has Tuesday or Wednesday. Would either of those work?'
     yield 'This simulation only has a home visit or Google Meet, not a phone call. Would a home visit work?'
+    yield "Of course. I won't book anything now. A callback is noted for this simulation."
     yield "That's fine, you don't need to share the number. Is it at least 650? A yes or no is enough."
     for prompt in [time_prompt, format_prompt]:
         yield 'Sure. ' + prompt

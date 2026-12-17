@@ -2986,5 +2986,449 @@
         }
       }
     ]
+  },
+  {
+    "name": "Read-back: change the day",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Tuesday."
+      },
+      {
+        "text": "2 PM."
+      },
+      {
+        "text": "Google Meet."
+      },
+      {
+        "text": "Actually can we do Wednesday instead?",
+        "expect": {
+          "applied": "Booking changed",
+          "after": "Booking.Confirm",
+          "replyContains": "Wednesday at 2 PM"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Read-back: change the hour",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Tuesday."
+      },
+      {
+        "text": "2 PM."
+      },
+      {
+        "text": "Google Meet."
+      },
+      {
+        "text": "Yes but make it 4 instead of 2",
+        "expect": {
+          "applied": "Booking changed",
+          "after": "Booking.Confirm",
+          "replyContains": "Tuesday at 4 PM"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Read-back: change to a home visit",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Tuesday."
+      },
+      {
+        "text": "2 PM."
+      },
+      {
+        "text": "Google Meet."
+      },
+      {
+        "text": "Wait, I'd rather do a home visit",
+        "expect": {
+          "applied": "Booking changed",
+          "after": "Booking.Confirm",
+          "replyContains": "as a home visit"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Read-back: not that day",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Tuesday."
+      },
+      {
+        "text": "2 PM."
+      },
+      {
+        "text": "Google Meet."
+      },
+      {
+        "text": "Great but not Tuesday",
+        "expect": {
+          "applied": "Booking changed",
+          "replyContains": "Wednesday at 2 PM"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Read-back: a real email is not taken",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Tuesday."
+      },
+      {
+        "text": "2 PM."
+      },
+      {
+        "text": "Google Meet."
+      },
+      {
+        "text": "That's not my email, it's sam dot rivera at gmail",
+        "expect": {
+          "applied": "Sample email kept",
+          "after": "Booking.Confirm",
+          "replyContains": "won't take a real one"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Read-back: perfect, thanks is a yes",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Tuesday."
+      },
+      {
+        "text": "2 PM."
+      },
+      {
+        "text": "Google Meet."
+      },
+      {
+        "text": "Perfect, thanks so much",
+        "expect": {
+          "applied": "Simulated confirmation",
+          "ended": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "Read-back: talking to a spouse first books nothing",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Tuesday."
+      },
+      {
+        "text": "2 PM."
+      },
+      {
+        "text": "Google Meet."
+      },
+      {
+        "text": "Hmm, actually let me talk to my wife first",
+        "expect": {
+          "applied": "Callback",
+          "ended": true,
+          "replyContains": "won't book anything"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Mid-call: a cost question is answered and the question asked again",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Before that, how much does solar usually cost?",
+        "expect": {
+          "applied": "Answered question",
+          "after": "Qualify.ASKINGROOFTYPE",
+          "replyContains": "assessment would go over"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Mid-call: how long is this",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "How long is this going to take?",
+        "expect": {
+          "applied": "Answered question",
+          "replyContains": "Just a few more questions"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Mid-call: what was the question",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Sorry, my dog is barking, what was the question?",
+        "expect": {
+          "applied": "Answered question",
+          "replyContains": "shingle roof"
+        }
+      }
+    ]
   }
 ]
