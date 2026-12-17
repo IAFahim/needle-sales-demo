@@ -56,6 +56,7 @@ sealed class Call
     public async Task<Turn> Run(string? typed, float[]? audio, VoiceReader voice, LocalLlm llm, string? recognizer = null)
     {
         var before = State;
+        int asked = flow.Question;
         var slot = checkingCredit ? AnswerSlot.YesNo : flow.Stage == ConversationStage.Middle ? booking.Slot : flow.Binding.Slot;
         var (text, decision, trace) = await voice.Read(typed, audio, slot, recognizer);
         string applied = decision.Event.ToString(), fallback = "Skipped", source = "Script", reply, after;
@@ -264,7 +265,7 @@ sealed class Call
             else if (flow.Stage == ConversationStage.Closing || flow.Stage == ConversationStage.Ended)
                 (reply, after) = End(null, applied is "Unclear" or "Greeting" or "Number"
                     ? "I'm having trouble following, so I'll let you go for now. Thanks for your time. Goodbye."
-                    : "Thanks for your time. We'll end the solar assessment here. Goodbye.", preserveClosing: true);
+                    : Farewell(asked, applied), preserveClosing: true);
             else
             {
                 bool intro = flow.Stage == ConversationStage.Opening && flow.Opening.stateId == OpeningSm.StateId.INTRODUCING;
@@ -292,6 +293,17 @@ sealed class Call
         if (string.IsNullOrWhiteSpace(caller)) caller = "WAV utterance";
         return new(caller, reply, trace, slot.ToString(), applied, before, after, fallback, source);
     }
+
+    // Say why the call ends when the caller's answer rules the home out.
+    static string Farewell(int question, string applied) => (question, applied) switch
+    {
+        (_, "Renter") or (Questions.Homeowner, "No") =>
+            "Thanks for letting me know. This assessment is only for homeowners, so I'll let you go. Have a good day.",
+        (Questions.Utility, "No") =>
+            "Thanks for letting me know. This program is only for PG&E customers, so I'll let you go. Have a good day.",
+        (Questions.Identity, "No") => "Sorry about that. I'll let you go. Have a good day.",
+        _ => "Thanks for your time. Based on your answers, this assessment isn't a fit right now. Have a good day."
+    };
 
     // The scenario machines allow one re-ask. On a live call one more costs little and
     // saves a caller who simply needed a second try, so the demo gives each question a spare.
@@ -388,7 +400,7 @@ sealed class Call
         Questions.Shade => "Does the roof get much shade during the day?",
         Questions.BillsCurrent => "Are you up to date on your PG&E bills?",
         Questions.Credit => "For this test profile, is the credit score at least 650?",
-        Questions.Ownership => "Do you own the panels, or are they leased?",
+        Questions.Ownership => "Do you own the panels? Some people lease them.",
         Questions.TrueUp => "Do you get a yearly True-Up bill?",
         Questions.TrueUpAmount => "Is the yearly bill at least $1,800?",
         Questions.Battery => "Would you be interested in battery storage?",

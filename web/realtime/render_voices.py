@@ -28,6 +28,22 @@ def prompts():
     yield from questions
     for question in questions:
         yield 'Got it. ' + question
+    # Small talk, re-asks and endings. Re-running renders only the lines that are new.
+    yield from re.findall(r'=> *\n? *"([^"{}]+)",', source[source.index('static string Farewell'):source.index('// The scenario machines')])
+    yield "Thanks for your time. Based on your answers, this assessment isn't a fit right now. Have a good day."
+    yield "I'm having trouble following, so I'll let you go for now. Thanks for your time. Goodbye."
+    yield "Understood. I'll end the call here. Thanks for your time."
+    yield 'Sure, take your time.'
+    yield 'Sure. This is Emma from the solar assessment team. Am I speaking with Sam Rivera?'
+    opening = ['Of course. ', "You're welcome. ", 'Hi there. ', "I'm doing well, thanks for asking. "]
+    for prefix in opening:
+        yield prefix + 'Am I speaking with Sam Rivera?'
+    clarify = ["Sorry, I didn't quite catch that. ", 'Just so I get this right: ', 'Sorry, one more time. ']
+    for question in questions:
+        for prefix in clarify + ['Sure. ', 'Of course. ', "You're welcome. "]:
+            yield prefix + question
+        for prefix in ['Just to check, ', 'So, ']:
+            yield prefix + question[0].lower() + question[1:]
 
 
 def load_ming(args):

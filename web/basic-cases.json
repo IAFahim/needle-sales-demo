@@ -544,5 +544,66 @@
         }
       }
     ]
+  },
+  {
+    "name": "A renter hears why the call ends",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No, I rent.",
+        "expect": {
+          "ended": true,
+          "replyContains": "only for homeowners"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Another utility hears why the call ends",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Nope, we're with SMUD.",
+        "expect": {
+          "ended": true,
+          "replyContains": "only for PG&E customers"
+        }
+      }
+    ]
+  },
+  {
+    "name": "The panel question can be answered with a plain yes",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes.",
+        "expect": {
+          "after": "Qualify.ASKINGOWNERSHIP",
+          "replyContains": "Do you own the panels?"
+        }
+      },
+      {
+        "text": "They're leased.",
+        "expect": {
+          "applied": "No",
+          "ended": false
+        }
+      }
+    ]
   }
 ]
