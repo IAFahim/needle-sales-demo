@@ -49,6 +49,8 @@ Described answers count at the later questions too: "it needs some repairs" is a
 
 Plain questions get an answer and the same question again, without using up a retry: "How did you get my number?", "Is this a scam?", "What company is this?", "Why do you need to know?". "I'm driving" or "bad time" ends kindly with a callback noted, and "Can you speak up?" or "bad connection" repeats the question. After "A best guess is fine", "I think so" or "probably not" is taken as the answer; a third "not sure" ends the call with "I need that detail to check the fit" rather than "I'm having trouble following".
 
+One turn can answer several questions: "Yes, and we're with PG&E" answers the homeowner and utility questions, and "Yes, shingle, in good shape, and full sun all day" answers three roof questions. Only plain statements carry ahead ("we own them", "no solar yet", "it's a shingle roof"); a bare yes never answers a later question, and anything the call doesn't recognise leaves the turn to be read as before.
+
 A file can describe one case or a list of cases. Give each case a `name` and `turns`. Each turn has either `text` or a `wav` path relative to the case file. Use `--case -` to read JSON from stdin, with WAV paths relative to the working directory.
 
 ```json
