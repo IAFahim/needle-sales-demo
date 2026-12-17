@@ -1,0 +1,287 @@
+[
+  {
+    "name": "A spoken thank you at the start never ends the call",
+    "turns": [
+      {
+        "say": "Thank you.",
+        "expect": {
+          "applied": "Courtesy",
+          "after": "Opening.CONFIRMINGNAME",
+          "ended": false
+        }
+      },
+      {
+        "say": "Thank you.",
+        "expect": {
+          "applied": "Courtesy",
+          "after": "Opening.CONFIRMINGNAME",
+          "ended": false
+        }
+      },
+      {
+        "say": "Yes, speaking.",
+        "expect": {
+          "after": "Opening.ASKINGHOMEOWNER",
+          "ended": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "A spoken yes with thanks is checked, not ended",
+    "turns": [
+      {
+        "say": "Yes, thank you.",
+        "expect": {
+          "applied": "Confirm heard",
+          "after": "Opening.CONFIRMINGNAME",
+          "ended": false
+        }
+      },
+      {
+        "say": "Yes.",
+        "expect": {
+          "after": "Opening.ASKINGHOMEOWNER",
+          "ended": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "A spoken request to hold on waits",
+    "turns": [
+      {
+        "say": "Can you hold on a second?",
+        "expect": {
+          "applied": "Courtesy",
+          "after": "Opening.CONFIRMINGNAME",
+          "ended": false
+        }
+      },
+      {
+        "say": "Yes.",
+        "expect": {
+          "after": "Opening.ASKINGHOMEOWNER",
+          "ended": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "A spoken no thank you declines",
+    "turns": [
+      {
+        "say": "No, thank you.",
+        "expect": {
+          "applied": "Decline",
+          "after": "Closing.POLITECLOSE",
+          "ended": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "A spoken thanks with a decline declines",
+    "turns": [
+      {
+        "say": "Thank you, but I'm not interested.",
+        "expect": {
+          "applied": "Decline",
+          "after": "Closing.POLITECLOSE",
+          "ended": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "A spoken stop after small talk still stops",
+    "turns": [
+      {
+        "say": "Thank you.",
+        "expect": {
+          "applied": "Courtesy",
+          "after": "Opening.CONFIRMINGNAME",
+          "ended": false
+        }
+      },
+      {
+        "say": "Stop calling me.",
+        "expect": {
+          "after": "Ended",
+          "ended": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "Spoken thanks mid-call keeps the question",
+    "turns": [
+      {
+        "say": "Yes.",
+        "expect": {
+          "after": "Opening.ASKINGHOMEOWNER",
+          "ended": false
+        }
+      },
+      {
+        "say": "Yes.",
+        "expect": {
+          "after": "Opening.ASKINGUTILITY",
+          "ended": false
+        }
+      },
+      {
+        "say": "Yes.",
+        "expect": {
+          "after": "Qualify.ASKINGSOLAR",
+          "ended": false
+        }
+      },
+      {
+        "say": "Thank you.",
+        "expect": {
+          "applied": "Courtesy",
+          "after": "Qualify.ASKINGSOLAR",
+          "ended": false
+        }
+      },
+      {
+        "say": "Yes.",
+        "expect": {
+          "after": "Qualify.ASKINGOWNERSHIP",
+          "ended": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "A spoken why do you ask is answered",
+    "turns": [
+      {
+        "say": "Yes.",
+        "expect": {
+          "after": "Opening.ASKINGHOMEOWNER",
+          "ended": false
+        }
+      },
+      {
+        "say": "Yes, I own it. Why do you ask?",
+        "expect": {
+          "applied": "Confirm heard",
+          "after": "Opening.ASKINGHOMEOWNER",
+          "ended": false
+        }
+      },
+      {
+        "say": "Yes.",
+        "expect": {
+          "after": "Opening.ASKINGUTILITY",
+          "ended": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "Checking a calendar mid-call waits",
+    "turns": [
+      {
+        "say": "Yes.",
+        "expect": {
+          "after": "Opening.ASKINGHOMEOWNER",
+          "ended": false
+        }
+      },
+      {
+        "say": "Yes.",
+        "expect": {
+          "after": "Opening.ASKINGUTILITY",
+          "ended": false
+        }
+      },
+      {
+        "say": "Yes.",
+        "expect": {
+          "after": "Qualify.ASKINGSOLAR",
+          "ended": false
+        }
+      },
+      {
+        "say": "Let me check my calendar.",
+        "expect": {
+          "applied": "Courtesy",
+          "after": "Qualify.ASKINGSOLAR",
+          "ended": false
+        }
+      },
+      {
+        "say": "Yes.",
+        "expect": {
+          "after": "Qualify.ASKINGOWNERSHIP",
+          "ended": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "A spoken mm-hmm confirms the name",
+    "turns": [
+      {
+        "say": "Mm-hmm.",
+        "expect": {
+          "after": "Opening.ASKINGHOMEOWNER",
+          "ended": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "Spoken maybes get a re-ask, then a kind close",
+    "turns": [
+      {
+        "say": "Yes.",
+        "expect": {
+          "after": "Opening.ASKINGHOMEOWNER",
+          "ended": false
+        }
+      },
+      {
+        "say": "Yes.",
+        "expect": {
+          "after": "Opening.ASKINGUTILITY",
+          "ended": false
+        }
+      },
+      {
+        "say": "Yes.",
+        "expect": {
+          "after": "Qualify.ASKINGSOLAR",
+          "ended": false
+        }
+      },
+      {
+        "say": "Hmm, maybe.",
+        "expect": {
+          "applied": "Unclear",
+          "after": "Qualify.ASKINGSOLAR",
+          "ended": false
+        }
+      },
+      {
+        "say": "Hmm, maybe.",
+        "expect": {
+          "applied": "Unclear",
+          "after": "Qualify.ASKINGSOLAR",
+          "ended": false
+        }
+      },
+      {
+        "say": "Hmm, maybe.",
+        "expect": {
+          "applied": "Unclear",
+          "after": "Closing.POLITECLOSE",
+          "ended": true
+        }
+      }
+    ]
+  }
+]

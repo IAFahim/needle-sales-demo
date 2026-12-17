@@ -82,7 +82,7 @@ static class Courtesy
     public static string Reply(Kind kind, string question, int turn) => kind switch
     {
         Kind.HowAreYou => "I'm doing well, thanks for asking. " + question,
-        Kind.Thanks => (turn % 2 == 0 ? "Of course. " : "You're welcome. ") + question,
+        Kind.Thanks => (turn % 2 == 0 ? "You're welcome. " : "Of course. ") + question,
         Kind.Greeting => "Hi there. " + question,
         Kind.Hold => "Sure, take your time.",
         Kind.Repeat => "Sure. " + question,

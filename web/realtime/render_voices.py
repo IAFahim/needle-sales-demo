@@ -44,6 +44,19 @@ def prompts():
             yield prefix + question
         for prefix in ['Just to check, ', 'So, ']:
             yield prefix + question[0].lower() + question[1:]
+    # Turns the speech reader could not settle: a quoted turn, a weak transcript, a guess.
+    yield "I'm having trouble hearing you, so I'll let you go for now. Thanks for your time. Goodbye."
+    yield 'Sorry, is this Sam Rivera? A yes or no is fine.'
+    asides = ['', 'This is Emma, the AI salesperson in this solar assessment simulation. ',
+              "I'm checking whether a solar assessment would fit the home. "]
+    for aside in asides:
+        for answer in ['yes', 'no']:
+            yield f'{aside}Sorry, just to be sure, was that a {answer}?'
+    for prefix in clarify:
+        yield prefix + 'Is this Sam Rivera?'
+    for question in questions:
+        yield 'Sorry, I want to make sure I heard you. ' + question
+        yield 'A best guess is fine. ' + question
 
 
 def load_ming(args):
