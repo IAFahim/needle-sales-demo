@@ -3767,5 +3767,35 @@
         }
       }
     ]
+  },
+  {
+    "name": "True-Up amount: a large amount with a comma is read",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Easily, it was 2,400 last year.",
+        "expect": {
+          "applied": "Number",
+          "after": "Booking.Day"
+        }
+      }
+    ]
   }
 ]

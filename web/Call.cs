@@ -670,12 +670,12 @@ sealed class Call
     }
 
     // "It's like 250, maybe 300": the amounts said, in dollars. Only plain amounts count.
-    static List<int>? BillAmounts(string words)
+    static List<int>? BillAmounts(string words, int most = 2000)
     {
         var found = WordAmounts(words);
         if (!BillAmount.IsMatch(words)) return found.Count > 0 ? found : null;
         foreach (Match m in BillAmount.Matches(words))
-            if (!m.Groups["unit"].Success && int.TryParse(m.Groups["n"].Value.Replace(",", ""), out int n) && n is >= 10 and <= 2000) found.Add(n);
+            if (!m.Groups["unit"].Success && int.TryParse(m.Groups["n"].Value.Replace(",", ""), out int n) && n >= 10 && n <= most) found.Add(n);
         return found;
     }
 
@@ -688,7 +688,7 @@ sealed class Call
     // One amount said in an answer, in digits or words ("eight hundred dollars", "fifteen hundred", "2,000").
     static int? SpokenAmount(string words)
     {
-        var amounts = BillAmounts(words) ?? [];
+        var amounts = BillAmounts(words, 20000) ?? []; // a True-Up can run into the thousands
         return amounts.Distinct().Count() == 1 ? amounts[0] : null;
     }
 
