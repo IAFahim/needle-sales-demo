@@ -165,6 +165,10 @@ sealed class Call
             (decision, notAvailable) = (new VoiceDecision(VoiceEvent.No, "not_available"), true);
         if (safeText && AiQuestion.IsMatch(words) && decision.Event is VoiceEvent.Unclear or VoiceEvent.Repeat)
             decision = new(VoiceEvent.IdentityQuestion, "ai_question");
+        // "Perfect, thanks so much" at the booking read-back is a yes, not small talk.
+        if (safeText && flow.Stage == ConversationStage.Middle && booking.State == "Booking.Confirm" && decision.Event == VoiceEvent.Unclear &&
+            !decision.RequiresSafetyReview && Approve.IsMatch(words) && !ApproveBut.IsMatch(words))
+            decision = new(VoiceEvent.Yes, "approval");
         applied = decision.Event.ToString();
         if (safeText && !checkingCredit && flow.Stage is ConversationStage.Opening or ConversationStage.Qualify or ConversationStage.Middle &&
             !decision.RequiresSafetyReview && decision.Event is VoiceEvent.Unclear or VoiceEvent.Acknowledge or VoiceEvent.Yes or VoiceEvent.Repeat &&
@@ -231,8 +235,12 @@ sealed class Call
             (reply, after) = End(null, "Understood. I'll end the call here. Thanks for your time.");
         }
         else if (safeText && decision.Event == VoiceEvent.Unclear && flow.Stage is ConversationStage.Opening or ConversationStage.Qualify &&
-                 (HowNumber.IsMatch(words) || ScamQuestion.IsMatch(words) || CompanyQuestion.IsMatch(words)))
-            (reply, after, applied) = ((HowNumber.IsMatch(words)
+                 (HowNumber.IsMatch(words) || ScamQuestion.IsMatch(words) || CompanyQuestion.IsMatch(words) ||
+                  AssessmentTopic.IsMatch(words) && clarification is null || HowLong.IsMatch(words) || WhatQuestion.IsMatch(words)))
+            (reply, after, applied) = ((WhatQuestion.IsMatch(words) ? "Sure. "
+                : HowLong.IsMatch(words) ? "Just a few more questions. "
+                : AssessmentTopic.IsMatch(words) && clarification is null ? "That's something the assessment would go over for your home. "
+                : HowNumber.IsMatch(words)
                 ? "Your number is on the fictional test profile for this solar assessment simulation. "
                 : ScamQuestion.IsMatch(words)
                     ? "It's not. This is a practice call in a solar assessment simulation, and nothing is bought or charged. "
@@ -318,10 +326,16 @@ sealed class Call
         {
             // A time said before it was asked ("How about six?" while picking a day) is read with the time rules.
             int? spokenTime = null;
-            if (safeText && booking.Slot != AnswerSlot.TimeOfDay && Booking.MentionsTime(words))
+            if (safeText && booking.Slot != AnswerSlot.TimeOfDay && (Booking.MentionsTime(words) || booking.State == "Booking.Confirm" && MoveTo.IsMatch(words)))
             {
-                var (_, timed, _) = await voice.Read(words, null, AnswerSlot.TimeOfDay, null);
+                // "Yes, but make it 4 instead of 2" is read as "4".
+                var timeWords = booking.State == "Booking.Confirm" && MoveTo.Match(words) is { Success: true } move ? words[(move.Index + move.Length)..] : words;
+                var (_, timed, _) = await voice.Read(InsteadOf.Replace(timeWords, "").Trim(' ', ','), null, AnswerSlot.TimeOfDay, null);
                 if (timed.Event == VoiceEvent.Number && timed.Number is >= 0 and < 1440 && !RejectNumber(words)) spokenTime = timed.Number;
+                // A bare hour at the read-back ("make it 4") means working hours: 8 to 11 in the morning, 1 to 7 in the afternoon.
+                else if (booking.State == "Booking.Confirm" && BareHour.Match(InsteadOf.Replace(timeWords, "").Trim(' ', ',', '.', '?', '!')) is { Success: true } bare &&
+                         int.Parse(bare.Groups["h"].Value) is int hour and >= 1 and <= 12)
+                    spokenTime = (hour is >= 8 and <= 11 ? hour : hour == 12 ? 12 : hour + 12) * 60;
             }
             var result = booking.Hear(words, safeText, decision, spokenTime);
             (reply, after, applied) = (result.Text, booking.State, result.Applied);
@@ -566,6 +580,14 @@ sealed class Call
     static readonly Regex BillsPaid = Pattern(@"\b(?:all paid|paid up|caught up|current|up to date|autopay|auto pay|always pay)\b");
     static readonly Regex BatteryLater = Pattern(@"\b(?:maybe later|not (?:right )?now|not at the moment|not today|not yet|already (?:have|got) (?:one|a battery|a powerwall|batteries|storage)|(?:have|got) a powerwall|no need|i'll pass|pass on (?:that|it))\b");
     static readonly Regex BatteryKeen = Pattern(@"\b(?:sounds (?:good|great|interesting|nice)|interested|i'd (?:like|love) (?:that|one|it)|definitely|why not|count me in)\b");
+    static readonly Regex Approve = Pattern(@"^(?:(?:oh|ok|okay|yeah|yes|yep)[,. ]+)*(?:perfect|great|awesome|sounds (?:good|great|perfect)|that works|works for me|wonderful|excellent|lovely|all good|looks good|that's right|that's correct|correct)\b");
+    static readonly Regex ApproveBut = Pattern(@"\b(?:but|except|not|change|instead|actually|wait|wrong)\b");
+    static readonly Regex MoveTo = Pattern(@"\b(?:make it|change it to|move it to|switch it to|push it to|can we do|how about)\b");
+    static readonly Regex BareHour = Pattern(@"^(?:at )?(?<h>[0-9]{1,2})(?: o'clock)?$");
+    static readonly Regex InsteadOf = Pattern(@"\b(?:instead of|rather than|not at)\b.*$");
+    static readonly Regex AssessmentTopic = Pattern(@"\b(?:how much (?:does|do|would|will|is) (?:it|solar|this|that|panels?|a system|the (?:system|panels|install|installation)) (?:usually |normally |typically )?(?:cost|run|be)|what (?:does|would) (?:it|solar|this) cost|what's the (?:cost|price)|(?:do|does|will) (?:you|you guys|your company|they|y'all) (?:do|handle|take care of|also do) (?:the )?install(?:ation|ing)?|who does the install(?:ation)?)\b");
+    static readonly Regex HowLong = Pattern(@"\b(?:how long (?:is|will|does) (?:this|it|the call)(?: going to)?(?: take| be| last)?|how many more questions|is this (?:going to|gonna) take long|are we almost done|almost done)\b");
+    static readonly Regex WhatQuestion = Pattern(@"\b(?:what (?:was|is) the question|what did you (?:ask|just ask)|(?:can|could) you (?:repeat|ask) (?:that|the question)(?: again)?)\b");
     static readonly Regex Hypothetical = Pattern(@"\b(?:hypothetical(?:ly)?|suppos(?:e|ing)|what if|say it (?:was|were)|if (?:it|i|we|my|the|our|they) (?:were|was|had|got|went|is|paid)|would (?:that|it|this) (?:matter|count|work|help|change))\b");
     static readonly Regex CallTalk = Pattern(@"\b(?:call|calls|calling|called|stop|remove|list|lawyer|sue|cancel|withdraw|number|contact|text|email)\b");
     static readonly Regex BillAmount = Pattern(@"\$?(?<n>[0-9][0-9,]*)(?<unit> ?(?:years?|kwh|kilowatts?|percent|%|months?|days?|hours?|am|pm|a\.m\.|p\.m\.))?");
@@ -824,6 +846,9 @@ sealed class Booking
     static readonly Regex DayAnywhere = new(@"\b(?<day>tuesday|wednesday|wensday|wendsday|wednsday|wensley|wednesley|wensie|wensy)s?\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex PhoneOnly = new(@"\b(?:call me|just call|(?:a |by |over the |on the )phone(?: call)?|phone call|(?:don't|do not|can't|cannot) (?:really )?do (?:video|zoom|google meet|meet)|no video)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex DayRuledOut = new(@"\b(?:not|no|can't|cannot|neither|nor|busy|won't)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    static readonly Regex NotThatDay = new(@"\b(?:not|can't do|cannot do|can't make) (?:on )?(?:tuesday|wednesday)s?\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    static readonly Regex TalkFirst = new(@"\b(?:(?:talk|check|speak) (?:to|with) (?:my )?(?:wife|husband|partner|spouse|family|kids)|let me (?:think|sleep on it)|need to think|think about it|not ready to (?:book|commit|schedule)|hold off)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    static readonly Regex EmailChange = new(@"\b(?:not my email|wrong email|different email|my (?:real |actual )?email is|use my email|at gmail|at yahoo|at outlook|at hotmail|dot com)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex NeitherNor = new(@"\b(?:neither|nor)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex FineThen = new(@"^(?:(?:yeah|yes|yep|sure|ok|okay|fine|alright|all right|i guess)[,. ]*)+(?:that's fine|that is fine|that works|sounds good|works for me|that's okay|i guess|then|that'll work|that will work)?[.! ]*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex EitherDay = new(@"\b(?:either(?: one| day| is| works| would)?|both (?:work|are fine|are good)|whichever|doesn't matter|does not matter|don't mind|don't care|any of (?:those|them))\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
@@ -889,6 +914,34 @@ sealed class Booking
             day = "Tuesday";
             var (next, applied, finished, confirmed) = Move(Step.Time, "Day selected");
             return ("Let's go with Tuesday, then. " + next, applied, finished, confirmed);
+        }
+        // At the read-back: "let me talk to my wife first", a real email, or a change to the day, time or format.
+        if (safeText && step == Step.Confirm)
+        {
+            if (TalkFirst.IsMatch(text))
+            {
+                step = Step.Complete;
+                return ("Of course. I won't book anything now. A callback is noted for this simulation.", "Callback", true, false);
+            }
+            if (EmailChange.IsMatch(text) || text.Contains('@'))
+                return ($"This simulation only uses the sample email, so I won't take a real one. I have {Appointment}, {Format}. Is that correct?", "Sample email kept", false, false);
+            var named = DayAnywhere.Matches(text).Select(m => char.ToLowerInvariant(m.Groups["day"].Value[0]) == 'w' ? "Wednesday" : "Tuesday").Distinct().ToList();
+            string? newDay = named is [string one] && one != day && !NotDay.IsMatch(text) && !NeitherNor.IsMatch(text) ? one : null;
+            // "Great, but not Tuesday" moves the visit to the other day.
+            if (named is [string only] && only == day && NotThatDay.IsMatch(text)) newDay = day == "Tuesday" ? "Wednesday" : "Tuesday";
+            int? newTime = spokenTime is int at && at != minutes ? at : null;
+            bool visitSaid = VisitAnywhere.IsMatch(text), remoteSaid = RemoteAnywhere.IsMatch(text);
+            bool? newMeet = visitSaid != remoteSaid && remoteSaid != meet ? remoteSaid : null;
+            if (newDay is not null || newTime is not null || newMeet is not null)
+            {
+                if (newDay is not null) day = newDay;
+                if (newTime is not null) minutes = newTime.Value;
+                if (newMeet is not null) meet = newMeet.Value;
+                string when = newDay is not null && newTime is not null ? $"{day} at {Clock(minutes)}" : newDay ?? (newTime is not null ? Clock(minutes) : "");
+                string how = newMeet is null ? "" : meet ? "Google Meet" : "a home visit";
+                string change = when.Length > 0 && how.Length > 0 ? $"{when}, {how}" : when + how;
+                return ($"Okay, {change} instead. " + Prompt, "Booking changed", false, false);
+            }
         }
         // "Tuesday I have the dentist, so Wednesday I guess": both days named, one plainly chosen.
         if (safeText && step == Step.Day && !text.Contains('@') && !NeitherNor.IsMatch(text) &&
