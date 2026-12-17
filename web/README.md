@@ -47,6 +47,8 @@ Booking takes answers in any order and in full sentences: "Tuesday at 4 PM over 
 
 Described answers count at the later questions too: "it needs some repairs" is a no on the roof, "hardly any" a no on shade, "I'm a little behind" a no on the bills, "I think it's around 700" a yes on credit, "not right now" a no on the battery, "we're thinking about one" a no on the EV, and "not in winter" a no on whether the panels cover the bill. "I'd rather not say" at the credit question is told the number isn't needed. "No, more like 800" is read as an amount, not as "no more", and is asked again rather than ending the call when the audio is weak.
 
+Plain questions get an answer and the same question again, without using up a retry: "How did you get my number?", "Is this a scam?", "What company is this?", "Why do you need to know?". "I'm driving" or "bad time" ends kindly with a callback noted, and "Can you speak up?" or "bad connection" repeats the question. After "A best guess is fine", "I think so" or "probably not" is taken as the answer; a third "not sure" ends the call with "I need that detail to check the fit" rather than "I'm having trouble following".
+
 A file can describe one case or a list of cases. Give each case a `name` and `turns`. Each turn has either `text` or a `wav` path relative to the case file. Use `--case -` to read JSON from stdin, with WAV paths relative to the working directory.
 
 ```json

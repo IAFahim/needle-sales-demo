@@ -279,7 +279,8 @@
         "expect": {
           "applied": "Unclear",
           "after": "Closing.POLITECLOSE",
-          "ended": true
+          "ended": true,
+          "replyContains": "need that detail"
         }
       }
     ]

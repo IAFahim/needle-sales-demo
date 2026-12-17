@@ -174,14 +174,15 @@
         "text": "Hmm, maybe.",
         "expect": {
           "after": "Qualify.ASKINGSOLAR",
-          "ended": false
+          "ended": false,
+          "replyContains": "If you had to guess"
         }
       },
       {
         "text": "Hmm, maybe.",
         "expect": {
           "ended": true,
-          "replyContains": "trouble following"
+          "replyContains": "need that detail"
         }
       }
     ]
@@ -1836,6 +1837,315 @@
           "applied": "Meeting format selected",
           "after": "Booking.Confirm",
           "replyContains": "Google Meet"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Opening: how did you get my number",
+    "turns": [
+      {
+        "text": "How did you get my number?",
+        "expect": {
+          "applied": "Answered question",
+          "after": "Opening.CONFIRMINGNAME",
+          "replyContains": "fictional test profile"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Opening: is this a scam",
+    "turns": [
+      {
+        "text": "Is this a scam?",
+        "expect": {
+          "applied": "Answered question",
+          "after": "Opening.CONFIRMINGNAME",
+          "replyContains": "practice call"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Opening: what company is this",
+    "turns": [
+      {
+        "text": "What company is this?",
+        "expect": {
+          "applied": "Answered question",
+          "after": "Opening.CONFIRMINGNAME",
+          "replyContains": "Emma"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Opening: driving right now ends kindly with a callback",
+    "turns": [
+      {
+        "text": "I'm driving right now.",
+        "expect": {
+          "ended": true,
+          "replyContains": "callback"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Opening: can you speak up repeats the question",
+    "turns": [
+      {
+        "text": "Can you speak up?",
+        "expect": {
+          "applied": "Courtesy",
+          "after": "Opening.CONFIRMINGNAME"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Opening: hold on a sec waits",
+    "turns": [
+      {
+        "text": "Hold on a sec.",
+        "expect": {
+          "applied": "Courtesy",
+          "replyContains": "take your time"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Opening: you've got the right person",
+    "turns": [
+      {
+        "text": "You've got the right person.",
+        "expect": {
+          "applied": "Yes",
+          "after": "Opening.ASKINGHOMEOWNER"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Opening: this is his wife asks for Sam",
+    "turns": [
+      {
+        "text": "This is his wife.",
+        "expect": {
+          "applied": "Ask for Sam"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Homeowner: my wife and I do",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "My wife and I do.",
+        "expect": {
+          "applied": "Yes",
+          "after": "Opening.ASKINGUTILITY"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Homeowner: my parents' house is not the owner",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "It's my parents' house.",
+        "expect": {
+          "applied": "Renter",
+          "ended": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "Homeowner: why do you need to know is answered",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Why do you need to know?",
+        "expect": {
+          "applied": "Answered question",
+          "after": "Opening.ASKINGHOMEOWNER",
+          "replyContains": "would fit the home"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Utility: who else would it be",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Who else would it be?",
+        "expect": {
+          "applied": "Yes",
+          "after": "Qualify.ASKINGSOLAR"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Utility: PGE said without the ampersand",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "It's PGE.",
+        "expect": {
+          "applied": "Yes",
+          "after": "Qualify.ASKINGSOLAR"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Solar: thinking about it means no panels yet",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "We've been thinking about it.",
+        "expect": {
+          "applied": "No",
+          "after": "Qualify.ASKINGBILL"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Ownership: financed panels are owned",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "We financed them.",
+        "expect": {
+          "applied": "Yes",
+          "after": "Qualify.ASKINGTRUEUP"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Bill: way too high is a yes",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Way too high.",
+        "expect": {
+          "applied": "Yes",
+          "after": "Qualify.ASKINGROOFTYPE"
+        }
+      }
+    ]
+  },
+  {
+    "name": "A best guess after a hedge is taken",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "I think so, in March."
+      },
+      {
+        "text": "I think so.",
+        "expect": {
+          "applied": "Yes",
+          "after": "Qualify.ASKINGTRUEUPAMOUNT"
+        }
+      }
+    ]
+  },
+  {
+    "name": "A best-guess no after a hedge is taken",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Not sure."
+      },
+      {
+        "text": "Probably not.",
+        "expect": {
+          "applied": "No",
+          "after": "Qualify.ASKINGBATTERY"
         }
       }
     ]
