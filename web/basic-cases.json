@@ -1,0 +1,910 @@
+[
+  {
+    "name": "Thank you at the start never ends the call",
+    "turns": [
+      {
+        "text": "Thank you.",
+        "expect": {
+          "applied": "Courtesy",
+          "after": "Opening.CONFIRMINGNAME",
+          "ended": false
+        }
+      },
+      {
+        "text": "Thank you.",
+        "expect": {
+          "applied": "Courtesy",
+          "after": "Opening.CONFIRMINGNAME",
+          "ended": false
+        }
+      },
+      {
+        "text": "Yes.",
+        "expect": {
+          "after": "Opening.ASKINGHOMEOWNER",
+          "ended": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "Hi and how are you get a friendly answer",
+    "turns": [
+      {
+        "text": "Hi.",
+        "expect": {
+          "applied": "Courtesy",
+          "replyContains": "Hi there",
+          "ended": false
+        }
+      },
+      {
+        "text": "Hey, how are you?",
+        "expect": {
+          "applied": "Courtesy",
+          "replyContains": "doing well",
+          "ended": false
+        }
+      },
+      {
+        "text": "I'm good, thanks. Yes, this is Sam.",
+        "expect": {
+          "after": "Opening.ASKINGHOMEOWNER",
+          "ended": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "Thanks around an answer still counts as the answer",
+    "turns": [
+      {
+        "text": "Oh, thank you. Yes, this is Sam.",
+        "expect": {
+          "after": "Opening.ASKINGHOMEOWNER"
+        }
+      },
+      {
+        "text": "Thanks, yes I own it.",
+        "expect": {
+          "after": "Opening.ASKINGUTILITY"
+        }
+      },
+      {
+        "text": "Yes, thank you.",
+        "expect": {
+          "after": "Qualify.ASKINGSOLAR"
+        }
+      },
+      {
+        "text": "Yes, there are panels, thanks.",
+        "expect": {
+          "after": "Qualify.ASKINGOWNERSHIP",
+          "ended": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "Yes. Thank you. confirms the name",
+    "turns": [
+      {
+        "text": "Yes. Thank you.",
+        "expect": {
+          "after": "Opening.ASKINGHOMEOWNER",
+          "ended": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "Asking to hear it again repeats the question",
+    "turns": [
+      {
+        "text": "What?",
+        "expect": {
+          "applied": "Courtesy",
+          "replyContains": "Sam Rivera",
+          "ended": false
+        }
+      },
+      {
+        "text": "Sorry, I didn't catch that.",
+        "expect": {
+          "applied": "Courtesy",
+          "ended": false
+        }
+      },
+      {
+        "text": "Yes, speaking.",
+        "expect": {
+          "after": "Opening.ASKINGHOMEOWNER"
+        }
+      }
+    ]
+  },
+  {
+    "name": "A moment to think is not an answer",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Hmm, let me think.",
+        "expect": {
+          "applied": "Courtesy",
+          "replyContains": "take your time",
+          "after": "Qualify.ASKINGSOLAR"
+        }
+      },
+      {
+        "text": "Yes.",
+        "expect": {
+          "after": "Qualify.ASKINGOWNERSHIP"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Two unclear answers re-ask; the third ends politely",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Hmm, maybe.",
+        "expect": {
+          "after": "Qualify.ASKINGSOLAR",
+          "ended": false
+        }
+      },
+      {
+        "text": "Hmm, maybe.",
+        "expect": {
+          "after": "Qualify.ASKINGSOLAR",
+          "ended": false
+        }
+      },
+      {
+        "text": "Hmm, maybe.",
+        "expect": {
+          "ended": true,
+          "replyContains": "trouble following"
+        }
+      }
+    ]
+  },
+  {
+    "name": "No thank you still declines",
+    "turns": [
+      {
+        "text": "No thank you.",
+        "expect": {
+          "applied": "Decline",
+          "ended": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "Thanks with a decline still declines",
+    "turns": [
+      {
+        "text": "Thank you, but I'm not interested.",
+        "expect": {
+          "applied": "Decline",
+          "ended": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "Stop still stops after small talk",
+    "turns": [
+      {
+        "text": "Thank you."
+      },
+      {
+        "text": "Stop calling me.",
+        "expect": {
+          "ended": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "Describing the roof answers the roof questions",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yeah, asphalt shingles.",
+        "expect": {
+          "after": "Qualify.ASKINGROOFCONDITION"
+        }
+      },
+      {
+        "text": "Pretty good, it's only five years old.",
+        "expect": {
+          "applied": "Yes",
+          "after": "Qualify.ASKINGSHADE"
+        }
+      },
+      {
+        "text": "It's pretty sunny.",
+        "expect": {
+          "applied": "No",
+          "after": "Qualify.ASKINGBILLSCURRENT"
+        }
+      }
+    ]
+  },
+  {
+    "name": "A leaking roof is a no",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "It's old and leaks a bit.",
+        "expect": {
+          "applied": "No"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Booking in everyday words",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes.",
+        "expect": {
+          "after": "Booking.Day"
+        }
+      },
+      {
+        "text": "Thank you.",
+        "expect": {
+          "applied": "Courtesy",
+          "after": "Booking.Day"
+        }
+      },
+      {
+        "text": "Let me check my calendar.",
+        "expect": {
+          "applied": "Courtesy",
+          "after": "Booking.Day"
+        }
+      },
+      {
+        "text": "Sure, Tuesday works.",
+        "expect": {
+          "after": "Booking.Time"
+        }
+      },
+      {
+        "text": "How about 4 PM?",
+        "expect": {
+          "after": "Booking.Format"
+        }
+      },
+      {
+        "text": "A video call is fine.",
+        "expect": {
+          "after": "Booking.Confirm",
+          "replyContains": "Tuesday at 4 PM"
+        }
+      },
+      {
+        "text": "No.",
+        "expect": {
+          "after": "Booking.Day",
+          "replyContains": "No problem"
+        }
+      },
+      {
+        "text": "Either works.",
+        "expect": {
+          "after": "Booking.Time",
+          "replyContains": "Tuesday"
+        }
+      },
+      {
+        "text": "Noon works for me.",
+        "expect": {
+          "after": "Booking.Format"
+        }
+      },
+      {
+        "text": "In person, please.",
+        "expect": {
+          "after": "Booking.Confirm",
+          "replyContains": "home visit"
+        }
+      },
+      {
+        "text": "Yes, thank you.",
+        "expect": {
+          "ended": true,
+          "applied": "Simulated confirmation"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Who is calling gets an answer and the name still counts",
+    "turns": [
+      {
+        "text": "This is Sam, who's calling?",
+        "expect": {
+          "after": "Opening.ASKINGHOMEOWNER",
+          "replyContains": "This is Emma"
+        }
+      }
+    ]
+  },
+  {
+    "name": "How can I help you still confirms the name",
+    "turns": [
+      {
+        "text": "Yeah this is Sam. How can I help you?",
+        "expect": {
+          "after": "Opening.ASKINGHOMEOWNER",
+          "replyContains": "solar assessment"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Why do you ask gets the reason and the answer counts",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes, I own it, why do you ask?",
+        "expect": {
+          "after": "Opening.ASKINGUTILITY",
+          "replyContains": "solar assessment would fit"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Asked if it is a robot, Emma says she is an AI",
+    "turns": [
+      {
+        "text": "Are you a robot?",
+        "expect": {
+          "replyContains": "AI salesperson",
+          "after": "Opening.CONFIRMINGNAME",
+          "ended": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "Sorry, who? repeats the introduction",
+    "turns": [
+      {
+        "text": "Sorry, who?",
+        "expect": {
+          "applied": "Courtesy",
+          "replyContains": "This is Emma",
+          "ended": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "Hold on a second waits",
+    "turns": [
+      {
+        "text": "Can you hold on a second?",
+        "expect": {
+          "applied": "Courtesy",
+          "replyContains": "take your time",
+          "ended": false
+        }
+      },
+      {
+        "text": "Okay, I'm back. Yes, this is Sam.",
+        "expect": {
+          "after": "Opening.ASKINGHOMEOWNER"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Not sure but a number is still a number",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "I'm not sure, maybe 120?",
+        "expect": {
+          "applied": "Number",
+          "ended": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "Thanks before asking for a person still ends the call",
+    "turns": [
+      {
+        "text": "Thanks. Can I speak to a real person?",
+        "expect": {
+          "applied": "Human requested",
+          "ended": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "Thanks before a callback request still ends the call",
+    "turns": [
+      {
+        "text": "Okay, thanks, but call me back later.",
+        "expect": {
+          "applied": "Callback requested",
+          "ended": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "A question tacked onto a stop still stops",
+    "turns": [
+      {
+        "text": "Yes, who's calling? Don't call me again.",
+        "expect": {
+          "applied": "Stop",
+          "ended": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "Thanks before a hazard still ends the call",
+    "turns": [
+      {
+        "text": "Thank you. There's a fire in my kitchen.",
+        "expect": {
+          "applied": "Active hazard",
+          "ended": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "A renter hears why the call ends",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No, I rent.",
+        "expect": {
+          "ended": true,
+          "replyContains": "only for homeowners"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Another utility hears why the call ends",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Nope, we're with SMUD.",
+        "expect": {
+          "ended": true,
+          "replyContains": "only for PG&E customers"
+        }
+      }
+    ]
+  },
+  {
+    "name": "The panel question can be answered with a plain yes",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes.",
+        "expect": {
+          "after": "Qualify.ASKINGOWNERSHIP",
+          "replyContains": "Do you own the panels?"
+        }
+      },
+      {
+        "text": "They're leased.",
+        "expect": {
+          "applied": "No",
+          "ended": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "Name confirmed by \"Yeah, this is him.\"",
+    "turns": [
+      {
+        "text": "Yeah, this is him.",
+        "expect": {
+          "after": "Opening.ASKINGHOMEOWNER"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Name confirmed by \"Sam here.\"",
+    "turns": [
+      {
+        "text": "Sam here.",
+        "expect": {
+          "after": "Opening.ASKINGHOMEOWNER"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Name confirmed by \"Yes ma'am.\"",
+    "turns": [
+      {
+        "text": "Yes ma'am.",
+        "expect": {
+          "after": "Opening.ASKINGHOMEOWNER"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Name confirmed by \"Mm-hmm.\"",
+    "turns": [
+      {
+        "text": "Mm-hmm.",
+        "expect": {
+          "after": "Opening.ASKINGHOMEOWNER"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Name confirmed by \"You got him.\"",
+    "turns": [
+      {
+        "text": "You got him.",
+        "expect": {
+          "after": "Opening.ASKINGHOMEOWNER"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Name confirmed by \"Who's asking? Yes, it's Sam.\"",
+    "turns": [
+      {
+        "text": "Who's asking? Yes, it's Sam.",
+        "expect": {
+          "after": "Opening.ASKINGHOMEOWNER"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Sam not being home ends kindly",
+    "turns": [
+      {
+        "text": "Sam's not home right now.",
+        "expect": {
+          "ended": true,
+          "replyContains": "try Sam another time"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Home ownership in own words: \"Me and my wife own it.\"",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Me and my wife own it.",
+        "expect": {
+          "after": "Opening.ASKINGUTILITY"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Home ownership in own words: \"Yup, bought it in 2015.\"",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yup, bought it in 2015.",
+        "expect": {
+          "after": "Opening.ASKINGUTILITY"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Utility confirmed by \"I think so.\"",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "I think so.",
+        "expect": {
+          "after": "Qualify.ASKINGSOLAR"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Utility confirmed by \"I believe so, yes.\"",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "I believe so, yes.",
+        "expect": {
+          "after": "Qualify.ASKINGSOLAR"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Utility confirmed by \"Unfortunately yes.\"",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Unfortunately yes.",
+        "expect": {
+          "after": "Qualify.ASKINGSOLAR"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Solar panels counted",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "We do, about 20 panels.",
+        "expect": {
+          "after": "Qualify.ASKINGOWNERSHIP"
+        }
+      }
+    ]
+  },
+  {
+    "name": "No solar yet",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Not at the moment.",
+        "expect": {
+          "after": "Qualify.ASKINGBILL"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Financed panels are owned",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "We financed them, so we own them.",
+        "expect": {
+          "after": "Qualify.ASKINGTRUEUP"
+        }
+      }
+    ]
+  },
+  {
+    "name": "True-Up gets explained",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "What's a true-up?",
+        "expect": {
+          "applied": "Answered question",
+          "replyContains": "yearly bill",
+          "ended": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "A bill under 100 says why the call ends",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Not really, it's around 80.",
+        "expect": {
+          "applied": "Number",
+          "ended": true,
+          "replyContains": "bill size"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Battery questions get an answer",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Maybe, tell me more.",
+        "expect": {
+          "applied": "Answered question",
+          "replyContains": "stores your solar power",
+          "ended": false
+        }
+      }
+    ]
+  }
+]
