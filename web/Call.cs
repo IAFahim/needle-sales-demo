@@ -345,6 +345,9 @@ sealed class Call
                 if (safeText && decision.Event == VoiceEvent.Unclear && !decision.RequiresSafetyReview &&
                     question != Questions.Ownership && PlainYes.IsMatch(words) && !Courtesy.Protected(words))
                     decision = new(VoiceEvent.Yes, "plain_yes");
+                else if (safeText && decision.Event == VoiceEvent.Unclear && !decision.RequiresSafetyReview &&
+                    question != Questions.Identity && FamilyOwnsHome.IsMatch(words) && !OwnerSaid.IsMatch(words))
+                    decision = new(VoiceEvent.Renter, "family_owns");
                 else if (safeText && question == Questions.Identity && decision.Event == VoiceEvent.Unclear &&
                     ProfileAnswer.IsMatch(words))
                     decision = new(VoiceEvent.Yes, "profile_introduction");
@@ -359,6 +362,10 @@ sealed class Call
                 else if (safeText && decision.Event == VoiceEvent.Unclear && !decision.RequiresSafetyReview &&
                     Describe(question, words) is { } described)
                     decision = new(described, "descriptive_answer");
+                // "I think it's shingle, not totally sure" already is a best guess.
+                else if (safeText && decision.Reason == "hedged_answer" &&
+                    Describe(question, Whitespace.Replace(HedgeWords.Replace(words, " "), " ").Trim()) is { } guessed)
+                    decision = new(guessed, "best_guess");
                 else if (safeText && eligible && decision.Reason is "model_abstained" or "ungrounded" &&
                     text.Length <= Boundary.MaxChars && !text.Any(c => char.IsDigit(c) || c == '@') && !text.Contains('?'))
                 {
@@ -566,6 +573,10 @@ sealed class Call
     static readonly int[] Carried = [Questions.Homeowner, Questions.Utility, Questions.Solar, Questions.RoofType, Questions.RoofCondition,
         Questions.Shade, Questions.BillsCurrent, Questions.Ownership, Questions.TrueUp];
     static readonly Regex CarryBills = Pattern(@"\bbills?\b");
+    static readonly Regex NoSolarSaid = Pattern(@"\b(?:(?:we |i )?(?:don't|do not|dont) have (?:any )?(?:solar|panels|solar panels)|there (?:aren't|are no) (?:any )?(?:solar )?panels|no (?:solar|panels) (?:yet|at all|on (?:the|our|my) (?:house|roof)))\b");
+    static readonly Regex Whitespace = Pattern(@"\s+");
+    static readonly Regex HedgeWords = Pattern(@"\b(?:(?:i'm |i am )?not (?:totally |completely |really |entirely |a hundred percent |100 percent )?(?:sure|certain|positive)|i (?:think|guess|believe)|probably|maybe|pretty sure|if i had to guess)\b");
+    static readonly Regex FamilyOwnsHome = Pattern(@"\b(?:(?:it's|it is|this is|the house is) (?:actually |really )?(?:my|our) (?:parents|mom|mother|dad|father|grandparents|landlord)(?:'s|s')? (?:house|home|place)|(?:my|our) (?:parents|mom|mother|dad|father|grandparents|landlord) owns? (?:it|the (?:house|home|place)))\b");
     static readonly Regex Shingle = Pattern(@"\b(?:shingles?|shingled|asphalt|composition|comp|composite)\b");
     static readonly Regex OtherRoof = Pattern(@"\b(?:tile|tiles|metal|flat|slate|tar|clay|concrete|gravel|membrane|steel)\b");
 
@@ -609,7 +620,7 @@ sealed class Call
         if (words.Length > 160) return null;
         switch (question)
         {
-            case Questions.Solar when NoPanelsYet.IsMatch(words): return VoiceEvent.No;
+            case Questions.Solar when NoPanelsYet.IsMatch(words) || NoSolarSaid.IsMatch(words) && !HasPanels.IsMatch(words): return VoiceEvent.No;
             case Questions.Solar when HasPanels.IsMatch(words) && !Negation.IsMatch(words): return VoiceEvent.Yes;
             case Questions.Utility when UtilityHedge.IsMatch(words) || UtilityObvious.IsMatch(words): return VoiceEvent.Yes;
             case Questions.Utility when PgeNamed.IsMatch(words) && !Negation.IsMatch(words): return VoiceEvent.Yes;

@@ -2407,5 +2407,98 @@
         }
       }
     ]
+  },
+  {
+    "name": "Solar: a corrected no with the reason",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Sorry, I meant no, we don't have solar.",
+        "expect": {
+          "applied": "No",
+          "after": "Qualify.ASKINGBILL"
+        }
+      }
+    ]
+  },
+  {
+    "name": "A hedged answer that names the roof is the best guess",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Hmm, I think it's shingle? Not totally sure, it's that gray stuff.",
+        "expect": {
+          "applied": "Yes",
+          "after": "Qualify.ASKINGROOFCONDITION"
+        }
+      }
+    ]
+  },
+  {
+    "name": "A hedged other roof is the best guess",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Maybe tile? Not sure.",
+        "expect": {
+          "applied": "No",
+          "after": "Qualify.ASKINGROOFCONDITION"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Saying later that a parent owns the home closes for homeowners only",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Wait, actually it's my mom's house.",
+        "expect": {
+          "ended": true,
+          "replyContains": "only for homeowners"
+        }
+      }
+    ]
   }
 ]
