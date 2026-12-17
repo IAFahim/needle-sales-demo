@@ -27,6 +27,9 @@ sealed class Call
     static readonly Regex LeasedSoundalike = Pattern(@"^(?:(?:uh|um)[, ]+)*(?:they(?:'re| are)|the panels are) (?:uh[, ]+)?least(?:[, ]+i think)?[.! ]*$");
     static readonly Regex SideTalk = Pattern(@"^(?:(?:uh|um)[, ]+)*(?:honey|sweetie|dear)[, ]+.*\b(?:can you|could you|would you|do we|is .* our)\b");
     static readonly Regex Credit = Pattern(@"^(?:my|our) credit(?: score)? (?:is |is around |is about |is currently )?(?<score>[0-9]{3})[.! ]*$");
+    // At the credit question a hedged score on its own answers it: "I think it's around 700".
+    static readonly Regex CreditGuess = Pattern(@"^(?:(?:um|uh|well|oh|yeah|yes|i think|i believe|probably|maybe)[,. ]+)*(?:(?:my|our) credit(?: score)?(?: is|'s)?|it's|it is|that's|it was)? ?(?:(?:around|about|like|roughly|maybe|probably|currently|over|above|at least|somewhere around)[, ]+)*(?<score>[0-9]{3})(?: or so|-ish| ish| something)?[.! ]*$");
+    static readonly Regex PrivateNumber = Pattern(@"\b(?:(?:i'd|i would) (?:rather|prefer) not (?:say|share|tell|to)|(?:i )?prefer not to (?:say|share)|don't (?:want|like) to (?:say|share)|that's (?:private|personal)|none of your business|not comfortable (?:saying|sharing))\b");
     static readonly Regex NegatedNumber = Pattern(@"\b(?:not|instead of|except|anything but|can't|cannot|won't)\b");
     static readonly Regex SoundCheck = Pattern(LeadIn + @"(?:can|could) you hear me(?: now| okay)?[.?! ]*$");
     static readonly Regex Filler = Pattern(@"^(?:(?:u+h+|u+m+|e+r+|a+h+)[…, .!-]*)+$");
@@ -45,6 +48,7 @@ sealed class Call
     static readonly char[] QuoteMarks = ['"', '“', '”'];
     string? spareUsed;
     bool checkingCredit;
+    bool creditPrivate;
     readonly ConversationFlow flow;
     readonly Booking booking = new();
     public bool Ended { get; private set; }
@@ -87,6 +91,16 @@ sealed class Call
                 if (plain.Length > 0 && !again.RequiresSafetyReview)
                     (decision, words, quoted) = (again, plain, true);
             }
+        }
+        // "No, more like 800" holds "no more", which the speech boundary reads as a possible
+        // withdrawal. When the words after the leading no read as an amount, take the amount.
+        // On weak audio the turn is asked again rather than ending the call.
+        if (decision.Reason == "ambiguous_global" && slot != AnswerSlot.None &&
+            AnswerFirst.Match(words) is { Success: true } first && first.Index == 0)
+        {
+            var (_, again, _) = await voice.Read(words[first.Length..], null, slot, null);
+            if (!again.RequiresSafetyReview && again.Event == VoiceEvent.Number)
+                decision = safeText ? again : new(VoiceEvent.Unclear, "asr_quality");
         }
         // Take small talk off the answer before reading it. A turn that is only small talk
         // gets a warm reply and the same question, without spending a retry.
@@ -201,6 +215,13 @@ sealed class Call
             checkingCredit = true;
             (reply, after, applied) = ("For the fictional profile, is the score below six fifty? A yes or no is fine.", State, "Check credit");
         }
+        else if (flow.Stage == ConversationStage.Qualify && flow.Question == Questions.Credit && safeText && !creditPrivate &&
+                 !decision.RequiresSafetyReview && PrivateNumber.IsMatch(words))
+        {
+            // Asked once: the number itself is never needed, only which side of 650 it is.
+            creditPrivate = true;
+            (reply, after, applied) = ("That's fine, you don't need to share the number. Is it at least 650? A yes or no is enough.", State, "Private number");
+        }
         else if (checkingCredit)
         {
             // This follow-up must never count as an answer to the underlying solar question.
@@ -267,6 +288,7 @@ sealed class Call
         else
         {
             var credit = Credit.Match(words);
+            if (!credit.Success && flow.Question == Questions.Credit) credit = CreditGuess.Match(words);
             if (safeText && credit.Success && int.TryParse(credit.Groups["score"].Value, out var score) && score is >= 300 and <= 850)
             {
                 if (score < 650)
@@ -443,11 +465,22 @@ sealed class Call
     // Describing the roof answers the question about it: "it's only five years old" is a yes
     // to good condition, "it leaks" a no. Mixed or negated descriptions stay unclear.
     static readonly Regex Negation = Pattern(@"\b(?:not|isn't|wasn't|no|never|don't|doesn't|hardly)\b");
-    static readonly Regex RoofGood = Pattern(@"\b(?:good|great|fine|solid|excellent|decent|perfect|new|newish|brand new|replaced|redone|(?:only|just|about|around) (?:a (?:few|couple)|[0-9]+|one|two|three|four|five|six|seven|eight|nine|ten) (?:of )?years? old)\b");
-    static readonly Regex RoofBad = Pattern(@"\b(?:old|leak(?:s|ing|y)?|bad|poor|rough|damaged|worn|falling apart|needs? (?:a new one|replacing|replaced|replacement|work|repairs?|fixing)|rotting|sagging)\b");
+    static readonly Regex RoofGood = Pattern(@"\b(?:good|great|fine|okay|ok|alright|solid|excellent|decent|perfect|new|newish|brand new|replaced|redone|(?:only|just|about|around) (?:a (?:few|couple)|[0-9]+|one|two|three|four|five|six|seven|eight|nine|ten) (?:of )?years? old)\b");
+    static readonly Regex RoofBad = Pattern(@"\b(?:old|leak(?:s|ing|y)?|bad|poor|rough|damaged|worn|falling apart|needs? (?:some |a few |a little |a bit of |minor |major )?(?:a new one|replacing|replaced|replacement|work|repairs?|fixing)|rotting|sagging)\b");
+    static readonly Regex RoofSoSo = Pattern(@"\b(?:not (?:great|good|the best|in (?:great|good) shape)|not too good|could be better|seen better days)\b");
+    static readonly Regex RoofNotBad = Pattern(@"^(?:(?:oh|um|uh|well|yeah)[,. ]+)*(?:it's |it is )?(?:not bad|no complaints|no problems?|no leaks|no issues)(?: at all)?[.! ]*$");
+    static readonly Regex LittleShade = Pattern(@"\b(?:hardly any|barely any|not (?:much|a lot|really)|very little|a little|a bit|minimal|almost none|only (?:a little|a bit|in the (?:morning|afternoon|evening|late afternoon)))\b");
+    static readonly Regex BillsBehind = Pattern(@"\b(?:behind|past due|overdue|in arrears|late on|missed (?:a|some|one|two|a couple of) (?:payments?|bills?)|(?:we|i) owe)\b");
+    static readonly Regex BillsPaid = Pattern(@"\b(?:all paid|paid up|caught up|current|up to date|autopay|auto pay|always pay)\b");
+    static readonly Regex BatteryLater = Pattern(@"\b(?:maybe later|not (?:right )?now|not at the moment|not today|not yet|already (?:have|got) (?:one|a battery|a powerwall|batteries|storage)|(?:have|got) a powerwall|no need|i'll pass|pass on (?:that|it))\b");
+    static readonly Regex BatteryKeen = Pattern(@"\b(?:sounds (?:good|great|interesting|nice)|interested|i'd (?:like|love) (?:that|one|it)|definitely|why not|count me in)\b");
     static readonly Regex Shady = Pattern(@"\b(?:shady|shaded|lots of (?:trees|shade)|trees? (?:cover|over|block|around)|a lot of (?:trees|shade)|in the shade)\b");
     static readonly Regex Sunny = Pattern(@"\b(?:sunny|full sun|no trees|no shade|direct sun|sun all day|gets the sun)\b");
-    static readonly Regex Shingle = Pattern(@"\b(?:shingles?|shingled|asphalt|composition|comp)\b");
+    static readonly Regex HasEv = Pattern(@"\b(?:tesla|nissan leaf|a leaf|chevy bolt|a bolt|rivian|ioniq|mustang mach|plug-in|electric car|(?:two|one|a couple) of them|we (?:have|got) (?:one|two)|charge it at home)\b");
+    static readonly Regex NoEvYet = Pattern(@"\b(?:thinking (?:about|of) (?:one|it|getting)|planning (?:to|on)|someday|eventually|gas car|want one|would like one)\b");
+    static readonly Regex PanelsShort = Pattern(@"\b(?:not quite|not (?:in|during) (?:the )?(?:winter|summer)|(?:they|it) used to|not (?:anymore|any more|enough|all of it|fully|completely)|(?:we|i) still (?:pay|get a bill|owe))\b");
+    static readonly Regex PanelsCover = Pattern(@"^(?:(?:um|uh|well|oh|yeah|yes)[,. ]+)*(?:mostly|pretty much|most of it|almost all(?: of it)?|nearly all(?: of it)?|basically|for the most part)(?: yeah| yes)?[.! ]*$");
+    static readonly Regex Shingle = Pattern(@"\b(?:shingles?|shingled|asphalt|composition|comp|composite)\b");
     static readonly Regex OtherRoof = Pattern(@"\b(?:tile|tiles|metal|flat|slate|tar|clay|concrete|gravel|membrane|steel)\b");
 
     static readonly Regex OwnerSaid = Pattern(@"\b(?:(?:i|we|me and my (?:wife|husband|partner|spouse)|my (?:wife|husband|partner|spouse) and i) (?:own|co-own|bought)(?: it| the (?:house|home|place))?|bought (?:it|the (?:house|home|place))(?: in [0-9]{4}| (?:a few|[0-9]+|two|three|four|five|ten) years ago)?|(?:i'm|i am|we're|we are) the (?:owners?|homeowners?)|it's (?:mine|ours|our (?:house|home)|my (?:house|home)))\b");
@@ -468,6 +501,12 @@ sealed class Call
             case Questions.Utility when UtilityHedge.IsMatch(words): return VoiceEvent.Yes;
             case Questions.Homeowner when OwnerSaid.IsMatch(words) && !Negation.IsMatch(words) && !NotOwner.IsMatch(words):
                 return VoiceEvent.Yes;
+            case Questions.RoofCondition when RoofSoSo.IsMatch(words): return VoiceEvent.No;
+            case Questions.RoofCondition when RoofNotBad.IsMatch(words): return VoiceEvent.Yes;
+            case Questions.Shade when LittleShade.IsMatch(words) && !Shady.IsMatch(words): return VoiceEvent.No;
+            case Questions.Battery when BatteryLater.IsMatch(words): return VoiceEvent.No;
+            case Questions.PanelsEnough when PanelsShort.IsMatch(words): return VoiceEvent.No;
+            case Questions.PanelsEnough when PanelsCover.IsMatch(words): return VoiceEvent.Yes;
             case Questions.Ownership:
                 bool owned = PanelsOwned.IsMatch(words), leased = PanelsLeased.IsMatch(words);
                 return owned == leased ? null : owned ? VoiceEvent.Yes : VoiceEvent.No;
@@ -478,6 +517,9 @@ sealed class Call
             Questions.RoofCondition => (RoofGood, RoofBad),
             Questions.Shade => (Shady, Sunny),
             Questions.RoofType => (Shingle, OtherRoof),
+            Questions.BillsCurrent => (BillsPaid, BillsBehind),
+            Questions.Battery => (BatteryKeen, BatteryLater),
+            Questions.Ev => (HasEv, NoEvYet),
             _ => null
         };
         if (rule is not { } pair) return null;
@@ -528,6 +570,7 @@ sealed class Call
     // "I'm not sure, maybe 120" is a hedge, not a negated amount.
     static readonly Regex AnswerFirst = Pattern(@"^(?:no|nope|nah|not really|not quite|less|lower)[,.;]+ +");
     static readonly Regex Unsure = Pattern(@"\b(?:i'm |i am )?not (?:sure|certain|positive|100 percent|a hundred percent)\b");
+    public static bool SaysYes(string text) => PlainYes.IsMatch(text.Trim());
     public static bool RejectNumber(string text)
     {
         var line = Unsure.Replace(AnswerFirst.Replace(text, ""), "");
@@ -543,6 +586,7 @@ sealed class Booking
     int minutes;
     bool meet;
     int attempts;
+    bool offeredDays;
     // Answers given before their question, used when the call gets there.
     int? laterMinutes;
     bool? laterMeet;
@@ -552,15 +596,27 @@ sealed class Booking
     const string Close = @"(?:'s (?:good|fine|great|okay|ok|perfect)|[,]?\s+(?:works|would work|(?:is|'s) (?:good|fine|great|better|best|perfect)|would be (?:good|great|fine|better|best|perfect)|sounds good|please|then|is okay|is ok))?" +
         @"(?:[,]?\s+(?:for (?:me|us)|thanks|thank you|please))*[.!? ]*\z";
     static readonly Regex Day = new(Lead + @"(?<day>tuesday|wednesday)" + Close, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-    static readonly Regex AnyDay = new(Lead + @"(?:either(?: (?:one|day))?|any(?: day)?|whichever(?: (?:one|day|is easier|works))?|(?:it )?doesn't matter|i don't mind|both (?:work|are fine))" + Close, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    static readonly Regex AnyDay = new(Lead + @"(?:either(?: (?:one|day|is fine|works))?|any(?: ?time| day| of them)?|whichever(?: (?:one|day|is easier|works))?|whatever(?: (?:works|is easier|you think))?|(?:it )?doesn't matter|i don't mind|both (?:work|are fine)|you (?:pick|choose)|(?:it's )?up to you)" + Close, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex Visit = new(Lead + @"(?:a |the )?(?:home visit|in[- ]person(?: visit)?|(?:come|coming) (?:to the house|over|by)|at (?:my|the|our) (?:house|home|place)|visit)" + Close, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex Remote = new(Lead + @"(?:via |on |over |a |with )?(?:google meet|meet|a video call|video(?: call)?|online|virtual(?:ly)?|remote(?:ly)?)" + Close, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly string[] Clarify = ["Sorry, I didn't quite catch that. ", "Just so I get this right: ", "Sorry, one more time. "];
-    static readonly Regex DayAnywhere = new(@"\b(?<day>tuesday|wednesday)s?\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    static readonly Regex PartOfDay = new(Lead + @"(?:in the |late |early |sometime in the )?(?<part>morning|afternoon|evening|after work|tonight|lunch(?:time)?|midday)" + Close, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    static readonly Regex OtherDay = new(@"\b(?:monday|thursday|friday|saturday|sunday|weekend|next week|another day|a different day)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    static readonly Regex Neither = new(@"^(?:(?:um|uh|well|oh|no|nope|sorry)[,. ]+)*(?:neither(?: (?:one|day|of those|of them|works|work))*|none of (?:those|them)|those don't work|that doesn't work|(?:i'm|i am) busy (?:both|those) days|not really|no|nope)[.! ]*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    static readonly Regex DayAnywhere = new(@"\b(?<day>tuesday|wednesday|wensday|wendsday|wednsday|wensley|wednesley)s?\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex VisitAnywhere = new(@"\b(?:home visit|in[- ]person|(?:come|coming) (?:to the house|over|by|out)|at (?:my|the|our) (?:house|home|place))\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex RemoteAnywhere = new(@"\b(?:google me(?:e|a)t|video(?: call| chat)?|zoom|online|virtual(?:ly)?|remote(?:ly)?)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex TimeWords = new(@"\b(?:\d{1,2}(?::\d\d)?\s*(?:a\.?\s?m\b|p\.?\s?m\b)|noon|midday|(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s*(?:a\.?\s?m\b|p\.?\s?m\b|o'clock|in the (?:morning|afternoon|evening))|(?:at|around|how about|what about|say) (?:\d{1,2}(?::\d\d)?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex NotDay = new(@"^(?:(?:um|uh|well|oh|no)[, ]+)*(?:not|anything but|any day but) (?:on )?(?:tuesday|wednesday)s?[.!]*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    static readonly Regex PartAnywhere = new(@"\b(?<part>morning|afternoon|evening|after work|tonight|lunch(?:time)?|midday)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    // The offered times are 10 AM, noon, 4 PM and 6 PM; a part of the day picks the one in it.
+    static int PartMinutes(string part) => part.ToLowerInvariant() switch
+    {
+        "morning" => 600,
+        "lunch" or "lunchtime" or "midday" => 720,
+        "afternoon" => 960,
+        _ => 1080
+    };
     static string Clock(int at) => at == 720 ? "noon" : new TimeOnly(at / 60, at % 60).ToString(at % 60 == 0 ? "h tt" : "h:mm tt", CultureInfo.InvariantCulture);
     public static bool MentionsTime(string text) => TimeWords.IsMatch(text);
     static readonly Regex Negated = new(@"\b(?:not|don't|no|rather not|instead of)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
@@ -581,6 +637,15 @@ sealed class Booking
 
     public (string Text, string Applied, bool Finished, bool Confirmed) Hear(string text, bool safeText, VoiceDecision decision, int? spokenTime = null)
     {
+        // The day and format steps have no answer slot, so a plain yes reads as unclear there.
+        if (safeText && decision.Event == VoiceEvent.Unclear && Call.SaysYes(text)) decision = new(VoiceEvent.Yes, "plain_yes");
+        if (safeText && step == Step.Day && !DayAnywhere.IsMatch(text) && !offeredDays &&
+            (OtherDay.IsMatch(text) || decision.Event == VoiceEvent.No || Neither.IsMatch(text)))
+        {
+            offeredDays = true;
+            attempts++;
+            return ("No problem. This simulation only has Tuesday or Wednesday. Would either of those work?", "Offer days again", false, false);
+        }
         // A question mark only at the very end ("How about 4 PM?") still offers a choice.
         var body = text.TrimEnd(' ', '.', '!', '?');
         if (safeText && !text.Contains('@') && !body.Contains('?'))
@@ -601,6 +666,33 @@ sealed class Booking
             {
                 attempts++;
                 return ("Great. Which works better, Tuesday or Wednesday?", "Ask day", false, false);
+            }
+            // A second yes means either day is fine.
+            if (step == Step.Day && decision.Event == VoiceEvent.Yes)
+            {
+                day = "Tuesday";
+                var (next, applied, finished, confirmed) = Move(Step.Time, "Day selected");
+                return ("Let's go with Tuesday, then. " + next, applied, finished, confirmed);
+            }
+            if (step == Step.Time && PartOfDay.Match(text) is { Success: true } part)
+            {
+                minutes = PartMinutes(part.Groups["part"].Value);
+                var (next, applied, finished, confirmed) = Move(Step.Format, "Exact time selected");
+                var said = Clock(minutes);
+                return (char.ToUpperInvariant(said[0]) + said[1..] + " it is, then. " + next, applied, finished, confirmed);
+            }
+            if (step is Step.Time or Step.Format && AnyDay.IsMatch(text))
+            {
+                if (step == Step.Time) minutes = 600; else meet = true;
+                string chosen = step == Step.Time ? "10 AM" : "Google Meet";
+                var (next, applied, finished, confirmed) = Move(step == Step.Time ? Step.Format : Step.Confirm,
+                    step == Step.Time ? "Exact time selected" : "Meeting format selected");
+                return ($"Let's say {chosen}, then. " + next, applied, finished, confirmed);
+            }
+            if (step is Step.Time or Step.Format && decision.Event == VoiceEvent.Yes && attempts < 2)
+            {
+                attempts++;
+                return ("Sure. " + Prompt, "Ask again", false, false);
             }
             if (step == Step.Time && decision.Event == VoiceEvent.Number && decision.Number is >= 0 and < 1440 && !Call.RejectNumber(text))
             {
@@ -626,8 +718,8 @@ sealed class Booking
         if (safeText && !text.Contains('@') && step is Step.Day or Step.Time or Step.Format && (!Negated.IsMatch(text) || NotDay.IsMatch(text)))
         {
             // The answer to this step said in a longer sentence, or answers for the steps after it.
-            var days = DayAnywhere.Matches(text).Select(m => m.Groups["day"].Value.ToLowerInvariant()).Distinct().ToList();
-            string? saidDay = days.Count == 1 ? CultureInfo.InvariantCulture.TextInfo.ToTitleCase(days[0]) : null;
+            var days = DayAnywhere.Matches(text).Select(m => m.Groups["day"].Value.StartsWith('w') || m.Groups["day"].Value.StartsWith('W') ? "Wednesday" : "Tuesday").Distinct().ToList();
+            string? saidDay = days.Count == 1 ? days[0] : null;
             bool visit = VisitAnywhere.IsMatch(text), remote = RemoteAnywhere.IsMatch(text);
             bool? saidMeet = visit != remote ? remote : null;
             if (step == Step.Day && NotDay.IsMatch(text) && saidDay is not null)
@@ -640,8 +732,10 @@ sealed class Booking
             if (step == Step.Day && saidDay is not null && !NotDay.IsMatch(text))
             {
                 day = saidDay;
-                (laterMinutes, laterMeet) = (spokenTime ?? laterMinutes, saidMeet ?? laterMeet);
-                return Move(Step.Time, "Day selected");
+                int? part = spokenTime is null && PartAnywhere.Match(text) is { Success: true } said ? PartMinutes(said.Groups["part"].Value) : null;
+                (laterMinutes, laterMeet) = (spokenTime ?? part ?? laterMinutes, saidMeet ?? laterMeet);
+                var (next, applied, finished, confirmed) = Move(Step.Time, "Day selected");
+                return (part is { } at ? $"{day} at {Clock(at)}, then. " + next : next, applied, finished, confirmed);
             }
             if (step != Step.Day && saidDay is not null && saidDay != day && spokenTime is null && saidMeet is null && !NotDay.IsMatch(text))
             {

@@ -334,5 +334,113 @@
         }
       }
     ]
+  },
+  {
+    "name": "Spoken: a muffled \"No, more like 800\" is asked again, not a goodbye",
+    "turns": [
+      {
+        "say": "Yes."
+      },
+      {
+        "say": "Yes."
+      },
+      {
+        "say": "Yes."
+      },
+      {
+        "say": "Yes."
+      },
+      {
+        "say": "Yes."
+      },
+      {
+        "say": "Yes."
+      },
+      {
+        "say": "No, more like 800.",
+        "expect": {
+          "ended": false,
+          "after": "Qualify.ASKINGTRUEUPAMOUNT"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Spoken: a roof that needs some repairs",
+    "turns": [
+      {
+        "say": "Yes."
+      },
+      {
+        "say": "Yes."
+      },
+      {
+        "say": "Yes."
+      },
+      {
+        "say": "No."
+      },
+      {
+        "say": "Yes."
+      },
+      {
+        "say": "Yes."
+      },
+      {
+        "say": "It needs some repairs.",
+        "expect": {
+          "applied": "No",
+          "after": "Qualify.ASKINGSHADE"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Spoken: neither day works",
+    "turns": [
+      {
+        "say": "Yes."
+      },
+      {
+        "say": "Yes."
+      },
+      {
+        "say": "Yes."
+      },
+      {
+        "say": "No."
+      },
+      {
+        "say": "Yes."
+      },
+      {
+        "say": "Yes."
+      },
+      {
+        "say": "Yes."
+      },
+      {
+        "say": "No."
+      },
+      {
+        "say": "Yes."
+      },
+      {
+        "say": "Yes."
+      },
+      {
+        "say": "Neither works.",
+        "expect": {
+          "applied": "Offer days again",
+          "ended": false
+        }
+      },
+      {
+        "say": "Wednesday afternoon.",
+        "expect": {
+          "after": "Booking.Format"
+        }
+      }
+    ]
   }
 ]
