@@ -12,13 +12,13 @@ sealed class Call
     const string LeadIn = @"^(?:(?:uh|um|hi|hey|hello|well|oh|yes|yeah|yep|yup|sure|correct)[,!. ]+)*";
     const string Introduction = @"(?:it's|it is|this is|i'm|i am|my name is) +";
     static readonly Regex ProfileAnswer = Pattern(LeadIn + @"(?:" + Introduction + @")?(?:sam(?: rivera)?(?: speaking)?|speaking|that's me|that is me|this is he|this is she|this is him|this is her|it's me|it is me|sam here|you(?:'ve)? got (?:him|her|me)|you're (?:speaking|talking) (?:to|with) (?:him|her|sam))[.!, ]*$");
-    static readonly Regex PlainYes = Pattern(LeadIn + @"(?:yes|yeah|yep|yup|sure|correct|i am|it is|right|that's right|that's correct|absolutely|of course|mhm|mm hmm|mm-hmm|mm-hm|uh-huh|uh huh|yes ma'am|yes sir|sure thing)[.!, ]*$");
+    static readonly Regex PlainYes = Pattern(LeadIn + @"(?:yes|yeah|yep|yup|sure|correct|i am|it is|right|that's right|that's correct|absolutely|of course|mhm|mm hmm|mm-hmm|mm-hm|m+-?h+m+n?|uh-huh|uh huh|yes ma'am|yes sir|sure thing)[.!, ]*$");
     static readonly Regex PlainNo = Pattern(@"^(?:(?:oh|uh|um|well)[,!. ]+)*(?:no|nope|nah|it isn't|it's not|no it isn't|no it's not)[.! ]*$");
     static readonly Regex PastOwnership = Pattern(LeadIn + @"(?:(?:i|we)(?:'ve| have)? (?:co[- ]?)?owned|(?:i|we) used to (?:co[- ]?)?own) (?:a|the|my|our|this) (?:home|house|property)[.! ]*$");
     static readonly Regex PhonePhrase = Pattern(LeadIn + @"(?:i'm on|i am on|are you on|i own|we own) (?:my |the |a )?phone[.!? ]*$");
     static readonly Regex ShortIntroduction = Pattern(LeadIn + @"(?:yes|yeah|yep|" + Introduction + @"[a-z]+(?: [a-z]+)?)[.! ]*$");
     static readonly Regex Callback = Pattern(@"^(?:(?:uh|um)[, ]+)*(?:(?:i have to check|i'm busy|i'm in the middle of something)[,. ]+)?(?:(?:please |(?:can|could|would) you )?call (?:me |us )?back|(?:please |(?:can|could|would) you )?call (?:me|us) (?:later|tomorrow))(?: (?:later|tomorrow|another time))?[.?! ]*$");
-    static readonly Regex Decline = Pattern(@"^(?:(?:uh|um|no)[, ]+)*(?:(?:i'm |we're )?not interested|no thanks|no thank you)(?:[.,! ]+(?:they(?:'re| are) (?:leased|owned)|we (?:have|don't have) solar|please|in solar))?[.?! ]*$");
+    static readonly Regex Decline = Pattern(@"^(?:(?:uh|um|no|oh|well)[, ]+)*(?:[a-z']+ you[,.]? but )?(?:(?:i'm |we're |i am )?not interested|no[,.]? thanks|no[,.]? thank you)(?:[.,! ]+(?:they(?:'re| are) (?:leased|owned)|we (?:have|don't have) solar|please|in solar))?[.?! ]*$");
     static readonly Regex HumanRequest = Pattern(@"^(?:(?:can|could|may) i|i (?:want|need) to|i'd like to|please let me) (?:speak|talk) (?:to|with) a (?:real person|human|representative)(?: please)?[.?! ]*$");
     static readonly Regex Purpose = Pattern(@"\b(?:what(?:'s| is) (?:this|the call) about|what are you calling about|why are you (?:asking|calling))\b");
     static readonly Regex UtilitySource = Pattern(@"\bhow (?:do|did) you know(?: that)?\b");
@@ -37,7 +37,10 @@ sealed class Call
     static readonly Regex AiQuestion = Pattern(@"\b(?:are you|is this|am i (?:talking|speaking) (?:to|with)) (?:a |an )?(?:robot|bot|ai|machine|computer|recording|real person|human|actual person|live person)\b");
     static readonly Regex Proxy = Pattern(LeadIn + @"(?:i'm|i am) (?:his|her|sam's) (?:wife|husband|spouse|partner)(?:[, ]+(?:but |and )?i have permission(?: to take action)?)?(?:[,. ]+go ahead)?[.! ]*$");
     bool lastAcknowledged, notAvailable;
-    int courtesies, unclearTurns;
+    int courtesies, unclearTurns, misheard;
+    bool lastHedged;
+    string? misheardAt;
+    static readonly char[] QuoteMarks = ['"', '“', '”'];
     string? spareUsed;
     bool checkingCredit;
     readonly ConversationFlow flow;
@@ -66,6 +69,23 @@ sealed class Call
         string current = checkingCredit ? "Is the fictional score below six fifty?" : Prompt();
         bool safeText = trace.Input == "Text" || trace.AsrQuality is >= Boundary.AsrFloor;
         string words = text.Replace('’', '\'').Trim();
+        // Whistle often wraps a whole turn in quotation marks. The speech boundary sends a quoted
+        // turn to review, which ended the call on a plain "Thank you." Read the words without the
+        // marks: a stop, decline or anything that still needs review ends the call as before, small
+        // talk gets its usual reply, and anything else is asked again, never taken as an answer.
+        string heard = words;
+        bool quoted = false;
+        if (audio is not null)
+        {
+            words = Unstray(words);
+            if (decision.Reason == "ambiguous_context" && words.IndexOfAny(QuoteMarks) >= 0)
+            {
+                var plain = string.Join(' ', words.Split(QuoteMarks).Select(part => part.Trim()).Where(part => part.Length > 0));
+                var (_, again, _) = await voice.Read(plain, null, slot, null);
+                if (plain.Length > 0 && !again.RequiresSafetyReview)
+                    (decision, words, quoted) = (again, plain, true);
+            }
+        }
         // Take small talk off the answer before reading it. A turn that is only small talk
         // gets a warm reply and the same question, without spending a retry.
         var courtesy = Courtesy.Kind.None;
@@ -142,11 +162,11 @@ sealed class Call
             (reply, after, applied) = (Courtesy.Reply(courtesy, flow.Question == Questions.Identity && courtesy == Courtesy.Kind.Repeat
                 ? "This is Emma from the solar assessment team. " + NameQuestion : current, courtesies++), State, "Courtesy");
         else if (audio is not null && flow.Question == Questions.Identity &&
-                 decision.Reason == "ambiguous_context" && QuotedIntroduction(words))
-            (reply, after, applied) = (ConfirmName, State, "Confirm name");
-        else if (audio is not null && flow.Question == Questions.Homeowner && decision.Reason == "ambiguous_context" &&
+                 (decision.Reason == "ambiguous_context" || quoted) && QuotedIntroduction(heard))
+            (reply, after, applied) = Misheard(ConfirmName, "", "Confirm name");
+        else if (audio is not null && flow.Question == Questions.Homeowner && (decision.Reason == "ambiguous_context" || quoted) &&
                  (AnswerReading.OwnsHome(words.Trim('"')) || PhonePhrase.IsMatch(words.Trim('"')) || PlainYes.IsMatch(words.Trim('"'))))
-            (reply, after, applied) = (ConfirmOwner, State, "Confirm ownership");
+            (reply, after, applied) = Misheard(ConfirmOwner, "", "Confirm ownership");
         else if (decision.RequiresSafetyReview)
         {
             applied = "Review";
@@ -169,6 +189,10 @@ sealed class Call
             (reply, after, applied) = ($"{clarification} {current}", State, "Answered question");
         else if (safeText && decision.Event == VoiceEvent.Unclear && SideTalk.IsMatch(words))
             (reply, after, applied) = ("Take your time. I'll hold here.", State, "Hold");
+        else if (quoted)
+            (reply, after, applied) = decision.Event is VoiceEvent.Yes or VoiceEvent.No && flow.Stage != ConversationStage.Middle
+                ? Misheard(decision.Event == VoiceEvent.Yes ? "was that a yes?" : "was that a no?", Aside(aside) + "Sorry, just to be sure, ", "Confirm heard")
+                : Misheard(current, Aside(aside) + "Sorry, I want to make sure I heard you. ", "Confirm heard");
         else if (flow.Stage is ConversationStage.Opening or ConversationStage.Qualify &&
                  safeText && !checkingCredit && LowCredit.IsMatch(words))
         {
@@ -196,15 +220,15 @@ sealed class Call
         else if (flow.Question == Questions.Homeowner &&
                  (PhonePhrase.IsMatch(words) || PastOwnership.IsMatch(words) || (audio is not null && decision.Event == VoiceEvent.Unclear &&
                   decision.Reason is "asr_quality" or "model_abstained" or "ungrounded" or "answer_unclear")))
-            (reply, after, applied) = (AnswerReading.OwnsHome(words)
-                ? "Did you say you own the home? Just say yes or no." : ConfirmOwner, State, "Confirm ownership");
+            (reply, after, applied) = Misheard(AnswerReading.OwnsHome(words)
+                ? "Did you say you own the home? Just say yes or no." : ConfirmOwner, "", "Confirm ownership");
         // A failed transcription isn't an answer. Keep the question (and its retry budget)
         // intact, including during booking. Global safety decisions above always take priority.
         else if (audio is not null && decision.Event == VoiceEvent.Unclear &&
                  decision.Reason is "asr_quality" or "invalid_audio" or "no_english_speech" or "no_words")
-            (reply, after, applied) = (flow.Question == Questions.Identity ? ConfirmName : "I didn't catch that. " + current, State, "Retry audio");
+            (reply, after, applied) = Misheard(flow.Question == Questions.Identity ? "Is this Sam Rivera?" : current);
         else if (flow.Question == Questions.Identity && NeedsNameCheck(words, decision, audio is not null))
-            (reply, after, applied) = (ConfirmName, State, "Confirm name");
+            (reply, after, applied) = Misheard(misheard == 0 || misheardAt != State ? ConfirmName : "Sorry, is this Sam Rivera? A yes or no is fine.", "", "Confirm name");
         else if (flow.Stage == ConversationStage.Middle)
         {
             var result = booking.Hear(words, safeText, decision);
@@ -237,7 +261,10 @@ sealed class Call
             {
                 int question = flow.Question;
                 bool eligible = question is Questions.RoofType or Questions.RoofCondition or Questions.Shade or Questions.Ev or Questions.PanelsEnough;
-                if (safeText && question == Questions.Identity && decision.Event == VoiceEvent.Unclear &&
+                if (safeText && decision.Event == VoiceEvent.Unclear && !decision.RequiresSafetyReview &&
+                    question != Questions.Ownership && PlainYes.IsMatch(words) && !Courtesy.Protected(words))
+                    decision = new(VoiceEvent.Yes, "plain_yes");
+                else if (safeText && question == Questions.Identity && decision.Event == VoiceEvent.Unclear &&
                     ProfileAnswer.IsMatch(words))
                     decision = new(VoiceEvent.Yes, "profile_introduction");
                 else if (safeText && question == Questions.Ownership && decision.Event == VoiceEvent.Unclear && LeasedSoundalike.IsMatch(words))
@@ -258,7 +285,7 @@ sealed class Call
                 // an answer once we have one, leaving the pending question intact.
                 if (decision.Event == VoiceEvent.Unclear && question == Questions.Ownership)
                     applied = "Confirm panels";
-                else if (decision.Event == VoiceEvent.Unclear && audio is not null)
+                else if (decision.Event == VoiceEvent.Unclear && audio is not null && decision.Reason is not ("hedged_answer" or "greeting_only"))
                     applied = "Retry audio";
                 else if (SpareReask(decision))
                     applied = "Unclear";
@@ -270,7 +297,7 @@ sealed class Call
             if (applied == "Confirm panels")
                 (reply, after) = ("Did you say owned or leased?", State);
             else if (applied == "Retry audio")
-                (reply, after) = (current, State);
+                (reply, after, applied) = Misheard(current);
             else if (flow.Stage == ConversationStage.Closing || flow.Stage == ConversationStage.Ended)
                 (reply, after) = End(null, applied is "Unclear" or "Greeting"
                     ? "I'm having trouble following, so I'll let you go for now. Thanks for your time. Goodbye."
@@ -289,7 +316,7 @@ sealed class Call
                 else if (clarification is not null)
                     reply = clarification + " " + reply;
                 else if (before == after && applied is "Unclear" or "Greeting")
-                    reply = Clarify[unclearTurns++ % Clarify.Length] + reply;
+                    reply = (decision.Reason == "hedged_answer" && !lastHedged ? "A best guess is fine. " : Clarify[unclearTurns++ % Clarify.Length]) + reply;
                 else if (after != before && applied is "Yes" or "No" or "Number" && llm.Configured && !lastAcknowledged)
                     (reply, source) = await llm.Say(reply);
                 if (flow.Stage != ConversationStage.Middle) flow.Spoke();
@@ -297,10 +324,42 @@ sealed class Call
         }
 
         if (applied != "Courtesy") courtesies = 0;
+        lastHedged = decision.Reason == "hedged_answer" && before == after && !Ended;
+        if (applied is not ("Retry audio" or "Confirm heard" or "Confirm name" or "Confirm ownership") || Ended) misheard = 0;
         lastAcknowledged = source.EndsWith(" + script", StringComparison.Ordinal);
         string caller = text.Length <= Boundary.MaxChars ? text : text[..Boundary.MaxChars];
         if (string.IsNullOrWhiteSpace(caller)) caller = "WAV utterance";
         return new(caller, reply, trace, slot.ToString(), applied, before, after, fallback, source);
+    }
+
+    // A turn we couldn't trust is asked again in different words. After five in a row on
+    // one question the line is clearly not working, so end kindly instead of looping.
+    (string Reply, string State, string Applied) Misheard(string question, string? lead = null, string applied = "Retry audio")
+    {
+        if (misheardAt != State) (misheardAt, misheard) = (State, 0);
+        if (++misheard > 5)
+        {
+            var (line, state) = End(null, "I'm having trouble hearing you, so I'll let you go for now. Thanks for your time. Goodbye.");
+            return (line, state, "Hearing trouble");
+        }
+        return ((lead ?? Clarify[unclearTurns++ % Clarify.Length]) + question, State, applied);
+    }
+
+    static string Aside(bool? who) => who switch
+    {
+        true => "This is Emma, the AI salesperson in this solar assessment simulation. ",
+        false => "I'm checking whether a solar assessment would fit the home. ",
+        _ => ""
+    };
+
+    // A single opening or closing quotation mark from Whistle, with no partner.
+    static string Unstray(string words)
+    {
+        int marks = words.Count(c => c is '"' or '“' or '”');
+        if (marks != 1) return words;
+        var trimmed = words.Trim();
+        return trimmed.Length > 1 && trimmed[0] is '"' or '“' ? trimmed[1..].TrimStart()
+            : trimmed.Length > 1 && trimmed[^1] is '"' or '”' ? trimmed[..^1].TrimEnd() : words;
     }
 
     // Say why the call ends when the caller's answer rules the home out.
@@ -411,8 +470,8 @@ sealed class Call
         // A leading "yeah" cannot confirm a different or garbled name. Whistle may
         // add a dangling quote, which the speech boundary already permits on answers.
         var line = speech ? words.TrimEnd('"') : words;
-        if (ProfileAnswer.IsMatch(line)) return false;
-        if (decision.Event == VoiceEvent.Yes) return !PlainYes.IsMatch(line);
+        if (ProfileAnswer.IsMatch(line) || PlainYes.IsMatch(line)) return false;
+        if (decision.Event == VoiceEvent.Yes) return true;
         if (ShortIntroduction.IsMatch(line)) return true;
         return speech && decision.Event == VoiceEvent.Unclear &&
             decision.Reason is "model_abstained" or "ungrounded" or "answer_unclear" or "greeting_only";

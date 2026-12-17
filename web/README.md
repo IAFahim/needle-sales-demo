@@ -34,6 +34,15 @@ python3 web/replay.py --url http://localhost:8875 --case path/to/cases.json > tr
 
 Small talk is handled in `Courtesy.cs`. A turn that is only small talk ("Thank you.", "Hi, how are you?") gets a short reply and the same question, and it doesn't use up a retry. Small talk around an answer ("Yes, thank you.") is taken off before the answer is read. "No thanks" is never treated as small talk. Each question also gets one spare re-ask on top of the scenario machine's one, so a caller is asked three times before the call ends.
 
+Spoken turns go through the same rules. `spoken-cases.json` speaks its lines with ffmpeg's flite voice and replays them as WAVs (the server must be running, and nothing leaves the machine):
+
+```bash
+python3 web/spoken_cases.py              # slt voice; the expectations are written for it
+python3 web/spoken_cases.py --voice rms  # harder voice, for a look at what Whistle mishears
+```
+
+Whistle often wraps a whole turn in quotation marks, as in `"Thank you."`. The speech boundary sends a quoted turn to review, and before this change that ended the call. `Call.cs` now reads the words without the marks. A stop, a decline or anything that still needs review ends the call as before. Small talk gets its usual reply. Anything else is asked again ("Sorry, just to be sure, was that a yes?") and is never taken as an answer. A turn the speech reader can't settle is re-asked in different words, and after five in a row on one question the call ends kindly instead of looping.
+
 A file can describe one case or a list of cases. Give each case a `name` and `turns`. Each turn has either `text` or a `wav` path relative to the case file. Use `--case -` to read JSON from stdin, with WAV paths relative to the working directory.
 
 ```json
