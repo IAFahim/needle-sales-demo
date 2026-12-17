@@ -11,8 +11,8 @@ sealed class Call
     const string ConfirmOwner = "Are you the homeowner? A yes or no is fine.";
     const string LeadIn = @"^(?:(?:uh|um|hi|hey|hello|well|oh|yes|yeah|yep|yup|sure|correct)[,!. ]+)*";
     const string Introduction = @"(?:it's|it is|this is|i'm|i am|my name is) +";
-    static readonly Regex ProfileAnswer = Pattern(LeadIn + @"(?:" + Introduction + @")?(?:sam(?: rivera)?(?: speaking)?|speaking|that's me|that is me|this is he|this is she|it's me|it is me)[.!, ]*$");
-    static readonly Regex PlainYes = Pattern(LeadIn + @"(?:yes|yeah|yep|yup|sure|correct|i am|it is|right|that's right|that's correct|absolutely|of course|mhm|mm hmm)[.!, ]*$");
+    static readonly Regex ProfileAnswer = Pattern(LeadIn + @"(?:" + Introduction + @")?(?:sam(?: rivera)?(?: speaking)?|speaking|that's me|that is me|this is he|this is she|this is him|this is her|it's me|it is me|sam here|you(?:'ve)? got (?:him|her|me)|you're (?:speaking|talking) (?:to|with) (?:him|her|sam))[.!, ]*$");
+    static readonly Regex PlainYes = Pattern(LeadIn + @"(?:yes|yeah|yep|yup|sure|correct|i am|it is|right|that's right|that's correct|absolutely|of course|mhm|mm hmm|mm-hmm|mm-hm|uh-huh|uh huh|yes ma'am|yes sir|sure thing)[.!, ]*$");
     static readonly Regex PlainNo = Pattern(@"^(?:(?:oh|uh|um|well)[,!. ]+)*(?:no|nope|nah|it isn't|it's not|no it isn't|no it's not)[.! ]*$");
     static readonly Regex PastOwnership = Pattern(LeadIn + @"(?:(?:i|we)(?:'ve| have)? (?:co[- ]?)?owned|(?:i|we) used to (?:co[- ]?)?own) (?:a|the|my|our|this) (?:home|house|property)[.! ]*$");
     static readonly Regex PhonePhrase = Pattern(LeadIn + @"(?:i'm on|i am on|are you on|i own|we own) (?:my |the |a )?phone[.!? ]*$");
@@ -31,9 +31,12 @@ sealed class Call
     static readonly Regex SolarQuestion = Pattern(@"\b(?:do (?:i|we) have solar|are you asking (?:about|if|whether).*solar|do you mean solar)\b");
     static readonly Regex UtilityQuestion = Pattern(LeadIn + @"(?:what(?:'s| is)|who(?:'s| is)|what do you mean by) (?:pg\s*&\s*e|p ?g and e|pge)[.?! ]*$");
     static readonly Regex LowCredit = Pattern(@"\b(?:my|our) credit(?: score)? is (?:very |really |too )?(?:low|poor|bad)\b");
+    static readonly Regex NotHere = Pattern(@"\b(?:(?:sam|he|she)(?:'s| is)(?: not|n't)|(?:sam|he|she) isn't) (?:home|here|in|available|around)\b|^(?:no[,.]? )?(?:not|isn't) (?:home|here|available) right now\b");
+    static readonly Regex TrueUpQuestion = Pattern(@"\b(?:what(?:'s| is) (?:a |the )?true[- ]?up|never heard of (?:it|that|a true[- ]?up)|what do you mean by true[- ]?up|no idea what that is)\b");
+    static readonly Regex BatteryQuestion = Pattern(@"\b(?:tell me more|what (?:would|does|will) (?:it|that|a battery) cost|how much (?:is|would|does)|what does (?:it|a battery) do|how does (?:it|that) work|what(?:'s| is) (?:it|that) for)\b");
     static readonly Regex AiQuestion = Pattern(@"\b(?:are you|is this|am i (?:talking|speaking) (?:to|with)) (?:a |an )?(?:robot|bot|ai|machine|computer|recording|real person|human|actual person|live person)\b");
     static readonly Regex Proxy = Pattern(LeadIn + @"(?:i'm|i am) (?:his|her|sam's) (?:wife|husband|spouse|partner)(?:[, ]+(?:but |and )?i have permission(?: to take action)?)?(?:[,. ]+go ahead)?[.! ]*$");
-    bool lastAcknowledged;
+    bool lastAcknowledged, notAvailable;
     int courtesies, unclearTurns;
     string? spareUsed;
     bool checkingCredit;
@@ -80,6 +83,8 @@ sealed class Call
                     (decision, words, aside) = (new VoiceDecision(VoiceEvent.Yes, "profile_introduction"), answer, who);
             }
         }
+        if (safeText && flow.Question == Questions.Identity && decision.Event == VoiceEvent.Unclear && !decision.RequiresSafetyReview && NotHere.IsMatch(words))
+            (decision, notAvailable) = (new VoiceDecision(VoiceEvent.No, "not_available"), true);
         if (safeText && AiQuestion.IsMatch(words) && decision.Event is VoiceEvent.Unclear or VoiceEvent.Repeat)
             decision = new(VoiceEvent.IdentityQuestion, "ai_question");
         applied = decision.Event.ToString();
@@ -103,7 +108,11 @@ sealed class Call
         }
         string? clarification = safeText && flow.Question == Questions.Utility && UtilitySource.IsMatch(words)
             ? "PG&E is listed on the fictional test profile. I'm checking whether that's correct."
-            : safeText && Purpose.IsMatch(words) ? "I'm checking whether a solar assessment would fit the home." : null;
+            : safeText && Purpose.IsMatch(words) ? "I'm checking whether a solar assessment would fit the home."
+            : safeText && flow.Question == Questions.TrueUp && TrueUpQuestion.IsMatch(words)
+                ? "A True-Up is the yearly bill PG&E sends solar customers to settle what they used and what the panels made."
+            : safeText && flow.Question == Questions.Battery && BatteryQuestion.IsMatch(words)
+                ? "A battery stores your solar power for the evening and during outages. The specialist covers pricing at the assessment." : null;
 
         if (decision.Event == VoiceEvent.Stop)
             (reply, after) = End(decision, "Understood. The simulated call will stop here. Goodbye.");
@@ -235,7 +244,7 @@ sealed class Call
                     decision = new(VoiceEvent.No, "lease_soundalike");
                 else if (decision.Event == VoiceEvent.Number && RejectNumber(words))
                     decision = new(VoiceEvent.Repeat, "negated_amount");
-                else if (safeText && decision.Event == VoiceEvent.Unclear && decision.Reason is "model_abstained" or "ungrounded" &&
+                else if (safeText && decision.Event == VoiceEvent.Unclear && !decision.RequiresSafetyReview &&
                     Describe(question, words) is { } described)
                     decision = new(described, "descriptive_answer");
                 else if (safeText && eligible && decision.Reason is "model_abstained" or "ungrounded" &&
@@ -263,9 +272,9 @@ sealed class Call
             else if (applied == "Retry audio")
                 (reply, after) = (current, State);
             else if (flow.Stage == ConversationStage.Closing || flow.Stage == ConversationStage.Ended)
-                (reply, after) = End(null, applied is "Unclear" or "Greeting" or "Number"
+                (reply, after) = End(null, applied is "Unclear" or "Greeting"
                     ? "I'm having trouble following, so I'll let you go for now. Thanks for your time. Goodbye."
-                    : Farewell(asked, applied), preserveClosing: true);
+                    : notAvailable ? "No problem, I'll try Sam another time. Have a good day." : Farewell(asked, applied), preserveClosing: true);
             else
             {
                 bool intro = flow.Stage == ConversationStage.Opening && flow.Opening.stateId == OpeningSm.StateId.INTRODUCING;
@@ -302,6 +311,8 @@ sealed class Call
         (Questions.Utility, "No") =>
             "Thanks for letting me know. This program is only for PG&E customers, so I'll let you go. Have a good day.",
         (Questions.Identity, "No") => "Sorry about that. I'll let you go. Have a good day.",
+        (Questions.Bill or Questions.BillOver100, "No" or "Number") =>
+            "Thanks for letting me know. At that bill size this assessment isn't a fit, so I'll let you go. Have a good day.",
         _ => "Thanks for your time. Based on your answers, this assessment isn't a fit right now. Have a good day."
     };
 
@@ -358,9 +369,29 @@ sealed class Call
     static readonly Regex Shingle = Pattern(@"\b(?:shingles?|shingled|asphalt|composition|comp)\b");
     static readonly Regex OtherRoof = Pattern(@"\b(?:tile|tiles|metal|flat|slate|tar|clay|concrete|gravel|membrane|steel)\b");
 
+    static readonly Regex OwnerSaid = Pattern(@"\b(?:(?:i|we|me and my (?:wife|husband|partner|spouse)|my (?:wife|husband|partner|spouse) and i) (?:own|co-own|bought)(?: it| the (?:house|home|place))?|bought (?:it|the (?:house|home|place))(?: in [0-9]{4}| (?:a few|[0-9]+|two|three|four|five|ten) years ago)?|(?:i'm|i am|we're|we are) the (?:owners?|homeowners?)|it's (?:mine|ours|our (?:house|home)|my (?:house|home)))\b");
+    static readonly Regex HasPanels = Pattern(@"^(?:(?:yes|yeah|yep)[,.]? +)?we (?:do|have (?:them|solar|panels))\b|\b(?:[0-9]+|a few|some|ten|twelve|fifteen|twenty|thirty|forty) (?:solar )?panels\b");
+    static readonly Regex NotOwner = Pattern(@"\b(?:rent|renting|tenant|parents|landlord)\b");
+    static readonly Regex NoPanelsYet = Pattern(@"^(?:no[,.]? +|nope[,.]? +)?not (?:at the moment|yet|right now|currently|anymore)[.! ]*$|^none(?: yet)?[.! ]*$");
+    static readonly Regex PanelsOwned = Pattern(@"\b(?:we own them|own them outright|we bought them|paid (?:them )?off|paid cash|they're (?:paid off|ours))\b");
+    static readonly Regex PanelsLeased = Pattern(@"\b(?:lease|leased|leasing|ppa|power purchase|rent them|renting them)\b");
+    static readonly Regex UtilityHedge = Pattern(@"^(?:(?:yes|yeah)[,.]? +)?(?:i (?:think|believe) so|i'm pretty sure|pretty sure|i guess so|should be|last i checked)(?:[,.]? +(?:yes|yeah|it is|we are))?[.! ]*$");
+
     static VoiceEvent? Describe(int question, string words)
     {
-        if (words.Length > 160 || Negation.IsMatch(words)) return null;
+        if (words.Length > 160) return null;
+        switch (question)
+        {
+            case Questions.Solar when NoPanelsYet.IsMatch(words): return VoiceEvent.No;
+            case Questions.Solar when HasPanels.IsMatch(words) && !Negation.IsMatch(words): return VoiceEvent.Yes;
+            case Questions.Utility when UtilityHedge.IsMatch(words): return VoiceEvent.Yes;
+            case Questions.Homeowner when OwnerSaid.IsMatch(words) && !Negation.IsMatch(words) && !NotOwner.IsMatch(words):
+                return VoiceEvent.Yes;
+            case Questions.Ownership:
+                bool owned = PanelsOwned.IsMatch(words), leased = PanelsLeased.IsMatch(words);
+                return owned == leased ? null : owned ? VoiceEvent.Yes : VoiceEvent.No;
+        }
+        if (Negation.IsMatch(words)) return null;
         (Regex Yes, Regex No)? rule = question switch
         {
             Questions.RoofCondition => (RoofGood, RoofBad),
@@ -414,10 +445,11 @@ sealed class Call
     static Regex Pattern(string value) => new(value, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
 
     // "I'm not sure, maybe 120" is a hedge, not a negated amount.
+    static readonly Regex AnswerFirst = Pattern(@"^(?:no|nope|nah|not really|not quite|less|lower)[,.;]+ +");
     static readonly Regex Unsure = Pattern(@"\b(?:i'm |i am )?not (?:sure|certain|positive|100 percent|a hundred percent)\b");
     public static bool RejectNumber(string text)
     {
-        var line = Unsure.Replace(text, "");
+        var line = Unsure.Replace(AnswerFirst.Replace(text, ""), "");
         return AnswerReading.IsNo(line) || NegatedNumber.IsMatch(line);
     }
 }

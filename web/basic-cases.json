@@ -605,5 +605,306 @@
         }
       }
     ]
+  },
+  {
+    "name": "Name confirmed by \"Yeah, this is him.\"",
+    "turns": [
+      {
+        "text": "Yeah, this is him.",
+        "expect": {
+          "after": "Opening.ASKINGHOMEOWNER"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Name confirmed by \"Sam here.\"",
+    "turns": [
+      {
+        "text": "Sam here.",
+        "expect": {
+          "after": "Opening.ASKINGHOMEOWNER"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Name confirmed by \"Yes ma'am.\"",
+    "turns": [
+      {
+        "text": "Yes ma'am.",
+        "expect": {
+          "after": "Opening.ASKINGHOMEOWNER"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Name confirmed by \"Mm-hmm.\"",
+    "turns": [
+      {
+        "text": "Mm-hmm.",
+        "expect": {
+          "after": "Opening.ASKINGHOMEOWNER"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Name confirmed by \"You got him.\"",
+    "turns": [
+      {
+        "text": "You got him.",
+        "expect": {
+          "after": "Opening.ASKINGHOMEOWNER"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Name confirmed by \"Who's asking? Yes, it's Sam.\"",
+    "turns": [
+      {
+        "text": "Who's asking? Yes, it's Sam.",
+        "expect": {
+          "after": "Opening.ASKINGHOMEOWNER"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Sam not being home ends kindly",
+    "turns": [
+      {
+        "text": "Sam's not home right now.",
+        "expect": {
+          "ended": true,
+          "replyContains": "try Sam another time"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Home ownership in own words: \"Me and my wife own it.\"",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Me and my wife own it.",
+        "expect": {
+          "after": "Opening.ASKINGUTILITY"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Home ownership in own words: \"Yup, bought it in 2015.\"",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yup, bought it in 2015.",
+        "expect": {
+          "after": "Opening.ASKINGUTILITY"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Utility confirmed by \"I think so.\"",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "I think so.",
+        "expect": {
+          "after": "Qualify.ASKINGSOLAR"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Utility confirmed by \"I believe so, yes.\"",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "I believe so, yes.",
+        "expect": {
+          "after": "Qualify.ASKINGSOLAR"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Utility confirmed by \"Unfortunately yes.\"",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Unfortunately yes.",
+        "expect": {
+          "after": "Qualify.ASKINGSOLAR"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Solar panels counted",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "We do, about 20 panels.",
+        "expect": {
+          "after": "Qualify.ASKINGOWNERSHIP"
+        }
+      }
+    ]
+  },
+  {
+    "name": "No solar yet",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Not at the moment.",
+        "expect": {
+          "after": "Qualify.ASKINGBILL"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Financed panels are owned",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "We financed them, so we own them.",
+        "expect": {
+          "after": "Qualify.ASKINGTRUEUP"
+        }
+      }
+    ]
+  },
+  {
+    "name": "True-Up gets explained",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "What's a true-up?",
+        "expect": {
+          "applied": "Answered question",
+          "replyContains": "yearly bill",
+          "ended": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "A bill under 100 says why the call ends",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Not really, it's around 80.",
+        "expect": {
+          "applied": "Number",
+          "ended": true,
+          "replyContains": "bill size"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Battery questions get an answer",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Maybe, tell me more.",
+        "expect": {
+          "applied": "Answered question",
+          "replyContains": "stores your solar power",
+          "ended": false
+        }
+      }
+    ]
   }
 ]

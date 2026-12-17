@@ -13,7 +13,7 @@ static class Courtesy
         @"|hi|hello|hey|hiya|good (?:morning|afternoon|evening)|nice to (?:meet|hear from) you" +
         @"|how are you(?: doing)?(?: today)?|how's it going|how are things" +
         @"|i'm back|okay i'm back|i'm here|sorry about that|sorry for the wait|thanks for waiting|thanks for holding" +
-        @"|sorry|oh|ah|uh|um|hmm+|mm|well|but|and|so)(?: emma)?";
+        @"|unfortunately|sadly|i'm afraid|sorry|oh|ah|uh|um|hmm+|mm|well|but|and|so)(?: emma)?";
     // Only thanks and greetings come off the end: "the roof is great" keeps its "great".
     const string Tail = @"(?:thank you(?: (?:so|very) much)?(?: for (?:calling|asking|checking(?: in)?|your time|that))?|thanks(?: (?:a lot|so much|for (?:calling|asking|that)))?" +
         @"|how are you(?: doing)?(?: today)?|how about you|and you|and yourself|nice to (?:meet|hear from) you)(?: emma)?";
@@ -51,8 +51,13 @@ static class Courtesy
     }
 
     // Splits "Yes, who's calling?" into the answer and whether they asked who (true) or why (false).
+    static readonly Regex LeadAside = Build(@"\A(?<ask>who(?:'s| is) (?:asking|calling|this|it)|who are you|why do you ask)[?.,!]+\s+");
+
     public static (string Answer, bool? Who) SplitAside(string words)
     {
+        var lead = LeadAside.Match(words);
+        if (lead.Success && lead.Length < words.Length)
+            return (words[lead.Length..].Trim(), lead.Groups["ask"].Value.StartsWith("who", StringComparison.OrdinalIgnoreCase));
         var match = Aside.Match(words);
         if (!match.Success || match.Index == 0) return (words, null);
         var ask = match.Groups["ask"].Value.ToLowerInvariant();
