@@ -3430,5 +3430,246 @@
         }
       }
     ]
+  },
+  {
+    "name": "Booking: the one day named is ruled out, so the other is offered",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "I'm busy Wednesday",
+        "expect": {
+          "applied": "Offer other day",
+          "after": "Booking.Day",
+          "replyContains": "Would Tuesday work instead"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Booking: yes to the other day offered",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Tuesday I have the dentist"
+      },
+      {
+        "text": "Yeah that works",
+        "expect": {
+          "applied": "Day selected",
+          "replyContains": "Wednesday it is"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Booking: the day left open after a conflict",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Wednesday, I'm working Tuesday",
+        "expect": {
+          "applied": "Day selected",
+          "replyContains": "Wednesday it is"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Booking: busy both days notes a callback",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "I'm busy Tuesday and Wednesday",
+        "expect": {
+          "applied": "Callback",
+          "ended": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "Booking: a second no after the days are offered again notes a callback",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "No.",
+        "expect": {
+          "applied": "Callback",
+          "ended": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "Bill: amounts said in words",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "It's like two fifty, maybe three hundred",
+        "expect": {
+          "applied": "Yes",
+          "after": "Qualify.ASKINGROOFTYPE"
+        }
+      }
+    ]
   }
 ]

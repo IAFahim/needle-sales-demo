@@ -45,7 +45,9 @@ def main() -> int:
     folder.mkdir(parents=True, exist_ok=True)
     for case in cases:
         for turn in case["turns"]:
-            turn["wav"] = render(turn.pop("say"), args.voice, folder)
+            # A typed "text" turn sets up the call; only "say" turns are spoken.
+            if "say" in turn:
+                turn["wav"] = render(turn.pop("say"), args.voice, folder)
     replay_file = folder / f"cases-{args.voice}.json"
     replay_file.write_text(json.dumps(cases, indent=2), encoding="utf-8")
 

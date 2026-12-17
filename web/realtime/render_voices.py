@@ -99,6 +99,9 @@ def prompts():
     yield 'No problem. This simulation only has Tuesday or Wednesday. Would either of those work?'
     yield 'This simulation only has a home visit or Google Meet, not a phone call. Would a home visit work?'
     yield "Of course. I won't book anything now. A callback is noted for this simulation."
+    yield "No problem. This simulation only has those two days, so I'll note a callback instead. Thanks for your time."
+    yield 'No problem. Would Tuesday work instead?'
+    yield 'No problem. Would Wednesday work instead?'
     yield "That's fine, you don't need to share the number. Is it at least 650? A yes or no is enough."
     for prompt in [time_prompt, format_prompt]:
         yield 'Sure. ' + prompt
