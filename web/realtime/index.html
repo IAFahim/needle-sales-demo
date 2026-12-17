@@ -14,6 +14,7 @@
   #confirm { margin-bottom: 12px; }
   [hidden] { display: none !important; }
   #exit { float: right; }
+  #compare { float: right; font-size: .88rem; color: #bbf0c2; }
   .voice-picker { display:flex; align-items:center; gap:8px; margin:6px 0 12px; }
   .voice-picker select { flex:1; min-width:0; margin:0; }
   .voice-picker button { font-size:.9rem; padding:11px; }
@@ -60,6 +61,7 @@
     <p id="health" class="status">Connecting</p>
     <label for="recognizer">Speech recognition</label>
     <select id="recognizer"><option value="whistle">Whistle · This PC</option></select>
+    <a id="compare" href="/voices" target="_blank" rel="noopener" hidden>Compare samples ↗</a>
     <label for="speaker">Emma’s voice</label>
     <div class="voice-picker">
       <select id="speaker" aria-label="Emma’s voice"></select>
@@ -177,6 +179,7 @@
     try {
       const state = await (await fetch('/health')).json();
       ready = state.soler;
+      $('compare').hidden = !state.samples;
       if (speaker.dataset.options !== JSON.stringify(state.voices)) {
         speaker.dataset.options = JSON.stringify(state.voices);
         speaker.replaceChildren(...Object.entries(state.voices).map(([id, name]) => new Option(name, id)));

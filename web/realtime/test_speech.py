@@ -38,6 +38,13 @@ class SpeechTests(unittest.IsolatedAsyncioTestCase):
         await self.speech.speak('ming', 'Hello again')
         self.speech.remote.assert_awaited_once_with('ming', 'Hello again')
 
+    async def test_scripted_voice_only_uses_matching_clip(self):
+        with patch.dict(os.environ, SOLER_QWEN_CLIPS=str(self.path), SOLER_TTS_HOST=''):
+            speech = Speech(self.fallback)
+        (self.path / clip_name('Hi')).write_bytes(self.wav)
+        self.assertEqual(await speech.speak('qwen', 'Hi'), (self.wav, 'qwen', True))
+        self.assertEqual(await speech.speak('qwen', 'Different'), (self.wav, 'piper', False))
+
     async def test_remote_failure_reports_actual_voice(self):
         self.speech.remote.side_effect = EOFError()
         result = await self.speech.speak('kokoro', 'PG&E')

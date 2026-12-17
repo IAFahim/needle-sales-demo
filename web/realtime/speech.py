@@ -58,9 +58,12 @@ def command(host, engine):
 class Speech:
     def __init__(self, fallback):
         self.host = os.environ.get('SOLER_TTS_HOST')
-        self.clips = Path(os.environ['SOLER_MING_CLIPS']) if os.environ.get('SOLER_MING_CLIPS') else None
+        self.clips = {key: Path(os.environ[var]) for key, var in
+                      [('ming', 'SOLER_MING_CLIPS'), ('qwen', 'SOLER_QWEN_CLIPS')] if os.environ.get(var)}
         self.fallback = fallback
         self.voices = {k: v[0] for k, v in VOICES.items()} if self.host else {}
+        for name in self.clips:
+            self.voices[name] = 'Qwen3 · Serena (scripted)' if name == 'qwen' else VOICES['ming'][0]
         self.voices['piper'] = PIPER
         self.processes = {}
         self.locks = {k: asyncio.Lock() for k in self.voices}
@@ -103,8 +106,8 @@ class Speech:
             if key in self.cache:
                 self.cache.move_to_end(key)
                 return self.cache[key], name, True
-            if name == 'ming' and self.clips:
-                path = self.clips / clip_name(line)
+            if name in self.clips:
+                path = self.clips[name] / clip_name(line)
                 try:
                     wav = await asyncio.to_thread(path.read_bytes)
                     with wave.open(io.BytesIO(wav)) as check:
@@ -112,6 +115,8 @@ class Speech:
                             return wav, name, True
                 except (OSError, EOFError, wave.Error):
                     pass
+                if name == 'qwen' or not self.host:
+                    return await self.speak('kokoro' if self.host else 'piper', line)
             if name == 'piper':
                 wav = await asyncio.to_thread(self.fallback, spoken_form(line))
             else:

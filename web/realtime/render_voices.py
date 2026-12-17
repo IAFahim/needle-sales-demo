@@ -1,0 +1,106 @@
+"""Pre-render approved Emma prompts with Ming 3.0 or Qwen3-TTS CustomVoice on CUDA."""
+import argparse
+from pathlib import Path
+import re
+import sys
+import time
+import wave
+
+import numpy as np
+import torch
+
+from speech import clip_name, spoken_form
+
+
+def prompts():
+    source = (Path(__file__).resolve().parents[1] / 'Call.cs').read_text()
+    # Only fixed script lines, never caller audio, user text or dynamic booking slots.
+    yield 'Hi, this is Emma from the solar assessment team. Am I speaking with Sam Rivera?'
+    yield "Thanks, Sam. I'm following up about a solar assessment for homes on Maple Court. Do you own or co-own the home?"
+    yield 'Yes, I can hear you. Am I speaking with Sam Rivera?'
+    yield 'Understood. The simulated call will stop here. Goodbye.'
+    yield 'Understood. Thanks for your time. Goodbye.'
+    yield 'Did you say owned or leased?'
+    yield 'Yes, I mean solar panels on your roof. Do you have any?'
+    yield "Thanks for your time. We'll end the solar assessment here. Goodbye."
+    yield from re.findall(r'const string (?:ConfirmName|ConfirmOwner|NameQuestion) = "([^"]+)";', source)
+    questions = re.findall(r'Questions\.\w+ => "([^"]+)"', source)
+    yield from questions
+    for question in questions:
+        yield 'Got it. ' + question
+
+
+def load_ming(args):
+    if not args.source:
+        raise ValueError('Supply --source with the Ming checkout directory.')
+    sys.path.insert(0, str(args.source.resolve()))
+    from ming_tts import MingTTS
+
+    model = MingTTS(str(args.model.resolve()), device='cuda:0', text_normalization=False)
+
+    def generate(line):
+        torch.manual_seed(1895)
+        audio = model.synthesize(task='IP', text=line, language_id='English',
+                                 instruction=None, controls={'ip': 'US_Emma'},
+                                 use_zero_spk_emb=True, max_decode_steps=360)
+        return audio.detach().float().cpu().numpy().ravel(), model.sample_rate
+    return generate
+
+
+def load_qwen(args):
+    if args.accelerated:
+        from faster_qwen3_tts import FasterQwen3TTS
+        model = FasterQwen3TTS.from_pretrained(str(args.model.resolve()), device='cuda', dtype=torch.bfloat16,
+                    attn_implementation='sdpa', max_seq_len=512, local_files_only=True)
+    else:
+        from qwen_tts import Qwen3TTSModel
+        model = Qwen3TTSModel.from_pretrained(str(args.model.resolve()), device_map='cuda:0', dtype=torch.bfloat16,
+                    attn_implementation='sdpa', local_files_only=True)
+
+    def generate(line):
+        torch.manual_seed(42)
+        # With a lowercase hyphenated "true-up" the standalone question
+        # transcribed as "truck bill" in the round-trip check.
+        if line == 'Do you get a yearly true-up bill?':
+            line = line.replace('true-up', 'True Up')
+        audio, rate = model.generate_custom_voice(
+            text=line, language='English', speaker='Serena', max_new_tokens=220,
+            instruct='Speak in a warm, clear, relaxed and conversational voice. Use a natural American English accent.')
+        return np.asarray(audio[0]).reshape(-1), rate
+    return generate
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('engine', choices=['ming', 'qwen'])
+    parser.add_argument('--source', type=Path)
+    parser.add_argument('--accelerated', action='store_true', help='Use faster-qwen3-tts for Qwen')
+    parser.add_argument('model', type=Path)
+    parser.add_argument('output', type=Path)
+    args = parser.parse_args()
+
+    args.output.mkdir(parents=True, exist_ok=True, mode=0o700)
+    torch.set_num_threads(2)
+    torch.cuda.set_per_process_memory_fraction(.70)
+    generate = load_ming(args) if args.engine == 'ming' else load_qwen(args)
+    for line in prompts():
+        path = args.output / clip_name(line)
+        if path.exists():
+            continue
+        start = time.monotonic()
+        with torch.inference_mode():
+            x, rate = generate(spoken_form(line))
+        seconds = len(x) / rate
+        if not .3 <= seconds <= 18 or not np.isfinite(x).all() or np.max(np.abs(x)) < .02:
+            raise ValueError('Invalid synthesis for ' + line)
+        temp = path.with_suffix('.tmp')
+        with wave.open(str(temp), 'wb') as f:
+            f.setparams((1, 2, rate, 0, 'NONE', 'NONE'))
+            f.writeframes((np.clip(x, -1, 1) * 32767).astype('<i2').tobytes())
+        temp.replace(path)
+        print(f'WAV {seconds:.2f}s in {time.monotonic() - start:.2f}s | {line}', flush=True)
+        time.sleep(.35)
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compare voices · Soler</title>
+<style>
+  *{box-sizing:border-box}
+  :root{color-scheme:dark;background:#101615;color:#e6eeea;font:16px system-ui,sans-serif}
+  main{width:min(640px,92vw);margin:6vh auto}
+  a{color:#bbf0c2}
+  h1{font-size:clamp(2rem,6vw,3rem);line-height:1;letter-spacing:-.04em}
+  p,small{color:#b4c8bc;line-height:1.5}
+  button{cursor:pointer;font:inherit;background:#1a2922;border:1px solid #3d5245;color:inherit;border-radius:12px;padding:12px}
+  nav{display:flex;gap:6px;flex-wrap:wrap}
+  nav button{font-size:.9rem}
+  button:is(:hover,:focus-visible){border-color:#9fe6b0}
+  button[aria-pressed="true"]{background:#bbf0c2;color:#14221a}
+  blockquote{font-size:1.2rem;line-height:1.4;margin:22px 0}
+  section{display:grid;gap:8px}
+  section button{display:flex;align-items:center;gap:12px;text-align:left;padding:16px;width:100%}
+  section button span{flex:1}
+  section small{color:inherit;font-size:.8rem;opacity:.82}
+  audio{width:100%;margin:12px 0}
+  footer{font-size:.9rem;color:#b4c8bc;line-height:1.5}
+</style>
+<main>
+  <a href="/">Soler simulation</a>
+  <h1>Compare Emma’s voices</h1>
+  <p>Choose a line, then switch voices to hear the difference. These are pre-recorded test samples. No microphone is needed.</p>
+  <nav aria-label="Line">
+    <button>Greeting</button><button>Panel ownership</button><button>PG&amp;E</button>
+  </nav>
+  <blockquote></blockquote>
+  <section aria-label="Voices"></section>
+  <audio controls></audio>
+  <footer>For the clearest comparison, listen for Sam’s last name, the difference between “own” and “leased,” and the initials in PG&amp;E. Fish S2 Pro is a research sample only. Select a supported voice in the simulator to try a full call.</footer>
+</main>
+<script type="module">
+  const lines = ['Hi, this is Emma from the solar assessment team. Am I speaking with Sam Rivera?',
+    'Do you own the panels, or are they leased?', 'Is PG&E your electric utility?'];
+  const labels = {minggpu:['Ming 3.0', 'Emma'],qwenfast:['Qwen3-TTS', 'Serena · accelerated'],
+    qwenbase:['Qwen3-TTS', 'Serena · standard'],kokoro:['Kokoro', 'Heart'],pocket:['Pocket TTS', 'Alba'],
+    s2pro:['Fish S2 Pro', 'Speaker 0']};
+  const audio = document.querySelector('audio'), list = document.querySelector('section');
+  const nav = [...document.querySelectorAll('nav button')];
+  let line = 0;
+  const reset = () => [...list.children].forEach(b => b.setAttribute('aria-pressed','false'));
+  nav.forEach((b,i) => b.onclick = () => {
+    audio.pause();
+    audio.removeAttribute('src');
+    reset();
+    line = i;
+    nav.forEach(n => n.setAttribute('aria-pressed', String(n === b)));
+    document.querySelector('blockquote').textContent = lines[i];
+  });
+  for (const [key,[name,speaker]] of Object.entries(labels)) {
+    const b = document.createElement('button'), title = document.createElement('span'),
+          note = document.createElement('small');
+    title.textContent = name;
+    note.textContent = speaker;
+    b.append('▶',title,note);
+    b.onclick = async () => {
+      reset();
+      b.setAttribute('aria-pressed','true');
+      audio.src = '/voice-samples/' + key + line + '.wav';
+      try { await audio.play(); } catch { b.setAttribute('aria-pressed','false'); }
+    };
+    list.append(b);
+  }
+  nav[0].click();
+</script>
+</html>

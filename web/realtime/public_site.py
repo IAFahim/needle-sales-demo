@@ -3,6 +3,7 @@ import asyncio
 from collections import deque
 import os
 from pathlib import Path
+import re
 import secrets
 from time import monotonic
 
@@ -50,6 +51,7 @@ async def start_public(session, health):
     if not password:
         raise ValueError('Public password required')
     sessions, active, attempts = {}, {}, deque()
+    samples = os.environ.get('SOLER_VOICE_SAMPLES')
 
     async def headers(request, response):
         response.headers.update({
@@ -99,7 +101,7 @@ async def start_public(session, health):
                 await expire(next(iter(sessions)))
             token = secrets.token_urlsafe(32)
             sessions[token] = now + LIFETIME
-            response = web.HTTPSeeOther('/')
+            response = web.HTTPSeeOther('/voices' if samples and request.query.get('go') == 'voices' else '/')
             response.set_cookie(COOKIE, token, secure=True, httponly=True, samesite='Strict',
                                 max_age=LIFETIME, path='/')
             raise response
@@ -111,6 +113,9 @@ async def start_public(session, health):
         if request.method not in ('GET', 'HEAD'):
             raise web.HTTPNotFound()
         if token not in sessions:
+            if samples and path == '/voices':
+                return web.Response(text=LOGIN.replace('MESSAGE', '').replace('action="/login"', 'action="/login?go=voices"'),
+                                    content_type='text/html')
             if path == '/':
                 return web.Response(text=LOGIN.replace('MESSAGE', ''), content_type='text/html')
             raise web.HTTPUnauthorized()
@@ -118,7 +123,14 @@ async def start_public(session, health):
             filename, content = ('index.html', 'text/html') if path == '/' else ('mic.js', 'text/javascript')
             return web.Response(text=(ROOT / filename).read_text(), content_type=content)
         if path == '/health':
-            return web.json_response(await health())
+            return web.json_response({**await health(), 'samples': bool(samples)})
+        if samples and path == '/voices':
+            return web.Response(text=(ROOT / 'voices.html').read_text(), content_type='text/html')
+        if samples and re.fullmatch(r'/voice-samples/(minggpu|qwenfast|qwenbase|kokoro|pocket|s2pro)[0-2]\.wav', path):
+            sample = Path(samples) / Path(path).name
+            if not sample.is_file() or sample.is_symlink():
+                raise web.HTTPNotFound()
+            return web.FileResponse(sample)
         if path != '/session' or request.method != 'GET':
             raise web.HTTPNotFound()
         if len(active) >= 4:

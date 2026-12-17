@@ -45,6 +45,8 @@ Open [Soler voice on port 8787](http://127.0.0.1:8787/). With no overrides, the 
 
 ## Emma’s voice
 
+See the [voice comparison and timing results](VOICE-RESULTS.md) for the measured synthesis times and pronunciation checks.
+
 Select a voice and click **Preview** to try the greeting without changing the current question. **New call** resets the conversation and plays the opening. The line above the player identifies the actual voice and shows cache hits and fallback.
 
 Piper runs locally. To use the optional voices, set `SOLER_TTS_HOST` to the SSH alias of a trusted host with the existing [tts-bakeoff](https://github.com/IAFahim/tts-bakeoff) lab at `~/tts-lab`, or put that alias in `$SOLER_REALTIME_HOME/tts-host`. The runner uses noninteractive SSH with pinned host keys and an offline CPU container. It sends the agent's reply text to that worker. The voices are Kokoro Heart, Ming US Emma and Pocket Alba. The worker exits after five minutes without a request. Common lines stay in a bounded memory cache. If synthesis fails, the interface identifies the backup voice.
@@ -53,16 +55,25 @@ For fast Ming playback, generate fixed prompts once on a CUDA host with the lab'
 
 ```bash
 export SOLER_MING_CLIPS="$SOLER_REALTIME_HOME/ming-clips"
-python web/realtime/render_ming.py /path/to/ming-source /path/to/ming-weights "$SOLER_MING_CLIPS"
+python web/realtime/render_voices.py ming /path/to/ming-weights "$SOLER_MING_CLIPS" --source /path/to/ming-source
 ```
 
-The clip name is derived from the full spoken line. Editing a line invalidates its previous clip. A cache miss uses the Ming CPU worker, which can take longer to start. The generator reads only fixed prompts. Keep the generated audio outside Git.
+For [Qwen3-TTS 1.7B CustomVoice](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice), install the Qwen TTS package in an isolated CUDA environment. The optional `--accelerated` switch selects [Faster Qwen3-TTS](https://github.com/andimarafioti/faster-qwen3-tts) and requires a compatible Transformers version. The standard and accelerated runners use the Serena voice. Qwen uses pre-rendered lines only. New lines use Kokoro when available or Piper otherwise. The player identifies these substitutions.
+
+```bash
+export SOLER_QWEN_CLIPS="$SOLER_REALTIME_HOME/qwen-clips"
+python web/realtime/render_voices.py qwen /path/to/custom-voice-weights "$SOLER_QWEN_CLIPS"
+```
+
+The clip name is derived from the full spoken line. Editing a line invalidates its previous clip. For Ming, a cache miss uses the configured Ming CPU worker, which can take longer to start. The generator reads only fixed prompts. Keep the generated audio outside Git.
 
 ## Password-protected public access
 
 Set `SOLER_PUBLIC_HOST` to the exact public hostname and `SOLER_PUBLIC_PASSWORD_FILE` to an owner-only file containing the website password. Keep it separate from the generated internal API password. Without a public hostname the listener stays off. Route **only** that hostname through a TLS-terminating Cloudflare tunnel to `http://127.0.0.1:8790` (or override `SOLER_PUBLIC_PORT`). Preserve the original Host header. Keep the local UI, .NET API, inference backends and MCP private.
 
 The public UI requires HTTPS and uses a secure WebSocket for the mic and replies. The login session lasts up to 12 hours and ends on logout or a server restart. There are at most four concurrent public sockets. Signed-in visitors can use the simulator. They cannot save, list, play or delete microphone recordings. Submitted audio is processed for transcription and a live transcript is held for the call. Use fictional data.
+
+An optional authenticated `/voices` page compares prerecorded clips without opening a call. Set `SOLER_VOICE_SAMPLES` to a dedicated directory containing only synthetic samples approved for sharing. The page expects WAVs for `minggpu`, `qwenfast`, `qwenbase`, `kokoro`, `pocket` and `s2pro` with suffixes `0.wav`, `1.wav`, `2.wav` for the three lines in [voices.html](voices.html). The samples and weights are excluded from this repository. Fish S2 Pro is for non-commercial research in this comparison.
 
 ## Agent tests via MCP
 

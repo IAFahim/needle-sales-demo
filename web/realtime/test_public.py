@@ -19,6 +19,7 @@ class SiteTests(unittest.IsolatedAsyncioTestCase):
         self.addCleanup(directory.cleanup)
         path = Path(directory.name) / 'password'
         path.write_text('synthetic-test-value\n')
+        (path.parent / 'minggpu0.wav').write_bytes(b'RIFFpreview')
         self.host = 'sales.example.test'
         self.headers = {'Host': self.host, 'Origin': 'https://' + self.host}
 
@@ -27,7 +28,7 @@ class SiteTests(unittest.IsolatedAsyncioTestCase):
             async for packet in socket:
                 await socket.send(packet)
 
-        with patch.dict(os.environ, SOLER_PUBLIC_HOST=self.host, SOLER_PUBLIC_PASSWORD_FILE=str(path), SOLER_PUBLIC_PORT='0'):
+        with patch.dict(os.environ, SOLER_PUBLIC_HOST=self.host, SOLER_PUBLIC_PASSWORD_FILE=str(path), SOLER_PUBLIC_PORT='0', SOLER_VOICE_SAMPLES=directory.name):
             self.runner = await start_public(session, AsyncMock(return_value={'soler': True}))
         self.addAsyncCleanup(self.runner.cleanup)
         self.url = 'http://127.0.0.1:' + str(self.runner.addresses[0][1])
@@ -47,7 +48,7 @@ class SiteTests(unittest.IsolatedAsyncioTestCase):
             self.assertIn('Sign in', await page.text())
             self.assertEqual(page.headers['Referrer-Policy'], 'same-origin')
             self.assertIn('no-store', page.headers['Cache-Control'])
-        for path in ['/api/session', '/health', '/mic.js', '/session']:
+        for path in ['/api/session', '/health', '/mic.js', '/session', '/voice-samples/minggpu0.wav']:
             async with self.client.get(path) as r:
                 self.assertEqual(r.status, 401)
         async with self.client.post('/login', headers={'Origin': 'null'}) as r:
@@ -67,6 +68,16 @@ class SiteTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual((await asyncio.wait_for(ws.receive(), 3)).type, aiohttp.WSMsgType.CLOSE)
         async with self.client.get('/health') as r:
             self.assertEqual(r.status, 401)
+
+    async def test_sample_whitelist(self):
+        async with self.client.get('/voices') as r:
+            self.assertIn('Sign in', await r.text())
+        await self.login()
+        async with self.client.get('/voice-samples/minggpu0.wav') as r:
+            self.assertEqual(await r.read(), b'RIFFpreview')
+        for path in ['/voice-samples/password', '/voice-samples/else.wav', '/voice-samples/minggpu3.wav']:
+            async with self.client.get(path) as r:
+                self.assertEqual(r.status, 404)
 
     async def test_rate_limit(self):
         for code in [401] * 6 + [429]:
