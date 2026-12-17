@@ -16,7 +16,7 @@ sealed class VoiceReader(string needle, string? whistle) : IDisposable
             var text = typed ?? heard?.Text ?? "";
             var decision = heard?.Failure is { } failure
                 ? new VoiceDecision(VoiceEvent.Unclear, failure)
-                : models.Classify(text, heard?.Quality ?? 1, slot);
+                : models.Classify(text, heard?.Quality ?? 1, slot, fromSpeech: audio is not null);
             return (text, decision, new VoiceTrace(audio is null ? "Text" : "Whistle", heard?.Language, heard?.AsrQuality,
                 decision.Event.ToString(), decision.Reason, decision.Number, models.GlobalCalls + models.LocalCalls,
                 models.GlobalOutcome, models.GlobalConfidence, models.LocalOutcome, models.LocalConfidence, timer.ElapsedMilliseconds));

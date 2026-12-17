@@ -91,7 +91,7 @@ namespace SalesVoice
         static bool Local(VoiceEvent value) => value == VoiceEvent.Repeat || value == VoiceEvent.Decline || value == VoiceEvent.Acknowledge;
 
         public static VoiceDecision Classify(string text, bool final, double quality, Func<string, VoicePass, VoiceProposal> infer,
-            AnswerSlot slot = AnswerSlot.None)
+            AnswerSlot slot = AnswerSlot.None, bool fromSpeech = false)
         {
             if (!final) return new(VoiceEvent.Pending, "partial");
             if (string.IsNullOrWhiteSpace(text) || text.Length > MaxChars) return new(VoiceEvent.Unclear, "turn_length");
@@ -103,6 +103,16 @@ namespace SalesVoice
             string words = Normalize(text);
             if (!clear) return new(VoiceEvent.Unclear, WithdrawalCue(words) ? "ambiguous_global" : "asr_quality");
             bool quoted = text.IndexOfAny(new[] { '"', '“', '”', '‘' }) >= 0 || text.TrimStart().StartsWith("'", StringComparison.Ordinal);
+            if (fromSpeech && quoted && slot != AnswerSlot.None)
+            {
+                var trimmed = text.TrimEnd();
+                if (trimmed.EndsWith('"') && trimmed.IndexOf('"') == trimmed.Length - 1)
+                {
+                    var answer = Classify(trimmed[..^1], final, quality, static (_, _) => default, slot);
+                    if (answer.Event is VoiceEvent.Yes or VoiceEvent.No)
+                        return new(answer.Event, "answer_with_asr_punctuation");
+                }
+            }
             bool reported = quoted || RecitesDocument(text) || Matches(words, Reported) || Contains(words, "if") || Contains(words, "unless");
             bool indirect = reported || Matches(words, Indirect);
             if (CommittedLastCall(words)) return new(VoiceEvent.Unclear, "ambiguous_context");

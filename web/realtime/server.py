@@ -1,0 +1,300 @@
+import asyncio
+from collections import deque
+import io
+import json
+import os
+from pathlib import Path
+import sys
+import threading
+from urllib.request import urlopen
+import wave
+
+import numpy as np
+from websockets.asyncio.server import serve
+from websockets.datastructures import Headers
+from websockets.exceptions import ConnectionClosed
+from websockets.http11 import Response
+
+from turn_detection import TurnDetection
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from replay import ReplayError, Soler
+
+ASSETS = Path(os.environ.get('SOLER_REALTIME_HOME', Path.home() / '.local/share/fish-realtime-local'))
+SOLER = f'http://127.0.0.1:{int(os.environ.get("SOLER_REALTIME_API_PORT", "8875"))}'
+PORT = int(os.environ.get('SOLER_REALTIME_PORT', '8784'))
+HOST = '127.0.0.1'
+ORIGIN = f'http://{HOST}:{PORT}'
+SAMPLE_RATE = 16000
+MAX_AUDIO = 30 * SAMPLE_RATE * 4
+ATD = TurnDetection(ASSETS)
+PIPER = None
+VOICE_LOCK = threading.Lock()
+
+
+def wav_bytes(pcm):
+    stream = io.BytesIO()
+    with wave.open(stream, 'wb') as wav:
+        wav.setparams((1, 2, SAMPLE_RATE, 0, 'NONE', 'not compressed'))
+        wav.writeframes((pcm * 32767).astype('<i2').tobytes())
+    return stream.getvalue()
+
+
+def spoken_reply(text):
+    global PIPER
+    from piper_tts import PiperVoice
+
+    output = io.BytesIO()
+    with VOICE_LOCK:
+        if PIPER is None:
+            PIPER = PiperVoice.load(ASSETS / 'voices/en_US-lessac-medium.onnx')
+        with wave.open(output, 'wb') as wav:
+            PIPER.synthesize_wav(text, wav)
+    return output.getvalue()
+
+
+def api_ready():
+    try:
+        with urlopen(SOLER + '/', timeout=1) as response:
+            return response.status == 200
+    except OSError:
+        return False
+
+
+async def http_request(connection, request):
+    if request.path == '/session':
+        return None
+    if request.path == '/health':
+        body = json.dumps({'atd': ATD.status, 'auto': ATD.engine is not None, 'atd_download': ATD.progress,
+                           'soler': await asyncio.to_thread(api_ready)}).encode()
+        kind = 'application/json'
+    elif request.path in ('/', '/mic.js'):
+        name = 'index.html' if request.path == '/' else 'mic.js'
+        body = (HERE / name).read_bytes()
+        kind = 'text/html; charset=utf-8' if name == 'index.html' else 'text/javascript'
+    else:
+        return connection.respond(404, 'Not found')
+    return Response(200, 'OK', Headers({'Content-Type': kind, 'Content-Length': str(len(body)),
+                                       'Cache-Control': 'no-store', 'Connection': 'close'}), body)
+
+
+class SolarCall:
+    def __init__(self):
+        self.client = Soler(SOLER)
+        self.lock = threading.Lock()
+        self.state = None
+
+    def request(self, action, value=None):
+        with self.lock:
+            if action == 'close':
+                if self.client.cookie:
+                    self.client.request('POST', '/logout')
+                return None
+            if not self.client.cookie:
+                password = (ASSETS / 'soler-password').read_text().rstrip('\r\n')
+                self.client.request('POST', '/login', {'password': password})
+                self.state = self.client.request('GET', '/api/session')
+            if action == 'reset':
+                self.state = self.client.request('POST', '/api/reset')
+            elif action == 'text':
+                self.state = self.client.request('POST', '/api/chat', {'revision': self.state['revision'], 'text': value})
+            elif action == 'audio':
+                self.state = self.client.request('POST', f'/api/wav?revision={self.state["revision"]}', wav=value)
+            return self.state
+
+
+class Conversation:
+    def __init__(self, socket):
+        self.socket = socket
+        self.call = SolarCall()
+        self.queue = asyncio.Queue(maxsize=3)
+        self.input_lock = asyncio.Lock()
+        self.engine = None
+        self.listening = False
+        self.playing = False
+        self.ended = False
+        self.pending = bytearray()
+        self.recent = deque(maxlen=5)
+        self.utterance = bytearray()
+        self.in_turn = False
+        self.first = True
+
+    async def send(self, kind, **fields):
+        await self.socket.send(json.dumps({'kind': kind, **fields}))
+
+    async def submit(self, action, value=None):
+        try:
+            self.queue.put_nowait((action, value))
+        except asyncio.QueueFull:
+            await self.send('error', text='The call is still processing. Wait for the current reply and try again.')
+
+    async def worker(self):
+        while True:
+            action, value = await self.queue.get()
+            try:
+                if action in ('text', 'audio') and self.ended:
+                    continue
+                if action in ('text', 'audio'):
+                    await self.send('status', text='Processing the caller’s reply')
+                state = await asyncio.to_thread(self.call.request, action, value)
+                self.ended = state['ended']
+                if action in ('open', 'reset'):
+                    await self.send('opening', text=state['opening'], state=state['state'])
+                    text = state['opening'] if action == 'reset' else None
+                else:
+                    turn = state['turns'][-1]
+                    await self.send('turn', turn=turn, ended=self.ended)
+                    text = turn['reply']
+                if self.ended:
+                    async with self.input_lock:
+                        if self.listening:
+                            self.release()
+                            await self.send('stop')
+                if text:
+                    audio = await asyncio.to_thread(spoken_reply, text)
+                    await self.socket.send(audio)
+                await self.send('status', text='Call ended' if self.ended else 'Listening' if self.listening else 'Ready')
+            except (OSError, ReplayError, RuntimeError, ValueError) as error:
+                print(f'Local voice turn failed: {error!r}', flush=True)
+                await self.send('error', text='The call could not complete that turn. Try again or start a new call.')
+
+    async def listen(self):
+        if self.listening or self.ended:
+            return
+        if ATD.engine is not None:
+            if ATD.lock.locked():
+                await self.send('error', text='Fish ATD is in use in another tab. Close its microphone and try again.')
+                await self.send('stop')
+                return
+            await ATD.lock.acquire()
+            self.engine = ATD.engine
+            self.engine.reset()
+        self.pending.clear()
+        self.utterance.clear()
+        self.recent.clear()
+        self.first = True
+        self.in_turn = False
+        self.listening = True
+        await self.send('listening', auto=self.engine is not None)
+        await self.send('status', text='Listening' if self.engine else 'Recording. Click Stop mic to send.')
+
+    def release(self):
+        if self.engine is not None:
+            self.engine = None
+            ATD.lock.release()
+        self.listening = False
+
+    async def commit(self):
+        pcm = np.frombuffer(bytes(self.utterance), dtype='<f4')
+        self.utterance.clear()
+        self.in_turn = False
+        if len(pcm) >= SAMPLE_RATE // 4 and np.abs(pcm).max(initial=0) >= 0.003:
+            await self.submit('audio', wav_bytes(pcm[:30 * SAMPLE_RATE]))
+
+    async def packet(self, data):
+        if not self.listening:
+            return
+        if len(data) % 4:
+            raise ValueError('Expected float32 PCM')
+        pcm = np.frombuffer(data, dtype='<f4')
+        if not np.isfinite(pcm).all() or np.abs(pcm).max(initial=0) > 1:
+            raise ValueError('Invalid PCM')
+        if self.engine is None:
+            self.utterance.extend(data)
+            if len(self.utterance) >= MAX_AUDIO:
+                await self.commit()
+                self.release()
+                await self.send('stop')
+            return
+
+        self.pending.extend(data)
+        while self.listening and not self.ended and len(self.pending) >= (5360 if self.first else 5120) * 4:
+            size = (5360 if self.first else 5120) * 4
+            chunk = bytes(self.pending[:size])
+            del self.pending[:size]
+            self.first = False
+            result = await asyncio.to_thread(self.engine.step, np.frombuffer(chunk, dtype='<f4'), self.playing)
+            label = result.decoded_token.strip('<|>')
+            await self.send('atd', label=label, milliseconds=round(result.step_ms, 1))
+            self.recent.append(chunk)
+            if label in ('user_turn_taken', 'user_backchannel') and not self.in_turn:
+                if label == 'user_backchannel' and self.playing:
+                    continue
+                if self.playing:
+                    await self.send('interrupt')
+                self.in_turn = True
+                self.utterance = bytearray(b''.join(self.recent))
+            elif self.in_turn:
+                self.utterance.extend(chunk)
+                if label == 'user_turn_end' or len(self.utterance) >= MAX_AUDIO:
+                    await self.commit()
+                    self.recent.clear()
+
+    async def command(self, text):
+        command = json.loads(text)
+        action = command.get('action')
+        if action == 'listen':
+            await self.listen()
+        elif action == 'stop' and self.listening:
+            if self.in_turn:
+                self.utterance.extend(self.pending)
+            await self.commit()
+            self.release()
+            await self.send('stop')
+        elif action == 'playing':
+            self.playing = command.get('value') is True
+        elif action == 'text':
+            text = str(command.get('text', '')).strip()[:512]
+            if text:
+                await self.submit('text', text)
+        elif action == 'reset':
+            if self.listening:
+                self.release()
+                await self.send('stop')
+            await self.submit('reset')
+
+
+async def session(socket):
+    call = Conversation(socket)
+    await call.submit('open')
+    worker = asyncio.create_task(call.worker())
+    try:
+        async for message in socket:
+            try:
+                async with call.input_lock:
+                    if isinstance(message, bytes):
+                        await call.packet(message)
+                    else:
+                        await call.command(message)
+            except (ValueError, RuntimeError, AttributeError) as error:
+                call.release()
+                print(f'Local voice input failed: {error!r}', flush=True)
+                await call.send('error', text='Recording stopped. Start the mic again to retry.')
+                await call.send('stop')
+    except ConnectionClosed:
+        pass
+    finally:
+        worker.cancel()
+        call.release()
+        await asyncio.gather(worker, return_exceptions=True)
+        try:
+            await asyncio.to_thread(call.call.request, 'close')
+        except ReplayError:
+            pass
+
+
+async def main():
+    prepare = asyncio.create_task(ATD.prepare())
+    try:
+        async with serve(session, HOST, PORT, process_request=http_request, max_size=2**21,
+                         origins=[ORIGIN, f'http://localhost:{PORT}']):
+            print(f'Soler realtime voice at {ORIGIN}', flush=True)
+            await asyncio.Future()
+    finally:
+        prepare.cancel()
+
+
+if __name__ == '__main__':
+    os.environ.setdefault('HF_HUB_OFFLINE', '1')
+    asyncio.run(main())

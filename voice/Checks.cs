@@ -290,6 +290,11 @@ internal static class Checks
         Is(VoiceEvent.Yes, "answer", Ask("Yeah, that's right.", AnswerSlot.YesNo, Answers("yes")));
         Is(VoiceEvent.Yes, "answer", Ask("Yeah, it's similar.", AnswerSlot.YesNo, Answers("yes")));
         Is(VoiceEvent.Yes, "answer", Ask("Hi there, yes, it's me.", AnswerSlot.YesNo, Answers("yes")));
+        Is(VoiceEvent.Unclear, "ambiguous_context", Ask("Yes, this is Sam.\"", AnswerSlot.YesNo, Fail));
+        Is(VoiceEvent.Yes, "answer_with_asr_punctuation", Boundary.Classify("Yes, this is Sam.\"", true, 1, Fail, AnswerSlot.YesNo, fromSpeech: true));
+        Is(VoiceEvent.Unclear, "ambiguous_context", Boundary.Classify("\"Yes, this is Sam.\"", true, 1, Fail, AnswerSlot.YesNo, fromSpeech: true));
+        Is(VoiceEvent.Unclear, "ambiguous_context", Boundary.Classify("She said yes.\"", true, 1, Fail, AnswerSlot.YesNo, fromSpeech: true));
+        Is(VoiceEvent.Unclear, "ambiguous_context", Boundary.Classify("Yes, stop calling me.\"", true, 1, Fail, AnswerSlot.YesNo, fromSpeech: true));
         Is(VoiceEvent.No, "answer", Ask("No.", AnswerSlot.YesNo, Answers("no")));
         Is(VoiceEvent.No, "answer", Ask("Not yet.", AnswerSlot.YesNo, Answers("no")));
         Is(VoiceEvent.No, "answer", Ask("Not yet.", AnswerSlot.YesNo, Fail));

@@ -4,6 +4,8 @@ Password-protected solar-call role-play. Type a reply, upload a WAV, or use **Re
 
 The synthetic booking step supports Tuesday and Wednesday, exact Pacific times, home visits and Google Meet, and a fixed example email. Its effects remain inside the simulator. The Listen button uses the browser's speech synthesis.
 
+The [realtime voice runner](realtime/README.md) adds Fish Audio turn detection and Piper playback to the existing Soler call flow.
+
 ## Run
 
 Run on the machine that hosts the tunnel connector. Use the .NET 10 SDK, a compatible `needle-cs` source checkout, and the pinned Needle 3 and optional Whistle archives. The launch script defaults to this checkout if it contains PR 10 or to a sibling `needle-sales-pr10` directory. `SOLER_SOURCE`, `NEEDLE_SOURCE`, and `DOTNET_BIN` override those defaults.

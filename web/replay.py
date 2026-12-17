@@ -38,10 +38,11 @@ class Soler:
         if self.cookie:
             headers["Cookie"] = self.cookie
         if wav is not None:
-            if not 44 <= wav.stat().st_size <= 16 * 1024 * 1024:
-                raise ReplayError(f"Unsupported WAV size for {wav.name}.")
+            size = len(wav) if isinstance(wav, bytes) else wav.stat().st_size
+            if not 44 <= size <= 16 * 1024 * 1024:
+                raise ReplayError("Unsupported WAV size.")
             headers["Content-Type"] = "audio/wav"
-            body = wav.read_bytes()
+            body = wav if isinstance(wav, bytes) else wav.read_bytes()
         elif data is not None:
             headers["Content-Type"] = "application/json"
             body = json.dumps(data).encode()

@@ -37,7 +37,7 @@ sealed class LocalLlm : IDisposable
             "Choose one brief acknowledgement that naturally leads to the next approved line. Output only one verbatim choice: " + Acknowledgments,
             new { prompt });
         return value is not null && Acknowledgments.Split(" | ").Contains(value, StringComparer.Ordinal)
-            ? ($"{value} {prompt}", "MiniCPM + script") : (prompt, $"Script · {status}");
+            ? ($"{value} {prompt}", $"{model} + script") : (prompt, $"Script · {status}");
     }
 
     async Task<(string? Value, string Status)> Complete(string system, object input)

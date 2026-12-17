@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soler voice simulation</title>
+<style>
+  :root { color-scheme: dark; font: 16px system-ui, sans-serif; background: #101615; color: #e6eeea; }
+  body { margin: 0; }
+  main { max-width: 690px; margin: 6vh auto; padding: 0 22px; }
+  h1 { font-size: clamp(2rem, 5vw, 3.4rem); margin: 0 0 12px; letter-spacing: -.045em; }
+  .stack, .status { color: #a6b9ae; margin: 0 0 12px; line-height: 1.5; }
+  section { background: #18231f; border: 1px solid #2e4237; border-radius: 18px; padding: 18px; margin-top: 20px; }
+  .controls, form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  button, input { font: inherit; border-radius: 9px; padding: 10px 14px; border: 1px solid #577462; }
+  button { background: #253d30; color: #e6eeea; cursor: pointer; }
+  button.primary { background: #bbf0c2; border-color: #bbf0c2; color: #14221a; font-weight: 650; }
+  button:disabled { opacity: .45; cursor: default; }
+  input { background: #111a16; color: inherit; min-width: 0; flex: 1; }
+  #event { color: #b3ebc5; margin: 14px 0 0; min-height: 1.4em; }
+  #chat:empty { display: none; }
+  #chat { max-height: 50vh; overflow: auto; }
+  #chat p { margin: 0 0 14px; line-height: 1.45; }
+  #chat b { margin-right: 8px; color: #b3ebc5; }
+  #trace { color: #a6b9ae; font-size: .875rem; margin: 8px 0 0; overflow-wrap: anywhere; }
+  audio { display: block; margin: 13px 0 0; max-width: 100%; }
+  audio[hidden] { display: none; }
+</style>
+<main>
+  <h1>Soler voice simulation</h1>
+  <p class="stack">You’re playing Sam Rivera, a homeowner on a simulated solar call.</p>
+  <section aria-label="Voice controls">
+    <p id="health" class="status">Connecting</p>
+    <div class="controls">
+      <button id="record" class="primary" disabled>Start mic</button>
+      <button id="reset" disabled>New call</button>
+    </div>
+    <p id="event" role="status"></p>
+    <p id="trace"></p>
+    <audio id="reply" controls hidden></audio>
+  </section>
+  <section id="chat" aria-label="Conversation" aria-live="polite"></section>
+  <section aria-label="Send a text message">
+    <form>
+      <input id="message" aria-label="Caller reply" placeholder="Type your reply" maxlength="512" autocomplete="off" required>
+      <button id="send" disabled>Send</button>
+    </form>
+  </section>
+</main>
+<script type="module">
+  const $ = (id) => document.getElementById(id);
+  const record = $('record'), reset = $('reset'), audio = $('reply'), event = $('event');
+  let socket;
+  let mic, context, worklet, url, flushAck, ready = false, opened = false, ended = false;
+  let autoTurn = false, automatic = false, busy = false;
+
+  function send(action, fields = {}) {
+    if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ action, ...fields }));
+  }
+
+  function buttons() {
+    const connected = socket?.readyState === WebSocket.OPEN && ready;
+    record.disabled = busy || !(context || connected && opened && !ended);
+    reset.disabled = !connected;
+    $('send').disabled = !connected || !opened || ended;
+  }
+
+  async function refresh() {
+    try {
+      const state = await (await fetch('/health')).json();
+      ready = state.soler;
+      autoTurn = state.auto;
+      const fish = state.atd_download < 100 ? `Downloading Fish ATD (${state.atd_download}%)` : state.atd;
+      $('health').textContent = `${ready ? 'Soler ready' : 'Waiting for Soler'} · ${fish}`;
+    } catch {
+      ready = false;
+      $('health').textContent = 'Local server disconnected';
+    }
+    buttons();
+  }
+
+  function addLine(who, text) {
+    const chat = $('chat'), line = document.createElement('p'), name = document.createElement('b');
+    name.textContent = `${who} `;
+    line.append(name, document.createTextNode(text));
+    chat.append(line);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  async function closeMic() {
+    mic?.getTracks().forEach(track => track.stop());
+    worklet?.disconnect();
+    const closing = context;
+    mic = context = worklet = null;
+    record.textContent = 'Start mic';
+    if (closing && closing.state !== 'closed') await closing.close();
+    buttons();
+  }
+
+  record.onclick = async () => {
+    busy = true;
+    buttons();
+    try {
+      if (context) {
+        await new Promise(resolve => {
+          flushAck = resolve;
+          worklet.port.postMessage('flush');
+          setTimeout(resolve, 200);
+        });
+        send('stop');
+        await closeMic();
+        return;
+      }
+      automatic = autoTurn;
+      if (!automatic) audio.pause();
+      mic = await navigator.mediaDevices.getUserMedia({ audio: {
+        channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: false,
+      } });
+      context = new AudioContext({ sampleRate: 16000 });
+      if (context.sampleRate !== 16000) throw new Error('This browser could not create 16 kHz input');
+      await context.audioWorklet.addModule('/mic.js');
+      worklet = new AudioWorkletNode(context, 'microphone');
+      worklet.port.onmessage = ({ data }) => {
+        if (data === 'flushed') flushAck?.();
+        else if (data.byteLength && socket.readyState === WebSocket.OPEN) {
+          if (socket.bufferedAmount < 512000) socket.send(data);
+          else {
+            event.textContent = 'Microphone stream fell behind. Start it again to resume.';
+            send('stop');
+            void closeMic();
+          }
+        }
+      };
+      send('listen');
+      context.createMediaStreamSource(mic).connect(worklet);
+      worklet.connect(context.destination);
+      await context.resume();
+      record.textContent = 'Stop mic';
+    } catch (error) {
+      event.textContent = `Microphone could not start. ${error.message}`;
+      await closeMic();
+    } finally {
+      busy = false;
+      buttons();
+    }
+  };
+
+  async function receive({ data }) {
+    if (data instanceof ArrayBuffer) {
+      if (url) URL.revokeObjectURL(url);
+      url = URL.createObjectURL(new Blob([data], { type: 'audio/wav' }));
+      audio.src = url;
+      audio.hidden = false;
+      if (context && !automatic) return;
+      try { await audio.play(); } catch { event.textContent = 'Press play to hear the reply.'; }
+      return;
+    }
+    const result = JSON.parse(data);
+    switch (result.kind) {
+      case 'opening':
+        opened = true;
+        ended = false;
+        $('chat').replaceChildren();
+        addLine('Emma', result.text);
+        $('trace').textContent = result.state;
+        buttons();
+        break;
+      case 'turn': {
+        const t = result.turn, v = t.voice;
+        addLine(v.input === 'Whistle' ? 'Whistle heard' : 'You', t.caller);
+        addLine('Emma', t.reply);
+        const needle = v.modelPasses ? `Needle: ${v.modelPasses} ${v.modelPasses === 1 ? 'pass' : 'passes'}` : 'Word rules';
+        $('trace').textContent = `${needle} · ${t.applied} (${v.reason.replaceAll('_', ' ')}) · ${t.before} → ${t.after} · ${t.replySource}`;
+        ended = result.ended;
+        buttons();
+        break;
+      }
+      case 'listening': automatic = result.auto; break;
+      case 'error':
+      case 'status': event.textContent = result.text; break;
+      case 'atd':
+        if (!result.label.startsWith('background_')) event.textContent = `${result.label.replaceAll('_', ' ')} · ${result.milliseconds} ms`;
+        break;
+      case 'interrupt': audio.pause(); break;
+      case 'stop': await closeMic(); break;
+    }
+  }
+  function connect() {
+    socket = new WebSocket(`ws://${location.host}/session`);
+    socket.binaryType = 'arraybuffer';
+    socket.onopen = refresh;
+    socket.onmessage = receive;
+    socket.onclose = () => {
+      opened = false;
+      void closeMic();
+      event.textContent = 'Reconnecting';
+      buttons();
+      setTimeout(connect, 1800);
+    };
+  }
+  audio.onplaying = () => send('playing', { value: true });
+  audio.onpause = audio.onended = () => send('playing', { value: false });
+  reset.onclick = () => {
+    audio.pause();
+    audio.hidden = true;
+    send('reset');
+  };
+  document.querySelector('form').onsubmit = (e) => {
+    e.preventDefault();
+    const input = $('message');
+    const text = input.value.trim();
+    if (text) send('text', { text });
+    input.value = '';
+  };
+  connect();
+  setInterval(refresh, 3500);
+</script>
+</html>

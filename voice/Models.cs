@@ -102,7 +102,7 @@ public sealed class Models : IDisposable
         var heard = Listen(samples);
         if (captureTranscript) AsrTranscript = heard.Text;
         if (heard.Failure != null) return new(VoiceEvent.Unclear, heard.Failure);
-        return Boundary.Classify(heard.Text!, true, heard.Quality, Infer, slot);
+        return Boundary.Classify(heard.Text!, true, heard.Quality, Infer, slot, fromSpeech: true);
     }
 
     public SpeechTranscript Listen(float[] samples)
@@ -121,12 +121,12 @@ public sealed class Models : IDisposable
         return new(t.Text, q, AsrQuality, AsrWords, AsrLanguage, null);
     }
 
-    public VoiceDecision Classify(string text, double quality, AnswerSlot slot = AnswerSlot.None)
+    public VoiceDecision Classify(string text, double quality, AnswerSlot slot = AnswerSlot.None, bool fromSpeech = false)
     {
         GlobalCalls = LocalCalls = 0;
         GlobalOutcome = LocalOutcome = null;
         GlobalConfidence = LocalConfidence = null;
-        return Boundary.Classify(text, true, quality, Infer, slot);
+        return Boundary.Classify(text, true, quality, Infer, slot, fromSpeech);
     }
 
     VoiceProposal Infer(string text, VoicePass pass)
