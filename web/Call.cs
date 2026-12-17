@@ -457,6 +457,11 @@ sealed class Call
                 if (intro)
                     reply = (carried > 0 ? "Thanks, Sam, and thanks for telling me about the home. " : "Thanks, Sam. ") + who +
                         "I'm following up about a solar assessment for homes on Maple Court. " + reply;
+                // "I don't know, my wife pays the bills" moves on; say it's fine not to know, but only when they said they don't know.
+                else if (before != after && applied is "Unclear" && decision.Reason == "hedged_answer" && asked == Questions.Bill && flow.Question == Questions.BillOver100)
+                    reply = "That's okay, a rough idea is fine. " + reply;
+                else if (before != after && applied is "Unclear" && decision.Reason == "hedged_answer" && asked == Questions.TrueUpAmount && flow.Stage == ConversationStage.Middle)
+                    reply = "That's okay, the assessment can go over it. " + reply;
                 else if (carried > 0)
                     reply = (carried == 1 ? "Got it, thanks. " : "Got it, that covers a few of my questions. ") + reply;
                 else if (aside is not null && after != before)
@@ -619,6 +624,7 @@ sealed class Call
     static readonly int[] Carried = [Questions.Homeowner, Questions.Utility, Questions.Solar, Questions.RoofType, Questions.RoofCondition,
         Questions.Shade, Questions.BillsCurrent, Questions.Ownership, Questions.TrueUp];
     static readonly Regex CarryBills = Pattern(@"\bbills?\b");
+    static readonly Regex SolarHeating = Pattern(@"\b(?:solar (?:for the |for our |for a )?(?:water heater|hot water|water heating|pool(?: heater)?|pool heating)|solar (?:water|pool) (?:heater|heating|panels?)|(?:water|pool) heater)\b");
     static readonly Regex NoSolarSaid = Pattern(@"\b(?:(?:we |i )?(?:don't|do not|dont) have (?:any )?(?:solar|panels|solar panels)|there (?:aren't|are no) (?:any )?(?:solar )?panels|no (?:solar|panels) (?:yet|at all|on (?:the|our|my) (?:house|roof)))\b");
     static readonly Regex Whitespace = Pattern(@"\s+");
     static readonly Regex HedgeWords = Pattern(@"\b(?:(?:i'm |i am )?not (?:totally |completely |really |entirely |a hundred percent |100 percent )?(?:sure|certain|positive)|i (?:think|guess|believe)|probably|maybe|pretty sure|if i had to guess)\b");
@@ -627,6 +633,8 @@ sealed class Call
     static readonly Regex OtherRoof = Pattern(@"\b(?:tile|tiles|metal|flat|slate|tar|clay|concrete|gravel|membrane|steel)\b");
 
     static readonly Regex OwnerSaid = Pattern(@"\b(?:(?:i|we|me and my (?:wife|husband|partner|spouse)|my (?:wife|husband|partner|spouse) and i) (?:own|co-own|bought)(?: it| the (?:house|home|place))?|bought (?:it|the (?:house|home|place))(?: in [0-9]{4}| (?:a few|[0-9]+|two|three|four|five|ten) years ago)?|(?:i'm|i am|we're|we are) the (?:owners?|homeowners?)|it's (?:mine|ours|our (?:house|home)|my (?:house|home)))\b");
+    // "We have solar for the water heater" is not electric panels; "20 panels and a solar water heater" is.
+    static readonly Regex PanelCount = Pattern(@"\b(?:[0-9]+|a few|some|ten|twelve|fifteen|twenty|thirty|forty|electric|electricity) (?:solar )?panels\b|\bpanels on the roof\b");
     static readonly Regex HasPanels = Pattern(@"^(?:(?:yes|yeah|yep)[,.]? +)?we (?:do|have (?:them|solar|panels))\b|\b(?:[0-9]+|a few|some|ten|twelve|fifteen|twenty|thirty|forty) (?:solar )?panels\b");
     static readonly Regex NotOwner = Pattern(@"\b(?:rent|renting|tenant|parents|landlord)\b");
     static readonly Regex NoPanelsYet = Pattern(@"^(?:no[,.]? +|nope[,.]? +)?not (?:at the moment|yet|right now|currently|anymore)[.! ]*$|^none(?: yet)?[.! ]*$");
@@ -718,6 +726,8 @@ sealed class Call
         if (words.Length > 160) return null;
         switch (question)
         {
+            // Solar for hot water or a pool isn't solar electric panels.
+            case Questions.Solar when SolarHeating.IsMatch(words) && !PanelCount.IsMatch(words): return VoiceEvent.No;
             case Questions.Solar when NoPanelsYet.IsMatch(words) || NoSolarSaid.IsMatch(words) && !HasPanels.IsMatch(words): return VoiceEvent.No;
             case Questions.Solar when HasPanels.IsMatch(words) && !Negation.IsMatch(words): return VoiceEvent.Yes;
             case Questions.Utility when UtilityHedge.IsMatch(words) || UtilityObvious.IsMatch(words): return VoiceEvent.Yes;

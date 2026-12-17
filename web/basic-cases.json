@@ -3671,5 +3671,101 @@
         }
       }
     ]
+  },
+  {
+    "name": "Solar: solar for the water heater is not panels",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "We have solar for the water heater, not electricity",
+        "expect": {
+          "applied": "No",
+          "after": "Qualify.ASKINGBILL"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Solar: panels and a solar water heater still counts",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes, 20 panels and a solar water heater",
+        "expect": {
+          "applied": "Yes",
+          "after": "Qualify.ASKINGOWNERSHIP"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Bill: not knowing gets a softer follow-up",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "I don't know, my wife pays the bills",
+        "expect": {
+          "after": "Qualify.ASKINGBILLOVER100",
+          "replyContains": "rough idea"
+        }
+      }
+    ]
+  },
+  {
+    "name": "True-Up amount: not knowing moves on kindly",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No idea honestly",
+        "expect": {
+          "after": "Booking.Day",
+          "replyContains": "assessment can go over it"
+        }
+      }
+    ]
   }
 ]
