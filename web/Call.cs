@@ -664,8 +664,8 @@ sealed class Call
     // "It's like 250, maybe 300": the amounts said, in dollars. Only plain amounts count.
     static List<int>? BillAmounts(string words)
     {
-        if (!BillAmount.IsMatch(words)) return null;
-        var found = new List<int>();
+        var found = WordAmounts(words);
+        if (!BillAmount.IsMatch(words)) return found.Count > 0 ? found : null;
         foreach (Match m in BillAmount.Matches(words))
             if (!m.Groups["unit"].Success && int.TryParse(m.Groups["n"].Value.Replace(",", ""), out int n) && n is >= 10 and <= 2000) found.Add(n);
         return found;
@@ -674,13 +674,20 @@ sealed class Call
     static readonly string[] Units = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
         "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
     static readonly string[] Tens = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+    static readonly Regex ShortHundreds = Pattern(@"\b(?<h>one|two|three|four|five|six|seven|eight|nine) (?<t>twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\b");
     static readonly Regex WordAmount = Pattern(@"\b(?<n>a|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|a couple(?: of)?) (?<u>hundred|thousand|grand)(?: (?:and )?(?<t>twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety))?\b");
 
     // One amount said in an answer, in digits or words ("eight hundred dollars", "fifteen hundred", "2,000").
     static int? SpokenAmount(string words)
     {
+        var amounts = BillAmounts(words) ?? [];
+        return amounts.Distinct().Count() == 1 ? amounts[0] : null;
+    }
+
+    // Amounts said in words: "eight hundred", "fifteen hundred and fifty", "two thousand", "two fifty".
+    static List<int> WordAmounts(string words)
+    {
         var amounts = new List<int>();
-        if (BillAmounts(words) is { } digits) amounts.AddRange(digits);
         foreach (Match m in WordAmount.Matches(words))
         {
             string n = m.Groups["n"].Value.ToLowerInvariant();
@@ -689,7 +696,9 @@ sealed class Call
             if (m.Groups["t"].Success) value += Array.IndexOf(Tens, m.Groups["t"].Value.ToLowerInvariant()) * 10;
             if (head > 0) amounts.Add(value);
         }
-        return amounts.Distinct().Count() == 1 ? amounts[0] : null;
+        foreach (Match m in ShortHundreds.Matches(words))
+            amounts.Add(Array.IndexOf(Units, m.Groups["h"].Value.ToLowerInvariant()) * 100 + Array.IndexOf(Tens, m.Groups["t"].Value.ToLowerInvariant()) * 10);
+        return amounts;
     }
 
     // "Somewhere in the seven hundreds" says which side of 650 the score is on.
@@ -827,6 +836,7 @@ sealed class Booking
     bool meet;
     int attempts;
     bool offeredDays, offeredVisit;
+    string? offeredDay;
     // Answers given before their question, used when the call gets there.
     int? laterMinutes;
     bool? laterMeet;
@@ -851,6 +861,7 @@ sealed class Booking
     static readonly Regex EmailChange = new(@"\b(?:not my email|wrong email|different email|my (?:real |actual )?email is|use my email|at gmail|at yahoo|at outlook|at hotmail|dot com)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex NeitherNor = new(@"\b(?:neither|nor)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex FineThen = new(@"^(?:(?:yeah|yes|yep|sure|ok|okay|fine|alright|all right|i guess)[,. ]*)+(?:that's fine|that is fine|that works|sounds good|works for me|that's okay|i guess|then|that'll work|that will work)?[.! ]*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    static readonly Regex DayConflict = new(@"\b(?:i have|i've got|i got|we have|there's) (?:the |a |my |an )?(?:dentist|doctor|appointment|meeting|work|class|practice|plans|thing)|\b(?:busy|booked|working|out of town|away|swamped|tied up|no good|doesn't work|does not work|won't work|can't do|cannot do)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex EitherDay = new(@"\b(?:either(?: one| day| is| works| would)?|both (?:work|are fine|are good)|whichever|doesn't matter|does not matter|don't mind|don't care|any of (?:those|them))\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex ChosenDay = new(@"\b(?:so|then|instead|i guess|maybe|how about|let's do|let's say|go with|rather|prefer|but)[, ]+(?:(?:on|the|do|maybe|probably|i guess)[, ]+)*(?<day>tuesday|wednesday)\b|\b(?<day>tuesday|wednesday)(?:'s| is| would be| works)?(?: (?:probably|definitely|actually|much))? (?:better|best|works|is fine|is good|i guess|is free|is open|i'm free)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex VisitAnywhere = new(@"\b(?:home visit|in[- ]person|(?:come|coming) (?:to the house|over|by|out)|at (?:my|the|our) (?:house|home|place))\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
@@ -871,6 +882,19 @@ sealed class Booking
     static readonly Regex Negated = new(@"\b(?:not|don't|no|rather not|instead of)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     public string State => "Booking." + step;
+    // "Wednesday, I'm working Tuesday": the day in the clause with the conflict is out, so the other is the pick.
+    static char DayLeftOpen(string text)
+    {
+        var ruledOut = RuledOutDays(text);
+        return ruledOut is [char day] ? (day == 'w' ? 't' : 'w') : '\0';
+    }
+
+    static List<char> RuledOutDays(string text) =>
+        Regex.Split(text, @"[,;.]+|\b(?:but|so)\b")
+            .Where(clause => DayConflict.IsMatch(clause))
+            .SelectMany(clause => DayAnywhere.Matches(clause).Select(m => char.ToLowerInvariant(m.Groups["day"].Value[0])))
+            .Distinct().ToList();
+
     public AnswerSlot Slot => step == Step.Time ? AnswerSlot.TimeOfDay : step == Step.Confirm ? AnswerSlot.YesNo : AnswerSlot.None;
     string Appointment => day + " at " + (minutes == 720 ? "noon" :
         new TimeOnly(minutes / 60, minutes % 60).ToString(minutes % 60 == 0 ? "h tt" : "h:mm tt", CultureInfo.InvariantCulture)) + " Pacific";
@@ -888,7 +912,7 @@ sealed class Booking
     {
         // The day and format steps have no answer slot, so a plain yes reads as unclear there.
         if (safeText && decision.Event == VoiceEvent.Unclear && Call.SaysYes(text)) decision = new(VoiceEvent.Yes, "plain_yes");
-        if (safeText && step == Step.Day && !DayAnywhere.IsMatch(text) && !offeredDays &&
+        if (safeText && step == Step.Day && !DayAnywhere.IsMatch(text) && !offeredDays && offeredDay is null &&
             (OtherDay.IsMatch(text) || decision.Event == VoiceEvent.No || Neither.IsMatch(text)))
         {
             offeredDays = true;
@@ -906,6 +930,33 @@ sealed class Booking
         {
             (meet, offeredVisit) = (false, false);
             return Move(Step.Confirm, "Meeting format selected");
+        }
+        // "Tuesday I have the dentist": the one day named is ruled out, so offer the other.
+        if (safeText && step == Step.Day && !text.Contains('@') &&
+            DayAnywhere.Matches(text).Select(m => char.ToLowerInvariant(m.Groups["day"].Value[0])).Distinct().ToList() is [char ruled] &&
+            DayConflict.IsMatch(text) && !ChosenDay.IsMatch(text))
+        {
+            offeredDay = ruled == 'w' ? "Tuesday" : "Wednesday";
+            attempts++;
+            return ($"No problem. Would {offeredDay} work instead?", "Offer other day", false, false);
+        }
+        if (safeText && step == Step.Day && (offeredDay is not null || offeredDays) && !DayAnywhere.IsMatch(text) &&
+            (decision.Event == VoiceEvent.No || Neither.IsMatch(text)))
+        {
+            step = Step.Complete;
+            return ("No problem. This simulation only has those two days, so I'll note a callback instead. Thanks for your time.", "Callback", true, false);
+        }
+        if (safeText && step == Step.Day && offeredDay is not null && (decision.Event == VoiceEvent.Yes || FineThen.IsMatch(text)) && !DayAnywhere.IsMatch(text))
+        {
+            (day, offeredDay) = (offeredDay, null);
+            var (next, applied, finished, confirmed) = Move(Step.Time, "Day selected");
+            return ($"{day} it is, then. " + next, applied, finished, confirmed);
+        }
+        // "I'm busy Tuesday and Wednesday": neither offered day works.
+        if (safeText && step == Step.Day && RuledOutDays(text).Count == 2 && !ChosenDay.IsMatch(text))
+        {
+            step = Step.Complete;
+            return ("No problem. This simulation only has those two days, so I'll note a callback instead. Thanks for your time.", "Callback", true, false);
         }
         // "Tuesday or Wednesday, either is fine" leaves the pick to us.
         if (safeText && step == Step.Day && EitherDay.IsMatch(text) &&
@@ -946,7 +997,8 @@ sealed class Booking
         // "Tuesday I have the dentist, so Wednesday I guess": both days named, one plainly chosen.
         if (safeText && step == Step.Day && !text.Contains('@') && !NeitherNor.IsMatch(text) &&
             DayAnywhere.Matches(text).Select(m => char.ToLowerInvariant(m.Groups["day"].Value[0])).Distinct().Count() == 2 &&
-            ChosenDay.Matches(text).Select(m => char.ToLowerInvariant(m.Groups["day"].Value[0])).Distinct().ToList() is [char pick])
+            (ChosenDay.Matches(text).Select(m => char.ToLowerInvariant(m.Groups["day"].Value[0])).Distinct().ToList() is [char picked] ? picked
+             : DayLeftOpen(text)) is char pick and not '\0')
         {
             day = pick == 'w' ? "Wednesday" : "Tuesday";
             var (next, applied, finished, confirmed) = Move(Step.Time, "Day selected");
