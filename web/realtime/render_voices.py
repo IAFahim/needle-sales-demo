@@ -69,6 +69,12 @@ def prompts():
             yield answer + question
     for answer in answers:
         yield answer + 'Am I speaking with Sam Rivera?'
+    # Answers given ahead of their question.
+    for question in questions:
+        yield 'Got it, thanks. ' + question
+        yield 'Got it, that covers a few of my questions. ' + question
+        yield ("Thanks, Sam, and thanks for telling me about the home. "
+               "I'm following up about a solar assessment for homes on Maple Court. " + question)
     for name in ['TrueUpExplained', 'BatteryExplained']:
         line = re.search(r'const string ' + name + r' = "([^"]+)";', source).group(1)
         question = 'Do you get a yearly True-Up bill?' if name == 'TrueUpExplained' else 'Would you be interested in battery storage?'

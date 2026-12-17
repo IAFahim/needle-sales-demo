@@ -443,5 +443,16 @@
         }
       }
     ]
+  },
+  {
+    "name": "Spoken: two answers in one turn",
+    "turns": [
+      {
+        "say": "Yes, this is Sam, and I own the house.",
+        "expect": {
+          "after": "Opening.ASKINGUTILITY"
+        }
+      }
+    ]
   }
 ]

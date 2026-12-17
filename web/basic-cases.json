@@ -2149,5 +2149,137 @@
         }
       }
     ]
+  },
+  {
+    "name": "Two answers at once: name and home",
+    "turns": [
+      {
+        "text": "Yes, this is Sam, and yes I own the house.",
+        "expect": {
+          "after": "Opening.ASKINGUTILITY",
+          "replyContains": "Is PG&E your electric utility?"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Two answers at once: home and utility",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes, and we're with PG&E.",
+        "expect": {
+          "after": "Qualify.ASKINGSOLAR",
+          "replyContains": "Got it, thanks."
+        }
+      }
+    ]
+  },
+  {
+    "name": "Two answers at once: utility and no solar",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes, and no solar yet.",
+        "expect": {
+          "after": "Qualify.ASKINGBILL"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Two answers at once: bill amount and roof type",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yeah about 200, and it's a shingle roof.",
+        "expect": {
+          "after": "Qualify.ASKINGROOFCONDITION"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Three answers at once: roof type, condition and sun",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes, shingle, in good shape, and full sun all day.",
+        "expect": {
+          "after": "Qualify.ASKINGBILLSCURRENT",
+          "replyContains": "covers a few"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Two answers at once: owned panels and a True-Up",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "We own them and yes we get a true up.",
+        "expect": {
+          "after": "Qualify.ASKINGTRUEUPAMOUNT"
+        }
+      }
+    ]
+  },
+  {
+    "name": "A yes then a renter still closes for homeowners only",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes, but we rent.",
+        "expect": {
+          "ended": true,
+          "replyContains": "only for homeowners"
+        }
+      }
+    ]
   }
 ]

@@ -75,6 +75,7 @@ sealed class Call
     {
         var before = State;
         int asked = flow.Question;
+        bool spokeIntro = false;
         var slot = checkingCredit ? AnswerSlot.YesNo : flow.Stage == ConversationStage.Middle ? booking.Slot : flow.Binding.Slot;
         var (text, decision, trace) = await voice.Read(typed, audio, slot, recognizer);
         string applied = decision.Event.ToString(), fallback = "Skipped", source = "Script", reply, after;
@@ -107,6 +108,29 @@ sealed class Call
             var (_, again, _) = await voice.Read(words[first.Length..], null, slot, null);
             if (!again.RequiresSafetyReview && again.Event == VoiceEvent.Number)
                 decision = safeText ? again : new(VoiceEvent.Unclear, "asr_quality");
+        }
+        // "Yes, and we're with PG&E" answers this question and the next. The opening clauses
+        // answer now; the rest are kept and used only if they plainly answer the questions that follow.
+        List<string>? ahead = null;
+        if (safeText && !checkingCredit && flow.Stage is ConversationStage.Opening or ConversationStage.Qualify &&
+            !decision.RequiresSafetyReview && decision.Event is VoiceEvent.Yes or VoiceEvent.No or VoiceEvent.Unclear or VoiceEvent.Number)
+        {
+            var clauses = ClauseBreak.Split(words).Select(c => c.Trim(' ', ',', '.', '!', ';')).Where(c => c.Length > 0).ToList();
+            int lead = 0;
+            while (lead < clauses.Count && (PlainYes.IsMatch(clauses[lead]) ||
+                   flow.Question == Questions.Identity && ProfileAnswer.IsMatch(clauses[lead]))) lead++;
+            var rest = clauses.Skip(Math.Max(lead, 1)).ToList();
+            if (clauses.Count >= 2 && rest.Count > 0 && rest.All(c => Carried.Any(q => CarryRead(q, c) is not null)))
+            {
+                ahead = rest;
+                if (lead > 0 && decision.Event is VoiceEvent.Unclear or VoiceEvent.Yes)
+                {
+                    var head = string.Join(", ", clauses.Take(lead));
+                    var (_, again, _) = await voice.Read(head + ".", null, slot, null);
+                    decision = again.Event == VoiceEvent.Yes ? again : new(VoiceEvent.Yes, "plain_yes");
+                    words = head + ".";
+                }
+            }
         }
         // Take small talk off the answer before reading it. A turn that is only small talk
         // gets a warm reply and the same question, without spending a retry.
@@ -355,6 +379,24 @@ sealed class Call
                 if (decision.Reason == "lease_soundalike") applied += " · leased-panel wording";
             }
 
+            int carried = 0;
+            if (ahead is not null && applied is "Yes" or "No" or "Number" && flow.State != before)
+            {
+                bool introducing = flow.Stage == ConversationStage.Opening && flow.Opening.stateId == OpeningSm.StateId.INTRODUCING;
+                while (carried < 4 && flow.Stage is ConversationStage.Opening or ConversationStage.Qualify)
+                {
+                    if (introducing) { flow.Spoke(); introducing = false; spokeIntro = true; }
+                    int question = flow.Question, at = ahead.FindIndex(c => CarryRead(question, c) is not null);
+                    if (question == 0 || at < 0) break;
+                    var said = CarryRead(question, ahead[at])!.Value;
+                    ahead.RemoveAt(at);
+                    flow.Spoke();
+                    applied = flow.Hear(new VoiceDecision(said, "said_earlier")).ToString();
+                    asked = question;
+                    carried++;
+                }
+            }
+
             if (applied == "Confirm panels")
                 (reply, after) = ("Did you say owned or leased?", State);
             else if (applied == "Retry audio")
@@ -367,13 +409,16 @@ sealed class Call
                     : notAvailable ? "No problem, I'll try Sam another time. Have a good day." : Farewell(asked, applied), preserveClosing: true);
             else
             {
-                bool intro = flow.Stage == ConversationStage.Opening && flow.Opening.stateId == OpeningSm.StateId.INTRODUCING;
-                if (intro) flow.Spoke();
+                bool intro = spokeIntro || flow.Stage == ConversationStage.Opening && flow.Opening.stateId == OpeningSm.StateId.INTRODUCING;
+                if (intro && !spokeIntro) flow.Spoke();
                 after = State;
                 reply = Prompt();
                 string who = aside == true ? "This is Emma, the AI salesperson in this solar assessment simulation. " : "";
                 if (intro)
-                    reply = "Thanks, Sam. " + who + "I'm following up about a solar assessment for homes on Maple Court. " + reply;
+                    reply = (carried > 0 ? "Thanks, Sam, and thanks for telling me about the home. " : "Thanks, Sam. ") + who +
+                        "I'm following up about a solar assessment for homes on Maple Court. " + reply;
+                else if (carried > 0)
+                    reply = (carried == 1 ? "Got it, thanks. " : "Got it, that covers a few of my questions. ") + reply;
                 else if (aside is not null && after != before)
                     reply = (aside == true ? who : "I'm checking whether a solar assessment would fit the home. ") + reply;
                 else if (clarification is not null)
@@ -509,6 +554,18 @@ sealed class Call
     static readonly Regex PanelsFinanced = Pattern(@"\b(?:financed|a (?:solar )?loan|paying them off|we're paying (?:them|it) off)\b");
     static readonly Regex BillHigh = Pattern(@"\b(?:(?:way |much |far )?too (?:high|much)|crazy high|really high|very high|super high|through the roof|expensive|a lot|a ton|insane)\b");
     static readonly Regex BillLow = Pattern(@"^(?:(?:oh|um|uh|well|no)[,. ]+)*(?:(?:way|much|a lot|far) (?:less|lower)|less than that|lower than that|not even close|nowhere near(?: that)?)[.! ]*$");
+    static readonly Regex ClauseBreak = Pattern(@"(?:[,;.!]+\s*(?:and|but|also|plus|so)?\s+|\s+(?:and|also|plus)\s+)");
+    static readonly Regex CarryOwner = Pattern(@"\b(?:(?:i|we) own (?:it|the (?:house|home|place)|our (?:house|home)|my (?:house|home))|(?:i'm|we're|i am|we are) the (?:owners?|homeowners?))\b");
+    static readonly Regex CarryRenter = Pattern(@"\b(?:(?:i|we) rent|(?:i'm|we're) renting|(?:i'm|we're) (?:a )?tenants?)\b");
+    static readonly Regex CarryNoSolar = Pattern(@"^(?:(?:and|but|also)[ ,]+)?(?:(?:there's |there is |there are |we have |we've got )?no (?:solar|panels|solar panels)(?: yet| at the moment| right now)?|(?:we )?(?:don't|do not) have (?:solar|panels|any panels)(?: yet)?)[.! ]*$");
+    static readonly Regex CarryHasSolar = Pattern(@"\b(?:we (?:have|got) (?:solar|panels)|(?:the )?panels are (?:already )?(?:up|on the roof))\b");
+    static readonly Regex CarryRoof = Pattern(@"\broof\b|\bshingles?\b|\btiles?\b");
+    static readonly Regex CarryTrueUp = Pattern(@"\btrue[- ]?ups?\b");
+    static readonly Regex CarryRoofGood = Pattern(@"\b(?:(?:good|great|fine|decent) (?:shape|condition)|(?:new|newish|newer) roof|roof is (?:new|newish|good|fine|in good shape))\b");
+    static readonly Regex CarryRefusal = Pattern(@"\b(?:no|don't|do not|never)\b");
+    static readonly int[] Carried = [Questions.Homeowner, Questions.Utility, Questions.Solar, Questions.RoofType, Questions.RoofCondition,
+        Questions.Shade, Questions.BillsCurrent, Questions.Ownership, Questions.TrueUp];
+    static readonly Regex CarryBills = Pattern(@"\bbills?\b");
     static readonly Regex Shingle = Pattern(@"\b(?:shingles?|shingled|asphalt|composition|comp|composite)\b");
     static readonly Regex OtherRoof = Pattern(@"\b(?:tile|tiles|metal|flat|slate|tar|clay|concrete|gravel|membrane|steel)\b");
 
@@ -519,6 +576,33 @@ sealed class Call
     static readonly Regex PanelsOwned = Pattern(@"\b(?:we own them|own them outright|we bought them|paid (?:them )?off|paid cash|they're (?:paid off|ours))\b");
     static readonly Regex PanelsLeased = Pattern(@"\b(?:lease|leased|leasing|ppa|power purchase|rent them|renting them)\b");
     static readonly Regex UtilityHedge = Pattern(@"^(?:(?:yes|yeah)[,.]? +)?(?:i (?:think|believe) so|i'm pretty sure|pretty sure|i guess so|should be|last i checked)(?:[,.]? +(?:yes|yeah|it is|we are))?[.! ]*$");
+
+    // Only clear statements carry to a later question: a stated fact, never a bare yes or no.
+    static VoiceEvent? CarryRead(int question, string clause)
+    {
+        if (clause.Length > 120 || clause.Contains('?')) return null;
+        bool negated = Negation.IsMatch(clause);
+        return question switch
+        {
+            Questions.Homeowner when CarryRenter.IsMatch(clause) => VoiceEvent.Renter,
+            Questions.Homeowner when CarryOwner.IsMatch(clause) && !negated => VoiceEvent.Yes,
+            Questions.Utility when PgeNamed.IsMatch(clause) && !negated => VoiceEvent.Yes,
+            Questions.Solar when CarryNoSolar.IsMatch(clause) => VoiceEvent.No,
+            Questions.Solar when CarryHasSolar.IsMatch(clause) && !negated => VoiceEvent.Yes,
+            Questions.RoofType when CarryRoof.IsMatch(clause) && !negated && Shingle.IsMatch(clause) != OtherRoof.IsMatch(clause) =>
+                Shingle.IsMatch(clause) ? VoiceEvent.Yes : VoiceEvent.No,
+            Questions.RoofCondition when !negated && CarryRoofGood.IsMatch(clause) => VoiceEvent.Yes,
+            Questions.Shade when CarryRoof.IsMatch(clause) || Sunny.IsMatch(clause) || Shady.IsMatch(clause) =>
+                negated || Sunny.IsMatch(clause) == Shady.IsMatch(clause) ? null : Shady.IsMatch(clause) ? VoiceEvent.Yes : VoiceEvent.No,
+            Questions.BillsCurrent when CarryBills.IsMatch(clause) && !negated && BillsPaid.IsMatch(clause) != BillsBehind.IsMatch(clause) =>
+                BillsPaid.IsMatch(clause) ? VoiceEvent.Yes : VoiceEvent.No,
+            Questions.Ownership when PanelsOwned.IsMatch(clause) != PanelsLeased.IsMatch(clause) =>
+                PanelsOwned.IsMatch(clause) ? VoiceEvent.Yes : VoiceEvent.No,
+            Questions.TrueUp when CarryTrueUp.IsMatch(clause) && !clause.EndsWith("?") =>
+                CarryRefusal.IsMatch(clause) ? VoiceEvent.No : VoiceEvent.Yes,
+            _ => null
+        };
+    }
 
     static VoiceEvent? Describe(int question, string words)
     {
