@@ -95,6 +95,7 @@ def prompts():
     yield f"Let's go with Tuesday, then. {time_prompt}"
     yield 'Great. Which works better, Tuesday or Wednesday?'
     yield 'No problem. This simulation only has Tuesday or Wednesday. Would either of those work?'
+    yield 'This simulation only has a home visit or Google Meet, not a phone call. Would a home visit work?'
     yield "That's fine, you don't need to share the number. Is it at least 650? A yes or no is enough."
     for prompt in [time_prompt, format_prompt]:
         yield 'Sure. ' + prompt
