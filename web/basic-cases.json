@@ -2500,5 +2500,233 @@
         }
       }
     ]
+  },
+  {
+    "name": "Identity: names Sam and asks who is calling",
+    "turns": [
+      {
+        "text": "Yeah this is Sam, who's calling, is this about the electric bill or something?",
+        "expect": {
+          "applied": "Yes",
+          "after": "Opening.ASKINGHOMEOWNER",
+          "replyContains": "This is Emma"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Bill: a rambling answer with amounts over $150",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Oh man, it's gotten bad, I'd say summer it's like 250, maybe 300 some months with the AC running",
+        "expect": {
+          "applied": "Yes",
+          "after": "Qualify.ASKINGROOFTYPE"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Roof type: a long description of shingles is not reported speech",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "It's the usual asphalt shingles, the gray ones, like every other house on the block",
+        "expect": {
+          "applied": "Yes",
+          "after": "Qualify.ASKINGROOFCONDITION"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Roof condition: a roofer's opinion passed on is the answer",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Uh it's in decent shape, we had someone look at it last year and they said it's got another fifteen years in it",
+        "expect": {
+          "applied": "Yes",
+          "after": "Qualify.ASKINGSHADE"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Shade: sun all day on the front is not much shade",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "There's a big oak in the backyard but the front of the house gets sun pretty much all day",
+        "expect": {
+          "applied": "No",
+          "after": "Qualify.ASKINGBILLSCURRENT"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Credit: somewhere in the seven hundreds is at least 650",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Last time I checked it was somewhere in the seven hundreds so I think we're fine",
+        "expect": {
+          "applied": "Yes",
+          "after": "Booking.Day"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Credit: low six hundreds is under 650",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Probably low six hundreds honestly",
+        "expect": {
+          "applied": "Credit under 650",
+          "ended": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "A hypothetical amount is still not taken as the bill",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Hypothetically if it were 300 would that matter",
+        "expect": {
+          "ended": true
+        }
+      }
+    ]
   }
 ]

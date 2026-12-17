@@ -109,6 +109,13 @@ sealed class Call
             if (!again.RequiresSafetyReview && again.Event == VoiceEvent.Number)
                 decision = safeText ? again : new(VoiceEvent.Unclear, "asr_quality");
         }
+        // "It's the usual asphalt shingles, like every other house" or "they said it's got fifteen
+        // years in it" reads as reported or context-dependent speech, which ended the call. In
+        // the qualifying questions, a turn that plainly describes the answer, and says nothing about
+        // calls or stopping, is that answer.
+        if (safeText && !quoted && decision.Reason == "ambiguous_context" && flow.Stage == ConversationStage.Qualify &&
+            slot != AnswerSlot.None && !CallTalk.IsMatch(words) && !Hypothetical.IsMatch(words) && !words.Contains('?') && Describe(flow.Question, words) is { } described0)
+            decision = new(described0, "descriptive_answer");
         // "Yes, and we're with PG&E" answers this question and the next. The opening clauses
         // answer now; the rest are kept and used only if they plainly answer the questions that follow.
         List<string>? ahead = null;
@@ -149,6 +156,11 @@ sealed class Call
                     (decision, words, aside) = (new VoiceDecision(VoiceEvent.Yes, "profile_introduction"), answer, who);
             }
         }
+        // "Yeah, this is Sam, who's calling?" confirms the name and asks who it is: answer both.
+        if (safeText && aside is null && flow.Question == Questions.Identity && decision.Event == VoiceEvent.IdentityQuestion &&
+            ClauseBreak.Split(words).FirstOrDefault(c => c.Trim(' ', ',', '.', '!', ';').Length > 0)?.Trim(' ', ',', '.', '!', ';') is { } opening &&
+            ProfileAnswer.IsMatch(opening) && !Proxy.IsMatch(words))
+            (decision, aside) = (new VoiceDecision(VoiceEvent.Yes, "profile_introduction"), true);
         if (safeText && flow.Question == Questions.Identity && decision.Event == VoiceEvent.Unclear && !decision.RequiresSafetyReview && NotHere.IsMatch(words))
             (decision, notAvailable) = (new VoiceDecision(VoiceEvent.No, "not_available"), true);
         if (safeText && AiQuestion.IsMatch(words) && decision.Event is VoiceEvent.Unclear or VoiceEvent.Repeat)
@@ -326,7 +338,8 @@ sealed class Call
         {
             var credit = Credit.Match(words);
             if (!credit.Success && flow.Question == Questions.Credit) credit = CreditGuess.Match(words);
-            if (safeText && credit.Success && SpokenScore(credit.Groups["score"].Value) is { } score && score is >= 300 and <= 850)
+            int? band = !credit.Success && flow.Question == Questions.Credit && !Negation.IsMatch(words) ? CreditBand(words) : null;
+            if (safeText && (band ?? (credit.Success ? SpokenScore(credit.Groups["score"].Value) : null)) is { } score && score is >= 300 and <= 850)
             {
                 if (score < 650)
                 {
@@ -547,6 +560,11 @@ sealed class Call
     static readonly Regex BillsPaid = Pattern(@"\b(?:all paid|paid up|caught up|current|up to date|autopay|auto pay|always pay)\b");
     static readonly Regex BatteryLater = Pattern(@"\b(?:maybe later|not (?:right )?now|not at the moment|not today|not yet|already (?:have|got) (?:one|a battery|a powerwall|batteries|storage)|(?:have|got) a powerwall|no need|i'll pass|pass on (?:that|it))\b");
     static readonly Regex BatteryKeen = Pattern(@"\b(?:sounds (?:good|great|interesting|nice)|interested|i'd (?:like|love) (?:that|one|it)|definitely|why not|count me in)\b");
+    static readonly Regex Hypothetical = Pattern(@"\b(?:hypothetical(?:ly)?|suppos(?:e|ing)|what if|say it (?:was|were)|if (?:it|i|we|my|the|our|they) (?:were|was|had|got|went|is|paid)|would (?:that|it|this) (?:matter|count|work|help|change))\b");
+    static readonly Regex CallTalk = Pattern(@"\b(?:call|calls|calling|called|stop|remove|list|lawyer|sue|cancel|withdraw|number|contact|text|email)\b");
+    static readonly Regex BillAmount = Pattern(@"\$?(?<n>[0-9][0-9,]*)(?<unit> ?(?:years?|kwh|kilowatts?|percent|%|months?|days?|hours?|am|pm|a\.m\.|p\.m\.))?");
+    static readonly Regex CreditRange = Pattern(@"\b(?:the )?(?:(?<part>low|lower|mid|middle|high|upper)[- ])?(?<h>three|four|five|six|seven|eight|[345678])(?: hundreds|00s|00's)\b");
+    static readonly Regex SunAllDay = Pattern(@"\b(?:gets?|getting|has|have|in) (?:full |direct |good |plenty of |lots of )?(?:sun|sunlight|sunshine)(?: (?:pretty much|basically|just about|almost|nearly|most of|all of))*(?: the)? (?:all day|the whole day|whole day|day long|most of the day|all afternoon)\b");
     static readonly Regex Shady = Pattern(@"\b(?:shady|shaded|lots of (?:trees|shade)|trees? (?:cover|over|block|around)|a lot of (?:trees|shade)|in the shade)\b");
     static readonly Regex Sunny = Pattern(@"\b(?:sunny|full sun|no trees|no shade|direct sun|sun all day|gets the sun)\b");
     static readonly Regex HasEv = Pattern(@"\b(?:tesla|nissan leaf|a leaf|chevy bolt|a bolt|rivian|ioniq|mustang mach|plug-in|electric car|(?:two|one|a couple) of them|we (?:have|got) (?:one|two)|charge it at home)\b");
@@ -615,6 +633,28 @@ sealed class Call
         };
     }
 
+    // "It's like 250, maybe 300": the amounts said, in dollars. Only plain amounts count.
+    static List<int>? BillAmounts(string words)
+    {
+        if (!BillAmount.IsMatch(words)) return null;
+        var found = new List<int>();
+        foreach (Match m in BillAmount.Matches(words))
+            if (!m.Groups["unit"].Success && int.TryParse(m.Groups["n"].Value.Replace(",", ""), out int n) && n is >= 10 and <= 2000) found.Add(n);
+        return found;
+    }
+
+    // "Somewhere in the seven hundreds" says which side of 650 the score is on.
+    static int? CreditBand(string words)
+    {
+        var m = CreditRange.Match(words);
+        if (!m.Success) return null;
+        string part = m.Groups["part"].Value.ToLowerInvariant(), hundred = m.Groups["h"].Value.ToLowerInvariant();
+        int h = hundred switch { "three" or "3" => 3, "four" or "4" => 4, "five" or "5" => 5, "six" or "6" => 6, "seven" or "7" => 7, "eight" or "8" => 8, _ => 0 };
+        if (h == 0) return null;
+        if (h == 6) return part is "high" or "upper" ? 680 : part == "low" ? 610 : null;
+        return h * 100 + 50;
+    }
+
     static VoiceEvent? Describe(int question, string words)
     {
         if (words.Length > 160) return null;
@@ -625,7 +665,11 @@ sealed class Call
             case Questions.Utility when UtilityHedge.IsMatch(words) || UtilityObvious.IsMatch(words): return VoiceEvent.Yes;
             case Questions.Utility when PgeNamed.IsMatch(words) && !Negation.IsMatch(words): return VoiceEvent.Yes;
             case Questions.Solar when NoPanelsAnyMore.IsMatch(words): return VoiceEvent.No;
+            case Questions.Bill or Questions.BillOver100 when !Hypothetical.IsMatch(words) && !words.Contains('?') && BillAmounts(words) is { Count: > 0 } amounts:
+                int line = question == Questions.Bill ? 150 : 100;
+                return amounts.All(a => a >= line) ? VoiceEvent.Yes : amounts.All(a => a < line) ? VoiceEvent.No : null;
             case Questions.Bill or Questions.BillOver100 when BillLow.IsMatch(words): return VoiceEvent.No;
+            case Questions.Shade when SunAllDay.IsMatch(words) && !Shady.IsMatch(words): return VoiceEvent.No;
             case Questions.Bill or Questions.BillOver100 when BillHigh.IsMatch(words) && !Negation.IsMatch(words): return VoiceEvent.Yes;
             case Questions.Homeowner when OwnerWith.IsMatch(words): return VoiceEvent.Yes;
             case Questions.Homeowner when FamilyOwns.IsMatch(words) && !OwnerSaid.IsMatch(words): return VoiceEvent.Renter;
@@ -666,6 +710,9 @@ sealed class Call
         // add a dangling quote, which the speech boundary already permits on answers.
         var line = speech ? words.TrimEnd('"') : words;
         if (ProfileAnswer.IsMatch(line) || PlainYes.IsMatch(line)) return false;
+        // "Yeah, this is Sam, who's calling?" names Sam in its first clause.
+        if (decision.Reason == "profile_introduction" && ClauseBreak.Split(line).FirstOrDefault()?.Trim(' ', ',', '.', '!', ';') is { } first &&
+            ProfileAnswer.IsMatch(first)) return false;
         if (decision.Event == VoiceEvent.Yes) return true;
         if (ShortIntroduction.IsMatch(line)) return true;
         return speech && decision.Event == VoiceEvent.Unclear &&
