@@ -35,7 +35,7 @@ public static class SolarApp
             options.AddServerHeader = false;
         });
         builder.Services.AddSingleton<Sessions>();
-        builder.Services.AddSingleton(_ => new VoiceReader(needle, whistle));
+        builder.Services.AddSingleton(_ => new VoiceReader(needle, whistle, config["SOLER_ASR_URL"]));
         builder.Services.AddSingleton(_ => new LocalLlm(config["SOLER_LLM_URL"], config["SOLER_LLM_MODEL"], config["SOLER_LLM_KEY"]));
         builder.Services.AddRateLimiter(options =>
         {
@@ -117,7 +117,7 @@ public static class SolarApp
                 return Results.BadRequest(new { error = "Enter between 1 and 512 characters." });
             return await session.Send(input.Revision, text, null, reader, llm, context.RequestAborted);
         });
-        app.MapPost("/api/wav", async (HttpContext context, long revision) =>
+        app.MapPost("/api/wav", async (HttpContext context, long revision, string? recognizer) =>
         {
             if (Current(context) is not { } session) return Results.Unauthorized();
             if (!reader.HasAudio || context.Request.ContentLength is not (>= 44 and <= WavLimit) || context.Request.ContentType != "audio/wav")
@@ -127,7 +127,7 @@ public static class SolarApp
             {
                 await using (var stream = File.OpenWrite(path))
                     await context.Request.Body.CopyToAsync(stream, context.RequestAborted);
-                return await session.Send(revision, null, WavInput.Read(path), reader, llm, context.RequestAborted);
+                return await session.Send(revision, null, WavInput.Read(path), reader, llm, context.RequestAborted, recognizer);
             }
             catch (Exception e) when (e is InvalidDataException or ArgumentException or NotSupportedException)
             {

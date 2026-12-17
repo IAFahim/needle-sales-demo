@@ -13,7 +13,17 @@
   .controls, form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   #confirm { margin-bottom: 12px; }
   #confirm[hidden] { display: none; }
-  button, input { font: inherit; border-radius: 9px; padding: 10px 14px; border: 1px solid #577462; }
+  select { background: #111a16; color: inherit; width: 100%; margin: 6px 0 12px; }
+  .capture { font-size: .9rem; color: #bcd2c6; display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .capture input { flex: none; accent-color: #bbf0c2; width: 17px; height: 17px; margin: 0; }
+  details { border-top: 1px solid #344a41; margin-top: 14px; padding-top: 14px; }
+  summary { cursor: pointer; color: #b3ebc5; }
+  #clips { max-height: 38vh; overflow: auto; }
+  .clip { border-bottom: 1px solid #344a41; padding: 10px 0; overflow-wrap: anywhere; }
+  .clip small { color: #a6b9ae; display: block; margin: 4px 0 8px; }
+  details button { font-size: .875rem; padding: 6px 12px; margin: 4px 6px 0 0; }
+  #clip-error { color: #ffcd9b; }
+  button, input, select { font: inherit; border-radius: 9px; padding: 10px 14px; border: 1px solid #577462; }
   button { background: #253d30; color: #e6eeea; cursor: pointer; }
   button.primary { background: #bbf0c2; border-color: #bbf0c2; color: #14221a; font-weight: 650; }
   button:disabled { opacity: .45; cursor: default; }
@@ -32,6 +42,9 @@
   <p class="stack">You’re playing Sam Rivera, a homeowner on a simulated solar call.</p>
   <section aria-label="Voice controls">
     <p id="health" class="status">Connecting</p>
+    <label for="recognizer">Speech recognition</label>
+    <select id="recognizer"><option value="whistle">Whistle · This PC</option></select>
+    <label class="capture"><input id="save" type="checkbox" checked> Save my voice on this PC · 24 hours, up to 100 clips</label>
     <div class="controls">
       <button id="record" class="primary" disabled>Start mic</button>
       <button id="reset" disabled>New call</button>
@@ -39,6 +52,14 @@
     <p id="event" role="status"></p>
     <p id="trace"></p>
     <audio id="reply" controls hidden></audio>
+    <p id="clip-error" role="status" hidden></p>
+    <details id="history">
+      <summary>Saved voice clips (<span id="count">0</span>)</summary>
+      <p class="status">Stop the mic before playing a clip.</p>
+      <audio id="playback" controls hidden></audio>
+      <div id="clips"></div>
+      <button id="clear" hidden>Delete all clips</button>
+    </details>
   </section>
   <section id="chat" aria-label="Conversation" aria-live="polite"></section>
   <section aria-label="Send a text message">
@@ -56,7 +77,52 @@
   const $ = (id) => document.getElementById(id);
   const record = $('record'), reset = $('reset'), audio = $('reply'), event = $('event');
   const confirmName = $('confirm');
-  let socket;
+  const recognizer = $('recognizer'), save = $('save'), playback = $('playback');
+  const names = {cohere: 'Cohere Transcribe 2', nano: 'Cohere Transcribe 2 Nano', whisper: 'Whisper large-v3-turbo'};
+  save.checked = localStorage.getItem('saveClips') !== 'off';
+  save.onchange = () => localStorage.setItem('saveClips', save.checked ? 'on' : 'off');
+  recognizer.onchange = () => localStorage.setItem('recognizer', recognizer.value);
+  let socket, lastModels = '', playingClip;
+  function setModels(models) {
+    if (context || busy || lastModels === JSON.stringify(models)) return;
+    lastModels = JSON.stringify(models);
+    recognizer.replaceChildren();
+    for (const id of models) recognizer.add(new Option(names[id] + ' · Windows PC', id));
+    recognizer.add(new Option('Whistle · This PC', 'whistle'));
+    const saved = localStorage.getItem('recognizer');
+    if (saved === 'whistle' || models.includes(saved)) recognizer.value = saved;
+  }
+  function forgetPlayback() {
+    playback.pause();
+    playback.removeAttribute('src');
+    playback.hidden = true;
+    playingClip = null;
+  }
+  function showClips(items) {
+    $('count').textContent = items.length;
+    $('clear').hidden = !items.length;
+    $('clips').replaceChildren();
+    if (playingClip && !items.some(c => c.id === playingClip)) forgetPlayback();
+    for (const c of items) {
+      const row = document.createElement('div'), info = document.createElement('small');
+      row.className = 'clip';
+      info.textContent = [new Date(c.created).toLocaleTimeString(), c.seconds + ' s', c.source, c.applied].join(' · ');
+      row.append(document.createTextNode(c.text), info);
+      for (const [cmd, label] of [['play_clip', 'Play'], ['delete_clip', 'Delete']]) {
+        const b = document.createElement('button');
+        b.textContent = label;
+        b.dataset.cmd = cmd;
+        b.onclick = () => send(cmd, {id: c.id});
+        row.append(b);
+      }
+      $('clips').append(row);
+    }
+    buttons();
+  }
+  $('clear').onclick = () => {
+    if (window.confirm('Delete all saved microphone clips and their transcripts from this PC?')) send('clear_clips');
+  };
+  $('history').ontoggle = () => { if ($('history').open) send('clips'); };
   let mic, context, worklet, url, flushAck, ready = false, opened = false, ended = false;
   let autoTurn = false, automatic = false, busy = false;
 
@@ -68,6 +134,8 @@
     const connected = socket?.readyState === WebSocket.OPEN && ready;
     record.disabled = busy || !(context || connected && opened && !ended);
     reset.disabled = !connected;
+    save.disabled = recognizer.disabled = busy || !!context;
+    for (const b of document.querySelectorAll('[data-cmd="play_clip"]')) b.disabled = busy || !!context || !connected;
     $('send').disabled = !connected || !opened || ended;
   }
 
@@ -75,6 +143,7 @@
     try {
       const state = await (await fetch('/health')).json();
       ready = state.soler;
+      setModels(state.models ?? []);
       autoTurn = state.auto;
       const fish = state.atd_download < 100 ? `Downloading Fish ATD (${state.atd_download}%)` : state.atd;
       $('health').textContent = `${ready ? 'Soler ready' : 'Waiting for Soler'} · ${fish}`;
@@ -117,6 +186,7 @@
         await closeMic();
         return;
       }
+      forgetPlayback();
       automatic = autoTurn;
       if (!automatic) audio.pause();
       mic = await navigator.mediaDevices.getUserMedia({ audio: {
@@ -137,7 +207,7 @@
           }
         }
       };
-      send('listen');
+      send('listen', {save: save.checked, recognizer: recognizer.value});
       context.createMediaStreamSource(mic).connect(worklet);
       worklet.connect(context.destination);
       await context.resume();
@@ -163,6 +233,19 @@
     }
     const result = JSON.parse(data);
     switch (result.kind) {
+      case 'clips': showClips(result.items); break;
+      case 'clip_error':
+        $('clip-error').hidden = false;
+        $('clip-error').textContent = result.text;
+        break;
+      case 'clip_audio':
+        if (context || busy) break;
+        audio.pause();
+        playingClip = result.id;
+        playback.src = 'data:audio/wav;base64,' + result.wav;
+        playback.hidden = false;
+        try { await playback.play(); } catch { event.textContent = 'Press play to hear your clip.'; }
+        break;
       case 'opening':
         opened = true;
         ended = false;
@@ -174,18 +257,23 @@
         break;
       case 'turn': {
         const t = result.turn, v = t.voice;
-        addLine(v.input === 'Whistle' ? 'Whistle heard' : 'You', t.caller);
+        addLine(v.input === 'Text' ? 'You' : v.input + ' heard', t.caller);
         addLine('Emma', t.reply);
-        const speech = v.input === 'Whistle'
-          ? [`Whistle ${v.language ?? ''}`, v.asrQuality == null ? '' : `lowest word score ${v.asrQuality.toFixed(2)}`]
-          : [];
+        const score = v.input === 'Whistle' ? 'lowest word score' : 'token score';
+        const speech = v.input === 'Text' ? [] : [
+          v.unavailableRecognizer ? v.unavailableRecognizer + ' unavailable' : '', v.input,
+          v.asrQuality == null ? '' : score + ' ' + v.asrQuality.toFixed(2), v.milliseconds + ' ms'];
         const reader = v.modelPasses ? `Needle: ${v.modelPasses} ${v.modelPasses === 1 ? 'pass' : 'passes'}`
           : t.applied === 'Retry audio' ? '' : 'Word rules';
         $('trace').textContent = [...speech, reader, `${t.applied} (${v.reason.replaceAll('_', ' ')})`,
           t.before === t.after ? `Waiting at ${t.after}` : `${t.before} → ${t.after}`, t.replySource].filter(Boolean).join(' · ');
         ended = result.ended;
-        confirmName.hidden = ended || t.after !== 'Opening.CONFIRMINGNAME' ||
-          !['Retry audio', 'Confirm name'].includes(t.applied);
+        const owner = t.after === 'Opening.ASKINGHOMEOWNER';
+        confirmName.hidden = ended || !(owner || t.after === 'Opening.CONFIRMINGNAME') ||
+          !['Retry audio', 'Confirm name', 'Confirm ownership'].includes(t.applied);
+        confirmName.setAttribute('aria-label', owner ? 'Do you own the home?' : 'Are you Sam Rivera?');
+        confirmName.children[0].textContent = owner ? 'Yes, I own it' : 'Yes, I’m Sam';
+        confirmName.children[1].textContent = owner ? 'No, I don’t' : 'No, I’m not Sam';
         buttons();
         break;
       }
@@ -202,7 +290,7 @@
   function connect() {
     socket = new WebSocket(`ws://${location.host}/session`);
     socket.binaryType = 'arraybuffer';
-    socket.onopen = refresh;
+    socket.onopen = () => { refresh(); send('clips'); };
     socket.onmessage = receive;
     socket.onclose = () => {
       opened = false;

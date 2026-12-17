@@ -11,7 +11,7 @@ namespace SalesVoice
     // What the machine just asked. None keeps the old two passes exactly; any other slot reads the turn as an answer to that question.
     // Dollars and TimeOfDay also let one bounded number through the privacy guard; the number is read by code, never by Needle.
     // PanelOwnership is a yes-or-no question where "I don't own them" or "they're leased" is a no, not a renter.
-    public enum AnswerSlot { None, YesNo, Dollars, TimeOfDay, PanelOwnership }
+    public enum AnswerSlot { None, YesNo, Dollars, TimeOfDay, PanelOwnership, HomeOwnership }
     public readonly struct VoiceProposal
     {
         public readonly string Name;
@@ -190,6 +190,8 @@ namespace SalesVoice
             if (slot == AnswerSlot.PanelOwnership && AnswerReading.Leased(words)) return new(VoiceEvent.No, "answer");
             if (AnswerReading.NotOwner(words)) return new(VoiceEvent.Renter, "answer");
             if (Masked.IsMatch(words) || Marked(modelText)) return new(VoiceEvent.Unclear, "ambiguous_context");
+            if (slot == AnswerSlot.HomeOwnership && AnswerReading.OwnsHome(modelText))
+                return new(VoiceEvent.Yes, "owns_home");
             if (number != null) return new(VoiceEvent.Number, "answer", number.Value);
             if (AnswerReading.GreetingOnly(words)) return new(VoiceEvent.Unclear, "greeting_only");
             if (AnswerReading.Hedged(words)) return new(VoiceEvent.Unclear, "hedged_answer");
@@ -744,6 +746,13 @@ namespace SalesVoice
         };
 
         const RegexOptions Options = RegexOptions.CultureInvariant | RegexOptions.NonBacktracking;
+        // A complete answer to the homeowner question. Keep unrelated objects,
+        // negations, questions and second clauses out of this shortcut.
+        static readonly Regex OwnerStatement = new Regex(
+            @"^(?:(?:uh|um|well|yes|yeah|yep|sure)[,!. ]+)*(?:(?:i|we) (?:do )?(?:co[- ]?)?own (?:the|this|our|my) (?:home|house|property)|" +
+            @"(?:i'm|i am) (?:a |an |the )?(?:home ?owner|(?:co[- ]?)?owner)|(?:we're|we are) (?:the )?(?:home ?owners|(?:co[- ]?)?owners))[.! ]*$",
+            Options | RegexOptions.IgnoreCase);
+        public static bool OwnsHome(string text) => OwnerStatement.IsMatch(text.Trim().Replace('’', '\''));
         static readonly Regex NotOwnerPhrase = new Regex(
             " (?:(?:i|we) (?:just |only )?rent(?: it| the (?:house|home|place))?|" +
             "(?:i'm|i am|we're|we are) (?:just |only )?(?:renting|a renter|renters|a tenant|tenants|the tenants?|the renters?)|" +

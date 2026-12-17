@@ -1,5 +1,27 @@
 [
   {
+    "name": "A garbled name and phone phrases do not decide ownership",
+    "turns": [
+      {"text": "Hello, how can I go?", "expect": {"after": "Opening.CONFIRMINGNAME"}},
+      {"text": "Yeah, some river.", "expect": {"applied": "Confirm name", "ended": false}},
+      {"text": "Yeah, Sam Rivera.", "expect": {"after": "Opening.ASKINGHOMEOWNER"}},
+      {"text": "Are you on the phone?", "expect": {"applied": "Confirm ownership", "ended": false}},
+      {"text": "I'm on the phone.", "expect": {"applied": "Confirm ownership", "ended": false}},
+      {"text": "I own the phone.", "expect": {"after": "Opening.ASKINGHOMEOWNER", "ended": false}},
+      {"text": "Yeah, I co-owned the home.", "expect": {"applied": "Confirm ownership", "ended": false}},
+      {"text": "I own the home.", "expect": {"reason": "owns_home", "after": "Opening.ASKINGUTILITY", "modelPasses": 0}}
+    ]
+  },
+  {
+    "name": "Ownership cannot answer a different question",
+    "turns": [
+      {"text": "Yes.", "expect": {"after": "Opening.ASKINGHOMEOWNER"}},
+      {"text": "I co-own the house.", "expect": {"after": "Opening.ASKINGUTILITY"}},
+      {"text": "I own the home.", "expect": {"after": "Opening.ASKINGUTILITY"}},
+      {"text": "Stop calling me.", "expect": {"applied": "Stop", "ended": true}}
+    ]
+  },
+  {
     "name": "Garbled name after a language mix-up",
     "turns": [
       {"text": "Qui est en train de tuer là ?", "expect": {"ended": false, "after": "Opening.CONFIRMINGNAME"}},

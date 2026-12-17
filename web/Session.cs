@@ -24,7 +24,7 @@ sealed class Session(DateTimeOffset expires)
         finally { gate.Release(); }
     }
 
-    public async Task<IResult> Send(long revision, string? text, float[]? audio, VoiceReader reader, LocalLlm llm, CancellationToken aborted)
+    public async Task<IResult> Send(long revision, string? text, float[]? audio, VoiceReader reader, LocalLlm llm, CancellationToken aborted, string? recognizer = null)
     {
         if (!gate.Wait(0)) return Conflict("A turn is still running.");
         try
@@ -32,7 +32,7 @@ sealed class Session(DateTimeOffset expires)
             if (snapshot.Revision != revision) return Conflict("This call changed. The latest transcript has been loaded.");
             if (snapshot.Ended || snapshot.Turns.Count >= TurnLimit) return Conflict("Start a new call to continue.");
             aborted.ThrowIfCancellationRequested();
-            var turn = await call.Run(text, audio, reader, llm);
+            var turn = await call.Run(text, audio, reader, llm, recognizer);
             var turns = new List<Turn>(snapshot.Turns) { turn };
             var next = new ChatState(revision + 1, Call.Opening, call.State, call.Ended || turns.Count >= TurnLimit,
                 reader.HasAudio, llm.Configured, turns.AsReadOnly());

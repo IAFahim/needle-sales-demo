@@ -12,6 +12,7 @@ namespace Machines
         // Only the money questions let a number through Needle's privacy guard. The panel question reads "I don't own them" as a no.
         public static AnswerSlot SlotFor(int question) =>
             question <= 0 ? AnswerSlot.None :
+            question == Homeowner ? AnswerSlot.HomeOwnership :
             question == Ownership ? AnswerSlot.PanelOwnership :
             question == Bill || question == BillOver100 || question == TrueUpAmount ? AnswerSlot.Dollars : AnswerSlot.YesNo;
     }

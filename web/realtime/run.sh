@@ -16,6 +16,9 @@ export SOLER_WHISTLE=${SOLER_WHISTLE:-$needle/ref/hf/whistle/whistle.cact}
 export SOLER_PASSWORD_FILE=$SOLER_REALTIME_HOME/soler-password
 export SOLER_PORT=$SOLER_REALTIME_API_PORT
 export SOLER_ORIGIN=http://127.0.0.1:$SOLER_REALTIME_PORT
+if [[ -z "${SOLER_ASR_URL:-}" && -r "$SOLER_REALTIME_HOME/asr-url" ]]; then
+    export SOLER_ASR_URL="$(<"$SOLER_REALTIME_HOME/asr-url")"
+fi
 export OPENBLAS_NUM_THREADS=${SOLER_REALTIME_BLAS_THREADS:-2}
 export OMP_NUM_THREADS=${SOLER_REALTIME_OMP_THREADS:-2}
 
@@ -42,7 +45,7 @@ else:
 PY
 
 cd -- "$web"
-"$dotnet" build SolarWeb.csproj -c Release -m:1 --nologo "-p:NeedleRoot=$needle"
+"$dotnet" build SolarWeb.csproj -c Release -m:1 --nologo -nr:false -p:UseSharedCompilation=false "-p:NeedleRoot=$needle"
 "$dotnet" bin/Release/net10.0/SolarWeb.dll &
 api_pid=$!
 voice_pid=

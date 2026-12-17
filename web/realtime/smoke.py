@@ -1,4 +1,5 @@
 import argparse
+import base64
 import asyncio
 import io
 import json
@@ -11,10 +12,17 @@ import soundfile
 from websockets.asyncio.client import connect
 
 from server import SAMPLE_RATE, SolarCall, spoken_reply, wav_bytes
+from recordings import Recordings
 
 
-def check_audio_retries():
-    # Fish filters silence before upload. Exercise the WAV endpoint directly so
+RECOGNIZERS = {
+    'whistle': 'Whistle', 'cohere': 'Cohere Transcribe 2',
+    'nano': 'Cohere Transcribe 2 Nano', 'whisper': 'Whisper large-v3-turbo',
+}
+
+
+def check_audio_retries(recognizer='whistle'):
+    # Automatic turn detection filters silence before upload. Exercise the WAV endpoint directly so
     # this also checks empty transcriptions without depending on a GPU or voice.
     call = SolarCall()
     silence = wav_bytes(np.zeros(SAMPLE_RATE, dtype=np.float32))
@@ -24,10 +32,10 @@ def check_audio_retries():
                                     ('Opening.ASKINGHOMEOWNER', 'Opening.ASKINGUTILITY')]:
             assert state['state'] == expected
             for _ in range(2):
-                state = call.request('audio', silence)
+                state = call.request('audio', silence, recognizer)
                 turn = state['turns'][-1]
                 assert not state['ended'] and turn['before'] == turn['after'] == expected, turn
-                assert turn['applied'] == 'Retry audio', turn
+                assert turn['applied'] == 'Retry audio' and turn['voice']['input'] == RECOGNIZERS[recognizer], turn
             state = call.request('text', 'Yes.')
             assert state['state'] == following, state['turns'][-1]
         print('Two missed recordings preserved each question. A clear yes advanced the call.')
@@ -55,17 +63,56 @@ async def wait_for(socket, kind):
             return result
 
 
-async def run(port, require_atd):
+async def check_capture(port, recognizer):
+    """Create and remove exactly one synthetic clip, preserving other sessions."""
+    host = f'127.0.0.1:{port}'
+    store = Recordings()
+    async with connect(f'ws://{host}/session', origin=f'http://{host}', max_size=2**21) as socket:
+        await wait_for(socket, 'opening')
+        await command(socket, 'text', text='Yes.')
+        await wait_for(socket, 'turn')
+        await wait_for(socket, 'audio')
+        original = set(store.keys())
+        await command(socket, 'listen', recognizer=recognizer, save=True)
+        listening = await wait_for(socket, 'listening')
+        audio, rate = soundfile.read(io.BytesIO(spoken_reply('I own the home.')), dtype='float32')
+        pcm = np.pad(resample_poly(audio, SAMPLE_RATE, rate).clip(-1, 1), (8000, 32000))
+        await socket.send(pcm.astype('<f4').tobytes())
+        if not listening['auto']:
+            await command(socket, 'stop')
+        clips = (await wait_for(socket, 'clips'))['items']
+        turn = (await wait_for(socket, 'turn'))['turn']
+        await wait_for(socket, 'audio')
+        if listening['auto']:
+            await command(socket, 'stop')
+            await wait_for(socket, 'stop')
+        keys = [c['id'] for c in clips if c['id'] not in original and store.read(c['id'])['turn'] == turn]
+        assert len(keys) == 1, 'The synthetic capture was missing or ambiguous.'
+        key = keys[0]
+        try:
+            await command(socket, 'play_clip', id=key)
+            item = await wait_for(socket, 'clip_audio')
+            assert item['id'] == key and base64.b64decode(item['wav']) == store.path(key, '.wav').read_bytes()
+            assert turn['voice']['input'] == RECOGNIZERS[recognizer], turn
+            assert turn['after'] == 'Opening.ASKINGUTILITY', turn
+        finally:
+            await command(socket, 'delete_clip', id=key)
+            await wait_for(socket, 'clips')
+        assert all(not store.path(key, ext).exists() for ext in ('.wav', '.json'))
+        print(f'Captured and replayed {turn["caller"]!r} at the homeowner step and removed the test clip.')
+
+
+async def run(port, require_atd, recognizer='whistle'):
     host = f'127.0.0.1:{port}'
     with urlopen(f'http://{host}/health', timeout=5) as response:
         health = json.load(response)
     if require_atd and not health['auto']:
         raise RuntimeError(health['atd'])
-    await asyncio.to_thread(check_audio_retries)
+    await asyncio.to_thread(check_audio_retries, recognizer)
     async with connect(f'ws://{host}/session', origin=f'http://{host}') as socket:
         opening = await wait_for(socket, 'opening')
         assert opening['state'] == 'Opening.CONFIRMINGNAME'
-        await command(socket, 'listen')
+        await command(socket, 'listen', recognizer=recognizer, save=False)
         listening = await wait_for(socket, 'listening')
         for line in ('Yes, this is Sam.', 'Yes.'):
             audio, rate = soundfile.read(io.BytesIO(spoken_reply(line)), dtype='float32')
@@ -77,21 +124,21 @@ async def run(port, require_atd):
                 await command(socket, 'stop')
             result = await wait_for(socket, 'turn')
             turn = result['turn']
-            assert not result['ended'] and turn['voice']['input'] == 'Whistle' and turn['voice']['language'] == 'en', turn
+            assert not result['ended'] and turn['voice']['input'] == RECOGNIZERS[recognizer] and turn['voice']['language'] == 'en', turn
             await wait_for(socket, 'audio')
-            print(f'Whistle heard {turn["caller"]!r} → {turn["applied"]}')
+            print(f'{RECOGNIZERS[recognizer]} heard {turn["caller"]!r} → {turn["applied"]}')
             if turn['after'] == 'Opening.ASKINGHOMEOWNER':
                 break
             assert turn['after'] == 'Opening.CONFIRMINGNAME' and turn['applied'] in ('Confirm name', 'Retry audio'), turn
             if not listening['auto']:
-                await command(socket, 'listen')
+                await command(socket, 'listen', recognizer=recognizer, save=False)
                 listening = await wait_for(socket, 'listening')
         assert turn['after'] == 'Opening.ASKINGHOMEOWNER', turn
         await command(socket, 'text', text='Yes, I own the home.')
         turn = (await wait_for(socket, 'turn'))['turn']
         assert turn['after'] == 'Opening.ASKINGUTILITY', turn
         await wait_for(socket, 'audio')
-        print(f'Mic path: {"Fish ATD" if listening["auto"] else "manual"} → Whistle → {turn["before"]}. '
+        print(f'Mic path: {health["detector"] if listening["auto"] else "manual"} → {RECOGNIZERS[recognizer]} → {turn["before"]}. '
               f'Text path: {turn["applied"]} → {turn["after"]}. Reply: {turn["replySource"]} → Piper.')
         await command(socket, 'text', text='Do not call me again.')
         closing = await wait_for(socket, 'turn')
@@ -104,5 +151,9 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Replay a Soler call through the realtime browser API.')
     parser.add_argument('--port', type=int, default=8784)
     parser.add_argument('--require-atd', action='store_true')
+    parser.add_argument('--recognizer', choices=RECOGNIZERS, default='whistle')
+    parser.add_argument('--capture', action='store_true', help='Also save, replay and delete a synthetic homeowner clip')
     args = parser.parse_args()
-    asyncio.run(run(args.port, args.require_atd))
+    asyncio.run(run(args.port, args.require_atd, args.recognizer))
+    if args.capture:
+        asyncio.run(check_capture(args.port, args.recognizer))

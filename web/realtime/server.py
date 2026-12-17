@@ -1,8 +1,10 @@
 import asyncio
+import base64
 from collections import deque
 import io
 import json
 import os
+import secrets
 from pathlib import Path
 import sys
 import threading
@@ -16,12 +18,14 @@ from websockets.exceptions import ConnectionClosed
 from websockets.http11 import Response
 
 from turn_detection import TurnDetection
+from recordings import ASSETS, Recordings
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from replay import ReplayError, Soler
 
-ASSETS = Path(os.environ.get('SOLER_REALTIME_HOME', Path.home() / '.local/share/fish-realtime-local'))
+CLIPS = Recordings()
+ASR_URL = os.environ.get('SOLER_ASR_URL')
 SOLER = f'http://127.0.0.1:{int(os.environ.get("SOLER_REALTIME_API_PORT", "8875"))}'
 PORT = int(os.environ.get('SOLER_REALTIME_PORT', '8784'))
 HOST = '127.0.0.1'
@@ -62,12 +66,22 @@ def api_ready():
         return False
 
 
+def recognizers():
+    if ASR_URL:
+        try:
+            with urlopen(ASR_URL + '/health', timeout=1) as response:
+                return [n for n in json.load(response)['models'] if n in ('cohere', 'nano', 'whisper')]
+        except (OSError, ValueError, KeyError):
+            pass
+    return []
+
+
 async def http_request(connection, request):
     if request.path == '/session':
         return None
     if request.path == '/health':
-        body = json.dumps({'atd': ATD.status, 'auto': ATD.engine is not None, 'atd_download': ATD.progress,
-                           'soler': await asyncio.to_thread(api_ready)}).encode()
+        body = json.dumps({'atd': ATD.status, 'auto': ATD.engine is not None, 'detector': ATD.kind, 'atd_download': ATD.progress,
+                           'soler': await asyncio.to_thread(api_ready), 'models': await asyncio.to_thread(recognizers)}).encode()
         kind = 'application/json'
     elif request.path in ('/', '/mic.js'):
         name = 'index.html' if request.path == '/' else 'mic.js'
@@ -85,7 +99,7 @@ class SolarCall:
         self.lock = threading.Lock()
         self.state = None
 
-    def request(self, action, value=None):
+    def request(self, action, value=None, recognizer='whistle'):
         with self.lock:
             if action == 'close':
                 if self.client.cookie:
@@ -100,7 +114,8 @@ class SolarCall:
             elif action == 'text':
                 self.state = self.client.request('POST', '/api/chat', {'revision': self.state['revision'], 'text': value})
             elif action == 'audio':
-                self.state = self.client.request('POST', f'/api/wav?revision={self.state["revision"]}', wav=value)
+                url = f'/api/wav?revision={self.state["revision"]}&recognizer={recognizer}'
+                self.state = self.client.request('POST', url, wav=value)
             return self.state
 
 
@@ -108,6 +123,9 @@ class Conversation:
     def __init__(self, socket):
         self.socket = socket
         self.call = SolarCall()
+        self.call_id = secrets.token_hex(8)
+        self.save_clips = False
+        self.recognizer = 'whistle'
         self.queue = asyncio.Queue(maxsize=3)
         self.input_lock = asyncio.Lock()
         self.engine = None
@@ -125,25 +143,32 @@ class Conversation:
 
     async def submit(self, action, value=None):
         try:
-            self.queue.put_nowait((action, value))
+            self.queue.put_nowait((action, value, self.recognizer, self.save_clips))
         except asyncio.QueueFull:
             await self.send('error', text='The call is still processing. Wait for the current reply and try again.')
 
     async def worker(self):
         while True:
-            action, value = await self.queue.get()
+            action, value, recognizer, save = await self.queue.get()
             try:
                 if action in ('text', 'audio') and self.ended:
                     continue
                 if action in ('text', 'audio'):
                     await self.send('status', text='Processing the caller’s reply')
-                state = await asyncio.to_thread(self.call.request, action, value)
+                state = await asyncio.to_thread(self.call.request, action, value, recognizer)
                 self.ended = state['ended']
                 if action in ('open', 'reset'):
+                    self.call_id = secrets.token_hex(8)
                     await self.send('opening', text=state['opening'], state=state['state'])
                     text = state['opening'] if action == 'reset' else None
                 else:
                     turn = state['turns'][-1]
+                    if action == 'audio' and save:
+                        try:
+                            CLIPS.save(value, turn, self.call_id)
+                            await self.send('clips', items=CLIPS.summaries())
+                        except OSError:
+                            await self.send('clip_error', text='Could not save this recording. Check local storage.')
                     await self.send('turn', turn=turn, ended=self.ended)
                     text = turn['reply']
                 if self.ended:
@@ -164,7 +189,7 @@ class Conversation:
             return
         if ATD.engine is not None:
             if ATD.lock.locked():
-                await self.send('error', text='Fish ATD is in use in another tab. Close its microphone and try again.')
+                await self.send('error', text='Turn detection is in use in another tab. Close its microphone and try again.')
                 await self.send('stop')
                 return
             await ATD.lock.acquire()
@@ -209,14 +234,15 @@ class Conversation:
             return
 
         self.pending.extend(data)
-        while self.listening and not self.ended and len(self.pending) >= (5360 if self.first else 5120) * 4:
-            size = (5360 if self.first else 5120) * 4
+        while self.listening and not self.ended and len(self.pending) >= ATD.samples(self.first) * 4:
+            size = ATD.samples(self.first) * 4
             chunk = bytes(self.pending[:size])
             del self.pending[:size]
             self.first = False
             result = await asyncio.to_thread(self.engine.step, np.frombuffer(chunk, dtype='<f4'), self.playing)
             label = result.decoded_token.strip('<|>')
-            await self.send('atd', label=label, milliseconds=round(result.step_ms, 1))
+            if not label.startswith('background_'):
+                await self.send('atd', label=label, milliseconds=round(result.step_ms, 1))
             self.recent.append(chunk)
             if label in ('user_turn_taken', 'user_backchannel') and not self.in_turn:
                 if label == 'user_backchannel' and self.playing:
@@ -235,7 +261,28 @@ class Conversation:
         command = json.loads(text)
         action = command.get('action')
         if action == 'listen':
+            if self.listening:
+                return
+            self.save_clips = command.get('save') is True
+            engine = command.get('recognizer')
+            self.recognizer = engine if engine in ('cohere', 'nano', 'whisper') else 'whistle'
             await self.listen()
+        elif action in ('clips', 'play_clip', 'delete_clip', 'clear_clips'):
+            try:
+                key = command.get('id')
+                keys = CLIPS.keys()
+                if action == 'play_clip' and key in keys:
+                    wav = CLIPS.path(key, '.wav').read_bytes()
+                    await self.send('clip_audio', id=key, wav=base64.b64encode(wav).decode('ascii'))
+                    return
+                if action == 'delete_clip' and key in keys:
+                    CLIPS.delete(key)
+                if action == 'clear_clips':
+                    for key in keys:
+                        CLIPS.delete(key)
+                await self.send('clips', items=CLIPS.summaries())
+            except OSError:
+                await self.send('clip_error', text='Recording unavailable.')
         elif action == 'stop' and self.listening:
             if self.in_turn:
                 self.utterance.extend(self.pending)
@@ -290,7 +337,12 @@ async def main():
         async with serve(session, HOST, PORT, process_request=http_request, max_size=2**21,
                          origins=[ORIGIN, f'http://localhost:{PORT}']):
             print(f'Soler realtime voice at {ORIGIN}', flush=True)
-            await asyncio.Future()
+            while True:
+                try:
+                    CLIPS.keys()
+                except OSError:
+                    print('Could not remove expired recordings.', flush=True)
+                await asyncio.sleep(60)
     finally:
         prepare.cancel()
 

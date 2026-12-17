@@ -325,6 +325,14 @@ internal static class Checks
         Is(VoiceEvent.Unclear, "private_or_numeric_turn", Ask("Three kids and 2 dogs.", AnswerSlot.Dollars, Answers("yes")));
         Is(VoiceEvent.No, "answer", Ask("No, I don't own them.", AnswerSlot.PanelOwnership, Answers("yes")));
         Is(VoiceEvent.No, "answer", Ask("They're leased.", AnswerSlot.PanelOwnership, Answers("unclear")));
+        foreach (var text in new[] { "I own the home.", "We co-own our house.", "Yeah, I own my home.", "I’m the homeowner.", "I'm a co-owner." })
+            Is(VoiceEvent.Yes, "owns_home", Ask(text, AnswerSlot.HomeOwnership, Fail));
+        foreach (var text in new[] { "I'm on the phone.", "Are you on the phone?", "I own the phone.", "I own the home?", "I own the panels." })
+            Eq(VoiceEvent.Unclear, Ask(text, AnswerSlot.HomeOwnership, Answers("unclear")));
+        Eq(VoiceEvent.Unclear, Ask("I own the home.", AnswerSlot.YesNo, Answers("unclear")));
+        Eq(VoiceEvent.Renter, Ask("I don't own the home.", AnswerSlot.HomeOwnership, Fail));
+        Eq(VoiceEvent.Stop, Ask("I own the home. Stop calling me.", AnswerSlot.HomeOwnership, Fail));
+        Is(VoiceEvent.Unclear, "asr_quality", Boundary.Classify("I own the home.", true, .3, Fail, AnswerSlot.HomeOwnership, true));
         Is(VoiceEvent.Unclear, "ambiguous_context", Ask("No, I don't own them.", AnswerSlot.YesNo, Answers("no")));
         Is(VoiceEvent.Renter, "answer", Ask("No, I don't own it, I rent.", AnswerSlot.YesNo, Answers("no")));
         Is(VoiceEvent.No, "answer", Ask("No, we're a couple months behind.", AnswerSlot.YesNo, Answers("no")));

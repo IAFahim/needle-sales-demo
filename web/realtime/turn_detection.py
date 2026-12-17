@@ -1,5 +1,8 @@
 import asyncio
 import json
+import os
+from time import perf_counter
+from types import SimpleNamespace
 from pathlib import Path
 import sys
 
@@ -12,16 +15,61 @@ SHARDS = {
 }
 
 
+class SileroTurns:
+    """Two 32 ms frames per inference, with a short onset and a half-second pause."""
+    def __init__(self, path):
+        import onnxruntime as ort
+        options = ort.SessionOptions()
+        options.intra_op_num_threads = options.inter_op_num_threads = 1
+        self.net = ort.InferenceSession(str(path), sess_options=options, providers=['CPUExecutionProvider'])
+        self.reset()
+
+    def reset(self):
+        self.context = np.zeros(64, dtype=np.float32)
+        self.h = np.zeros((1, 1, 128), dtype=np.float32)
+        self.c = np.zeros_like(self.h)
+        self.talking = False
+        self.speech = self.silence = 0
+
+    def step(self, samples, playing):
+        start = perf_counter()
+        frames = samples.reshape(-1, 512)
+        context = np.concatenate([self.context[None, :], frames[:-1, -64:]], axis=0)
+        self.context = frames[-1, -64:].copy()
+        output, self.h, self.c = self.net.run(
+            None, {'input': np.concatenate([context, frames], axis=1), 'h': self.h, 'c': self.c})
+        label = 'background_quiet'
+        for score in output.ravel():
+            if not self.talking:
+                self.speech = self.speech + 1 if score >= (.85 if playing else .5) else 0
+                if self.speech >= (5 if playing else 2):
+                    self.talking = True
+                    self.silence = 0
+                    label = 'user_turn_taken'
+            else:
+                self.silence = self.silence + 1 if score < .35 else 0
+                if self.silence >= 16:
+                    self.talking = False
+                    self.speech = 0
+                    label = 'user_turn_end'
+        return SimpleNamespace(decoded_token=label, step_ms=(perf_counter() - start) * 1000)
+
+
 class TurnDetection:
     def __init__(self, assets):
         self.assets = Path(assets)
         self.path = self.assets / 'atd'
+        self.kind = os.environ.get('SOLER_TURN_ENGINE', 'silero')
+        if self.kind not in ('silero', 'fish'):
+            raise ValueError('SOLER_TURN_ENGINE must be silero or fish')
         self.engine = None
-        self.status = 'Waiting for Fish ATD weights'
+        self.status = 'Starting turn detection'
         self.lock = asyncio.Lock()
 
     @property
     def progress(self):
+        if self.kind == 'silero':
+            return 100
         received = 0
         for name, size in SHARDS.items():
             for filename in (name, name + '.part'):
@@ -32,7 +80,19 @@ class TurnDetection:
                     continue
         return int(100 * received / sum(SHARDS.values()))
 
+    def samples(self, first):
+        return 1024 if self.kind == 'silero' else (5360 if first else 5120)
+
     async def prepare(self):
+        if self.kind == 'silero':
+            try:
+                self.engine = await asyncio.to_thread(SileroTurns, self.assets / 'silero_vad_v6.onnx')
+                self.status = 'Silero ready on the CPU'
+            except Exception:
+                self.status = 'Silero unavailable. Click Stop mic to send.'
+                import traceback
+                traceback.print_exc()
+            return
         required = (*SHARDS, 'tokenizer.json', 'tokenizer_config.json')
         while not all((self.path / name).is_file() for name in required):
             await asyncio.sleep(3)

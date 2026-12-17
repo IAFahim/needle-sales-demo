@@ -8,10 +8,13 @@ sealed class Call
     const string NameQuestion = "Am I speaking with Sam Rivera?";
     public const string Opening = "Hi, this is Emma from the solar assessment team. " + NameQuestion;
     const string ConfirmName = "Is this Sam Rivera? Just say yes or no.";
+    const string ConfirmOwner = "Are you the homeowner? A yes or no is fine.";
     const string LeadIn = @"^(?:(?:uh|um|hi|hey|hello|well|oh|yes|yeah|yep|yup|sure|correct)[,!. ]+)*";
     const string Introduction = @"(?:it's|it is|this is|i'm|i am|my name is) +";
-    static readonly Regex IntroducesName = Pattern(LeadIn + Introduction + @"\w");
-    static readonly Regex ProfileAnswer = Pattern(LeadIn + Introduction + @"(?:sam(?: rivera)?(?: speaking)?|me|him|he|she|speaking)[.!, ]*$");
+    static readonly Regex ProfileAnswer = Pattern(LeadIn + @"(?:" + Introduction + @")?(?:sam(?: rivera)?(?: speaking)?|speaking|that's me|that is me|this is he|this is she|it's me|it is me)[.!, ]*$");
+    static readonly Regex PlainYes = Pattern(LeadIn + @"(?:yes|yeah|yep|yup|sure|correct|i am|it is|right|that's right|that's correct|absolutely|of course|mhm|mm hmm)[.!, ]*$");
+    static readonly Regex PastOwnership = Pattern(LeadIn + @"(?:(?:i|we)(?:'ve| have)? (?:co[- ]?)?owned|(?:i|we) used to (?:co[- ]?)?own) (?:a|the|my|our|this) (?:home|house|property)[.! ]*$");
+    static readonly Regex PhonePhrase = Pattern(LeadIn + @"(?:i'm on|i am on|are you on|i own|we own) (?:my |the |a )?phone[.!? ]*$");
     static readonly Regex ShortIntroduction = Pattern(LeadIn + @"(?:yes|yeah|yep|" + Introduction + @"[a-z]+(?: [a-z]+)?)[.! ]*$");
     static readonly Regex Callback = Pattern(@"^(?:(?:uh|um)[, ]+)*(?:(?:i have to check|i'm busy|i'm in the middle of something)[,. ]+)?(?:(?:please |(?:can|could|would) you )?call (?:me |us )?back|(?:please |(?:can|could|would) you )?call (?:me|us) (?:later|tomorrow))(?: (?:later|tomorrow|another time))?[.?! ]*$");
     static readonly Regex Decline = Pattern(@"^(?:(?:uh|um|no)[, ]+)*(?:(?:i'm |we're )?not interested|no thanks|no thank you)[.?! ]*$");
@@ -38,11 +41,11 @@ sealed class Call
         flow.Spoke();
     }
 
-    public async Task<Turn> Run(string? typed, float[]? audio, VoiceReader voice, LocalLlm llm)
+    public async Task<Turn> Run(string? typed, float[]? audio, VoiceReader voice, LocalLlm llm, string? recognizer = null)
     {
         var before = State;
         var slot = flow.Stage == ConversationStage.Middle ? booking.Slot : flow.Binding.Slot;
-        var (text, decision, trace) = voice.Read(typed, audio, slot);
+        var (text, decision, trace) = await voice.Read(typed, audio, slot, recognizer);
         string applied = decision.Event.ToString(), fallback = "Skipped", source = "Script", reply, after;
         string current = Prompt();
         bool safeText = trace.Input == "Text" || trace.AsrQuality is >= Boundary.AsrFloor;
@@ -78,6 +81,9 @@ sealed class Call
         else if (audio is not null && flow.Question == Questions.Identity &&
                  decision.Reason == "ambiguous_context" && QuotedIntroduction(words))
             (reply, after, applied) = (ConfirmName, State, "Confirm name");
+        else if (audio is not null && flow.Question == Questions.Homeowner && decision.Reason == "ambiguous_context" &&
+                 (AnswerReading.OwnsHome(words.Trim('"')) || PhonePhrase.IsMatch(words.Trim('"')) || PlainYes.IsMatch(words.Trim('"'))))
+            (reply, after, applied) = (ConfirmOwner, State, "Confirm ownership");
         else if (decision.RequiresSafetyReview)
         {
             applied = "Review";
@@ -89,6 +95,11 @@ sealed class Call
             (reply, after, applied) = ($"{clarification} {current}", State, "Answered question");
         else if (safeText && decision.Event == VoiceEvent.Unclear && SideTalk.IsMatch(words))
             (reply, after, applied) = ("Take your time. I'll hold here.", State, "Hold");
+        else if (flow.Question == Questions.Homeowner &&
+                 (PhonePhrase.IsMatch(words) || PastOwnership.IsMatch(words) || (audio is not null && decision.Event == VoiceEvent.Unclear &&
+                  decision.Reason is "asr_quality" or "model_abstained" or "ungrounded" or "answer_unclear")))
+            (reply, after, applied) = (AnswerReading.OwnsHome(words)
+                ? "Did you say you own the home? Just say yes or no." : ConfirmOwner, State, "Confirm ownership");
         // A failed transcription isn't an answer. Keep the question (and its retry budget)
         // intact, including during booking. Global safety decisions above always take priority.
         else if (audio is not null && decision.Event == VoiceEvent.Unclear &&
@@ -203,7 +214,9 @@ sealed class Call
         // A leading "yeah" cannot confirm a different or garbled name. Whistle may
         // add a dangling quote, which the speech boundary already permits on answers.
         var line = speech ? words.TrimEnd('"') : words;
-        if (IntroducesName.IsMatch(line)) return !ProfileAnswer.IsMatch(line);
+        if (ProfileAnswer.IsMatch(line)) return false;
+        if (decision.Event == VoiceEvent.Yes) return !PlainYes.IsMatch(line);
+        if (ShortIntroduction.IsMatch(line)) return true;
         return speech && decision.Event == VoiceEvent.Unclear &&
             decision.Reason is "model_abstained" or "ungrounded" or "answer_unclear" or "greeting_only";
     }

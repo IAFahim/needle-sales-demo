@@ -1,27 +1,25 @@
 # Soler realtime voice
 
-This runner gives the solar role-play a live microphone, turn detection, and spoken replies. You play the fictional homeowner Sam Rivera. The conversation trace shows what Whistle heard, the accepted label, the StateSmith transition, and the reply source.
+Play Sam Rivera in a simulated solar call. Choose **Speech recognition**, review **Save my voice on this PC**, and click **Start mic**. You can interrupt Emma, answer with text, or use the confirmation buttons. Stop the microphone before switching recognizers or playing a saved clip.
 
 ```mermaid
 flowchart LR
-    mic[Microphone] --> atd[Fish Audio turn detection]
-    atd -->|Committed audio turn| stt[Whistle]
-    stt --> needle[Needle and answer rules]
+    mic[Microphone] --> detector[Silero on CPU or Fish ATD on GPU]
+    detector -->|One utterance| stt[Selected speech recognizer]
+    stt --> needle[Needle and question-specific rules]
     needle --> flow[StateSmith call flow]
     flow --> reply[Approved reply]
     flow -.-> qwen[Qwen on the LLM PC]
     qwen -.-> reply
-    reply --> piper[Piper]
+    reply --> piper[Piper on CPU]
     piper --> speaker[Speaker]
 ```
 
-Fish ATD detects when the caller takes the floor and finishes speaking. The caller's committed audio goes to the existing Soler WAV endpoint. Whistle transcribes it, and the Soler voice boundary uses its word rules and Needle to interpret it. StateSmith advances the call and selects the approved script. The configured Qwen model can choose a short acknowledgment and can suggest a label for the existing bounded fallback questions. Piper speaks the approved reply. The runner also accepts typed replies and manual microphone turns while the ATD weights are downloading.
+Silero detects speech and waits about half a second for silence. Fish uses its own turn and interruption labels. The recognizer transcribes a complete utterance in English. StateSmith controls the next question. Qwen can select an acknowledgement and help with a few bounded classification tasks. The trace identifies the recognizer, the applied decision, the question transition and the source of Emma’s reply.
 
-Soler asks Whistle to decode English on every turn. If a word falls below the confidence threshold or Whistle returns no speech, Emma repeats the question without spending a StateSmith retry. Safety checks still apply. During the opening, a conflicting name or a short quoted introduction prompts a separate yes or no. Say the answer, type it, or use **Yes, I’m Sam** or **No, I’m not Sam**. The browser shows the lowest word score for each new spoken turn when Whistle supplies one.
+## Local runner
 
-## Run locally
-
-Use Linux, Python 3.11, .NET 10, and a sibling `needle-cs` checkout with the pinned model files described in the [Soler README](../README.md). The Fish model uses a CUDA GPU with BF16 support. The browser and Soler each bind to a loopback port.
+Use Linux, Python 3.11, .NET 10 and a sibling `needle-cs` checkout with the pinned Needle and Whistle files described in the [Soler README](../README.md). Run these commands from the repository root.
 
 ```bash
 export SOLER_REALTIME_HOME="$HOME/.local/share/fish-realtime-local"
@@ -30,23 +28,62 @@ uv pip install --python "$SOLER_REALTIME_HOME/.venv/bin/python" -r web/realtime/
 bash web/realtime/fetch-assets.sh
 ```
 
-Set the OpenAI-compatible URL and model ID for the LLM PC. For a private SSH forward like the one on the development PC, use the local forwarded address.
+Silero is the default and needs no GPU. For Fish ATD, set `SOLER_TURN_ENGINE=fish` before both fetching assets and starting the runner. Install `requirements-fish.txt` in the same environment and provide the `hf` command. Fish requires a BF16-capable CUDA GPU. Its bundled sample test writes `atd-sample-results.json` in the assets directory. Manual capture is available while a detector loads. Click **Stop mic** to submit the recording in manual mode.
 
 ```bash
+# These two settings are optional. Use your own private OpenAI-compatible endpoint.
 export SOLER_LLM_URL=http://127.0.0.1:18875/v1
 export SOLER_LLM_MODEL=Qwen4-35B-A3B
+export SOLER_REALTIME_PORT=8787
 bash web/realtime/run.sh
 ```
 
-Open [Soler realtime voice](http://127.0.0.1:8784/) and click **Start mic**. Allow microphone access when the browser asks. Use **Stop mic** to send a manual turn. With Fish ATD ready, leave the mic on and speak naturally. **New call** resets the simulated scenario. `SOLER_REALTIME_PORT` and `SOLER_REALTIME_API_PORT` override ports `8784` and `8875`. `NEEDLE_SOURCE`, `DOTNET_BIN`, and `SOLER_REALTIME_PYTHON` override the checkout and runtimes.
+Open [Soler voice on port 8787](http://127.0.0.1:8787/). With no overrides, the browser port is 8784 and the API port is 8875. `SOLER_REALTIME_API_PORT`, `NEEDLE_SOURCE`, `DOTNET_BIN` and `SOLER_REALTIME_PYTHON` override the API port, checkout and runtimes. The browser and API bind to loopback. Keep the voice runner private, since local clients can review recordings.
 
-## Verify
+## Optional Windows GPU worker
 
-```bash
-"$SOLER_REALTIME_HOME/.venv/bin/python" web/realtime/smoke.py
-"$SOLER_REALTIME_HOME/.venv/bin/python" web/realtime/smoke.py --require-atd
+Copy `asr_service.py` and `fetch_asr.py` to a dedicated directory on the GPU PC. In PowerShell, change to that directory. The test host used Python 3.13, NVIDIA CUDA 12.8 PyTorch wheels and Transformers 5.27.1.
+
+```powershell
+uv venv --python 3.13 .gpu
+uv pip install --python .gpu\Scripts\python.exe --torch-backend cu128 torch==2.10.0
+uv pip install --python .gpu\Scripts\python.exe transformers==5.27.1 accelerate soundfile scipy numpy
+.gpu\Scripts\python.exe fetch_asr.py cohere nano whisper
+.gpu\Scripts\python.exe asr_service.py --preload cohere
 ```
 
-The smoke run sends repeated silent WAVs directly to the Soler API, then tests a synthetic microphone reply over the browser connection. It checks the English transcript, the homeowner and utility questions, and the opt-out. Set `SOLER_REALTIME_API_PORT` in the test shell if the API uses a different port. When ATD loads, `atd-sample-results.json` in the assets directory records its decoded labels and timing against Fish’s bundled reference.
+The fetcher uses pinned revisions and verifies the SHA-256 of each model file before making it available. You can choose a subset of [Cohere Transcribe 2](https://huggingface.co/CohereLabs/cohere-transcribe-2.0), [Transcribe 2 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) and [Whisper large-v3-turbo](https://huggingface.co/openai/whisper-large-v3-turbo). The worker keeps one model on the GPU. The first turn after a switch may take several seconds.
 
-Model weights and local credentials stay in the assets directory. [Fish Audio ATD](https://huggingface.co/fishaudio/realtime1-mini-atd) · [Piper voice](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/lessac/medium)
+The worker listens on Windows loopback at port 48851. Use a trusted SSH host alias on Linux to run the following forward in its own terminal. Replace `windows-asr` with your alias.
+
+```bash
+ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:18879:127.0.0.1:48851 windows-asr
+```
+
+Set `SOLER_ASR_URL=http://127.0.0.1:18879` in the Linux runner shell, or write the URL to `$SOLER_REALTIME_HOME/asr-url`. Start the runner. The selector shows available models from the worker’s `/health` endpoint. A fresh browser prefers full Cohere when available. Whistle runs locally if selected or if the Windows recognizer fails, and the trace shows that fallback. A remote selection sends each committed clip over the private connection even when saving is off. The worker processes 16 kHz mono samples in memory. It accepts no audio URLs or file paths.
+
+Whistle reports the lowest word probability. The GPU worker reports the geometric mean probability of generated non-special tokens. These scores have different scales and neither is calibrated. Low scores and failed transcriptions prompt clarification without consuming the normal retry. A conflicting name and phone-related phrases cannot establish identity or ownership.
+
+## Review recordings
+
+The browser defaults to saving and remembers your choice. Change it before starting the mic. Only submitted voice turns are saved. Each WAV is paired with a JSON trace under `$SOLER_REALTIME_HOME/recordings` on the browser PC. They have owner-only permissions. The store keeps up to 100 clips. Expired clips are removed after 24 hours by the running service or at the next startup. **New call** resets the call and preserves clips. **Saved voice clips** offers playback, individual deletion and a confirmed delete-all action. The current chat remains in memory until reset or session expiry.
+
+```bash
+python3 web/realtime/review.py
+python3 web/realtime/review.py --id latest
+python3 web/realtime/review.py --id latest --compare nano whisper cohere
+```
+
+The comparison command sends the exact saved audio to the chosen worker models and prints each transcript. It does not modify the original decision. Keep personal clips and terminal output out of Git and shared test fixtures.
+
+## Checks
+
+```bash
+python3 web/realtime/test_recordings.py
+python3 web/replay.py --url http://127.0.0.1:8875 --password-file "$SOLER_REALTIME_HOME/soler-password"
+python="$SOLER_REALTIME_HOME/.venv/bin/python"
+"$python" web/realtime/smoke.py --port 8787 --require-atd --recognizer cohere --capture
+"$python" web/realtime/compare_asr.py whistle nano whisper cohere
+```
+
+Use `--recognizer whistle` without a remote worker. The smoke test sends repeated silence, exercises a synthetic voice turn, checks progression and validates an opt-out. `--capture` also saves, replays and deletes one synthetic homeowner clip. The comparison generates 24 short lines with Piper and uses the same waveforms for each selected recognizer. It ignores case and punctuation, counts exact matches and excludes a warm-up from median latency. Remote timings exclude transport and loading. Local Whistle timing includes the local answer reader. Synthetic results can vary between runs and do not predict performance for a particular speaker.

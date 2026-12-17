@@ -1,0 +1,5 @@
+/models/
+/recordings/
+/.gpu/
+/.venv/
+*.wav
