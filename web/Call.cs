@@ -31,6 +31,7 @@ sealed class Call
     static readonly Regex SolarQuestion = Pattern(@"\b(?:do (?:i|we) have solar|are you asking (?:about|if|whether).*solar|do you mean solar)\b");
     static readonly Regex UtilityQuestion = Pattern(LeadIn + @"(?:what(?:'s| is)|who(?:'s| is)|what do you mean by) (?:pg\s*&\s*e|p ?g and e|pge)[.?! ]*$");
     static readonly Regex LowCredit = Pattern(@"\b(?:my|our) credit(?: score)? is (?:very |really |too )?(?:low|poor|bad)\b");
+    static readonly Regex AiQuestion = Pattern(@"\b(?:are you|is this|am i (?:talking|speaking) (?:to|with)) (?:a |an )?(?:robot|bot|ai|machine|computer|recording|real person|human|actual person|live person)\b");
     static readonly Regex Proxy = Pattern(LeadIn + @"(?:i'm|i am) (?:his|her|sam's) (?:wife|husband|spouse|partner)(?:[, ]+(?:but |and )?i have permission(?: to take action)?)?(?:[,. ]+go ahead)?[.! ]*$");
     bool lastAcknowledged;
     int courtesies, unclearTurns;
@@ -64,21 +65,36 @@ sealed class Call
         // Take small talk off the answer before reading it. A turn that is only small talk
         // gets a warm reply and the same question, without spending a retry.
         var courtesy = Courtesy.Kind.None;
+        bool? aside = null;
+        if (safeText && !checkingCredit && flow.Stage is ConversationStage.Opening or ConversationStage.Qualify &&
+            !decision.RequiresSafetyReview && decision.Event is VoiceEvent.Unclear or VoiceEvent.Yes or VoiceEvent.No or VoiceEvent.IdentityQuestion)
+        {
+            var (answer, who) = Courtesy.SplitAside(words);
+            if (who is not null && answer.Length > 0)
+            {
+                var (_, again, _) = await voice.Read(answer, null, slot, null);
+                if (!again.RequiresSafetyReview && again.Event is VoiceEvent.Yes or VoiceEvent.No)
+                    (decision, words, aside) = (again, answer, who);
+                else if (flow.Question == Questions.Identity && ProfileAnswer.IsMatch(answer))
+                    (decision, words, aside) = (new VoiceDecision(VoiceEvent.Yes, "profile_introduction"), answer, who);
+            }
+        }
+        if (safeText && AiQuestion.IsMatch(words) && decision.Event is VoiceEvent.Unclear or VoiceEvent.Repeat)
+            decision = new(VoiceEvent.IdentityQuestion, "ai_question");
+        applied = decision.Event.ToString();
         if (safeText && !checkingCredit && flow.Stage is ConversationStage.Opening or ConversationStage.Qualify or ConversationStage.Middle &&
             !decision.RequiresSafetyReview && decision.Event is VoiceEvent.Unclear or VoiceEvent.Acknowledge or VoiceEvent.Yes or VoiceEvent.Repeat &&
             !Decline.IsMatch(words) && !Courtesy.Protected(words) && !(audio is not null && Filler.IsMatch(words)))
         {
             var core = Courtesy.Strip(words, flow.Question == Questions.Identity);
             courtesy = Courtesy.Read(words, core);
-            if (courtesy == Courtesy.Kind.None && core.Length > 0 && core != words && Decline.IsMatch(core))
-                words = core;
-            else if (courtesy == Courtesy.Kind.None && core.Length > 0 && core != words)
+            if (courtesy == Courtesy.Kind.None && core.Length > 0 && core != words)
             {
+                // The rules below read the answer without its small talk either way.
                 var (_, again, _) = await voice.Read(core, null, slot, null);
                 if (!again.RequiresSafetyReview && again.Event != VoiceEvent.Unclear)
-                    (decision, words) = (again, core);
-                else if (decision.Event == VoiceEvent.Yes)
-                    words = core;
+                    decision = again;
+                words = core;
             }
             else if (courtesy != Courtesy.Kind.None && decision.Event == VoiceEvent.Yes)
                 courtesy = Courtesy.Kind.None;
@@ -124,7 +140,7 @@ sealed class Call
         else if (decision.RequiresSafetyReview)
         {
             applied = "Review";
-            (reply, after) = End(null, "I'll pause here so this can be reviewed. Thanks for your time.");
+            (reply, after) = End(null, "Understood. I'll end the call here. Thanks for your time.");
         }
         else if (safeText && SoundCheck.IsMatch(words))
             (reply, after, applied) = ("Yes, I can hear you. " + (flow.Question == Questions.Identity ? NameQuestion : current), State, "Sound check");
@@ -255,8 +271,11 @@ sealed class Call
                 if (intro) flow.Spoke();
                 after = State;
                 reply = Prompt();
+                string who = aside == true ? "This is Emma, the AI salesperson in this solar assessment simulation. " : "";
                 if (intro)
-                    reply = "Thanks, Sam. I'm following up about a solar assessment for homes on Maple Court. " + reply;
+                    reply = "Thanks, Sam. " + who + "I'm following up about a solar assessment for homes on Maple Court. " + reply;
+                else if (aside is not null && after != before)
+                    reply = (aside == true ? who : "I'm checking whether a solar assessment would fit the home. ") + reply;
                 else if (clarification is not null)
                     reply = clarification + " " + reply;
                 else if (before == after && applied is "Unclear" or "Greeting")
@@ -382,7 +401,13 @@ sealed class Call
 
     static Regex Pattern(string value) => new(value, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
 
-    public static bool RejectNumber(string text) => AnswerReading.IsNo(text) || NegatedNumber.IsMatch(text);
+    // "I'm not sure, maybe 120" is a hedge, not a negated amount.
+    static readonly Regex Unsure = Pattern(@"\b(?:i'm |i am )?not (?:sure|certain|positive|100 percent|a hundred percent)\b");
+    public static bool RejectNumber(string text)
+    {
+        var line = Unsure.Replace(text, "");
+        return AnswerReading.IsNo(line) || NegatedNumber.IsMatch(line);
+    }
 }
 
 sealed class Booking
