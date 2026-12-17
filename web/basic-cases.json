@@ -2728,5 +2728,263 @@
         }
       }
     ]
+  },
+  {
+    "name": "Booking: one day ruled out and the other chosen",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Hmm, let me think, Tuesday I have the dentist, so Wednesday I guess",
+        "expect": {
+          "applied": "Day selected",
+          "after": "Booking.Time",
+          "replyContains": "Wednesday it is"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Booking: either day is fine",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Tuesday or Wednesday, either is fine",
+        "expect": {
+          "applied": "Day selected",
+          "after": "Booking.Time",
+          "replyContains": "Tuesday"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Booking: neither day is not read as a pick",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Neither Tuesday nor Wednesday works",
+        "expect": {
+          "after": "Booking.Day"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Booking: a phone call is not offered, so a home visit is",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Tuesday."
+      },
+      {
+        "text": "2 PM."
+      },
+      {
+        "text": "Can you just call me? I don't really do video",
+        "expect": {
+          "applied": "Offer formats",
+          "after": "Booking.Format",
+          "replyContains": "not a phone call"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Booking: yes to the home visit offered instead",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Tuesday."
+      },
+      {
+        "text": "2 PM."
+      },
+      {
+        "text": "Can you just call me? I don't really do video"
+      },
+      {
+        "text": "Yeah that's fine",
+        "expect": {
+          "applied": "Meeting format selected",
+          "after": "Booking.Confirm",
+          "replyContains": "as a home visit"
+        }
+      }
+    ]
+  },
+  {
+    "name": "True-Up: an amount said in words inside a longer answer",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Last year it was something like eight hundred dollars",
+        "expect": {
+          "applied": "Number",
+          "after": "Qualify.ASKINGBATTERY"
+        }
+      }
+    ]
   }
 ]

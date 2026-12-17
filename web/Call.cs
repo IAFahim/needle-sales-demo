@@ -370,6 +370,12 @@ sealed class Call
                     decision = new(GuessNo.IsMatch(words) ? VoiceEvent.No : VoiceEvent.Yes, "best_guess");
                 else if (safeText && question == Questions.Ownership && decision.Event == VoiceEvent.Unclear && LeasedSoundalike.IsMatch(words))
                     decision = new(VoiceEvent.No, "lease_soundalike");
+                // "Last year it was something like eight hundred dollars": an amount said inside a longer
+                // answer is the True-Up amount. Left unread, the unknown amount skipped to booking.
+                else if (safeText && question == Questions.TrueUpAmount && decision.Event == VoiceEvent.Unclear &&
+                         !decision.RequiresSafetyReview && !Hypothetical.IsMatch(words) && !words.Contains('?') && !RejectNumber(words) &&
+                         SpokenAmount(words) is int said && said is >= 50 and <= 20000)
+                    decision = new(VoiceEvent.Number, "amount_in_answer", said);
                 else if (decision.Event == VoiceEvent.Number && RejectNumber(words))
                     decision = new(VoiceEvent.Repeat, "negated_amount");
                 else if (safeText && decision.Event == VoiceEvent.Unclear && !decision.RequiresSafetyReview &&
@@ -643,6 +649,27 @@ sealed class Call
         return found;
     }
 
+    static readonly string[] Units = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+        "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+    static readonly string[] Tens = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+    static readonly Regex WordAmount = Pattern(@"\b(?<n>a|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|a couple(?: of)?) (?<u>hundred|thousand|grand)(?: (?:and )?(?<t>twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety))?\b");
+
+    // One amount said in an answer, in digits or words ("eight hundred dollars", "fifteen hundred", "2,000").
+    static int? SpokenAmount(string words)
+    {
+        var amounts = new List<int>();
+        if (BillAmounts(words) is { } digits) amounts.AddRange(digits);
+        foreach (Match m in WordAmount.Matches(words))
+        {
+            string n = m.Groups["n"].Value.ToLowerInvariant();
+            int head = n is "a" ? 1 : n.StartsWith("a couple") ? 2 : Array.IndexOf(Units, n);
+            int value = head * (m.Groups["u"].Value.ToLowerInvariant() == "hundred" ? 100 : 1000);
+            if (m.Groups["t"].Success) value += Array.IndexOf(Tens, m.Groups["t"].Value.ToLowerInvariant()) * 10;
+            if (head > 0) amounts.Add(value);
+        }
+        return amounts.Distinct().Count() == 1 ? amounts[0] : null;
+    }
+
     // "Somewhere in the seven hundreds" says which side of 650 the score is on.
     static int? CreditBand(string words)
     {
@@ -777,7 +804,7 @@ sealed class Booking
     int minutes;
     bool meet;
     int attempts;
-    bool offeredDays;
+    bool offeredDays, offeredVisit;
     // Answers given before their question, used when the call gets there.
     int? laterMinutes;
     bool? laterMeet;
@@ -795,6 +822,12 @@ sealed class Booking
     static readonly Regex OtherDay = new(@"\b(?:monday|thursday|friday|saturday|sunday|weekend|next week|another day|a different day)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex Neither = new(@"^(?:(?:um|uh|well|oh|no|nope|sorry)[,. ]+)*(?:neither(?: (?:one|day|of those|of them|works|work))*|none of (?:those|them)|those don't work|that doesn't work|(?:i'm|i am) busy (?:both|those) days|not really|no|nope)[.! ]*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex DayAnywhere = new(@"\b(?<day>tuesday|wednesday|wensday|wendsday|wednsday|wensley|wednesley|wensie|wensy)s?\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    static readonly Regex PhoneOnly = new(@"\b(?:call me|just call|(?:a |by |over the |on the )phone(?: call)?|phone call|(?:don't|do not|can't|cannot) (?:really )?do (?:video|zoom|google meet|meet)|no video)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    static readonly Regex DayRuledOut = new(@"\b(?:not|no|can't|cannot|neither|nor|busy|won't)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    static readonly Regex NeitherNor = new(@"\b(?:neither|nor)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    static readonly Regex FineThen = new(@"^(?:(?:yeah|yes|yep|sure|ok|okay|fine|alright|all right|i guess)[,. ]*)+(?:that's fine|that is fine|that works|sounds good|works for me|that's okay|i guess|then|that'll work|that will work)?[.! ]*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    static readonly Regex EitherDay = new(@"\b(?:either(?: one| day| is| works| would)?|both (?:work|are fine|are good)|whichever|doesn't matter|does not matter|don't mind|don't care|any of (?:those|them))\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    static readonly Regex ChosenDay = new(@"\b(?:so|then|instead|i guess|maybe|how about|let's do|let's say|go with|rather|prefer|but)[, ]+(?:(?:on|the|do|maybe|probably|i guess)[, ]+)*(?<day>tuesday|wednesday)\b|\b(?<day>tuesday|wednesday)(?:'s| is| would be| works)?(?: (?:probably|definitely|actually|much))? (?:better|best|works|is fine|is good|i guess|is free|is open|i'm free)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex VisitAnywhere = new(@"\b(?:home visit|in[- ]person|(?:come|coming) (?:to the house|over|by|out)|at (?:my|the|our) (?:house|home|place))\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex RemoteAnywhere = new(@"\b(?:google me(?:e|a)t|video(?: call| chat)?|zoom|online|virtual(?:ly)?|remote(?:ly)?)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex TimeWords = new(@"\b(?:\d{1,2}(?::\d\d)?\s*(?:a\.?\s?m\b|p\.?\s?m\b)|noon|midday|(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s*(?:a\.?\s?m\b|p\.?\s?m\b|o'clock|in the (?:morning|afternoon|evening))|(?:at|around|how about|what about|say) (?:\d{1,2}(?::\d\d)?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
@@ -836,6 +869,35 @@ sealed class Booking
             offeredDays = true;
             attempts++;
             return ("No problem. This simulation only has Tuesday or Wednesday. Would either of those work?", "Offer days again", false, false);
+        }
+        // "Can you just call me? I don't do video": a phone call isn't offered, so say what is.
+        if (safeText && step == Step.Format && !offeredVisit && PhoneOnly.IsMatch(text) && !RemoteAnywhere.IsMatch(PhoneOnly.Replace(text, " ")) && !VisitAnywhere.IsMatch(text))
+        {
+            offeredVisit = true;
+            attempts++;
+            return ("This simulation only has a home visit or Google Meet, not a phone call. Would a home visit work?", "Offer formats", false, false);
+        }
+        if (safeText && step == Step.Format && offeredVisit && (decision.Event == VoiceEvent.Yes || FineThen.IsMatch(text)) && !RemoteAnywhere.IsMatch(text))
+        {
+            (meet, offeredVisit) = (false, false);
+            return Move(Step.Confirm, "Meeting format selected");
+        }
+        // "Tuesday or Wednesday, either is fine" leaves the pick to us.
+        if (safeText && step == Step.Day && EitherDay.IsMatch(text) &&
+            DayAnywhere.Matches(text).Select(m => char.ToLowerInvariant(m.Groups["day"].Value[0])).Distinct().Count() == 2 && !DayRuledOut.IsMatch(text))
+        {
+            day = "Tuesday";
+            var (next, applied, finished, confirmed) = Move(Step.Time, "Day selected");
+            return ("Let's go with Tuesday, then. " + next, applied, finished, confirmed);
+        }
+        // "Tuesday I have the dentist, so Wednesday I guess": both days named, one plainly chosen.
+        if (safeText && step == Step.Day && !text.Contains('@') && !NeitherNor.IsMatch(text) &&
+            DayAnywhere.Matches(text).Select(m => char.ToLowerInvariant(m.Groups["day"].Value[0])).Distinct().Count() == 2 &&
+            ChosenDay.Matches(text).Select(m => char.ToLowerInvariant(m.Groups["day"].Value[0])).Distinct().ToList() is [char pick])
+        {
+            day = pick == 'w' ? "Wednesday" : "Tuesday";
+            var (next, applied, finished, confirmed) = Move(Step.Time, "Day selected");
+            return ($"{day} it is, then. " + next, applied, finished, confirmed);
         }
         // A question mark only at the very end ("How about 4 PM?") still offers a choice.
         var body = text.TrimEnd(' ', '.', '!', '?');
