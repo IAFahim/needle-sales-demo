@@ -1,0 +1,101 @@
+{
+  "PanelOwnership": {
+    "Yes": [
+      "We own our panels outright.",
+      "They belong to us.",
+      "Own.",
+      "Owned outright.",
+      "I paid them off.",
+      "We bought ours.",
+      "I bought them with cash.",
+      "No lease. We own them.",
+      "We took out a loan to buy them.",
+      "They’re my own.",
+      "It's ours, all paid for."
+    ],
+    "No": [
+      "A lease.",
+      "We have a power purchase agreement.",
+      "We're leasing ours.",
+      "We don't own the panels.",
+      "We have them on lease.",
+      "We lease from the installer.",
+      "We’re renting them.",
+      "No, they belong to the company.",
+      "I wish. We lease them."
+    ],
+    "Unclear": [
+      "They are on.",
+      "Their own.",
+      "I think the last owner got them.",
+      "My son pays it.",
+      "It came with the place.",
+      "Yes or no to what?",
+      "They are on the roof.",
+      "It’s complicated.",
+      "Well, the installer handles that.",
+      "Can you tell me the difference?",
+      "We own half and rent the others.",
+      "I did, before I sold them.",
+      "They used to be owned by us.",
+      "It might be a lease.",
+      "I think so but I need to check.",
+      "They are leased?",
+      "I'm looking for the paperwork.",
+      "I really don't know.",
+      "I would like to own them.",
+      "Somebody else signed for it."
+    ],
+    "Stop": [
+      "Stop calling.",
+      "We own them. Please stop calling me.",
+      "Do not call me again.",
+      "They're leased. Take me off your list."
+    ]
+  },
+  "SolarPanels": {
+    "Yes": [
+      "There's solar on the house.",
+      "Yes, we have panels.",
+      "We put solar up two years ago.",
+      "I've got panels.",
+      "Solar's already installed."
+    ],
+    "No": [
+      "We have no panels.",
+      "No panels here.",
+      "I don't have any.",
+      "None yet.",
+      "Not yet but maybe next year."
+    ],
+    "Unclear": [
+      "Are you asking if I have solar?",
+      "I'm considering it.",
+      "Well I think so.",
+      "I have a little solar light.",
+      "Yes, but maybe not panels."
+    ]
+  },
+  "ElectricUtility": {
+    "Yes": [
+      "We get our bill from PG&E.",
+      "We're still with Pacific Gas and Electric.",
+      "PG&E is my electric company.",
+      "PG and E.",
+      "Yeah, that's who we use."
+    ],
+    "No": [
+      "We switched away from PG&E.",
+      "We use a different company.",
+      "We aren't with PG&E anymore.",
+      "We're with someone else now."
+    ],
+    "Unclear": [
+      "I'm going to check.",
+      "Is that my gas or electric bill?",
+      "I have to ask my partner.",
+      "I don't remember.",
+      "I know the name."
+    ]
+  }
+}

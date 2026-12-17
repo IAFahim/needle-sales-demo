@@ -336,7 +336,15 @@ internal static class Checks
         Eq(VoiceEvent.Unclear, Ask("Do we have solar?", AnswerSlot.SolarPanels, Answers("unclear")));
         Eq(VoiceEvent.Stop, Ask("We have solar panels. Stop calling me.", AnswerSlot.SolarPanels, Fail));
         Is(VoiceEvent.Unclear, "ambiguous_context", Ask("ABC&D.", AnswerSlot.ElectricUtility, Fail));
-        foreach (var text in new[] { "They are owned.", "We paid cash for them.", "Owned.", "We own them.", "They're ours.", "We bought the panels.",
+        foreach (var text in new[] { "It might be a lease.", "No lease.", "We may be leasing them." })
+            Eq(VoiceEvent.Unclear, Ask(text, AnswerSlot.PanelOwnership, Answers("unclear")));
+        Eq(VoiceEvent.Unclear, Ask("I don't remember.", AnswerSlot.ElectricUtility, Fail));
+        Eq(VoiceEvent.Yes, Ask("We get our bill from PG&E.", AnswerSlot.ElectricUtility, Fail));
+        Eq(VoiceEvent.No, Ask("We're with someone else now.", AnswerSlot.ElectricUtility, Fail));
+        Eq(VoiceEvent.Yes, Ask("We took out a loan to buy them.", AnswerSlot.PanelOwnership, Fail));
+        Eq(VoiceEvent.No, Ask("We use a different company.", AnswerSlot.ElectricUtility, Fail));
+        Eq(VoiceEvent.No, Ask("We have no panels.", AnswerSlot.SolarPanels, Fail));
+        foreach (var text in new[] { "They are owned.", "No lease. We own them.", "They belong to us.", "We paid them off.", "We paid cash for them.", "Owned.", "We own them.", "They're ours.", "We bought the panels.",
                      "I own the solar panels outright.", "Paid off.", "They're paid in full.", "The system is owned by us." })
             Is(VoiceEvent.Yes, "panels_owned", Ask(text, AnswerSlot.PanelOwnership, Fail));
         foreach (var text in new[] { "Yeah, they're leased.", "I lease them.", "We rent the panels.", "They're rented.", "I own the house, not the panels.", "Yeah, we don't own them." })

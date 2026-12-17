@@ -3,6 +3,7 @@
 # dependencies = ["mcp>=1.14,<2", "websockets>=15,<18", "httpx>=0.27,<1"]
 # ///
 """Local stdio MCP for synthetic Soler simulations. No file input or recording tools."""
+from collections import Counter
 import io
 import json
 import math
@@ -31,6 +32,14 @@ ROOT = Path(os.environ.get('SOLER_REALTIME_HOME', Path.home() / '.local/share/fi
 ORIGIN = f'http://127.0.0.1:{PORT}'
 
 
+class Sample(BaseModel):
+    text: str = Field(min_length=1, max_length=512)
+    slot: Literal['None', 'YesNo', 'Dollars', 'TimeOfDay', 'PanelOwnership',
+                  'HomeOwnership', 'SolarPanels', 'ElectricUtility']
+    quality: float = Field(default=1, ge=0, le=1)
+    expected_event: str | None = Field(default=None, max_length=40)
+
+
 class Step(BaseModel):
     text: str = Field(min_length=1, max_length=512)
     expect: dict[str, bool | str | int] = Field(default_factory=dict)
@@ -54,6 +63,40 @@ def sales_status() -> dict:
     with httpx.Client(trust_env=False, timeout=5) as client:
         state = client.get(ORIGIN + '/health').raise_for_status().json()
     return {k: state.get(k) for k in ('soler', 'models', 'voices', 'auto', 'detector')}
+
+
+@server.tool()
+def sales_classify(samples: list[Sample] | None = None) -> dict:
+    """Check the default regression set or up to 1000 independent replies against individual question slots. Uses local SalesVoice rules and Needle in one batch. Excludes conversation flow, Qwen and speech synthesis. Returns event counts, model pass counts, first 25 mismatches and first 25 decisions."""
+    if samples is None:
+        suite = json.loads((WEB / 'realtime/answer-cases.json').read_text())
+        samples = [Sample(slot=slot, text=line, expected_event=event)
+                   for slot, groups in suite.items() for event, lines in groups.items() for line in lines]
+    if not 1 <= len(samples) <= 1000:
+        raise ValueError('Supply 1 to 1000 samples.')
+    repo = WEB.parent
+    cli = repo / 'voice/bin/Release/net10.0/SalesVoice.dll'
+    needle = Path(os.environ.get('NEEDLE_SOURCE', repo.parent / 'needle-cs'))
+    weights = os.environ.get('SOLER_NEEDLE', str(needle / 'ref/hf/needle3.cact'))
+    cmd = [os.environ.get('DOTNET_BIN', 'dotnet'), str(cli), 'batch', weights]
+    rows = [json.dumps({'id': str(i), 'turn': 0, 'final': True, 'slot': s.slot, 'text': s.text,
+                        'quality': s.quality}) for i, s in enumerate(samples)]
+    start = time.perf_counter()
+    proc = subprocess.run(cmd, input='\n'.join(rows) + '\n', text=True, capture_output=True, check=False,
+                          timeout=240, env={**os.environ, 'DOTNET_PROCESSOR_COUNT': '2'})
+    if proc.returncode:
+        raise RuntimeError('Build the Release voice project and check the Needle weights before running a batch.')
+    decisions = [json.loads(line) for line in proc.stdout.splitlines()]
+    if len(decisions) != len(samples) or any(d['id'] != str(i) for i, d in enumerate(decisions)):
+        raise RuntimeError('Unexpected batch response.')
+    summary = [{'index': i, 'event': d['event'], 'reason': d['reason'],
+                'passes': d['globalCalls'] + d['localCalls']} for i, d in enumerate(decisions)]
+    failures = [{**r, 'expected': s.expected_event} for r, s in zip(summary, samples)
+                if s.expected_event and r['event'] != s.expected_event]
+    return {'samples': len(samples), 'assertions': sum(bool(s.expected_event) for s in samples),
+            'events': dict(Counter(r['event'] for r in summary)), 'model_passes': sum(r['passes'] for r in summary),
+            'failure_count': len(failures), 'first_failures': failures[:25], 'first_results': summary[:25],
+            'elapsed_ms': round(1000 * (time.perf_counter() - start))}
 
 
 @server.tool()

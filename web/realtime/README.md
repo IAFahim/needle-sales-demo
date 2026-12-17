@@ -75,9 +75,16 @@ uv run --python 3.12 --script web/realtime/sales_mcp.py
 | Tool | What it measures |
 | --- | --- |
 | `sales_status` | Live API, available recognizers, voice IDs and turn detection |
+| `sales_classify` | Tests single answers against a question slot without replaying earlier turns. Runs the [answer regression set](answer-cases.json) by default or accepts up to 1,000 synthetic samples. Reports how many Needle passes actually ran |
 | `sales_simulate` | A fresh call using a list of typed replies and a voice ID. Reports the real labels, decisions, source, cache status and time to receive each complete WAV |
 | `sales_audio_check` | Synthetic caller audio through the selected recognizer, the decision layer and speech output. Tests missed speech and opt-out without turning on a mic or saving a clip |
 | `sales_benchmark` | Checks the repository replay suite or supplied text scenarios against the .NET backend with no synthesis. Reports failures, median and p95. Up to 1,000 turns per invocation |
+
+The classifier needs the Release build of `voice/SalesVoice.csproj` and the pinned Needle file, which the local runner also uses. It loads the weights once per batch. Each entry uses the same question-specific word rules and confidence checks as the running API, without conversation transitions or LLM calls. The supplied examples are regression fixtures used in development. A passing score does not estimate accuracy on new callers.
+
+```json
+{"samples":[{"slot":"PanelOwnership","text":"They are owned.","expected_event":"Yes"},{"slot":"PanelOwnership","text":"It might be a lease.","expected_event":"Unclear"}]}
+```
 
 Use these arguments with `sales_simulate` to reproduce the ownership correction.
 

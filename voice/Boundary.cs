@@ -184,6 +184,10 @@ namespace SalesVoice
         // A turn that may be a global event, a withdrawal, a repeat or a decline still goes to Needle. Null means "ask Needle".
         static VoiceDecision? WordAnswer(string words, string modelText, int? number, AnswerSlot slot)
         {
+            // "With someone else" describes the provider here. A request to
+            // speak with someone else must still reach the global checks.
+            if (slot == AnswerSlot.ElectricUtility && AnswerReading.OtherProvider(modelText))
+                return new(VoiceEvent.No, "other_utility");
             foreach (var item in Labels.Values)
                 if (item.Value != VoiceEvent.Acknowledge && Matches(words, item.Words)) return null;
             if (WithdrawalCue(words)) return null;
@@ -737,7 +741,7 @@ namespace SalesVoice
         static readonly string[] Hedges = {
             "kind of", "kinda", "sort of", "sorta", "maybe", "i think", "i guess", "i suppose", "probably", "possibly", "not sure",
             "unsure", "don't know", "do not know", "dunno", "no idea", "depends", "more or less", "sometimes", "hard to say",
-            "not certain", "i believe", "roughly"
+            "not certain", "i believe", "roughly", "don't remember", "do not remember", "can't recall", "might be", "may be"
         };
         static readonly string[] YesLongest = Longest(YesWords);
         static readonly string[] NoLongest = Longest(NoWords);
@@ -778,17 +782,24 @@ namespace SalesVoice
         const string PanelLead = @"^(?:(?:oh|uh|um|well|yeah|yes|yep|okay|ok|actually|so)[,!. ]+)*";
         const string UtilityName = @"(?:pg\s*&\s*e|p ?g and e|pacific gas and electric)";
         static readonly Regex UtilityYes = new Regex(PanelLead +
-            @"(?:(?:(?:i'm|i am|we're|we are|still) (?:still )?with |(?:we|i) (?:have|use) |(?:it's|it is) )?" +
+            @"(?:(?:(?:i'm|i am|we're|we are|still) (?:still )?with |(?:we|i) (?:have|use|get (?:our|my) (?:electric )?bill from) |(?:it's|it is) )?" +
             UtilityName + @"(?: is (?:my|our|the) (?:electric |electricity |power )?(?:utility|supplier|company|provider))?)[.! ]*$",
             Options | RegexOptions.IgnoreCase);
         static readonly Regex UtilityNo = new Regex(@"^(?:no[, ]+)?(?:(?:i'm|i am|we're|we are) (?:no longer|not) with |" +
-            @"(?:we|i) (?:don't|do not) (?:have|use) )" + UtilityName + @"(?: anymore)?[.! ]*$", Options | RegexOptions.IgnoreCase);
+            @"(?:we|i) (?:switched (?:away )?from|(?:don't|do not) (?:have|use)) |(?:we aren't|i'm not) with )" + UtilityName + @"(?: anymore)?[.! ]*$", Options | RegexOptions.IgnoreCase);
+        static readonly Regex SwitchedProvider = new Regex(@"^(?:we're|i'm|we are|i am) (?:now )?with (?:someone|somebody) else(?: now)?[.! ]*$",
+            Options | RegexOptions.IgnoreCase);
+        public static bool OtherProvider(string text) => SwitchedProvider.IsMatch(text.Trim().Replace('’', '\''));
+        static readonly Regex OtherUtility = new Regex(@"^(?:we|i) (?:use|have) (?:a different|another) (?:electric |power )?(?:company|provider|utility)[.! ]*$",
+            Options | RegexOptions.IgnoreCase);
         static readonly Regex HasSolar = new Regex(PanelLead +
             @"(?:(?:we|i)(?:'ve| have)? (?:already )?(?:got|have|installed) (?:some )?(?:solar(?: panels?)?|panels)|" +
+            @"(?:there's|there is) solar|solar(?:'s| is) (?:already )?installed|(?:we|i) put (?:solar|panels) up(?: [a-z]+ years? ago)?|" +
             @"(?:there (?:are|is)|we have|i have) (?:solar )?panels|(?:the )?(?:solar )?panels are on (?:the|our|my) roof)" +
             @"(?: on (?:the|our|my) (?:house|roof|home))?(?: already)?[.! ]*$", Options | RegexOptions.IgnoreCase);
-        static readonly Regex NoSolar = new Regex(@"^(?:no[, ]+)?(?:(?:i|we) (?:don't|do not) have (?:any )?|no )" +
-            @"(?:solar(?: panels?)?|panels)(?: (?:yet|on (?:the|our|my) roof))?[.! ]*$", Options | RegexOptions.IgnoreCase);
+        static readonly Regex NoSolar = new Regex(@"^(?:no[, ]+)?(?:none(?: yet)?|not yet(?: but maybe (?:next year|later))?|" +
+            @"(?:(?:i|we) (?:(?:don't|do not) have (?:any )?|have no )|no )" +
+            @"(?:solar(?: panels?)?|panels)(?: (?:yet|here|on (?:the|our|my) roof))?)[.! ]*$", Options | RegexOptions.IgnoreCase);
 
         public static VoiceDecision? ProfileReply(string text, AnswerSlot slot)
         {
@@ -801,18 +812,22 @@ namespace SalesVoice
             if (slot == AnswerSlot.ElectricUtility)
             {
                 if (UtilityYes.IsMatch(line)) return new(VoiceEvent.Yes, "utility_confirmed");
-                if (UtilityNo.IsMatch(line)) return new(VoiceEvent.No, "other_utility");
+                if (UtilityNo.IsMatch(line) || OtherUtility.IsMatch(line)) return new(VoiceEvent.No, "other_utility");
             }
             return null;
         }
 
         const string PanelSubject = @"(?:(?:they're|they are|(?:the |our |my )?(?:solar )?panels are|it's|it is|the system is) )?";
-        const string PanelObject = @"(?:them|those|it|(?:the |our |my )?(?:solar )?(?:panels|system))";
+        const string PanelObject = @"(?:them|those|it|ours|(?:the |our |my )?(?:solar )?(?:panels|system))";
         static readonly Regex Owned = new Regex(PanelLead +
-            "(?:" + PanelSubject + @"(?:(?:fully |privately )?owned(?: (?:outright|by (?:us|me)))?|ours|mine|paid (?:off|in full))|" +
-            @"(?:i|we) (?:do )?(?:own|bought|paid (?:cash )?for) " + PanelObject + @"(?: outright)?)[.! ]*$", Options | RegexOptions.IgnoreCase);
+            "(?:" + PanelSubject + @"(?:(?:fully |privately )?owned(?: (?:outright|by (?:us|me)))?|ours(?:,? all paid for)?|mine|(?:my|our) own|paid (?:off|in full))|" +
+            @"own|(?:they belong|it belongs) to (?:us|me)|(?:i|we) paid " + PanelObject + @" off|" +
+            @"(?:i|we) (?:took out|got) a loan to (?:buy|purchase) " + PanelObject + "|" +
+            @"(?:no lease[., ]+)?(?:i|we) (?:do )?(?:own|bought|paid (?:cash )?for) " + PanelObject +
+            @"(?: outright| with cash)?)[.! ]*$", Options | RegexOptions.IgnoreCase);
         static readonly Regex PanelLease = new Regex(PanelLead + "(?:" + PanelSubject + @"(?:leased|rented|on a lease|not owned by (?:me|us))|" +
             @"(?:we|i) (?:don't|do not) own " + PanelObject + @"|(?:i|we) own the (?:house|home),? not the panels|" +
+            @"(?:we|i) (?:lease from (?:the|our|my) installer|have " + PanelObject + @" on (?:a )?lease|have a (?:power purchase agreement|ppa))|" +
             @"(?:we|i) (?:lease|rent) " + PanelObject + @"|(?:we're|we are|i'm|i am) (?:leasing|renting) " +
             PanelObject + @")[.! ]*$", Options | RegexOptions.IgnoreCase);
         static readonly Regex PanelCue = new Regex(@"\b(?:owned|ours|mine|rent(?:ed|ing)?|leas(?:e|ed|ing)|own(?:ing)?)\b",
@@ -823,6 +838,8 @@ namespace SalesVoice
             string line = text.Replace('’', '\'').Trim();
             if (Owned.IsMatch(line)) return new(VoiceEvent.Yes, "panels_owned");
             if (PanelLease.IsMatch(line)) return new(VoiceEvent.No, "answer");
+            if (Regex.IsMatch(line, @"\bno lease\b", Options | RegexOptions.IgnoreCase))
+                return new(VoiceEvent.Unclear, "uncertain_ownership");
             if (PanelCue.IsMatch(line) && (line.Contains('?') || Hedged(Boundary.Words(line)) ||
                 Regex.IsMatch(line, @"\b(?:not leased|not owned|or|but|except|used to|previously)\b",
                     Options | RegexOptions.IgnoreCase)))

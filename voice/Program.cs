@@ -44,8 +44,15 @@ try
             int turn = row.GetProperty("turn").GetInt32();
             if (!ValidId(id) || turn < 0) throw new InvalidDataException();
             bool final = row.GetProperty("final").GetBoolean();
+            var slot = AnswerSlot.None;
+            if (args[0] == "batch" && row.TryGetProperty("slot", out var property))
+            {
+                var name = property.GetString();
+                if (!Enum.TryParse(name, out slot) || !Enum.IsDefined(slot) || slot.ToString() != name)
+                    throw new InvalidDataException();
+            }
             VoiceDecision result = args[0] == "batch"
-                ? models.Text(row.GetProperty("text").GetString() ?? "", final, row.GetProperty("quality").GetDouble())
+                ? models.Text(row.GetProperty("text").GetString() ?? "", final, row.GetProperty("quality").GetDouble(), slot)
                 : Audio(models, row.GetProperty("path").GetString() ?? "", final);
             Emit(result, models, id, turn);
         }

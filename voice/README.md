@@ -22,6 +22,8 @@ For blind evaluation, `batch NEEDLE` and `wav-batch NEEDLE WHISTLE` load the wei
 {"id":"session-01","turn":0,"text":"who is calling","final":true,"quality":1}
 ```
 
+Text batches accept an optional `slot` field to test replies at a specific question. Valid values are `None`, `YesNo`, `Dollars`, `TimeOfDay`, `PanelOwnership`, `HomeOwnership`, `SolarPanels` and `ElectricUtility`. Omitting it preserves the unscoped behavior. A scoped result is the voice boundary decision, before the conversation state machine and LLM. Read `globalCalls` and `localCalls` to see whether a model pass ran.
+
 For WAV input, replace `text` and `quality` with `"path":"/path/to/file.wav"`. Use a complete RIFF/WAVE utterance, 1–2 channels, 8–96 kHz, at most 30 seconds and 16 MiB. Each output contains the id, turn, event, reason, executed pass counts, model confidence and acceptance/refusal status when available, and ASR language, word count and minimum word probability in WAV mode. No audio, transcript, model reasoning, or suggested arguments are echoed. Invalid input exits 2; callers should reject incomplete batch results.
 
 ## What is enforced
