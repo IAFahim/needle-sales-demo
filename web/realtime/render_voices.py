@@ -101,6 +101,8 @@ def prompts():
     yield "Of course. I won't book anything now. A callback is noted for this simulation."
     yield "No problem. This simulation only has those two days, so I'll note a callback instead. Thanks for your time."
     yield 'No problem. Would Tuesday work instead?'
+    yield "That's okay, a rough idea is fine. Is it usually $100 a month or more?"
+    yield f"That's okay, the assessment can go over it. {day_prompt}"
     yield 'No problem. Would Wednesday work instead?'
     yield "That's fine, you don't need to share the number. Is it at least 650? A yes or no is enough."
     for prompt in [time_prompt, format_prompt]:
