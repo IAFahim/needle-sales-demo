@@ -1104,5 +1104,740 @@
         }
       }
     ]
+  },
+  {
+    "name": "Roof type: composite is a shingle roof",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Composite.",
+        "expect": {
+          "applied": "Yes",
+          "after": "Qualify.ASKINGROOFCONDITION"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Roof condition: needing some repairs is a no",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "It needs some repairs.",
+        "expect": {
+          "applied": "No",
+          "after": "Qualify.ASKINGSHADE"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Roof condition: okay is a yes",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "It's okay.",
+        "expect": {
+          "applied": "Yes",
+          "after": "Qualify.ASKINGSHADE"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Roof condition: not great is a no",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Not great honestly.",
+        "expect": {
+          "applied": "No",
+          "after": "Qualify.ASKINGSHADE"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Shade: hardly any is not much shade",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Hardly any.",
+        "expect": {
+          "applied": "No",
+          "after": "Qualify.ASKINGBILLSCURRENT"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Shade: a little in the afternoon is not much shade",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "A little in the afternoon.",
+        "expect": {
+          "applied": "No",
+          "after": "Qualify.ASKINGBILLSCURRENT"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Bills: a little behind is a no",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "I'm a little behind.",
+        "expect": {
+          "applied": "No"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Credit: a hedged score answers the question",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "I think it's around 700.",
+        "expect": {
+          "applied": "Yes",
+          "after": "Booking.Day"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Credit: keeping the number private is fine",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "I'd rather not say.",
+        "expect": {
+          "applied": "Private number",
+          "after": "Qualify.ASKINGCREDIT",
+          "replyContains": "you don't need to share the number"
+        }
+      }
+    ]
+  },
+  {
+    "name": "True-Up: no, more like 800 is an amount, not a goodbye",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No, more like 800.",
+        "expect": {
+          "applied": "Number",
+          "ended": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "Battery: not right now is a no",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Around 1,500."
+      },
+      {
+        "text": "Not right now.",
+        "expect": {
+          "applied": "No"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Battery: sounds interesting is a yes",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Around 1,500."
+      },
+      {
+        "text": "Sounds interesting.",
+        "expect": {
+          "applied": "Yes",
+          "after": "Qualify.ASKINGEV"
+        }
+      }
+    ]
+  },
+  {
+    "name": "EV: thinking about one is a no for now",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Around 1,500."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "We're thinking about one.",
+        "expect": {
+          "applied": "No",
+          "after": "Qualify.ASKINGPANELSENOUGH"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Panels: not in winter means they fall short",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Around 1,500."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Not in winter.",
+        "expect": {
+          "applied": "No",
+          "after": "Booking.Day"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Booking: no to both days offers them again",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Neither works.",
+        "expect": {
+          "applied": "Offer days again",
+          "after": "Booking.Day",
+          "ended": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "Booking: a weekday the demo lacks offers the two days",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Do you have Thursday?",
+        "expect": {
+          "applied": "Offer days again",
+          "after": "Booking.Day"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Booking: a second yes takes either day",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes.",
+        "expect": {
+          "applied": "Day selected",
+          "replyContains": "Tuesday"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Booking: a day and part of the day",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Wednesday afternoon.",
+        "expect": {
+          "applied": "Day selected",
+          "after": "Booking.Format",
+          "replyContains": "Wednesday at 4 PM"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Booking: morning picks 10 AM",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Tuesday."
+      },
+      {
+        "text": "Morning.",
+        "expect": {
+          "applied": "Exact time selected",
+          "after": "Booking.Format",
+          "replyContains": "10 AM"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Booking: either format is fine",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Tuesday."
+      },
+      {
+        "text": "4 PM."
+      },
+      {
+        "text": "Doesn't matter.",
+        "expect": {
+          "applied": "Meeting format selected",
+          "after": "Booking.Confirm",
+          "replyContains": "Google Meet"
+        }
+      }
+    ]
   }
 ]

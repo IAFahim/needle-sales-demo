@@ -75,6 +75,17 @@ def prompts():
         for prompt in [time_prompt, format_prompt]:
             yield f'Okay, {day} instead. {prompt}'
     yield f"Let's go with Tuesday, then. {format_prompt}"
+    yield f"Let's go with Tuesday, then. {time_prompt}"
+    yield 'Great. Which works better, Tuesday or Wednesday?'
+    yield 'No problem. This simulation only has Tuesday or Wednesday. Would either of those work?'
+    yield "That's fine, you don't need to share the number. Is it at least 650? A yes or no is enough."
+    for prompt in [time_prompt, format_prompt]:
+        yield 'Sure. ' + prompt
+    yield f"Let's say 10 AM, then. {format_prompt}"
+    for clock in ['10 AM', 'noon', '4 PM', '6 PM']:
+        yield f'{clock[0].upper() + clock[1:]} it is, then. {format_prompt}'
+        for day in ['Tuesday', 'Wednesday']:
+            yield f'{day} at {clock}, then. {format_prompt}'
 
 
 def load_ming(args):
