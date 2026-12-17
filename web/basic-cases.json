@@ -2281,5 +2281,131 @@
         }
       }
     ]
+  },
+  {
+    "name": "Credit: a score said in words",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "I think it's around seven hundred and twenty.",
+        "expect": {
+          "applied": "Yes",
+          "after": "Booking.Day"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Credit: a low score said in words closes kindly",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "It's like six hundred.",
+        "expect": {
+          "applied": "Credit under 650",
+          "ended": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "Booking: a part of the day before the day is kept",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Morning.",
+        "expect": {
+          "applied": "Noted for later",
+          "replyContains": "10 AM works"
+        }
+      },
+      {
+        "text": "Wednesday.",
+        "expect": {
+          "after": "Booking.Format"
+        }
+      }
+    ]
   }
 ]

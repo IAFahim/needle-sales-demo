@@ -34,7 +34,7 @@ sealed class Call
     static readonly Regex SideTalk = Pattern(@"^(?:(?:uh|um)[, ]+)*(?:honey|sweetie|dear)[, ]+.*\b(?:can you|could you|would you|do we|is .* our)\b");
     static readonly Regex Credit = Pattern(@"^(?:my|our) credit(?: score)? (?:is |is around |is about |is currently )?(?<score>[0-9]{3})[.! ]*$");
     // At the credit question a hedged score on its own answers it: "I think it's around 700".
-    static readonly Regex CreditGuess = Pattern(@"^(?:(?:um|uh|well|oh|yeah|yes|i think|i believe|probably|maybe)[,. ]+)*(?:(?:my|our) credit(?: score)?(?: is|'s)?|it's|it is|that's|it was)? ?(?:(?:around|about|like|roughly|maybe|probably|currently|over|above|at least|somewhere around)[, ]+)*(?<score>[0-9]{3})(?: or so|-ish| ish| something)?[.! ]*$");
+    static readonly Regex CreditGuess = Pattern(@"^(?:(?:um|uh|well|oh|yeah|yes|i think|i believe|probably|maybe)[,. ]+)*(?:(?:my|our) credit(?: score)?(?: is|'s)?|it's|it is|that's|it was)? ?(?:(?:around|about|like|roughly|maybe|probably|currently|over|above|at least|somewhere around)[, ]+)*(?<score>[0-9]{3}|(?:three|four|five|six|seven|eight) hundred(?:(?: and)? (?:ten|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?)?)(?: or so|-ish| ish| something)?[.! ]*$");
     static readonly Regex PrivateNumber = Pattern(@"\b(?:(?:i'd|i would) (?:rather|prefer) not (?:say|share|tell|to)|(?:i )?prefer not to (?:say|share)|don't (?:want|like) to (?:say|share)|that's (?:private|personal)|none of your business|not comfortable (?:saying|sharing))\b");
     static readonly Regex NegatedNumber = Pattern(@"\b(?:not|instead of|except|anything but|can't|cannot|won't)\b");
     static readonly Regex SoundCheck = Pattern(LeadIn + @"(?:can|could) you hear me(?: now| okay)?[.?! ]*$");
@@ -326,7 +326,7 @@ sealed class Call
         {
             var credit = Credit.Match(words);
             if (!credit.Success && flow.Question == Questions.Credit) credit = CreditGuess.Match(words);
-            if (safeText && credit.Success && int.TryParse(credit.Groups["score"].Value, out var score) && score is >= 300 and <= 850)
+            if (safeText && credit.Success && SpokenScore(credit.Groups["score"].Value) is { } score && score is >= 300 and <= 850)
             {
                 if (score < 650)
                 {
@@ -547,7 +547,7 @@ sealed class Call
     static readonly Regex PanelsShort = Pattern(@"\b(?:not quite|not (?:in|during) (?:the )?(?:winter|summer)|(?:they|it) used to|not (?:anymore|any more|enough|all of it|fully|completely)|(?:we|i) still (?:pay|get a bill|owe))\b");
     static readonly Regex PanelsCover = Pattern(@"^(?:(?:um|uh|well|oh|yeah|yes)[,. ]+)*(?:mostly|pretty much|most of it|almost all(?: of it)?|nearly all(?: of it)?|basically|for the most part)(?: yeah| yes)?[.! ]*$");
     static readonly Regex NoPanelsAnyMore = Pattern(@"\b(?:thinking (?:about|of) (?:it|getting (?:them|some|solar))|had them (?:removed|taken (?:off|down))|(?:my |our |the )?neighbors? (?:does|do|has|have)(?: them| solar| panels)?|looking into it)\b");
-    static readonly Regex PgeNamed = Pattern(@"\b(?:pg ?& ?e|p ?g and e|pge|p g e|pacific gas)\b");
+    static readonly Regex PgeNamed = Pattern(@"\b(?:pg ?& ?e|p\.? ?g\.?(?: and| &) ?[ed]\b|pge|p g e|pacific gas)\b");
     static readonly Regex UtilityObvious = Pattern(@"\b(?:who else would it be|what else would it be|(?:it's )?the only one(?: here| around)?)\b");
     static readonly Regex OwnerWith = Pattern(@"^(?:(?:yes|yeah|yep)[,. ]+)?(?:(?:my|our) (?:wife|husband|partner|spouse) and (?:i|me)|(?:i|we|both of us) do|we both do|me and my (?:wife|husband|partner|spouse))(?: do| own it)?[.! ]*$");
     static readonly Regex FamilyOwns = Pattern(@"\b(?:(?:my|our) (?:parents|mom|mother|dad|father|grandparents|landlord)(?:'s?)? (?:house|home|place)|(?:my|our) (?:parents|mom|mother|dad|father|grandparents|landlord) owns? it|it belongs to (?:my|our) (?:parents|mom|mother|dad|father|grandparents))\b");
@@ -690,6 +690,19 @@ sealed class Call
     // "I'm not sure, maybe 120" is a hedge, not a negated amount.
     static readonly Regex AnswerFirst = Pattern(@"^(?:no|nope|nah|not really|not quite|less|lower)[,.;]+ +");
     static readonly Regex Unsure = Pattern(@"\b(?:i'm |i am )?not (?:sure|certain|positive|100 percent|a hundred percent)\b");
+    // "720" or "seven hundred and twenty".
+    static int? SpokenScore(string said)
+    {
+        if (int.TryParse(said, out var digits)) return digits;
+        string[] ones = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+        string[] tens = ["", "ten", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+        var parts = said.ToLowerInvariant().Replace('-', ' ').Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(w => w is not ("hundred" or "and")).ToArray();
+        if (parts.Length == 0 || Array.IndexOf(ones, parts[0]) < 1) return null;
+        int value = Array.IndexOf(ones, parts[0]) * 100;
+        if (parts.Length > 1) value += Math.Max(0, Array.IndexOf(tens, parts[1])) * 10;
+        if (parts.Length > 2) value += Math.Max(0, Array.IndexOf(ones, parts[2]));
+        return value;
+    }
     public static bool SaysYes(string text) => PlainYes.IsMatch(text.Trim());
     public static bool RejectNumber(string text)
     {
@@ -723,7 +736,7 @@ sealed class Booking
     static readonly Regex PartOfDay = new(Lead + @"(?:in the |late |early |sometime in the )?(?<part>morning|afternoon|evening|after work|tonight|lunch(?:time)?|midday)" + Close, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex OtherDay = new(@"\b(?:monday|thursday|friday|saturday|sunday|weekend|next week|another day|a different day)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex Neither = new(@"^(?:(?:um|uh|well|oh|no|nope|sorry)[,. ]+)*(?:neither(?: (?:one|day|of those|of them|works|work))*|none of (?:those|them)|those don't work|that doesn't work|(?:i'm|i am) busy (?:both|those) days|not really|no|nope)[.! ]*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-    static readonly Regex DayAnywhere = new(@"\b(?<day>tuesday|wednesday|wensday|wendsday|wednsday|wensley|wednesley)s?\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    static readonly Regex DayAnywhere = new(@"\b(?<day>tuesday|wednesday|wensday|wendsday|wednsday|wensley|wednesley|wensie|wensy)s?\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex VisitAnywhere = new(@"\b(?:home visit|in[- ]person|(?:come|coming) (?:to the house|over|by|out)|at (?:my|the|our) (?:house|home|place))\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex RemoteAnywhere = new(@"\b(?:google me(?:e|a)t|video(?: call| chat)?|zoom|online|virtual(?:ly)?|remote(?:ly)?)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex TimeWords = new(@"\b(?:\d{1,2}(?::\d\d)?\s*(?:a\.?\s?m\b|p\.?\s?m\b)|noon|midday|(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s*(?:a\.?\s?m\b|p\.?\s?m\b|o'clock|in the (?:morning|afternoon|evening))|(?:at|around|how about|what about|say) (?:\d{1,2}(?::\d\d)?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
@@ -866,6 +879,11 @@ sealed class Booking
             {
                 meet = saidMeet.Value;
                 return Move(Step.Confirm, "Meeting format selected");
+            }
+            if (step == Step.Day && spokenTime is null && saidMeet is null && PartOfDay.Match(text) is { Success: true } early)
+            {
+                laterMinutes = PartMinutes(early.Groups["part"].Value);
+                return ("Got it, " + Clock(laterMinutes.Value) + " works. " + Prompt, "Noted for later", false, false);
             }
             if (step != Step.Time && spokenTime is not null || step == Step.Day && saidMeet is not null || step == Step.Time && saidMeet is not null)
             {
