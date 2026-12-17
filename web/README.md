@@ -41,7 +41,9 @@ python3 web/spoken_cases.py              # slt voice; the expectations are writt
 python3 web/spoken_cases.py --voice rms  # harder voice, for a look at what Whistle mishears
 ```
 
-Whistle often wraps a whole turn in quotation marks, as in `"Thank you."`. The speech boundary sends a quoted turn to review, and before this change that ended the call. `Call.cs` now reads the words without the marks. A stop, a decline or anything that still needs review ends the call as before. Small talk gets its usual reply. Anything else is asked again ("Sorry, just to be sure, was that a yes?") and is never taken as an answer. A turn the speech reader can't settle is re-asked in different words, and after five in a row on one question the call ends kindly instead of looping.
+Whistle often wraps a whole turn in quotation marks, as in `"Thank you."`. The speech boundary sends a quoted turn to review, and before this change that ended the call. `Call.cs` now reads the words without the marks. A stop, a decline or anything that still needs review ends the call as before. Small talk gets its usual reply. Anything else is asked again ("Sorry, just to be sure, was that a yes?") and is never taken as an answer. A turn the speech reader can't settle is re-asked in different words, and after five in a row on one question the call ends kindly instead of looping. When a weak transcript still reads plainly as "Are you a robot?", "What's a True-Up?" or small talk, Emma answers that while asking again; the turn still never counts as an answer.
+
+Booking takes answers in any order and in full sentences: "Tuesday at 4 PM over Google Meet" fills all three steps, "How about six?" while choosing a day is kept for the time question, "Not Tuesday" picks Wednesday, and "Actually, Tuesday" changes the day after it was set.
 
 A file can describe one case or a list of cases. Give each case a `name` and `turns`. Each turn has either `text` or a `wav` path relative to the case file. Use `--case -` to read JSON from stdin, with WAV paths relative to the working directory.
 

@@ -906,5 +906,203 @@
         }
       }
     ]
+  },
+  {
+    "name": "Booking: the whole choice in one sentence",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Tuesday at 4 PM over Google Meet.",
+        "expect": {
+          "after": "Booking.Confirm",
+          "replyContains": "Tuesday at 4 PM Pacific, via Google Meet"
+        }
+      },
+      {
+        "text": "Yes.",
+        "expect": {
+          "applied": "Simulated confirmation"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Booking: a time before the day is kept",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "How about six?",
+        "expect": {
+          "applied": "Noted for later",
+          "replyContains": "6 PM works",
+          "ended": false
+        }
+      },
+      {
+        "text": "Either day's fine.",
+        "expect": {
+          "after": "Booking.Format",
+          "replyContains": "Tuesday"
+        }
+      },
+      {
+        "text": "Video.",
+        "expect": {
+          "after": "Booking.Confirm",
+          "replyContains": "6 PM Pacific, via Google Meet"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Booking: not Tuesday means Wednesday",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Not Tuesday.",
+        "expect": {
+          "after": "Booking.Time",
+          "replyContains": "Wednesday it is"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Booking: a day changed later is kept",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Wednesday."
+      },
+      {
+        "text": "Actually, Tuesday.",
+        "expect": {
+          "applied": "Day changed",
+          "after": "Booking.Time"
+        }
+      },
+      {
+        "text": "4 PM."
+      },
+      {
+        "text": "Home visit.",
+        "expect": {
+          "replyContains": "Tuesday at 4 PM Pacific, as a home visit"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Booking: the day said in a longer sentence",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "I think Wednesday would be better since I'm off.",
+        "expect": {
+          "applied": "Day selected",
+          "after": "Booking.Time"
+        }
+      }
+    ]
   }
 ]

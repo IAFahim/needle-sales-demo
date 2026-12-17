@@ -8,6 +8,8 @@ sealed class Call
     const string NameQuestion = "Am I speaking with Sam Rivera?";
     public const string Opening = "Hi, this is Emma from the solar assessment team. " + NameQuestion;
     const string ConfirmName = "Is this Sam Rivera? Just say yes or no.";
+    const string TrueUpExplained = "A True-Up is the yearly bill PG&E sends solar customers to settle what they used and what the panels made.";
+    const string BatteryExplained = "A battery stores your solar power for the evening and during outages. The specialist covers pricing at the assessment.";
     const string ConfirmOwner = "Are you the homeowner? A yes or no is fine.";
     const string LeadIn = @"^(?:(?:uh|um|hi|hey|hello|well|oh|yes|yeah|yep|yup|sure|correct)[,!. ]+)*";
     const string Introduction = @"(?:it's|it is|this is|i'm|i am|my name is) +";
@@ -130,9 +132,9 @@ sealed class Call
             ? "PG&E is listed on the fictional test profile. I'm checking whether that's correct."
             : safeText && Purpose.IsMatch(words) ? "I'm checking whether a solar assessment would fit the home."
             : safeText && flow.Question == Questions.TrueUp && TrueUpQuestion.IsMatch(words)
-                ? "A True-Up is the yearly bill PG&E sends solar customers to settle what they used and what the panels made."
+                ? TrueUpExplained
             : safeText && flow.Question == Questions.Battery && BatteryQuestion.IsMatch(words)
-                ? "A battery stores your solar power for the evening and during outages. The specialist covers pricing at the assessment." : null;
+                ? BatteryExplained : null;
 
         if (decision.Event == VoiceEvent.Stop)
             (reply, after) = End(decision, "Understood. The simulated call will stop here. Goodbye.");
@@ -226,12 +228,32 @@ sealed class Call
         // intact, including during booking. Global safety decisions above always take priority.
         else if (audio is not null && decision.Event == VoiceEvent.Unclear &&
                  decision.Reason is "asr_quality" or "invalid_audio" or "no_english_speech" or "no_words")
-            (reply, after, applied) = Misheard(flow.Question == Questions.Identity ? "Is this Sam Rivera?" : current);
+        {
+            // A weak transcript is never an answer, but when it plainly reads as a question about
+            // the call or as small talk, answer that while asking again. Nothing here moves the call on.
+            string question = flow.Question == Questions.Identity ? "Is this Sam Rivera?" : current;
+            string? lead = decision.Reason != "asr_quality" ? null
+                : AiQuestion.IsMatch(words) ? "This is Emma, the AI salesperson in this solar assessment simulation. "
+                : flow.Question == Questions.TrueUp && TrueUpQuestion.IsMatch(words) ? TrueUpExplained + " "
+                : flow.Question == Questions.Battery && BatteryQuestion.IsMatch(words) ? BatteryExplained + " " : null;
+            var small = lead is null && decision.Reason == "asr_quality" && !Courtesy.Protected(words) && !Decline.IsMatch(words)
+                ? Courtesy.Read(words, Courtesy.Strip(words, flow.Question == Questions.Identity)) : Courtesy.Kind.None;
+            if (small is Courtesy.Kind.Thanks or Courtesy.Kind.Greeting or Courtesy.Kind.HowAreYou or Courtesy.Kind.Hold)
+                (lead, question) = (Courtesy.Reply(small, question, courtesies++), "");
+            (reply, after, applied) = Misheard(question, lead);
+        }
         else if (flow.Question == Questions.Identity && NeedsNameCheck(words, decision, audio is not null))
             (reply, after, applied) = Misheard(misheard == 0 || misheardAt != State ? ConfirmName : "Sorry, is this Sam Rivera? A yes or no is fine.", "", "Confirm name");
         else if (flow.Stage == ConversationStage.Middle)
         {
-            var result = booking.Hear(words, safeText, decision);
+            // A time said before it was asked ("How about six?" while picking a day) is read with the time rules.
+            int? spokenTime = null;
+            if (safeText && booking.Slot != AnswerSlot.TimeOfDay && Booking.MentionsTime(words))
+            {
+                var (_, timed, _) = await voice.Read(words, null, AnswerSlot.TimeOfDay, null);
+                if (timed.Event == VoiceEvent.Number && timed.Number is >= 0 and < 1440 && !RejectNumber(words)) spokenTime = timed.Number;
+            }
+            var result = booking.Hear(words, safeText, decision, spokenTime);
             (reply, after, applied) = (result.Text, booking.State, result.Applied);
             if (result.Finished)
             {
@@ -521,16 +543,26 @@ sealed class Booking
     int minutes;
     bool meet;
     int attempts;
+    // Answers given before their question, used when the call gets there.
+    int? laterMinutes;
+    bool? laterMeet;
     const string SampleAddress = "sam.rivera@example.test";
     const string Lead = @"\A(?:(?:yes|yeah|yep|sure|okay|ok|um|uh|well|hmm|great|perfect|alright)[,.!]?\s+)*" +
         @"(?:(?:on|how about|what about|let's (?:do|go with|say|try)|i'd (?:say|prefer|like|go with)|i (?:think|guess|prefer)|maybe|probably|we can do|can (?:we|you) do)[,]?\s+)*";
-    const string Close = @"(?:[,]?\s+(?:works|would work|is (?:good|fine|great|better|best|perfect)|would be (?:good|great|fine|better|best|perfect)|sounds good|please|then|is okay|is ok))?" +
+    const string Close = @"(?:'s (?:good|fine|great|okay|ok|perfect)|[,]?\s+(?:works|would work|(?:is|'s) (?:good|fine|great|better|best|perfect)|would be (?:good|great|fine|better|best|perfect)|sounds good|please|then|is okay|is ok))?" +
         @"(?:[,]?\s+(?:for (?:me|us)|thanks|thank you|please))*[.!? ]*\z";
     static readonly Regex Day = new(Lead + @"(?<day>tuesday|wednesday)" + Close, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex AnyDay = new(Lead + @"(?:either(?: (?:one|day))?|any(?: day)?|whichever(?: (?:one|day|is easier|works))?|(?:it )?doesn't matter|i don't mind|both (?:work|are fine))" + Close, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex Visit = new(Lead + @"(?:a |the )?(?:home visit|in[- ]person(?: visit)?|(?:come|coming) (?:to the house|over|by)|at (?:my|the|our) (?:house|home|place)|visit)" + Close, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex Remote = new(Lead + @"(?:via |on |over |a |with )?(?:google meet|meet|a video call|video(?: call)?|online|virtual(?:ly)?|remote(?:ly)?)" + Close, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly string[] Clarify = ["Sorry, I didn't quite catch that. ", "Just so I get this right: ", "Sorry, one more time. "];
+    static readonly Regex DayAnywhere = new(@"\b(?<day>tuesday|wednesday)s?\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    static readonly Regex VisitAnywhere = new(@"\b(?:home visit|in[- ]person|(?:come|coming) (?:to the house|over|by|out)|at (?:my|the|our) (?:house|home|place))\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    static readonly Regex RemoteAnywhere = new(@"\b(?:google me(?:e|a)t|video(?: call| chat)?|zoom|online|virtual(?:ly)?|remote(?:ly)?)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    static readonly Regex TimeWords = new(@"\b(?:\d{1,2}(?::\d\d)?\s*(?:a\.?\s?m\b|p\.?\s?m\b)|noon|midday|(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s*(?:a\.?\s?m\b|p\.?\s?m\b|o'clock|in the (?:morning|afternoon|evening))|(?:at|around|how about|what about|say) (?:\d{1,2}(?::\d\d)?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    static readonly Regex NotDay = new(@"^(?:(?:um|uh|well|oh|no)[, ]+)*(?:not|anything but|any day but) (?:on )?(?:tuesday|wednesday)s?[.!]*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    static string Clock(int at) => at == 720 ? "noon" : new TimeOnly(at / 60, at % 60).ToString(at % 60 == 0 ? "h tt" : "h:mm tt", CultureInfo.InvariantCulture);
+    public static bool MentionsTime(string text) => TimeWords.IsMatch(text);
     static readonly Regex Negated = new(@"\b(?:not|don't|no|rather not|instead of)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     public string State => "Booking." + step;
@@ -547,7 +579,7 @@ sealed class Booking
         _ => ""
     };
 
-    public (string Text, string Applied, bool Finished, bool Confirmed) Hear(string text, bool safeText, VoiceDecision decision)
+    public (string Text, string Applied, bool Finished, bool Confirmed) Hear(string text, bool safeText, VoiceDecision decision, int? spokenTime = null)
     {
         // A question mark only at the very end ("How about 4 PM?") still offers a choice.
         var body = text.TrimEnd(' ', '.', '!', '?');
@@ -591,6 +623,44 @@ sealed class Booking
                 return ($"Confirmed in this simulation for {Appointment}, {Format}. Thanks for trying the demo.", "Simulated confirmation", true, true);
             }
         }
+        if (safeText && !text.Contains('@') && step is Step.Day or Step.Time or Step.Format && (!Negated.IsMatch(text) || NotDay.IsMatch(text)))
+        {
+            // The answer to this step said in a longer sentence, or answers for the steps after it.
+            var days = DayAnywhere.Matches(text).Select(m => m.Groups["day"].Value.ToLowerInvariant()).Distinct().ToList();
+            string? saidDay = days.Count == 1 ? CultureInfo.InvariantCulture.TextInfo.ToTitleCase(days[0]) : null;
+            bool visit = VisitAnywhere.IsMatch(text), remote = RemoteAnywhere.IsMatch(text);
+            bool? saidMeet = visit != remote ? remote : null;
+            if (step == Step.Day && NotDay.IsMatch(text) && saidDay is not null)
+            {
+                day = saidDay == "Tuesday" ? "Wednesday" : "Tuesday";
+                (laterMinutes, laterMeet) = (spokenTime ?? laterMinutes, saidMeet ?? laterMeet);
+                var (next, applied, finished, confirmed) = Move(Step.Time, "Day selected");
+                return ($"{day} it is, then. " + next, applied, finished, confirmed);
+            }
+            if (step == Step.Day && saidDay is not null && !NotDay.IsMatch(text))
+            {
+                day = saidDay;
+                (laterMinutes, laterMeet) = (spokenTime ?? laterMinutes, saidMeet ?? laterMeet);
+                return Move(Step.Time, "Day selected");
+            }
+            if (step != Step.Day && saidDay is not null && saidDay != day && spokenTime is null && saidMeet is null && !NotDay.IsMatch(text))
+            {
+                day = saidDay;
+                return ($"Okay, {day} instead. " + Prompt, "Day changed", false, false);
+            }
+            if (step == Step.Format && saidMeet is not null)
+            {
+                meet = saidMeet.Value;
+                return Move(Step.Confirm, "Meeting format selected");
+            }
+            if (step != Step.Time && spokenTime is not null || step == Step.Day && saidMeet is not null || step == Step.Time && saidMeet is not null)
+            {
+                if (step != Step.Time && spokenTime is not null) laterMinutes = spokenTime;
+                if (saidMeet is not null) laterMeet = saidMeet;
+                string noted = step != Step.Time && spokenTime is { } at ? Clock(at) + " works. " : saidMeet == true ? "Google Meet works. " : "a home visit works. ";
+                return ("Got it, " + noted + Prompt, "Noted for later", false, false);
+            }
+        }
         if (++attempts < 3) return (Clarify[(attempts - 1) % Clarify.Length] + Prompt, "Unclear", false, false);
         return ("We'll end the simulation without a confirmed appointment. Thanks for your time.", "Booking unconfirmed", true, false);
     }
@@ -599,6 +669,9 @@ sealed class Booking
     {
         step = next;
         attempts = 0;
+        // Skip a question the caller already answered.
+        if (step == Step.Time && laterMinutes is { } said) (minutes, laterMinutes, step) = (said, null, Step.Format);
+        if (step == Step.Format && laterMeet is { } chose) (meet, laterMeet, step) = (chose, null, Step.Confirm);
         return (Prompt, applied, false, false);
     }
 }

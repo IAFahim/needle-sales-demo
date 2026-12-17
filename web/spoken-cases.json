@@ -283,5 +283,56 @@
         }
       }
     ]
+  },
+  {
+    "name": "A spoken booking with a day, a time and a format",
+    "turns": [
+      {
+        "say": "Yes."
+      },
+      {
+        "say": "Yes."
+      },
+      {
+        "say": "Yes."
+      },
+      {
+        "say": "Yes."
+      },
+      {
+        "say": "Yes."
+      },
+      {
+        "say": "Yes."
+      },
+      {
+        "say": "Yes."
+      },
+      {
+        "say": "Tuesday works.",
+        "expect": {
+          "applied": "Day selected",
+          "after": "Booking.Time"
+        }
+      },
+      {
+        "say": "How about six?",
+        "expect": {
+          "after": "Booking.Format"
+        }
+      },
+      {
+        "say": "A video call is fine.",
+        "expect": {
+          "after": "Booking.Confirm"
+        }
+      },
+      {
+        "say": "Yes.",
+        "expect": {
+          "ended": true
+        }
+      }
+    ]
   }
 ]

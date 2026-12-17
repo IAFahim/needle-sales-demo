@@ -57,6 +57,24 @@ def prompts():
     for question in questions:
         yield 'Sorry, I want to make sure I heard you. ' + question
         yield 'A best guess is fine. ' + question
+    yield 'This is Emma, the AI salesperson in this solar assessment simulation. Is this Sam Rivera?'
+    for name in ['TrueUpExplained', 'BatteryExplained']:
+        line = re.search(r'const string ' + name + r' = "([^"]+)";', source).group(1)
+        question = 'Do you get a yearly True-Up bill?' if name == 'TrueUpExplained' else 'Would you be interested in battery storage?'
+        yield f'{line} {question}'
+    # Booking turns that keep an answer given early or change the day. Only the offered slots.
+    day_prompt = 'For this simulation, would Tuesday or Wednesday work for an assessment?'
+    time_prompt = 'We can try 10 AM, noon, 4 PM, or 6 PM Pacific. What exact time works for you?'
+    format_prompt = 'Would you prefer a home visit or Google Meet?'
+    for said in ['10 AM', 'noon', '4 PM', '6 PM', 'Google Meet', 'a home visit']:
+        yield f'Got it, {said} works. {day_prompt}'
+    yield f'Got it, Google Meet works. {time_prompt}'
+    yield f'Got it, a home visit works. {time_prompt}'
+    for day in ['Tuesday', 'Wednesday']:
+        yield f'{day} it is, then. {time_prompt}'
+        for prompt in [time_prompt, format_prompt]:
+            yield f'Okay, {day} instead. {prompt}'
+    yield f"Let's go with Tuesday, then. {format_prompt}"
 
 
 def load_ming(args):
