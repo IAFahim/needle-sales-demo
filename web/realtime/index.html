@@ -11,6 +11,8 @@
   .stack, .status { color: #a6b9ae; margin: 0 0 12px; line-height: 1.5; }
   section { background: #18231f; border: 1px solid #2e4237; border-radius: 18px; padding: 18px; margin-top: 20px; }
   .controls, form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  #confirm { margin-bottom: 12px; }
+  #confirm[hidden] { display: none; }
   button, input { font: inherit; border-radius: 9px; padding: 10px 14px; border: 1px solid #577462; }
   button { background: #253d30; color: #e6eeea; cursor: pointer; }
   button.primary { background: #bbf0c2; border-color: #bbf0c2; color: #14221a; font-weight: 650; }
@@ -40,6 +42,10 @@
   </section>
   <section id="chat" aria-label="Conversation" aria-live="polite"></section>
   <section aria-label="Send a text message">
+    <div class="controls" id="confirm" role="group" aria-label="Are you Sam Rivera?" hidden>
+      <button data-answer="Yes.">Yes, I’m Sam</button>
+      <button data-answer="No.">No, I’m not Sam</button>
+    </div>
     <form>
       <input id="message" aria-label="Caller reply" placeholder="Type your reply" maxlength="512" autocomplete="off" required>
       <button id="send" disabled>Send</button>
@@ -49,6 +55,7 @@
 <script type="module">
   const $ = (id) => document.getElementById(id);
   const record = $('record'), reset = $('reset'), audio = $('reply'), event = $('event');
+  const confirmName = $('confirm');
   let socket;
   let mic, context, worklet, url, flushAck, ready = false, opened = false, ended = false;
   let autoTurn = false, automatic = false, busy = false;
@@ -159,6 +166,7 @@
       case 'opening':
         opened = true;
         ended = false;
+        confirmName.hidden = true;
         $('chat').replaceChildren();
         addLine('Emma', result.text);
         $('trace').textContent = result.state;
@@ -168,9 +176,16 @@
         const t = result.turn, v = t.voice;
         addLine(v.input === 'Whistle' ? 'Whistle heard' : 'You', t.caller);
         addLine('Emma', t.reply);
-        const needle = v.modelPasses ? `Needle: ${v.modelPasses} ${v.modelPasses === 1 ? 'pass' : 'passes'}` : 'Word rules';
-        $('trace').textContent = `${needle} · ${t.applied} (${v.reason.replaceAll('_', ' ')}) · ${t.before} → ${t.after} · ${t.replySource}`;
+        const speech = v.input === 'Whistle'
+          ? [`Whistle ${v.language ?? ''}`, v.asrQuality == null ? '' : `lowest word score ${v.asrQuality.toFixed(2)}`]
+          : [];
+        const reader = v.modelPasses ? `Needle: ${v.modelPasses} ${v.modelPasses === 1 ? 'pass' : 'passes'}`
+          : t.applied === 'Retry audio' ? '' : 'Word rules';
+        $('trace').textContent = [...speech, reader, `${t.applied} (${v.reason.replaceAll('_', ' ')})`,
+          t.before === t.after ? `Waiting at ${t.after}` : `${t.before} → ${t.after}`, t.replySource].filter(Boolean).join(' · ');
         ended = result.ended;
+        confirmName.hidden = ended || t.after !== 'Opening.CONFIRMINGNAME' ||
+          !['Retry audio', 'Confirm name'].includes(t.applied);
         buttons();
         break;
       }
@@ -191,6 +206,7 @@
     socket.onmessage = receive;
     socket.onclose = () => {
       opened = false;
+      confirmName.hidden = true;
       void closeMic();
       event.textContent = 'Reconnecting';
       buttons();
@@ -202,13 +218,24 @@
   reset.onclick = () => {
     audio.pause();
     audio.hidden = true;
+    confirmName.hidden = true;
     send('reset');
+  };
+  confirmName.onclick = (e) => {
+    const text = e.target.dataset.answer;
+    if (!text || confirmName.hidden) return;
+    confirmName.hidden = true;
+    audio.pause();
+    send('text', { text });
   };
   document.querySelector('form').onsubmit = (e) => {
     e.preventDefault();
     const input = $('message');
     const text = input.value.trim();
-    if (text) send('text', { text });
+    if (text) {
+      confirmName.hidden = true;
+      send('text', { text });
+    }
     input.value = '';
   };
   connect();

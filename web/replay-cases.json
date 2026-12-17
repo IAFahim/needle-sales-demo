@@ -1,5 +1,33 @@
 [
   {
+    "name": "Garbled name after a language mix-up",
+    "turns": [
+      {"text": "Qui est en train de tuer là ?", "expect": {"ended": false, "after": "Opening.CONFIRMINGNAME"}},
+      {"text": "Yeah, it's some river.", "expect": {"applied": "Confirm name", "after": "Opening.CONFIRMINGNAME", "ended": false, "replyContains": "yes or no"}},
+      {"text": "Yes.", "expect": {"after": "Opening.ASKINGHOMEOWNER"}}
+    ]
+  },
+  {
+    "name": "An affirmative with another name needs confirmation",
+    "turns": [
+      {"text": "Yeah, this is Sarah.", "expect": {"applied": "Confirm name", "ended": false}},
+      {"text": "Do not call me again.", "expect": {"applied": "Stop", "ended": true}}
+    ]
+  },
+  {
+    "name": "Typed quotations still require review",
+    "turns": [
+      {"text": "\"Yes, this is Sam.\"", "expect": {"applied": "Review", "ended": true}}
+    ]
+  },
+  {
+    "name": "Profile introduction without a leading yes",
+    "turns": [
+      {"text": "This is Sam Rivera.", "expect": {"after": "Opening.ASKINGHOMEOWNER"}},
+      {"text": "Yeah, I am the owner.", "expect": {"after": "Opening.ASKINGUTILITY"}}
+    ]
+  },
+  {
     "name": "No existing solar",
     "turns": [
       {"text": "Yes, this is Sam.", "expect": {"after": "Opening.ASKINGHOMEOWNER"}},

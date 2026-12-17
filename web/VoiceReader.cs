@@ -12,7 +12,8 @@ sealed class VoiceReader(string needle, string? whistle) : IDisposable
         lock (gate)
         {
             var timer = Stopwatch.StartNew();
-            var heard = audio is null ? null : models.Listen(audio);
+            // The simulation is in English. Auto-detection on a short answer can switch languages.
+            var heard = audio is null ? null : models.Listen(audio, language: "en");
             var text = typed ?? heard?.Text ?? "";
             var decision = heard?.Failure is { } failure
                 ? new VoiceDecision(VoiceEvent.Unclear, failure)

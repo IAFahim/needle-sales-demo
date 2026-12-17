@@ -5,7 +5,14 @@ using SalesVoice;
 
 sealed class Call
 {
-    public const string Opening = "Hi, this is Emma from the solar assessment team. Am I speaking with Sam Rivera?";
+    const string NameQuestion = "Am I speaking with Sam Rivera?";
+    public const string Opening = "Hi, this is Emma from the solar assessment team. " + NameQuestion;
+    const string ConfirmName = "Is this Sam Rivera? Just say yes or no.";
+    const string LeadIn = @"^(?:(?:uh|um|hi|hey|hello|well|oh|yes|yeah|yep|yup|sure|correct)[,!. ]+)*";
+    const string Introduction = @"(?:it's|it is|this is|i'm|i am|my name is) +";
+    static readonly Regex IntroducesName = Pattern(LeadIn + Introduction + @"\w");
+    static readonly Regex ProfileAnswer = Pattern(LeadIn + Introduction + @"(?:sam(?: rivera)?(?: speaking)?|me|him|he|she|speaking)[.!, ]*$");
+    static readonly Regex ShortIntroduction = Pattern(LeadIn + @"(?:yes|yeah|yep|" + Introduction + @"[a-z]+(?: [a-z]+)?)[.! ]*$");
     static readonly Regex Callback = Pattern(@"^(?:(?:uh|um)[, ]+)*(?:(?:i have to check|i'm busy|i'm in the middle of something)[,. ]+)?(?:(?:please |(?:can|could|would) you )?call (?:me |us )?back|(?:please |(?:can|could|would) you )?call (?:me|us) (?:later|tomorrow))(?: (?:later|tomorrow|another time))?[.?! ]*$");
     static readonly Regex Decline = Pattern(@"^(?:(?:uh|um|no)[, ]+)*(?:(?:i'm |we're )?not interested|no thanks|no thank you)[.?! ]*$");
     static readonly Regex HumanRequest = Pattern(@"^(?:(?:can|could|may) i|i (?:want|need) to|i'd like to|please let me) (?:speak|talk) (?:to|with) a (?:real person|human|representative)(?: please)?[.?! ]*$");
@@ -68,6 +75,9 @@ sealed class Call
             applied = "Callback requested";
             (reply, after) = End(null, "Of course. I'll end this call here. A callback is noted for this simulation.");
         }
+        else if (audio is not null && flow.Question == Questions.Identity &&
+                 decision.Reason == "ambiguous_context" && QuotedIntroduction(words))
+            (reply, after, applied) = (ConfirmName, State, "Confirm name");
         else if (decision.RequiresSafetyReview)
         {
             applied = "Review";
@@ -79,6 +89,13 @@ sealed class Call
             (reply, after, applied) = ($"{clarification} {current}", State, "Answered question");
         else if (safeText && decision.Event == VoiceEvent.Unclear && SideTalk.IsMatch(words))
             (reply, after, applied) = ("Take your time. I'll hold here.", State, "Hold");
+        // A failed transcription isn't an answer. Keep the question (and its retry budget)
+        // intact, including during booking. Global safety decisions above always take priority.
+        else if (audio is not null && decision.Event == VoiceEvent.Unclear &&
+                 decision.Reason is "asr_quality" or "invalid_audio" or "no_english_speech" or "no_words")
+            (reply, after, applied) = (flow.Question == Questions.Identity ? ConfirmName : "I didn't catch that. " + current, State, "Retry audio");
+        else if (flow.Question == Questions.Identity && NeedsNameCheck(words, decision, audio is not null))
+            (reply, after, applied) = (ConfirmName, State, "Confirm name");
         else if (flow.Stage == ConversationStage.Middle)
         {
             var result = booking.Hear(words, safeText, decision);
@@ -111,7 +128,10 @@ sealed class Call
             {
                 int question = flow.Question;
                 bool eligible = question is Questions.RoofType or Questions.RoofCondition or Questions.Shade or Questions.Ev or Questions.PanelsEnough;
-                if (safeText && question == Questions.Ownership && decision.Event == VoiceEvent.Unclear && LeasedSoundalike.IsMatch(words))
+                if (safeText && question == Questions.Identity && decision.Event == VoiceEvent.Unclear &&
+                    ProfileAnswer.IsMatch(words))
+                    decision = new(VoiceEvent.Yes, "profile_introduction");
+                else if (safeText && question == Questions.Ownership && decision.Event == VoiceEvent.Unclear && LeasedSoundalike.IsMatch(words))
                     decision = new(VoiceEvent.No, "lease_soundalike");
                 else if (decision.Event == VoiceEvent.Number && RejectNumber(words))
                     decision = new(VoiceEvent.Repeat, "negated_amount");
@@ -165,9 +185,32 @@ sealed class Call
         return (line, state);
     }
 
+    // Whistle sometimes quotes the entire answer. Never accept a quotation as
+    // confirmation. Ask again only for a short introduction that independently
+    // passes the word rules. A quoted opt-out or reported speech stays in review.
+    static bool QuotedIntroduction(string words)
+    {
+        if (words.Length < 3 || words[0] != '"' || words[^1] != '"') return false;
+        var inner = words[1..^1].Trim();
+        if (!ShortIntroduction.IsMatch(inner)) return false;
+        return ProfileAnswer.IsMatch(inner) ||
+            Boundary.Classify(inner, true, 1, static (_, _) => default, AnswerSlot.YesNo).Event == VoiceEvent.Yes;
+    }
+
+    static bool NeedsNameCheck(string words, VoiceDecision decision, bool speech)
+    {
+        if (decision.Event is not (VoiceEvent.Yes or VoiceEvent.Unclear)) return false;
+        // A leading "yeah" cannot confirm a different or garbled name. Whistle may
+        // add a dangling quote, which the speech boundary already permits on answers.
+        var line = speech ? words.TrimEnd('"') : words;
+        if (IntroducesName.IsMatch(line)) return !ProfileAnswer.IsMatch(line);
+        return speech && decision.Event == VoiceEvent.Unclear &&
+            decision.Reason is "model_abstained" or "ungrounded" or "answer_unclear" or "greeting_only";
+    }
+
     string Prompt() => flow.Stage == ConversationStage.Middle ? booking.Prompt : flow.Question switch
     {
-        Questions.Identity => Opening,
+        Questions.Identity => NameQuestion,
         Questions.Homeowner => "Do you own or co-own the home?",
         Questions.Utility => "Is PG&E your electric utility?",
         Questions.Solar => "Are there solar panels on the house today?",

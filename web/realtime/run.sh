@@ -42,7 +42,7 @@ else:
 PY
 
 cd -- "$web"
-"$dotnet" build SolarWeb.csproj -c Release --nologo "-p:NeedleRoot=$needle"
+"$dotnet" build SolarWeb.csproj -c Release -m:1 --nologo "-p:NeedleRoot=$needle"
 "$dotnet" bin/Release/net10.0/SolarWeb.dll &
 api_pid=$!
 voice_pid=

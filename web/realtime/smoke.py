@@ -10,7 +10,29 @@ from scipy.signal import resample_poly
 import soundfile
 from websockets.asyncio.client import connect
 
-from server import SAMPLE_RATE, spoken_reply
+from server import SAMPLE_RATE, SolarCall, spoken_reply, wav_bytes
+
+
+def check_audio_retries():
+    # Fish filters silence before upload. Exercise the WAV endpoint directly so
+    # this also checks empty transcriptions without depending on a GPU or voice.
+    call = SolarCall()
+    silence = wav_bytes(np.zeros(SAMPLE_RATE, dtype=np.float32))
+    try:
+        state = call.request('open')
+        for expected, following in [('Opening.CONFIRMINGNAME', 'Opening.ASKINGHOMEOWNER'),
+                                    ('Opening.ASKINGHOMEOWNER', 'Opening.ASKINGUTILITY')]:
+            assert state['state'] == expected
+            for _ in range(2):
+                state = call.request('audio', silence)
+                turn = state['turns'][-1]
+                assert not state['ended'] and turn['before'] == turn['after'] == expected, turn
+                assert turn['applied'] == 'Retry audio', turn
+            state = call.request('text', 'Yes.')
+            assert state['state'] == following, state['turns'][-1]
+        print('Two missed recordings preserved each question. A clear yes advanced the call.')
+    finally:
+        call.request('close')
 
 
 async def command(socket, action, **values):
@@ -39,21 +61,32 @@ async def run(port, require_atd):
         health = json.load(response)
     if require_atd and not health['auto']:
         raise RuntimeError(health['atd'])
+    await asyncio.to_thread(check_audio_retries)
     async with connect(f'ws://{host}/session', origin=f'http://{host}') as socket:
         opening = await wait_for(socket, 'opening')
         assert opening['state'] == 'Opening.CONFIRMINGNAME'
         await command(socket, 'listen')
         listening = await wait_for(socket, 'listening')
-        audio, rate = soundfile.read(io.BytesIO(spoken_reply('Yes, this is Sam.')), dtype='float32')
-        pcm = resample_poly(audio, SAMPLE_RATE, rate).clip(-1, 1)
-        if listening['auto']:
-            pcm = np.concatenate((np.zeros(SAMPLE_RATE // 2), pcm, np.zeros(2 * SAMPLE_RATE)))
-        await socket.send(pcm.astype('<f4').tobytes())
-        if not listening['auto']:
-            await command(socket, 'stop')
-        turn = (await wait_for(socket, 'turn'))['turn']
-        assert turn['after'] == 'Opening.ASKINGHOMEOWNER' and turn['voice']['input'] == 'Whistle', turn
-        await wait_for(socket, 'audio')
+        for line in ('Yes, this is Sam.', 'Yes.'):
+            audio, rate = soundfile.read(io.BytesIO(spoken_reply(line)), dtype='float32')
+            pcm = resample_poly(audio, SAMPLE_RATE, rate).clip(-1, 1)
+            if listening['auto']:
+                pcm = np.concatenate((np.zeros(SAMPLE_RATE // 2), pcm, np.zeros(2 * SAMPLE_RATE)))
+            await socket.send(pcm.astype('<f4').tobytes())
+            if not listening['auto']:
+                await command(socket, 'stop')
+            result = await wait_for(socket, 'turn')
+            turn = result['turn']
+            assert not result['ended'] and turn['voice']['input'] == 'Whistle' and turn['voice']['language'] == 'en', turn
+            await wait_for(socket, 'audio')
+            print(f'Whistle heard {turn["caller"]!r} → {turn["applied"]}')
+            if turn['after'] == 'Opening.ASKINGHOMEOWNER':
+                break
+            assert turn['after'] == 'Opening.CONFIRMINGNAME' and turn['applied'] in ('Confirm name', 'Retry audio'), turn
+            if not listening['auto']:
+                await command(socket, 'listen')
+                listening = await wait_for(socket, 'listening')
+        assert turn['after'] == 'Opening.ASKINGHOMEOWNER', turn
         await command(socket, 'text', text='Yes, I own the home.')
         turn = (await wait_for(socket, 'turn'))['turn']
         assert turn['after'] == 'Opening.ASKINGUTILITY', turn

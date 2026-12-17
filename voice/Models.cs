@@ -105,13 +105,13 @@ public sealed class Models : IDisposable
         return Boundary.Classify(heard.Text!, true, heard.Quality, Infer, slot, fromSpeech: true);
     }
 
-    public SpeechTranscript Listen(float[] samples)
+    public SpeechTranscript Listen(float[] samples, string? language = null)
     {
         Clear();
         if (whistle is null) throw new InvalidOperationException("Whistle is not loaded.");
         if (samples.Length == 0 || samples.Length > Wav.SampleRate * Whistle.MaxSeconds || samples.Any(x => !float.IsFinite(x)))
             return new(null, double.NaN, null, null, null, "invalid_audio");
-        var t = whistle.Transcribe(samples, wordTimestamps: true);
+        var t = whistle.Transcribe(samples, language: language, wordTimestamps: true);
         AsrLanguage = t.Language;
         AsrWords = t.Words?.Count;
         if (t.Language != "en" || t.Words == null || t.Words.Count == 0)
