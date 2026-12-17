@@ -11,7 +11,7 @@ namespace SalesVoice
     // What the machine just asked. None keeps the old two passes exactly; any other slot reads the turn as an answer to that question.
     // Dollars and TimeOfDay also let one bounded number through the privacy guard; the number is read by code, never by Needle.
     // PanelOwnership is a yes-or-no question where "I don't own them" or "they're leased" is a no, not a renter.
-    public enum AnswerSlot { None, YesNo, Dollars, TimeOfDay, PanelOwnership, HomeOwnership }
+    public enum AnswerSlot { None, YesNo, Dollars, TimeOfDay, PanelOwnership, HomeOwnership, ElectricUtility, SolarPanels }
     public readonly struct VoiceProposal
     {
         public readonly string Name;
@@ -187,11 +187,14 @@ namespace SalesVoice
             foreach (var item in Labels.Values)
                 if (item.Value != VoiceEvent.Acknowledge && Matches(words, item.Words)) return null;
             if (WithdrawalCue(words)) return null;
+            if (slot == AnswerSlot.PanelOwnership && AnswerReading.PanelReply(modelText) is { } panel) return panel;
             if (slot == AnswerSlot.PanelOwnership && AnswerReading.Leased(words)) return new(VoiceEvent.No, "answer");
             if (AnswerReading.NotOwner(words)) return new(VoiceEvent.Renter, "answer");
             if (Masked.IsMatch(words) || Marked(modelText)) return new(VoiceEvent.Unclear, "ambiguous_context");
             if (slot == AnswerSlot.HomeOwnership && AnswerReading.OwnsHome(modelText))
                 return new(VoiceEvent.Yes, "owns_home");
+            if (slot is AnswerSlot.SolarPanels or AnswerSlot.ElectricUtility &&
+                AnswerReading.ProfileReply(modelText, slot) is { } profile) return profile;
             if (number != null) return new(VoiceEvent.Number, "answer", number.Value);
             if (AnswerReading.GreetingOnly(words)) return new(VoiceEvent.Unclear, "greeting_only");
             if (AnswerReading.Hedged(words)) return new(VoiceEvent.Unclear, "hedged_answer");
@@ -288,8 +291,13 @@ namespace SalesVoice
         static string WithoutCorrectionLead(string words) => words.StartsWith(" actually ", StringComparison.Ordinal)
             ? words.Substring(" actually".Length) : words;
 
+        static readonly Regex UtilitySpelling = new Regex(@"\bpg\s*&\s*e\b",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
+
         static bool Marked(string text)
         {
+            // Ignore only the ampersand in the actual utility name.
+            if (text.Contains('&')) text = UtilitySpelling.Replace(text, "PG and E");
             foreach (char c in text)
             {
                 if (char.IsWhiteSpace(c) || char.IsDigit(c)) continue;
@@ -750,6 +758,7 @@ namespace SalesVoice
         // negations, questions and second clauses out of this shortcut.
         static readonly Regex OwnerStatement = new Regex(
             @"^(?:(?:uh|um|well|yes|yeah|yep|sure)[,!. ]+)*(?:(?:i|we) (?:do )?(?:co[- ]?)?own (?:the|this|our|my) (?:home|house|property)|" +
+            @"(?:it's|it is|that's|that is|this is) (?:my|our) (?:home|house|property)|" +
             @"(?:i'm|i am) (?:a |an |the )?(?:home ?owner|(?:co[- ]?)?owner)|(?:we're|we are) (?:the )?(?:home ?owners|(?:co[- ]?)?owners))[.! ]*$",
             Options | RegexOptions.IgnoreCase);
         public static bool OwnsHome(string text) => OwnerStatement.IsMatch(text.Trim().Replace('’', '\''));
@@ -766,6 +775,61 @@ namespace SalesVoice
         static readonly Regex NotMoney = new Regex(
             " (?:years?|year old|kids?|children|child|people|persons?|days?|weeks?|times|panels?|percent|minutes?|hours?|miles?|feet|foot|square) ",
             Options);
+        const string PanelLead = @"^(?:(?:oh|uh|um|well|yeah|yes|yep|okay|ok|actually|so)[,!. ]+)*";
+        const string UtilityName = @"(?:pg\s*&\s*e|p ?g and e|pacific gas and electric)";
+        static readonly Regex UtilityYes = new Regex(PanelLead +
+            @"(?:(?:(?:i'm|i am|we're|we are|still) (?:still )?with |(?:we|i) (?:have|use) |(?:it's|it is) )?" +
+            UtilityName + @"(?: is (?:my|our|the) (?:electric |electricity |power )?(?:utility|supplier|company|provider))?)[.! ]*$",
+            Options | RegexOptions.IgnoreCase);
+        static readonly Regex UtilityNo = new Regex(@"^(?:no[, ]+)?(?:(?:i'm|i am|we're|we are) (?:no longer|not) with |" +
+            @"(?:we|i) (?:don't|do not) (?:have|use) )" + UtilityName + @"(?: anymore)?[.! ]*$", Options | RegexOptions.IgnoreCase);
+        static readonly Regex HasSolar = new Regex(PanelLead +
+            @"(?:(?:we|i)(?:'ve| have)? (?:already )?(?:got|have|installed) (?:some )?(?:solar(?: panels?)?|panels)|" +
+            @"(?:there (?:are|is)|we have|i have) (?:solar )?panels|(?:the )?(?:solar )?panels are on (?:the|our|my) roof)" +
+            @"(?: on (?:the|our|my) (?:house|roof|home))?(?: already)?[.! ]*$", Options | RegexOptions.IgnoreCase);
+        static readonly Regex NoSolar = new Regex(@"^(?:no[, ]+)?(?:(?:i|we) (?:don't|do not) have (?:any )?|no )" +
+            @"(?:solar(?: panels?)?|panels)(?: (?:yet|on (?:the|our|my) roof))?[.! ]*$", Options | RegexOptions.IgnoreCase);
+
+        public static VoiceDecision? ProfileReply(string text, AnswerSlot slot)
+        {
+            string line = text.Replace('’', '\'').Trim();
+            if (slot == AnswerSlot.SolarPanels)
+            {
+                if (HasSolar.IsMatch(line)) return new(VoiceEvent.Yes, "has_solar");
+                if (NoSolar.IsMatch(line)) return new(VoiceEvent.No, "no_solar");
+            }
+            if (slot == AnswerSlot.ElectricUtility)
+            {
+                if (UtilityYes.IsMatch(line)) return new(VoiceEvent.Yes, "utility_confirmed");
+                if (UtilityNo.IsMatch(line)) return new(VoiceEvent.No, "other_utility");
+            }
+            return null;
+        }
+
+        const string PanelSubject = @"(?:(?:they're|they are|(?:the |our |my )?(?:solar )?panels are|it's|it is|the system is) )?";
+        const string PanelObject = @"(?:them|those|it|(?:the |our |my )?(?:solar )?(?:panels|system))";
+        static readonly Regex Owned = new Regex(PanelLead +
+            "(?:" + PanelSubject + @"(?:(?:fully |privately )?owned(?: (?:outright|by (?:us|me)))?|ours|mine|paid (?:off|in full))|" +
+            @"(?:i|we) (?:do )?(?:own|bought|paid (?:cash )?for) " + PanelObject + @"(?: outright)?)[.! ]*$", Options | RegexOptions.IgnoreCase);
+        static readonly Regex PanelLease = new Regex(PanelLead + "(?:" + PanelSubject + @"(?:leased|rented|on a lease|not owned by (?:me|us))|" +
+            @"(?:we|i) (?:don't|do not) own " + PanelObject + @"|(?:i|we) own the (?:house|home),? not the panels|" +
+            @"(?:we|i) (?:lease|rent) " + PanelObject + @"|(?:we're|we are|i'm|i am) (?:leasing|renting) " +
+            PanelObject + @")[.! ]*$", Options | RegexOptions.IgnoreCase);
+        static readonly Regex PanelCue = new Regex(@"\b(?:owned|ours|mine|rent(?:ed|ing)?|leas(?:e|ed|ing)|own(?:ing)?)\b",
+            Options | RegexOptions.IgnoreCase);
+
+        public static VoiceDecision? PanelReply(string text)
+        {
+            string line = text.Replace('’', '\'').Trim();
+            if (Owned.IsMatch(line)) return new(VoiceEvent.Yes, "panels_owned");
+            if (PanelLease.IsMatch(line)) return new(VoiceEvent.No, "answer");
+            if (PanelCue.IsMatch(line) && (line.Contains('?') || Hedged(Boundary.Words(line)) ||
+                Regex.IsMatch(line, @"\b(?:not leased|not owned|or|but|except|used to|previously)\b",
+                    Options | RegexOptions.IgnoreCase)))
+                return new(VoiceEvent.Unclear, "uncertain_ownership");
+            return null;
+        }
+
         static readonly Regex LeasedPhrase = new Regex(
             " (?:(?:i|we) (?:don't|do not) own (?:them|those|the panels|the system|it)|(?:they're|they are|it's|it is|they were|it was) leased|" +
             "(?:i|we) lease (?:them|those|the panels|the system|it)|leased|on a lease|a lease|a ppa|power purchase agreement) ", Options);

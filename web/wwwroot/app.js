@@ -102,7 +102,7 @@ function render(data, reset = false) {
   for (let i = oldCount; i < data.turns.length; i++) {
     const turn = data.turns[i];
     addMessage("You", turn.caller, i);
-    addMessage("Emma", turn.reply, i);
+    if (turn.reply) addMessage("Emma", turn.reply, i);
   }
   get("state").textContent = data.ended ? "Call complete" : data.state.split(".")[0];
   get("capabilities").textContent = [

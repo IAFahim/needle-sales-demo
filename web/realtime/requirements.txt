@@ -1,3 +1,4 @@
+aiohttp>=3.12,<4
 numpy>=1.26
 onnxruntime>=1.20
 piper-tts>=1.9,<2

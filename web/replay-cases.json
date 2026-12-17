@@ -1,5 +1,46 @@
 [
   {
+    "name": "Utility clarification and natural panel answers",
+    "turns": [
+      {"text":"Yes.", "expect":{"after":"Opening.ASKINGHOMEOWNER"}},
+      {"text":"It's my house.", "expect":{"after":"Opening.ASKINGUTILITY"}},
+      {"text":"What's PG&E?", "expect":{"after":"Opening.ASKINGUTILITY","replyContains":"Pacific Gas and Electric"}},
+      {"text":"PG&E is our utility.", "expect":{"after":"Qualify.ASKINGSOLAR"}},
+      {"text":"There are panels on the roof.", "expect":{"after":"Qualify.ASKINGOWNERSHIP"}},
+      {"text":"We paid cash for them.", "expect":{"after":"Qualify.ASKINGTRUEUP"}}
+    ]
+  },
+  {
+    "name": "Volunteered credit concern needs its own confirmation",
+    "turns": [
+      {"text":"Yes."}, {"text":"Yes."}, {"text":"Yes."}, {"text":"Yes."},
+      {"text":"They are least, and my credit score is very low currently.", "expect":{"applied":"Check credit","ended":false}},
+      {"text":"No.", "expect":{"after":"Qualify.ASKINGOWNERSHIP","applied":"Resume assessment"}},
+      {"text":"Yeah, we don't own them.", "expect":{"after":"Qualify.ASKINGBATTERY"}}
+    ]
+  },
+  {
+    "name": "Declining in the same sentence as an answer",
+    "turns": [
+      {"text":"Yes."}, {"text":"Yes."}, {"text":"Yes."}, {"text":"Yes."},
+      {"text":"I'm not interested. They're leased.", "expect":{"ended":true,"applied":"Decline"}}
+    ]
+  },
+  {
+    "name": "Sound checks, solar clarification and misheard ownership",
+    "turns": [
+      {"text": "Hello, can you hear me?", "expect": {"applied": "Sound check", "after": "Opening.CONFIRMINGNAME"}},
+      {"text": "Yes.", "expect": {"after": "Opening.ASKINGHOMEOWNER"}},
+      {"text": "Yeah.", "expect": {"after": "Opening.ASKINGUTILITY"}},
+      {"text": "Yeah.", "expect": {"after": "Qualify.ASKINGSOLAR"}},
+      {"text": "Do I have solar? Are you asking that?", "expect": {"after": "Qualify.ASKINGSOLAR", "applied": "Clarify solar"}},
+      {"text": "Yes.", "expect": {"after": "Qualify.ASKINGOWNERSHIP"}},
+      {"text": "They are on.", "expect": {"applied": "Confirm panels", "ended": false}},
+      {"text": "They are on.", "expect": {"applied": "Confirm panels", "ended": false}},
+      {"text": "They are owned.", "expect": {"after": "Qualify.ASKINGTRUEUP", "ended": false}}
+    ]
+  },
+  {
     "name": "A garbled name and phone phrases do not decide ownership",
     "turns": [
       {"text": "Hello, how can I go?", "expect": {"after": "Opening.CONFIRMINGNAME"}},

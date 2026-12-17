@@ -19,6 +19,9 @@ export SOLER_ORIGIN=http://127.0.0.1:$SOLER_REALTIME_PORT
 if [[ -z "${SOLER_ASR_URL:-}" && -r "$SOLER_REALTIME_HOME/asr-url" ]]; then
     export SOLER_ASR_URL="$(<"$SOLER_REALTIME_HOME/asr-url")"
 fi
+if [[ -z "${SOLER_TTS_HOST:-}" && -r "$SOLER_REALTIME_HOME/tts-host" ]]; then
+    export SOLER_TTS_HOST="$(<"$SOLER_REALTIME_HOME/tts-host")"
+fi
 export OPENBLAS_NUM_THREADS=${SOLER_REALTIME_BLAS_THREADS:-2}
 export OMP_NUM_THREADS=${SOLER_REALTIME_OMP_THREADS:-2}
 

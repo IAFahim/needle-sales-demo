@@ -11,8 +11,11 @@ flowchart LR
     flow --> reply[Approved reply]
     flow -.-> qwen[Qwen on the LLM PC]
     qwen -.-> reply
-    reply --> piper[Piper on CPU]
-    piper --> speaker[Speaker]
+    reply --> speech[Voice selector and cache]
+    speech --> local[Piper or prepared Ming clips]
+    speech --> remote[Optional tts-bakeoff worker]
+    local --> speaker[Speaker]
+    remote --> speaker
 ```
 
 Silero detects speech and waits about half a second for silence. Fish uses its own turn and interruption labels. The recognizer transcribes a complete utterance in English. StateSmith controls the next question. Qwen can select an acknowledgement and help with a few bounded classification tasks. The trace identifies the recognizer, the applied decision, the question transition and the source of Emma’s reply.
@@ -38,7 +41,57 @@ export SOLER_REALTIME_PORT=8787
 bash web/realtime/run.sh
 ```
 
-Open [Soler voice on port 8787](http://127.0.0.1:8787/). With no overrides, the browser port is 8784 and the API port is 8875. `SOLER_REALTIME_API_PORT`, `NEEDLE_SOURCE`, `DOTNET_BIN` and `SOLER_REALTIME_PYTHON` override the API port, checkout and runtimes. The browser and API bind to loopback. Keep the voice runner private, since local clients can review recordings.
+Open [Soler voice on port 8787](http://127.0.0.1:8787/). With no overrides, the browser port is 8784 and the API port is 8875. `SOLER_REALTIME_API_PORT`, `NEEDLE_SOURCE`, `DOTNET_BIN` and `SOLER_REALTIME_PYTHON` override the API port, checkout and runtimes. The browser and API bind to loopback. Keep these two ports private because the local client can review recordings. The optional public listener has a separate password gate and no clip operations.
+
+## Emma’s voice
+
+Select a voice and click **Preview** to try the greeting without changing the current question. **New call** resets the conversation and plays the opening. The line above the player identifies the actual voice and shows cache hits and fallback.
+
+Piper runs locally. To use the optional voices, set `SOLER_TTS_HOST` to the SSH alias of a trusted host with the existing [tts-bakeoff](https://github.com/IAFahim/tts-bakeoff) lab at `~/tts-lab`, or put that alias in `$SOLER_REALTIME_HOME/tts-host`. The runner uses noninteractive SSH with pinned host keys and an offline CPU container. It sends the agent's reply text to that worker. The voices are Kokoro Heart, Ming US Emma and Pocket Alba. The worker exits after five minutes without a request. Common lines stay in a bounded memory cache. If synthesis fails, the interface identifies the backup voice.
+
+For fast Ming playback, generate fixed prompts once on a CUDA host with the lab's Ming environment. Use the [Ming 3.0 inference code](https://github.com/inclusionAI/Ming-3.0-tts) and its 0.5B weights. Set the directory on the realtime host before starting the service.
+
+```bash
+export SOLER_MING_CLIPS="$SOLER_REALTIME_HOME/ming-clips"
+python web/realtime/render_ming.py /path/to/ming-source /path/to/ming-weights "$SOLER_MING_CLIPS"
+```
+
+The clip name is derived from the full spoken line. Editing a line invalidates its previous clip. A cache miss uses the Ming CPU worker, which can take longer to start. The generator reads only fixed prompts. Keep the generated audio outside Git.
+
+## Password-protected public access
+
+Set `SOLER_PUBLIC_HOST` to the exact public hostname and `SOLER_PUBLIC_PASSWORD_FILE` to an owner-only file containing the website password. Keep it separate from the generated internal API password. Without a public hostname the listener stays off. Route **only** that hostname through a TLS-terminating Cloudflare tunnel to `http://127.0.0.1:8790` (or override `SOLER_PUBLIC_PORT`). Preserve the original Host header. Keep the local UI, .NET API, inference backends and MCP private.
+
+The public UI requires HTTPS and uses a secure WebSocket for the mic and replies. The login session lasts up to 12 hours and ends on logout or a server restart. There are at most four concurrent public sockets. Signed-in visitors can use the simulator. They cannot save, list, play or delete microphone recordings. Submitted audio is processed for transcription and a live transcript is held for the call. Use fictional data.
+
+## Agent tests via MCP
+
+The repo's [MCP configuration](../../.mcp.json) starts a local stdio server. Start the simulator first. Use the same `SOLER_REALTIME_HOME`, `SOLER_REALTIME_API_PORT` and `SOLER_REALTIME_PORT` as the simulator. The MCP defaults to the example ports 8875 and 8787. For a client running outside the checkout, use the absolute file path.
+
+```bash
+uv run --python 3.12 --script web/realtime/sales_mcp.py
+```
+
+| Tool | What it measures |
+| --- | --- |
+| `sales_status` | Live API, available recognizers, voice IDs and turn detection |
+| `sales_simulate` | A fresh call using a list of typed replies and a voice ID. Reports the real labels, decisions, source, cache status and time to receive each complete WAV |
+| `sales_audio_check` | Synthetic caller audio through the selected recognizer, the decision layer and speech output. Tests missed speech and opt-out without turning on a mic or saving a clip |
+| `sales_benchmark` | Checks the repository replay suite or supplied text scenarios against the .NET backend with no synthesis. Reports failures, median and p95. Up to 1,000 turns per invocation |
+
+Use these arguments with `sales_simulate` to reproduce the ownership correction.
+
+```json
+{"replies":["Yes.","Yes.","Yes.","Yes.","They are on.","They are owned.","Stop calling me."],"voice":"ming"}
+```
+
+Pass `{}` to `sales_benchmark` for the complete suite or send a case with explicit expectations.
+
+```json
+{"cases":[{"name":"Callback","turns":[{"text":"Can you call me later?","expect":{"ended":true,"applied":"Callback requested"}}]}],"repeat":3}
+```
+
+Audio arrival is measured from a typed WebSocket request. It excludes microphone capture, recognition and browser playback. Cached clips and newly synthesized speech have different latency. The server has no arbitrary URL, shell, file input or recording management tools.
 
 ## Optional Windows GPU worker
 
@@ -66,7 +119,7 @@ Whistle reports the lowest word probability. The GPU worker reports the geometri
 
 ## Review recordings
 
-The browser defaults to saving and remembers your choice. Change it before starting the mic. Only submitted voice turns are saved. Each WAV is paired with a JSON trace under `$SOLER_REALTIME_HOME/recordings` on the browser PC. They have owner-only permissions. The store keeps up to 100 clips. Expired clips are removed after 24 hours by the running service or at the next startup. **New call** resets the call and preserves clips. **Saved voice clips** offers playback, individual deletion and a confirmed delete-all action. The current chat remains in memory until reset or session expiry.
+The local browser defaults to saving and remembers your choice. The public listener always disables this feature. Change it before starting the mic. Only submitted voice turns are saved. Each WAV is paired with a JSON trace under `$SOLER_REALTIME_HOME/recordings` on the browser PC. They have owner-only permissions. The store keeps up to 100 clips. Expired clips are removed after 24 hours by the running service or at the next startup. **New call** resets the call and preserves clips. **Saved voice clips** offers playback, individual deletion and a confirmed delete-all action. The current chat remains in memory until reset or session expiry.
 
 ```bash
 python3 web/realtime/review.py

@@ -4,7 +4,7 @@ Password-protected solar-call role-play. Type a reply, upload a WAV, or use **Re
 
 The synthetic booking step supports Tuesday and Wednesday, exact Pacific times, home visits and Google Meet, and a fixed example email. Its effects remain inside the simulator. The Listen button uses the browser's speech synthesis.
 
-The [realtime voice runner](realtime/README.md) adds automatic microphone turns with Silero or Fish, optional Windows GPU speech recognition, local clip review and Piper playback.
+The [realtime voice runner](realtime/README.md) adds automatic microphone turns with Silero or Fish, optional Windows GPU speech recognition, local clip review, a separate password-protected public listener, voice selection and [MCP benchmarks](realtime/README.md#agent-tests-via-mcp).
 
 ## Run
 

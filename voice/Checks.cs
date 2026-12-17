@@ -324,6 +324,29 @@ internal static class Checks
         Is(VoiceEvent.Unclear, "private_or_numeric_turn", Ask("It's $150.", AnswerSlot.None, Local));
         Is(VoiceEvent.Unclear, "private_or_numeric_turn", Ask("Three kids and 2 dogs.", AnswerSlot.Dollars, Answers("yes")));
         Is(VoiceEvent.No, "answer", Ask("No, I don't own them.", AnswerSlot.PanelOwnership, Answers("yes")));
+        foreach (var text in new[] { "PG&E.", "We are with PG&E.", "PG&E is our utility.", "We use P G and E." })
+            Is(VoiceEvent.Yes, "utility_confirmed", Ask(text, AnswerSlot.ElectricUtility, Fail));
+        foreach (var text in new[] { "We don't have PG&E.", "I'm not with PG&E anymore." })
+            Is(VoiceEvent.No, "other_utility", Ask(text, AnswerSlot.ElectricUtility, Fail));
+        foreach (var text in new[] { "We have solar.", "We've got solar already.", "There are panels on the roof.",
+                     "We already installed solar panels.", "The panels are on our roof." })
+            Is(VoiceEvent.Yes, "has_solar", Ask(text, AnswerSlot.SolarPanels, Fail));
+        Is(VoiceEvent.No, "no_solar", Ask("No solar panels yet.", AnswerSlot.SolarPanels, Fail));
+        Eq(VoiceEvent.Unclear, Ask("There are panels on the roof.", AnswerSlot.ElectricUtility, Answers("unclear")));
+        Eq(VoiceEvent.Unclear, Ask("Do we have solar?", AnswerSlot.SolarPanels, Answers("unclear")));
+        Eq(VoiceEvent.Stop, Ask("We have solar panels. Stop calling me.", AnswerSlot.SolarPanels, Fail));
+        Is(VoiceEvent.Unclear, "ambiguous_context", Ask("ABC&D.", AnswerSlot.ElectricUtility, Fail));
+        foreach (var text in new[] { "They are owned.", "We paid cash for them.", "Owned.", "We own them.", "They're ours.", "We bought the panels.",
+                     "I own the solar panels outright.", "Paid off.", "They're paid in full.", "The system is owned by us." })
+            Is(VoiceEvent.Yes, "panels_owned", Ask(text, AnswerSlot.PanelOwnership, Fail));
+        foreach (var text in new[] { "Yeah, they're leased.", "I lease them.", "We rent the panels.", "They're rented.", "I own the house, not the panels.", "Yeah, we don't own them." })
+            Eq(VoiceEvent.No, Ask(text, AnswerSlot.PanelOwnership, Fail));
+        foreach (var text in new[] { "They are on.", "Are they leased?", "I think they're owned.", "We used to own them.",
+                     "Owned or leased?", "We own the house but lease the panels.", "They're not leased." })
+            Eq(VoiceEvent.Unclear, Ask(text, AnswerSlot.PanelOwnership, Answers("unclear")));
+        Eq(VoiceEvent.Unclear, Ask("They're owned.", AnswerSlot.HomeOwnership, Answers("unclear")));
+        Eq(VoiceEvent.Stop, Ask("They're owned. Stop calling me.", AnswerSlot.PanelOwnership, Fail));
+        Eq(VoiceEvent.Unclear, Boundary.Classify("They're owned.", true, .31, Fail, AnswerSlot.PanelOwnership, true));
         Is(VoiceEvent.No, "answer", Ask("They're leased.", AnswerSlot.PanelOwnership, Answers("unclear")));
         foreach (var text in new[] { "I own the home.", "We co-own our house.", "Yeah, I own my home.", "I’m the homeowner.", "I'm a co-owner." })
             Is(VoiceEvent.Yes, "owns_home", Ask(text, AnswerSlot.HomeOwnership, Fail));

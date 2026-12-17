@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "soler": {
+      "command": "uv",
+      "args": ["run", "--python", "3.12", "--script", "web/realtime/sales_mcp.py"]
+    }
+  }
+}

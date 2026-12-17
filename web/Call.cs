@@ -13,11 +13,12 @@ sealed class Call
     const string Introduction = @"(?:it's|it is|this is|i'm|i am|my name is) +";
     static readonly Regex ProfileAnswer = Pattern(LeadIn + @"(?:" + Introduction + @")?(?:sam(?: rivera)?(?: speaking)?|speaking|that's me|that is me|this is he|this is she|it's me|it is me)[.!, ]*$");
     static readonly Regex PlainYes = Pattern(LeadIn + @"(?:yes|yeah|yep|yup|sure|correct|i am|it is|right|that's right|that's correct|absolutely|of course|mhm|mm hmm)[.!, ]*$");
+    static readonly Regex PlainNo = Pattern(@"^(?:(?:oh|uh|um|well)[,!. ]+)*(?:no|nope|nah|it isn't|it's not|no it isn't|no it's not)[.! ]*$");
     static readonly Regex PastOwnership = Pattern(LeadIn + @"(?:(?:i|we)(?:'ve| have)? (?:co[- ]?)?owned|(?:i|we) used to (?:co[- ]?)?own) (?:a|the|my|our|this) (?:home|house|property)[.! ]*$");
     static readonly Regex PhonePhrase = Pattern(LeadIn + @"(?:i'm on|i am on|are you on|i own|we own) (?:my |the |a )?phone[.!? ]*$");
     static readonly Regex ShortIntroduction = Pattern(LeadIn + @"(?:yes|yeah|yep|" + Introduction + @"[a-z]+(?: [a-z]+)?)[.! ]*$");
     static readonly Regex Callback = Pattern(@"^(?:(?:uh|um)[, ]+)*(?:(?:i have to check|i'm busy|i'm in the middle of something)[,. ]+)?(?:(?:please |(?:can|could|would) you )?call (?:me |us )?back|(?:please |(?:can|could|would) you )?call (?:me|us) (?:later|tomorrow))(?: (?:later|tomorrow|another time))?[.?! ]*$");
-    static readonly Regex Decline = Pattern(@"^(?:(?:uh|um|no)[, ]+)*(?:(?:i'm |we're )?not interested|no thanks|no thank you)[.?! ]*$");
+    static readonly Regex Decline = Pattern(@"^(?:(?:uh|um|no)[, ]+)*(?:(?:i'm |we're )?not interested|no thanks|no thank you)(?:[.,! ]+(?:they(?:'re| are) (?:leased|owned)|we (?:have|don't have) solar|please|in solar))?[.?! ]*$");
     static readonly Regex HumanRequest = Pattern(@"^(?:(?:can|could|may) i|i (?:want|need) to|i'd like to|please let me) (?:speak|talk) (?:to|with) a (?:real person|human|representative)(?: please)?[.?! ]*$");
     static readonly Regex Purpose = Pattern(@"\b(?:what(?:'s| is) (?:this|the call) about|what are you calling about|why are you (?:asking|calling))\b");
     static readonly Regex UtilitySource = Pattern(@"\bhow (?:do|did) you know(?: that)?\b");
@@ -25,6 +26,14 @@ sealed class Call
     static readonly Regex SideTalk = Pattern(@"^(?:(?:uh|um)[, ]+)*(?:honey|sweetie|dear)[, ]+.*\b(?:can you|could you|would you|do we|is .* our)\b");
     static readonly Regex Credit = Pattern(@"^(?:my|our) credit(?: score)? (?:is |is around |is about |is currently )?(?<score>[0-9]{3})[.! ]*$");
     static readonly Regex NegatedNumber = Pattern(@"\b(?:not|instead of|except|anything but|can't|cannot|won't)\b");
+    static readonly Regex SoundCheck = Pattern(LeadIn + @"(?:can|could) you hear me(?: now| okay)?[.?! ]*$");
+    static readonly Regex Filler = Pattern(@"^(?:(?:u+h+|u+m+|e+r+|a+h+)[…, .!-]*)+$");
+    static readonly Regex SolarQuestion = Pattern(@"\b(?:do (?:i|we) have solar|are you asking (?:about|if|whether).*solar|do you mean solar)\b");
+    static readonly Regex UtilityQuestion = Pattern(LeadIn + @"(?:what(?:'s| is)|who(?:'s| is)|what do you mean by) (?:pg\s*&\s*e|p ?g and e|pge)[.?! ]*$");
+    static readonly Regex LowCredit = Pattern(@"\b(?:my|our) credit(?: score)? is (?:very |really |too )?(?:low|poor|bad)\b");
+    static readonly Regex Proxy = Pattern(LeadIn + @"(?:i'm|i am) (?:his|her|sam's) (?:wife|husband|spouse|partner)(?:[, ]+(?:but |and )?i have permission(?: to take action)?)?(?:[,. ]+go ahead)?[.! ]*$");
+    bool lastAcknowledged;
+    bool checkingCredit;
     readonly ConversationFlow flow;
     readonly Booking booking = new();
     public bool Ended { get; private set; }
@@ -44,10 +53,10 @@ sealed class Call
     public async Task<Turn> Run(string? typed, float[]? audio, VoiceReader voice, LocalLlm llm, string? recognizer = null)
     {
         var before = State;
-        var slot = flow.Stage == ConversationStage.Middle ? booking.Slot : flow.Binding.Slot;
+        var slot = checkingCredit ? AnswerSlot.YesNo : flow.Stage == ConversationStage.Middle ? booking.Slot : flow.Binding.Slot;
         var (text, decision, trace) = await voice.Read(typed, audio, slot, recognizer);
         string applied = decision.Event.ToString(), fallback = "Skipped", source = "Script", reply, after;
-        string current = Prompt();
+        string current = checkingCredit ? "Is the fictional score below six fifty?" : Prompt();
         bool safeText = trace.Input == "Text" || trace.AsrQuality is >= Boundary.AsrFloor;
         string words = text.Replace('’', '\'').Trim();
         string? clarification = safeText && flow.Question == Questions.Utility && UtilitySource.IsMatch(words)
@@ -89,12 +98,47 @@ sealed class Call
             applied = "Review";
             (reply, after) = End(null, "I'll pause here so this can be reviewed. Thanks for your time.");
         }
+        else if (safeText && SoundCheck.IsMatch(words))
+            (reply, after, applied) = ("Yes, I can hear you. " + (flow.Question == Questions.Identity ? NameQuestion : current), State, "Sound check");
+        else if (audio is not null && decision.Event == VoiceEvent.Unclear && Filler.IsMatch(words))
+            (reply, after, applied, source) = ("", State, "Listening", "Silence");
+        else if (safeText && !checkingCredit && flow.Question == Questions.Solar && SolarQuestion.IsMatch(words) &&
+                 decision.Event is VoiceEvent.Unclear or VoiceEvent.Repeat or VoiceEvent.IdentityQuestion)
+            (reply, after, applied) = ("Yes, I mean solar panels on your roof. Do you have any?", State, "Clarify solar");
+        else if (safeText && UtilityQuestion.IsMatch(words))
+            (reply, after, applied) = ("PG&E is Pacific Gas and Electric. " + current, State, "Explain utility");
+        else if (safeText && !checkingCredit && flow.Question == Questions.Identity && Proxy.IsMatch(words))
+            (reply, after, applied) = ("Thanks for letting me know. Could I speak with Sam?", State, "Ask for Sam");
         else if (safeText && decision.Event == VoiceEvent.IdentityQuestion)
             (reply, after) = ($"This is Emma, the AI salesperson in this solar assessment simulation. {current}", State);
         else if (clarification is not null && decision.Event == VoiceEvent.Unclear)
             (reply, after, applied) = ($"{clarification} {current}", State, "Answered question");
         else if (safeText && decision.Event == VoiceEvent.Unclear && SideTalk.IsMatch(words))
             (reply, after, applied) = ("Take your time. I'll hold here.", State, "Hold");
+        else if (flow.Stage is ConversationStage.Opening or ConversationStage.Qualify &&
+                 safeText && !checkingCredit && LowCredit.IsMatch(words))
+        {
+            checkingCredit = true;
+            (reply, after, applied) = ("For the fictional profile, is the score below six fifty? A yes or no is fine.", State, "Check credit");
+        }
+        else if (checkingCredit)
+        {
+            // This follow-up must never count as an answer to the underlying solar question.
+            if (safeText && decision.Event == VoiceEvent.Yes && PlainYes.IsMatch(words))
+            {
+                checkingCredit = false;
+                applied = "Credit under 650";
+                flow.SalespersonReports(CallerSaid.CreditUnder650);
+                (reply, after) = End(null, "Thanks for clarifying. This assessment isn't a fit for the test profile. Goodbye.");
+            }
+            else if (safeText && decision.Event == VoiceEvent.No && PlainNo.IsMatch(words))
+            {
+                checkingCredit = false;
+                (reply, after, applied) = (current, State, "Resume assessment");
+            }
+            else
+                (reply, after, applied) = ("Is the fictional score below six fifty? Just yes or no.", State, "Check credit");
+        }
         else if (flow.Question == Questions.Homeowner &&
                  (PhonePhrase.IsMatch(words) || PastOwnership.IsMatch(words) || (audio is not null && decision.Event == VoiceEvent.Unclear &&
                   decision.Reason is "asr_quality" or "model_abstained" or "ungrounded" or "answer_unclear")))
@@ -153,11 +197,22 @@ sealed class Call
                     fallback = label is null ? status : label;
                     if (label is "yes" or "no") decision = new(label == "yes" ? VoiceEvent.Yes : VoiceEvent.No, "llm_scoped_answer");
                 }
-                applied = flow.Hear(decision).ToString();
+                // An uncertain microphone turn is not a caller declining. Only dispatch
+                // an answer once we have one, leaving the pending question intact.
+                if (decision.Event == VoiceEvent.Unclear && question == Questions.Ownership)
+                    applied = "Confirm panels";
+                else if (decision.Event == VoiceEvent.Unclear && audio is not null)
+                    applied = "Retry audio";
+                else
+                    applied = flow.Hear(decision).ToString();
                 if (decision.Reason == "lease_soundalike") applied += " · leased-panel wording";
             }
 
-            if (flow.Stage == ConversationStage.Closing || flow.Stage == ConversationStage.Ended)
+            if (applied == "Confirm panels")
+                (reply, after) = ("Did you say owned or leased?", State);
+            else if (applied == "Retry audio")
+                (reply, after) = (current, State);
+            else if (flow.Stage == ConversationStage.Closing || flow.Stage == ConversationStage.Ended)
                 (reply, after) = End(null, "Thanks for your time. We'll end the solar assessment here. Goodbye.", preserveClosing: true);
             else
             {
@@ -171,12 +226,13 @@ sealed class Call
                     reply = clarification + " " + reply;
                 else if (before == after && applied is "Unclear" or "Greeting")
                     reply = "Could you clarify? " + reply;
-                else if (after != before && applied is "Yes" or "No" or "Number" && llm.Configured)
+                else if (after != before && applied is "Yes" or "No" or "Number" && llm.Configured && !lastAcknowledged)
                     (reply, source) = await llm.Say(reply);
                 if (flow.Stage != ConversationStage.Middle) flow.Spoke();
             }
         }
 
+        lastAcknowledged = source.EndsWith(" + script", StringComparison.Ordinal);
         string caller = text.Length <= Boundary.MaxChars ? text : text[..Boundary.MaxChars];
         if (string.IsNullOrWhiteSpace(caller)) caller = "WAV utterance";
         return new(caller, reply, trace, slot.ToString(), applied, before, after, fallback, source);

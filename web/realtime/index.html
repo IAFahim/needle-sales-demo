@@ -12,7 +12,22 @@
   section { background: #18231f; border: 1px solid #2e4237; border-radius: 18px; padding: 18px; margin-top: 20px; }
   .controls, form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   #confirm { margin-bottom: 12px; }
-  #confirm[hidden] { display: none; }
+  [hidden] { display: none !important; }
+  #exit { float: right; }
+  .voice-picker { display:flex; align-items:center; gap:8px; margin:6px 0 12px; }
+  .voice-picker select { flex:1; min-width:0; margin:0; }
+  .voice-picker button { font-size:.9rem; padding:11px; }
+  button:hover:not(:disabled) { filter:brightness(1.12); }
+  button.primary[aria-pressed="true"] { color:#361412; background:#ffb4aa; border-color:#ffb4aa; }
+  @media (max-width:540px) {
+    main { margin:20px auto; padding:0 12px; }
+    section { margin-top:10px; padding:14px; }
+    h1 { font-size:1.5rem; margin:0 0 14px; }
+    .stack, #health { font-size:.88rem; }
+  }
+  #exit button { padding: 7px 12px; font-size: .85rem; }
+  #spoken { margin-top: 10px; font-size: .88rem; color: #bcd2c6; }
+  #spoken:empty { display:none; }
   select { background: #111a16; color: inherit; width: 100%; margin: 6px 0 12px; }
   .capture { font-size: .9rem; color: #bcd2c6; display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
   .capture input { flex: none; accent-color: #bbf0c2; width: 17px; height: 17px; margin: 0; }
@@ -38,12 +53,18 @@
   audio[hidden] { display: none; }
 </style>
 <main>
+  <form id="exit" method="post" action="/logout" hidden><button>Sign out</button></form>
   <h1>Soler voice simulation</h1>
   <p class="stack">You’re playing Sam Rivera, a homeowner on a simulated solar call.</p>
   <section aria-label="Voice controls">
     <p id="health" class="status">Connecting</p>
     <label for="recognizer">Speech recognition</label>
     <select id="recognizer"><option value="whistle">Whistle · This PC</option></select>
+    <label for="speaker">Emma’s voice</label>
+    <div class="voice-picker">
+      <select id="speaker" aria-label="Emma’s voice"></select>
+      <button id="preview" type="button" disabled>Preview</button>
+    </div>
     <label class="capture"><input id="save" type="checkbox" checked> Save my voice on this PC · 24 hours, up to 100 clips</label>
     <div class="controls">
       <button id="record" class="primary" disabled>Start mic</button>
@@ -51,6 +72,7 @@
     </div>
     <p id="event" role="status"></p>
     <p id="trace"></p>
+    <div id="spoken" role="status"></div>
     <audio id="reply" controls hidden></audio>
     <p id="clip-error" role="status" hidden></p>
     <details id="history">
@@ -78,8 +100,18 @@
   const record = $('record'), reset = $('reset'), audio = $('reply'), event = $('event');
   const confirmName = $('confirm');
   const recognizer = $('recognizer'), save = $('save'), playback = $('playback');
+  const remote = location.protocol === 'https:';
+  const speaker = $('speaker');
+  if (remote) {
+    $('exit').hidden = false;
+    save.parentElement.hidden = $('history').hidden = true;
+  }
+  speaker.onchange = () => {
+    localStorage.setItem('solerVoice', speaker.value);
+    send('voice', {voice: speaker.value});
+  };
   const names = {cohere: 'Cohere Transcribe 2', nano: 'Cohere Transcribe 2 Nano', whisper: 'Whisper large-v3-turbo'};
-  save.checked = localStorage.getItem('saveClips') !== 'off';
+  save.checked = !remote && localStorage.getItem('saveClips') !== 'off';
   save.onchange = () => localStorage.setItem('saveClips', save.checked ? 'on' : 'off');
   recognizer.onchange = () => localStorage.setItem('recognizer', recognizer.value);
   let socket, lastModels = '', playingClip;
@@ -134,6 +166,8 @@
     const connected = socket?.readyState === WebSocket.OPEN && ready;
     record.disabled = busy || !(context || connected && opened && !ended);
     reset.disabled = !connected;
+    record.setAttribute('aria-pressed', String(!!context));
+    $('preview').disabled = busy || !!context || !connected || !opened || !speaker.value;
     save.disabled = recognizer.disabled = busy || !!context;
     for (const b of document.querySelectorAll('[data-cmd="play_clip"]')) b.disabled = busy || !!context || !connected;
     $('send').disabled = !connected || !opened || ended;
@@ -143,13 +177,20 @@
     try {
       const state = await (await fetch('/health')).json();
       ready = state.soler;
+      if (speaker.dataset.options !== JSON.stringify(state.voices)) {
+        speaker.dataset.options = JSON.stringify(state.voices);
+        speaker.replaceChildren(...Object.entries(state.voices).map(([id, name]) => new Option(name, id)));
+        const preferred = localStorage.getItem('solerVoice');
+        if (Object.hasOwn(state.voices, preferred)) speaker.value = preferred;
+        send('voice', {voice: speaker.value});
+      }
       setModels(state.models ?? []);
       autoTurn = state.auto;
       const fish = state.atd_download < 100 ? `Downloading Fish ATD (${state.atd_download}%)` : state.atd;
       $('health').textContent = `${ready ? 'Soler ready' : 'Waiting for Soler'} · ${fish}`;
     } catch {
       ready = false;
-      $('health').textContent = 'Local server disconnected';
+      $('health').textContent = 'Server disconnected';
     }
     buttons();
   }
@@ -233,6 +274,9 @@
     }
     const result = JSON.parse(data);
     switch (result.kind) {
+      case 'speech':
+        $('spoken').textContent = result.voice + (result.fallback ? ' · backup voice' : result.cached ? ' · cached' : '');
+        break;
       case 'clips': showClips(result.items); break;
       case 'clip_error':
         $('clip-error').hidden = false;
@@ -247,6 +291,7 @@
         try { await playback.play(); } catch { event.textContent = 'Press play to hear your clip.'; }
         break;
       case 'opening':
+        $('spoken').textContent = '';
         opened = true;
         ended = false;
         confirmName.hidden = true;
@@ -258,7 +303,7 @@
       case 'turn': {
         const t = result.turn, v = t.voice;
         addLine(v.input === 'Text' ? 'You' : v.input + ' heard', t.caller);
-        addLine('Emma', t.reply);
+        if (t.reply) addLine('Emma', t.reply);
         const score = v.input === 'Whistle' ? 'lowest word score' : 'token score';
         const speech = v.input === 'Text' ? [] : [
           v.unavailableRecognizer ? v.unavailableRecognizer + ' unavailable' : '', v.input,
@@ -269,11 +314,14 @@
           t.before === t.after ? `Waiting at ${t.after}` : `${t.before} → ${t.after}`, t.replySource].filter(Boolean).join(' · ');
         ended = result.ended;
         const owner = t.after === 'Opening.ASKINGHOMEOWNER';
-        confirmName.hidden = ended || !(owner || t.after === 'Opening.CONFIRMINGNAME') ||
-          !['Retry audio', 'Confirm name', 'Confirm ownership'].includes(t.applied);
-        confirmName.setAttribute('aria-label', owner ? 'Do you own the home?' : 'Are you Sam Rivera?');
-        confirmName.children[0].textContent = owner ? 'Yes, I own it' : 'Yes, I’m Sam';
-        confirmName.children[1].textContent = owner ? 'No, I don’t' : 'No, I’m not Sam';
+        const panels = t.after === 'Qualify.ASKINGOWNERSHIP';
+        confirmName.hidden = ended || !(panels || owner || t.after === 'Opening.CONFIRMINGNAME') ||
+          !['Retry audio', 'Confirm name', 'Confirm ownership', 'Confirm panels'].includes(t.applied);
+        confirmName.children[0].dataset.answer = panels ? 'They are owned.' : 'Yes.';
+        confirmName.children[1].dataset.answer = panels ? 'They are leased.' : 'No.';
+        confirmName.setAttribute('aria-label', panels ? 'Do you own the panels?' : owner ? 'Do you own the home?' : 'Are you Sam Rivera?');
+        confirmName.children[0].textContent = panels ? 'Owned' : owner ? 'Yes, I own it' : 'Yes, I’m Sam';
+        confirmName.children[1].textContent = panels ? 'Leased' : owner ? 'No, I don’t' : 'No, I’m not Sam';
         buttons();
         break;
       }
@@ -288,9 +336,13 @@
     }
   }
   function connect() {
-    socket = new WebSocket(`ws://${location.host}/session`);
+    socket = new WebSocket(`${remote ? "wss" : "ws"}://${location.host}/session`);
     socket.binaryType = 'arraybuffer';
-    socket.onopen = () => { refresh(); send('clips'); };
+    socket.onopen = () => {
+      delete speaker.dataset.options;
+      refresh();
+      if (!remote) send('clips');
+    };
     socket.onmessage = receive;
     socket.onclose = () => {
       opened = false;
@@ -298,11 +350,19 @@
       void closeMic();
       event.textContent = 'Reconnecting';
       buttons();
-      setTimeout(connect, 1800);
+      if (remote) fetch('/health').then(r => {
+        if (r.status === 401) location.reload();
+        else setTimeout(connect, 3000);
+      }).catch(() => setTimeout(connect, 4000));
+      else setTimeout(connect, 1800);
     };
   }
   audio.onplaying = () => send('playing', { value: true });
   audio.onpause = audio.onended = () => send('playing', { value: false });
+  $('preview').onclick = () => {
+    audio.pause();
+    send('preview');
+  };
   reset.onclick = () => {
     audio.pause();
     audio.hidden = true;
@@ -316,7 +376,7 @@
     audio.pause();
     send('text', { text });
   };
-  document.querySelector('form').onsubmit = (e) => {
+  $('message').form.onsubmit = (e) => {
     e.preventDefault();
     const input = $('message');
     const text = input.value.trim();

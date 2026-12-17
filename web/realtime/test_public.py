@@ -1,0 +1,89 @@
+"""Exercise the tunnel-only listener with disposable auth and no running models."""
+import asyncio
+import json
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import AsyncMock, patch
+
+import aiohttp
+
+from public_site import COOKIE, start_public
+from server import Conversation
+
+
+class SiteTests(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        path = Path(directory.name) / 'password'
+        path.write_text('synthetic-test-value\n')
+        self.host = 'sales.example.test'
+        self.headers = {'Host': self.host, 'Origin': 'https://' + self.host}
+
+        async def session(socket, public=False):
+            self.assertTrue(public)
+            async for packet in socket:
+                await socket.send(packet)
+
+        with patch.dict(os.environ, SOLER_PUBLIC_HOST=self.host, SOLER_PUBLIC_PASSWORD_FILE=str(path), SOLER_PUBLIC_PORT='0'):
+            self.runner = await start_public(session, AsyncMock(return_value={'soler': True}))
+        self.addAsyncCleanup(self.runner.cleanup)
+        self.url = 'http://127.0.0.1:' + str(self.runner.addresses[0][1])
+        self.client = aiohttp.ClientSession(base_url=self.url, headers=self.headers, cookie_jar=aiohttp.DummyCookieJar())
+        self.addAsyncCleanup(self.client.close)
+
+    async def login(self):
+        async with self.client.post('/login', data={'password': 'synthetic-test-value'}, allow_redirects=False) as response:
+            self.assertEqual(response.status, 303)
+            cookie = response.cookies[COOKIE]
+            self.assertTrue(cookie['httponly'] and cookie['secure'])
+            self.assertEqual(cookie['samesite'], 'Strict')
+            self.client.headers['Cookie'] = COOKIE + '=' + cookie.value
+
+    async def test_gate_origin_and_logout(self):
+        async with self.client.get('/') as page:
+            self.assertIn('Sign in', await page.text())
+            self.assertEqual(page.headers['Referrer-Policy'], 'same-origin')
+            self.assertIn('no-store', page.headers['Cache-Control'])
+        for path in ['/api/session', '/health', '/mic.js', '/session']:
+            async with self.client.get(path) as r:
+                self.assertEqual(r.status, 401)
+        async with self.client.post('/login', headers={'Origin': 'null'}) as r:
+            self.assertEqual(r.status, 403)
+        await self.login()
+        async with self.client.get('/health') as r:
+            self.assertTrue((await r.json())['soler'])
+        async with self.client.get('/api/session') as r:
+            self.assertEqual(r.status, 404)
+        async with self.client.get('/session', headers={'Origin': 'https://unrelated.test'}) as r:
+            self.assertEqual(r.status, 403)
+        async with self.client.ws_connect('/session') as ws:
+            await ws.send_bytes(b'pcm')
+            self.assertEqual(await ws.receive_bytes(), b'pcm')
+            async with self.client.post('/logout', allow_redirects=False) as r:
+                self.assertEqual(r.status, 303)
+            self.assertEqual((await asyncio.wait_for(ws.receive(), 3)).type, aiohttp.WSMsgType.CLOSE)
+        async with self.client.get('/health') as r:
+            self.assertEqual(r.status, 401)
+
+    async def test_rate_limit(self):
+        for code in [401] * 6 + [429]:
+            async with self.client.post('/login', data={'password': 'wrong'}) as r:
+                self.assertEqual(r.status, code)
+
+    async def test_public_session_cannot_touch_recordings(self):
+        chat = Conversation(AsyncMock(), public=True)
+        chat.listen = AsyncMock()
+        with patch('server.CLIPS') as store:
+            await chat.command(json.dumps({'action': 'listen', 'save': True}))
+            self.assertFalse(chat.save_clips)
+            for action in ['clips', 'play_clip', 'delete_clip', 'clear_clips']:
+                await chat.command(json.dumps({'action': action, 'id': 'sample'}))
+            self.assertFalse(store.mock_calls)
+            chat.socket.send.assert_not_called()
+
+
+if __name__ == '__main__':
+    unittest.main()

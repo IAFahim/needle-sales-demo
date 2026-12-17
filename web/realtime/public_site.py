@@ -1,0 +1,143 @@
+"""Optional authenticated loopback listener for a TLS-terminating Cloudflare tunnel."""
+import asyncio
+from collections import deque
+import os
+from pathlib import Path
+import secrets
+from time import monotonic
+
+from aiohttp import WSMsgType, web
+
+ROOT = Path(__file__).resolve().parent
+COOKIE = '__Host-soler'
+LIFETIME = 12 * 3600
+LOGIN = """<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Soler · Sign in</title>
+<style>
+*{box-sizing:border-box}body{margin:0;display:grid;min-height:100svh;place-items:center;background:#101615;color:#e6eeea;font:16px system-ui}
+main{width:min(90vw,400px);padding:32px;border:1px solid #31483b;border-radius:22px;background:#18231f}
+h1{letter-spacing:-.05em;font-size:2.4rem;margin:0}p{color:#b7cbbf;line-height:1.5}
+input,button{display:block;width:100%;background:#101615;border:1px solid #456051;color:inherit;font:inherit;border-radius:10px;padding:14px;margin:8px 0 18px}
+button{background:#bbf0c2;color:#183722;font-weight:650;cursor:pointer;margin-bottom:0}
+</style><main><h1>Soler</h1><p>Practice a solar call with Emma using your microphone or keyboard.</p>
+<form action="/login" method="post"><label for="password">Password</label>
+<input id="password" name="password" type="password" autocomplete="current-password" required>
+<button>Sign in</button></form>MESSAGE</main></html>"""
+
+
+class Socket:
+    def __init__(self, ws):
+        self.ws = ws
+
+    async def send(self, data):
+        if isinstance(data, bytes):
+            await self.ws.send_bytes(data)
+        else:
+            await self.ws.send_str(data)
+
+    async def __aiter__(self):
+        async for message in self.ws:
+            if message.type in (WSMsgType.BINARY, WSMsgType.TEXT):
+                yield message.data
+            else:
+                break
+
+
+async def start_public(session, health):
+    host = os.environ['SOLER_PUBLIC_HOST']
+    password = Path(os.environ['SOLER_PUBLIC_PASSWORD_FILE']).read_bytes().rstrip(b'\r\n')
+    if not password:
+        raise ValueError('Public password required')
+    sessions, active, attempts = {}, {}, deque()
+
+    async def headers(request, response):
+        response.headers.update({
+            'Cache-Control': 'private, no-store',
+            'Referrer-Policy': 'same-origin',
+            'X-Content-Type-Options': 'nosniff',
+            'Permissions-Policy': 'microphone=(self), camera=(), geolocation=()',
+            'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; "
+                "style-src 'self' 'unsafe-inline'; media-src 'self' blob:; frame-ancestors 'none'; "
+                f"form-action 'self'; base-uri 'none'; connect-src 'self' wss://{host}",
+        })
+
+    async def expire(token):
+        sessions.pop(token, None)
+        for ws, owner in list(active.items()):
+            if token == owner:
+                await ws.close(code=1008)
+
+    async def handle(request):
+        path = request.path
+        if request.headers.get('Host') != host:
+            raise web.HTTPForbidden()
+        if request.method == 'POST' or path == '/session':
+            if request.headers.get('Origin') != 'https://' + host:
+                raise web.HTTPForbidden()
+        token = request.cookies.get(COOKIE)
+        now = monotonic()
+        for key, deadline in list(sessions.items()):
+            if deadline <= now:
+                await expire(key)
+        if request.method == 'POST' and path == '/login':
+            ip = request.headers.get('CF-Connecting-IP', request.remote)
+            while attempts and attempts[0][0] < now - 60:
+                attempts.popleft()
+            if len(attempts) >= 60 or sum(x[1] == ip for x in attempts) >= 6:
+                raise web.HTTPTooManyRequests(text='Try again in a minute.')
+            if request.content_type != 'application/x-www-form-urlencoded':
+                raise web.HTTPUnsupportedMediaType()
+            form = await request.post()
+            if not secrets.compare_digest(form.get('password', '').encode(), password):
+                attempts.append((now, ip))
+                return web.Response(text=LOGIN.replace('MESSAGE', '<p>Incorrect password.</p>'),
+                                    content_type='text/html', status=401)
+            if token in sessions:
+                await expire(token)
+            if len(sessions) >= 128:
+                await expire(next(iter(sessions)))
+            token = secrets.token_urlsafe(32)
+            sessions[token] = now + LIFETIME
+            response = web.HTTPSeeOther('/')
+            response.set_cookie(COOKIE, token, secure=True, httponly=True, samesite='Strict',
+                                max_age=LIFETIME, path='/')
+            raise response
+        if request.method == 'POST' and path == '/logout':
+            await expire(token)
+            response = web.HTTPSeeOther('/')
+            response.set_cookie(COOKIE, '', secure=True, httponly=True, samesite='Strict', max_age=0, path='/')
+            raise response
+        if request.method not in ('GET', 'HEAD'):
+            raise web.HTTPNotFound()
+        if token not in sessions:
+            if path == '/':
+                return web.Response(text=LOGIN.replace('MESSAGE', ''), content_type='text/html')
+            raise web.HTTPUnauthorized()
+        if path in ('/', '/mic.js'):
+            filename, content = ('index.html', 'text/html') if path == '/' else ('mic.js', 'text/javascript')
+            return web.Response(text=(ROOT / filename).read_text(), content_type=content)
+        if path == '/health':
+            return web.json_response(await health())
+        if path != '/session' or request.method != 'GET':
+            raise web.HTTPNotFound()
+        if len(active) >= 4:
+            raise web.HTTPServiceUnavailable()
+        ws = web.WebSocketResponse(heartbeat=25, max_msg_size=2**18, compress=False)
+        active[ws] = token
+        try:
+            await ws.prepare(request)
+            await asyncio.wait_for(session(Socket(ws), public=True), max(0, sessions.get(token, 0) - monotonic()))
+        except (ConnectionError, asyncio.TimeoutError):
+            await ws.close()
+        finally:
+            active.pop(ws, None)
+        return ws
+
+    app = web.Application(client_max_size=2048)
+    app.on_response_prepare.append(headers)
+    app.router.add_route('*', '/{path:.*}', handle)
+    runner = web.AppRunner(app, access_log=None)
+    await runner.setup()
+    await web.TCPSite(runner, '127.0.0.1', int(os.environ.get('SOLER_PUBLIC_PORT', '8790'))).start()
+    return runner

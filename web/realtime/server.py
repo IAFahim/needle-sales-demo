@@ -17,7 +17,8 @@ from websockets.datastructures import Headers
 from websockets.exceptions import ConnectionClosed
 from websockets.http11 import Response
 
-from turn_detection import TurnDetection
+from turn_detection import TurnDetection, SileroTurns
+from speech import Speech
 from recordings import ASSETS, Recordings
 
 HERE = Path(__file__).resolve().parent
@@ -58,6 +59,9 @@ def spoken_reply(text):
     return output.getvalue()
 
 
+SPEECH = Speech(spoken_reply)
+
+
 def api_ready():
     try:
         with urlopen(SOLER + '/', timeout=1) as response:
@@ -76,12 +80,17 @@ def recognizers():
     return []
 
 
+async def health():
+    return {'atd': ATD.status, 'auto': ATD.engine is not None, 'detector': ATD.kind,
+            'atd_download': ATD.progress, 'voices': SPEECH.voices,
+            'soler': await asyncio.to_thread(api_ready), 'models': await asyncio.to_thread(recognizers)}
+
+
 async def http_request(connection, request):
     if request.path == '/session':
         return None
     if request.path == '/health':
-        body = json.dumps({'atd': ATD.status, 'auto': ATD.engine is not None, 'detector': ATD.kind, 'atd_download': ATD.progress,
-                           'soler': await asyncio.to_thread(api_ready), 'models': await asyncio.to_thread(recognizers)}).encode()
+        body = json.dumps(await health()).encode()
         kind = 'application/json'
     elif request.path in ('/', '/mic.js'):
         name = 'index.html' if request.path == '/' else 'mic.js'
@@ -120,7 +129,10 @@ class SolarCall:
 
 
 class Conversation:
-    def __init__(self, socket):
+    def __init__(self, socket, public=False):
+        self.public = public
+        self.voice = next(iter(SPEECH.voices))
+        self.opening = ''
         self.socket = socket
         self.call = SolarCall()
         self.call_id = secrets.token_hex(8)
@@ -143,14 +155,19 @@ class Conversation:
 
     async def submit(self, action, value=None):
         try:
-            self.queue.put_nowait((action, value, self.recognizer, self.save_clips))
+            self.queue.put_nowait((action, value, self.recognizer, self.save_clips, self.voice))
         except asyncio.QueueFull:
             await self.send('error', text='The call is still processing. Wait for the current reply and try again.')
 
     async def worker(self):
         while True:
-            action, value, recognizer, save = await self.queue.get()
+            action, value, recognizer, save, key = await self.queue.get()
             try:
+                if action == 'preview':
+                    if not self.listening and self.opening:
+                        await self.speak(key, self.opening)
+                        await self.send('status', text='Call ended' if self.ended else 'Ready')
+                    continue
                 if action in ('text', 'audio') and self.ended:
                     continue
                 if action in ('text', 'audio'):
@@ -159,11 +176,12 @@ class Conversation:
                 self.ended = state['ended']
                 if action in ('open', 'reset'):
                     self.call_id = secrets.token_hex(8)
+                    self.opening = state['opening']
                     await self.send('opening', text=state['opening'], state=state['state'])
                     text = state['opening'] if action == 'reset' else None
                 else:
                     turn = state['turns'][-1]
-                    if action == 'audio' and save:
+                    if action == 'audio' and save and not self.public:
                         try:
                             CLIPS.save(value, turn, self.call_id)
                             await self.send('clips', items=CLIPS.summaries())
@@ -177,17 +195,24 @@ class Conversation:
                             self.release()
                             await self.send('stop')
                 if text:
-                    audio = await asyncio.to_thread(spoken_reply, text)
-                    await self.socket.send(audio)
+                    await self.speak(key, text)
                 await self.send('status', text='Call ended' if self.ended else 'Listening' if self.listening else 'Ready')
             except (OSError, ReplayError, RuntimeError, ValueError) as error:
                 print(f'Local voice turn failed: {error!r}', flush=True)
                 await self.send('error', text='The call could not complete that turn. Try again or start a new call.')
 
+    async def speak(self, key, text):
+        await self.send('status', text='Preparing ' + SPEECH.voices[key])
+        audio, actual, cached = await SPEECH.speak(key, text)
+        await self.send('speech', voice=SPEECH.voices[actual], cached=cached, fallback=actual != key)
+        await self.socket.send(audio)
+
     async def listen(self):
         if self.listening or self.ended:
             return
-        if ATD.engine is not None:
+        if ATD.engine is not None and ATD.kind == 'silero':
+            self.engine = await asyncio.to_thread(SileroTurns, ASSETS / 'silero_vad_v6.onnx')
+        elif ATD.engine is not None:
             if ATD.lock.locked():
                 await self.send('error', text='Turn detection is in use in another tab. Close its microphone and try again.')
                 await self.send('stop')
@@ -206,8 +231,9 @@ class Conversation:
 
     def release(self):
         if self.engine is not None:
+            if self.engine is ATD.engine:
+                ATD.lock.release()
             self.engine = None
-            ATD.lock.release()
         self.listening = False
 
     async def commit(self):
@@ -260,14 +286,22 @@ class Conversation:
     async def command(self, text):
         command = json.loads(text)
         action = command.get('action')
-        if action == 'listen':
+        if action == 'voice':
+            voice = command.get('voice')
+            if isinstance(voice, str) and voice in SPEECH.voices:
+                self.voice = voice
+        elif action == 'preview':
+            await self.submit('preview')
+        elif action == 'listen':
             if self.listening:
                 return
-            self.save_clips = command.get('save') is True
+            self.save_clips = not self.public and command.get('save') is True
             engine = command.get('recognizer')
             self.recognizer = engine if engine in ('cohere', 'nano', 'whisper') else 'whistle'
             await self.listen()
         elif action in ('clips', 'play_clip', 'delete_clip', 'clear_clips'):
+            if self.public:
+                return
             try:
                 key = command.get('id')
                 keys = CLIPS.keys()
@@ -302,8 +336,8 @@ class Conversation:
             await self.submit('reset')
 
 
-async def session(socket):
-    call = Conversation(socket)
+async def session(socket, public=False):
+    call = Conversation(socket, public)
     await call.submit('open')
     worker = asyncio.create_task(call.worker())
     try:
@@ -333,6 +367,14 @@ async def session(socket):
 
 async def main():
     prepare = asyncio.create_task(ATD.prepare())
+    public = None
+    if os.environ.get('SOLER_PUBLIC_HOST'):
+        from public_site import start_public
+        public = await start_public(session, health)
+    warm = None
+    if SPEECH.host:
+        warm = asyncio.create_task(SPEECH.speak(next(iter(SPEECH.voices)),
+            'Hi, this is Emma from the solar assessment team. Am I speaking with Sam Rivera?'))
     try:
         async with serve(session, HOST, PORT, process_request=http_request, max_size=2**21,
                          origins=[ORIGIN, f'http://localhost:{PORT}']):
@@ -345,6 +387,13 @@ async def main():
                 await asyncio.sleep(60)
     finally:
         prepare.cancel()
+        if public:
+            await public.cleanup()
+        if warm:
+            warm.cancel()
+            await asyncio.gather(warm, return_exceptions=True)
+        for key in list(SPEECH.processes):
+            await SPEECH.close(key)
 
 
 if __name__ == '__main__':

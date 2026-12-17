@@ -49,7 +49,7 @@ async def command(socket, action, **values):
 
 async def wait_for(socket, kind):
     while True:
-        packet = await asyncio.wait_for(socket.recv(), timeout=30)
+        packet = await asyncio.wait_for(socket.recv(), timeout=50)
         if isinstance(packet, bytes):
             if kind == 'audio':
                 with wave.open(io.BytesIO(packet), 'rb') as audio:
@@ -137,9 +137,10 @@ async def run(port, require_atd, recognizer='whistle'):
         await command(socket, 'text', text='Yes, I own the home.')
         turn = (await wait_for(socket, 'turn'))['turn']
         assert turn['after'] == 'Opening.ASKINGUTILITY', turn
+        spoken = await wait_for(socket, 'speech')
         await wait_for(socket, 'audio')
         print(f'Mic path: {health["detector"] if listening["auto"] else "manual"} → {RECOGNIZERS[recognizer]} → {turn["before"]}. '
-              f'Text path: {turn["applied"]} → {turn["after"]}. Reply: {turn["replySource"]} → Piper.')
+              f'Text path: {turn["applied"]} → {turn["after"]}. Reply: {turn["replySource"]} → {spoken["voice"]}.')
         await command(socket, 'text', text='Do not call me again.')
         closing = await wait_for(socket, 'turn')
         assert closing['ended'] and closing['turn']['applied'] == 'Stop', closing
