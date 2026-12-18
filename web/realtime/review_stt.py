@@ -1,0 +1,115 @@
+"""Pair a committed utterance with its own audio, only for opted-in calls."""
+from collections import deque
+import asyncio
+import io
+import os
+import re
+import wave
+
+import aiohttp
+import numpy as np
+
+from livekit import rtc
+from livekit.agents import stt
+
+
+# Only recheck a small set of ambiguous, short utterances. Never send
+# ordinary answers, numbers, names or arbitrary dialogue to the second ASR.
+RECHECK = {
+    'Opening.ASKINGUTILITY': (
+        r'(?:dna|p[gd](?:n| and )a)',
+        r'(?:(?:p[gd]\s*(?:&|n|and)\s*[ae]|dna)[,. ]+)?(?:yes|yeah|correct)'),
+    'Opening.ASKINGHOMEOWNER': (
+        r"(?:i'm|i am) on (?:the|my) phone",
+        r'(?:yes[, ]+)?(?:i|we) own (?:my|our|the) (?:house|home)'),
+    'Qualify.ASKINGOWNERSHIP': (
+        r"(?:they are|they're|the panels are) on",
+        r"(?:they are|they're|the panels are) owned"),
+}
+
+
+def ambiguous(state, text):
+    return state in RECHECK and bool(re.fullmatch(RECHECK[state][0], text.lower().rstrip('!,. ')))
+
+
+def corroborates(state, text):
+    return state in RECHECK and bool(re.fullmatch(RECHECK[state][1], text.lower().rstrip('!,. ')))
+
+
+async def second_read(state, text, wav):
+    """Retry through a warm Cohere process only. A miss falls back to clarification."""
+    url = os.environ.get('SOLER_ASR_URL', '').rstrip('/')
+    if not wav or not re.fullmatch(r'http://127\.0\.0\.1:\d{1,5}', url) or not ambiguous(state, text):
+        return None
+    try:
+        async with asyncio.timeout(.85), aiohttp.ClientSession() as client:
+            async with client.get(url + '/health', allow_redirects=False) as response:
+                if (await response.json()).get('active') != 'cohere':
+                    return None
+            with wave.open(io.BytesIO(wav)) as audio:
+                if audio.getnframes() > 16000 * 6:
+                    return None
+                pcm = np.frombuffer(audio.readframes(audio.getnframes()), dtype='<i2').astype('<f4') / 32768
+            async with client.post(url + '/asr/cohere', data=pcm.tobytes(), allow_redirects=False) as response:
+                result = await response.json()
+                if result.get('model') == 'cohere' and isinstance(result.get('text'), str):
+                    return result['text'].strip()[:512]
+    except (TimeoutError, aiohttp.ClientError, ValueError, wave.Error, OSError):
+        pass
+    return None
+
+
+def pcm16(buffer):
+    frame = rtc.combine_audio_frames(buffer)
+    if frame.num_channels != 1 or frame.duration > 30:
+        return None
+    if frame.sample_rate == 16000:
+        return bytes(frame.data)
+    convert = rtc.AudioResampler(input_rate=frame.sample_rate, output_rate=16000)
+    return b''.join(bytes(x.data) for x in convert.push(frame) + convert.flush())
+
+
+class ReviewSTT(stt.STT):
+    """The local OpenAI-compatible recognizer consumes one VAD segment per request."""
+    def __init__(self, inner, retain):
+        super().__init__(capabilities=inner.capabilities)
+        self.inner = inner
+        self.retain = retain
+        self.segments = deque(maxlen=6)
+
+    @property
+    def model(self):
+        return self.inner.model
+
+    @property
+    def provider(self):
+        return self.inner.provider
+
+    async def _recognize_impl(self, buffer, *, language, conn_options):
+        event = await self.inner.recognize(buffer, language=language, conn_options=conn_options)
+        if event.alternatives and (text := event.alternatives[0].text.strip()):
+            try:
+                self.segments.append((text, pcm16(buffer) if self.retain(text) else None))
+            except (TypeError, ValueError, RuntimeError, AttributeError):
+                self.segments.clear()
+        return event
+
+    def take(self, text):
+        # The turn detector may join more than one chunk. Never attach an
+        # unrelated segment just because it was the last one received.
+        parts = list(self.segments)
+        self.segments.clear()
+        for i in range(len(parts) - 1, -1, -1):
+            suffix = parts[i:]
+            if ' '.join(chunk for chunk, _ in suffix).split() != text.split():
+                continue
+            if all(buf for _, buf in suffix):
+                data = b''.join(buf for _, buf in suffix)
+                if len(data) <= 30 * 32000:
+                    return rtc.AudioFrame(data, 16000, 1, len(data) // 2).to_wav_bytes()
+            break
+        return None
+
+    async def aclose(self):
+        self.segments.clear()
+        await self.inner.aclose()

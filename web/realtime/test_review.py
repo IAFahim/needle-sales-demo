@@ -1,0 +1,71 @@
+"""Local checks with generated audio, no calls, models or microphones."""
+import io
+import json
+import unittest
+import wave
+from unittest.mock import AsyncMock, patch
+
+try:
+    from livekit import rtc
+    from livekit.agents import stt
+    from review_stt import ReviewSTT, ambiguous, corroborates, pcm16
+except ModuleNotFoundError as exc:
+    if exc.name != 'livekit':
+        raise
+    rtc = None
+import numpy as np
+
+from mika_cache import trim_pause
+from server import Conversation
+
+
+class ReviewTests(unittest.IsolatedAsyncioTestCase):
+    def test_trim_does_not_cut_speech(self):
+        a = b'\x11\x20' * 4800
+        self.assertEqual(trim_pause(a), a)
+        self.assertEqual(trim_pause(a + bytes(48000)), a + bytes(7200))
+        self.assertEqual(trim_pause(a + bytes(48000) + a), a + bytes(48000) + a)
+
+    @unittest.skipIf(rtc is None, 'Needs the Open Cascade runtime')
+    def test_only_conservative_second_reads(self):
+        self.assertTrue(ambiguous('Opening.ASKINGUTILITY', 'DNA.'))
+        self.assertTrue(corroborates('Opening.ASKINGUTILITY', 'PDNA, yes.'))
+        self.assertFalse(corroborates('Opening.ASKINGUTILITY', 'No, yes.'))
+        self.assertFalse(ambiguous('Booking.Confirm', 'DNA.'))
+        self.assertFalse(ambiguous('Opening.ASKINGUTILITY', 'DNA, stop calling.'))
+        self.assertFalse(corroborates('Qualify.ASKINGOWNERSHIP', 'They are leased.'))
+        self.assertTrue(corroborates('Opening.ASKINGHOMEOWNER', 'I own the home.'))
+
+    @unittest.skipIf(rtc is None, 'Needs the Open Cascade runtime')
+    async def test_match_only_opted_in_audio(self):
+        frame = rtc.AudioFrame(np.zeros(48000, dtype='<i2').tobytes(), 48000, 1, 48000)
+        self.assertLess(abs(len(pcm16(frame)) - 32000), 200)
+        inner = AsyncMock()
+        inner.model, inner.provider = 'example', 'local'
+        inner.capabilities = stt.STTCapabilities(streaming=False, interim_results=False)
+        wrapper = ReviewSTT(inner, lambda text: text != 'private')
+        for text in ['private', 'Yes,', 'this is Sam.']:
+            inner.recognize.return_value = stt.SpeechEvent(type=stt.SpeechEventType.FINAL_TRANSCRIPT,
+                alternatives=[stt.SpeechData(language='en', text=text)])
+            await wrapper.recognize([frame])
+        self.assertIsNone(wrapper.segments[0][1])
+        with wave.open(io.BytesIO(wrapper.take('Yes, this is Sam.'))) as wav:
+            self.assertEqual(wav.getframerate(), 16000)
+            self.assertLess(abs(wav.getnframes() - 32000), 200)
+        self.assertIsNone(wrapper.take('Yes, this is Sam.'))
+        wrapper.segments.append(('Another turn', b'xx'))
+        self.assertIsNone(wrapper.take('Mismatched audio'))
+        await wrapper.aclose()
+
+    async def test_public_capture_needs_explicit_consent_and_is_write_only(self):
+        call = Conversation(AsyncMock(), public=True)
+        call.listen = AsyncMock()
+        with patch('server.CLIPS') as store:
+            await call.command(json.dumps({'action':'listen', 'save':True, 'review':'voice-and-transcript'}))
+            self.assertTrue(call.save_clips)
+            await call.save_turn(b'bytes', {}, 'test')
+            store.save.assert_called_once()
+            store.summaries.assert_not_called()
+            self.assertEqual(json.loads(call.socket.send.call_args.args[0]), {'kind':'saved'})
+            await call.command(json.dumps({'action':'listen', 'chat':True, 'save':True, 'review':'voice-and-transcript'}))
+            self.assertFalse(call.save_clips)

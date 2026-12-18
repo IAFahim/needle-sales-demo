@@ -10,6 +10,7 @@
   <ItemGroup>
     <ProjectReference Include="$(SalesRoot)/voice/SalesVoice.csproj" AdditionalProperties="NeedleRoot=$(NeedleRoot)" />
     <ProjectReference Include="StateMachines/SolarStateMachines.csproj" />
+    <EmbeddedResource Include="realtime/natural-lines.json" LogicalName="natural-lines.json" />
     <Compile Remove="StateMachines/**" />
     <Compile Include="$(SalesRoot)/voice/WavInput.cs" />
   </ItemGroup>

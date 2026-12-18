@@ -163,7 +163,8 @@
         <p>Choose a voice, load its model, then press Preview.</p>
       </details>
     </div>
-    <label class="capture"><input id="save" type="checkbox" checked> Save my voice on this PC · 24 hours, up to 100 clips</label>
+    <label class="capture"><input id="save" type="checkbox"> Save my replies and transcripts on the host PC for review · 24 hours, last 100 clips</label>
+    <small id="saved" role="status"></small>
     <div class="controls">
       <button id="record" class="primary" disabled>Start mic</button>
       <button id="reset" disabled>New call</button>
@@ -187,6 +188,7 @@
       <button data-answer="Yes.">Yes, I’m Sam</button>
       <button data-answer="No.">No, I’m not Sam</button>
     </div>
+    <button id="correct" hidden>Correct last answer</button>
     <form>
       <input id="message" aria-label="Caller reply" placeholder="Type your reply" maxlength="512" autocomplete="off" required>
       <button id="send" disabled>Send</button>
@@ -204,7 +206,7 @@
   const speaker = $('speaker');
   if (remote) {
     $('exit').hidden = false;
-    save.parentElement.hidden = $('history').hidden = true;
+    $('history').hidden = true;
   }
   speaker.onchange = () => {
     localStorage.setItem('solerVoice', speaker.value);
@@ -212,8 +214,11 @@
     buttons();
   };
   const names = {cohere: 'Cohere Transcribe 2', nano: 'Cohere Transcribe 2 Nano', whisper: 'Whisper large-v3-turbo'};
-  save.checked = !remote && localStorage.getItem('saveClips') !== 'off';
-  save.onchange = () => localStorage.setItem('saveClips', save.checked ? 'on' : 'off');
+  save.checked = !remote && localStorage.getItem('saveClips') === 'on';
+  save.onchange = () => {
+    if (!remote) localStorage.setItem('saveClips', save.checked ? 'on' : 'off');
+    $('saved').textContent = '';
+  };
   let free = false, opening = '', canCascade = false;
   function mode(talk) {
     if (context || busy) return;
@@ -226,6 +231,7 @@
       : 'Play Sam Rivera in a simulated solar call with Emma. Use fictional details.';
     $('voice-label').textContent = free ? 'Voice' : 'Emma’s voice';
     $('chat').replaceChildren();
+    $('correct').hidden = true;
     $('trace').textContent = $('spoken').textContent = '';
     confirmName.hidden = true;
     if (!free && opening) addLine('Emma', opening);
@@ -270,6 +276,12 @@
       row.className = 'clip';
       info.textContent = [new Date(c.created).toLocaleTimeString(), c.seconds + ' s', c.source, c.applied].join(' · ');
       row.append(document.createTextNode(c.text), info);
+      for (const value of [c.interpreted && 'Understood as “' + c.interpreted + '”', c.reply && 'Emma · ' + c.reply]) {
+        if (!value) continue;
+        const detail = document.createElement('small');
+        detail.textContent = value;
+        row.append(detail);
+      }
       for (const [cmd, label] of [['play_clip', 'Play'], ['delete_clip', 'Delete']]) {
         const b = document.createElement('button');
         b.textContent = label;
@@ -390,6 +402,13 @@
     };
   }
   let output, streamRate = 0, playAt = 0;
+  const sources = new Set();
+  function interrupt() {
+    audio.pause();
+    for (const src of sources) src.stop();
+    sources.clear();
+    playAt = 0;
+  }
   function stream(data) {
     if (!output || output.state === 'closed' || !data.byteLength) return;
     const words = new Int16Array(data), samples = output.createBuffer(1, words.length, streamRate);
@@ -400,6 +419,8 @@
     src.connect(output.destination);
     if (playAt < output.currentTime) playAt = output.currentTime + .075;
     if (playAt - output.currentTime < .55) {
+      sources.add(src);
+      src.onended = () => sources.delete(src);
       src.start(playAt);
       playAt += samples.duration;
     }
@@ -441,11 +462,11 @@
     $('direct').disabled = $('guided').disabled = !connected || !opened || busy || !!context || changing || resetting;
     record.disabled = resetting || busy || !(context || connected && opened && (!ended || free) && !needsLoad);
     $('sales').disabled = $('talk').disabled = speaker.disabled = $('prompt').disabled = resetting || busy || !!context || changing;
-    save.parentElement.hidden = remote || cascade;
+    save.parentElement.hidden = free;
     reset.disabled = !connected || resetting;
     record.setAttribute('aria-pressed', String(!!context));
     $('preview').disabled = busy || !!context || !connected || !opened || !speaker.value || needsLoad;
-    save.disabled = busy || !!context || cascade;
+    save.disabled = busy || !!context || free;
     recognizer.disabled = busy || !!context || free;
     if (ready && (cascade || qwenBrain)) $('health').textContent = (cascade ? 'LiveKit · ' : '') +
       (free ? 'Qwen4 · Free conversation' : qwenBrain ? (guided ? 'Qwen4 + StateSmith' : 'Qwen4 only') : 'Needle + StateSmith');
@@ -495,6 +516,7 @@
     const closing = context;
     const speakerContext = output;
     output = null;
+    sources.clear();
     playAt = 0;
     if (speakerContext && speakerContext.state !== 'closed') await speakerContext.close();
     mic = context = worklet = null;
@@ -545,7 +567,7 @@
           }
         }
       };
-      send('listen', {save: save.checked && recognizer.value !== 'cascade', recognizer: recognizer.value,
+      send('listen', {save: save.checked && !free, review: save.checked && !free ? 'voice-and-transcript' : '', recognizer: recognizer.value,
         greet: needsGreeting, chat: free, prompt: free ? $('prompt').value : ''});
       needsGreeting = false;
       context.createMediaStreamSource(mic).connect(worklet);
@@ -583,6 +605,10 @@
         needsGreeting = false;
         $('spoken').textContent = result.voice + (result.fallback ? ' · backup voice' : result.cached ? ' · cached' : ' · generated');
         break;
+      case 'saved':
+        $('clip-error').hidden = true;
+        $('saved').textContent = 'Saved on the host PC at ' + new Date().toLocaleTimeString();
+        break;
       case 'clips': showClips(result.items); break;
       case 'clip_error':
         $('clip-error').hidden = false;
@@ -606,6 +632,8 @@
         ended = false;
         confirmName.hidden = true;
         $('chat').replaceChildren();
+        $('correct').hidden = true;
+        $('saved').textContent = '';
         opening = result.text;
         if (!free) addLine('Emma', result.text);
         $('trace').textContent = free ? '' : result.state;
@@ -615,12 +643,16 @@
         needsGreeting = false;
         const t = result.turn, v = t.voice;
         addLine(v.input === 'Text' ? 'You' : v.input + ' heard', t.caller);
+        if (v.recalled?.length) addLine('Remembered', v.recalled.join(', '));
+        if (v.alternate) addLine('Cohere recheck', v.alternate);
+        if (v.interpreted) addLine(v.corrected ? 'Previous answer corrected' : 'Understood as', v.interpreted);
+        $('correct').hidden = !v.brain || result.ended;
         if (t.reply) addLine('Emma', t.reply);
         const score = v.input === 'Whistle' ? 'lowest word score' : 'token score';
         const speech = v.input === 'Text' ? [] : [
           v.unavailableRecognizer ? v.unavailableRecognizer + ' unavailable' : '', v.input,
           v.asrQuality == null ? '' : score + ' ' + v.asrQuality.toFixed(2), v.brain ? '' : v.milliseconds + ' ms'];
-        const reader = v.brain ? v.brain + ' · ' + v.milliseconds + ' ms' : v.modelPasses ? `Needle: ${v.modelPasses} ${v.modelPasses === 1 ? 'pass' : 'passes'}`
+        const reader = v.brain ? v.brain + (v.cachedDecision ? ' · cached answer' : '') + ' · ' + v.milliseconds + ' ms' : v.modelPasses ? `Needle: ${v.modelPasses} ${v.modelPasses === 1 ? 'pass' : 'passes'}`
           : t.applied === 'Retry audio' ? '' : 'Word rules';
         $('trace').textContent = !guided ? [...speech, reader, 'StateSmith off', t.applied].filter(Boolean).join(' · ') :
           [...speech, reader, `${t.applied} (${v.reason.replaceAll('_', ' ')})`,
@@ -648,7 +680,7 @@
       case 'atd':
         if (!result.label.startsWith('background_')) event.textContent = `${result.label.replaceAll('_', ' ')} · ${result.milliseconds} ms`;
         break;
-      case 'interrupt': audio.pause(); break;
+      case 'interrupt': interrupt(); break;
       case 'stop': streamRate = 0; await closeMic(); break;
     }
   }
@@ -701,6 +733,11 @@
     confirmName.hidden = true;
     audio.pause();
     send('text', { text });
+  };
+  $('correct').onclick = () => {
+    const input = $('message');
+    if (!input.value.startsWith('I meant, ')) input.value = 'I meant, ' + input.value;
+    input.focus();
   };
   $('message').form.onsubmit = (e) => {
     e.preventDefault();

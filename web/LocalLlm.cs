@@ -20,10 +20,11 @@ sealed class LocalLlm : IDisposable
         if (!string.IsNullOrEmpty(key)) http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", key);
     }
 
+    public readonly System.Collections.Concurrent.ConcurrentDictionary<(int, string), string> ShortAnswers = new();
     public bool Configured => endpoint is not null;
     public string Name => model ?? "Qwen4";
 
-    public async Task<(string Intent, string Speech)> Think(string system, object input)
+    public async Task<(string Intent, string Speech)> Think(string system, object input, Dictionary<string, string>? facts = null)
     {
         var (value, _) = await Complete(system, input, true);
         if (value is not null)
@@ -34,7 +35,14 @@ sealed class LocalLlm : IDisposable
                 var result = doc.RootElement;
                 var intent = result.GetProperty("intent").GetString()?.Trim().ToLowerInvariant();
                 var speech = result.GetProperty("speech").GetString()?.Trim();
-                if (intent is not null && speech is not null) return (intent, speech);
+                if (intent is not null && speech is not null)
+                {
+                    if (facts != null && result.TryGetProperty("facts", out var extras) && extras.ValueKind == JsonValueKind.Object)
+                        foreach (var item in extras.EnumerateObject())
+                            if (item.Value.ValueKind == JsonValueKind.String && item.Value.GetString() is string quote)
+                                facts[item.Name] = quote;
+                    return (intent, speech);
+                }
             }
             catch (Exception ex) when (ex is JsonException or InvalidOperationException or KeyNotFoundException) { }
         }

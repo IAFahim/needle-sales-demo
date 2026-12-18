@@ -65,7 +65,8 @@ class Recordings:
                 m = self.read(key)
                 t = m['turn']
                 result.append({'id': key, 'created': m['created'], 'seconds': m['seconds'],
-                               'source': t['voice']['input'], 'text': t['caller'], 'applied': t['applied']})
+                               'source': t['voice']['input'], 'text': t['caller'], 'applied': t['applied'],
+                               'interpreted': t['voice'].get('interpreted'), 'reply': t.get('reply')})
             except (FileNotFoundError, ValueError, KeyError):
                 continue
         return result

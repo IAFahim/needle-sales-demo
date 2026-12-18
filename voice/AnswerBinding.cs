@@ -14,6 +14,8 @@ namespace SalesVoice
         public AnswerSlot Slot { get; private set; }
         public int Turn { get; private set; }
 
+        public AnswerBinding Copy() => (AnswerBinding)MemberwiseClone();
+
         public int Ask(int question, AnswerSlot slot)
         {
             if (question <= 0) throw new ArgumentOutOfRangeException(nameof(question));

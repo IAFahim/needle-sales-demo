@@ -60,6 +60,16 @@ sealed partial class Call
     public bool Ended { get; private set; }
     public string State => Ended ? "Ended" : flow.Stage == ConversationStage.Middle ? booking.State : flow.State;
 
+    // Qwen only needs the value-type machines, answer binding and booking fields.
+    Call(Call current)
+    {
+        flow = current.flow.Copy();
+        booking = current.booking.Copy();
+        volunteered = new(current.volunteered);
+    }
+
+    public Call ForkGuided() => new(this);
+
     public Call()
     {
         var pickup = new PickupSm();
@@ -876,6 +886,8 @@ sealed partial class Call
 
 sealed class Booking
 {
+    public Booking Copy() => (Booking)MemberwiseClone();
+    public bool Conversational { get; set; }
     enum Step { Day, Time, Format, Confirm, Complete }
     Step step;
     string day = "";
@@ -970,6 +982,10 @@ sealed class Booking
     string Format => meet ? "via Google Meet" : "as a home visit";
     public string Prompt => step switch
     {
+        Step.Day when Conversational => Natural.Line("Day"),
+        Step.Time when Conversational => Natural.Line("Time"),
+        Step.Format when Conversational => Natural.Line("Format"),
+        Step.Confirm when Conversational => $"{Appointment}, {Format}. Is that right?",
         Step.Day => "For this simulation, would Tuesday or Wednesday work for an assessment?",
         Step.Time => "We can try 10 AM, noon, 4 PM, or 6 PM Pacific. What exact time works for you?",
         Step.Format => "Would you prefer a home visit or Google Meet?",
@@ -1128,11 +1144,6 @@ sealed class Booking
                     step == Step.Time ? "Exact time selected" : "Meeting format selected");
                 return ($"Let's say {chosen}, then. " + next, applied, finished, confirmed);
             }
-            if (step is Step.Time or Step.Format && decision.Event == VoiceEvent.Yes && attempts < 2)
-            {
-                attempts++;
-                return ("Sure. " + Prompt, "Ask again", false, false);
-            }
             if (step == Step.Time && decision.Event == VoiceEvent.Number && decision.Number is >= 0 and < 1440 && !Call.RejectNumber(text))
             {
                 minutes = decision.Number.Value;
@@ -1143,6 +1154,12 @@ sealed class Booking
                 meet = Remote.IsMatch(text);
                 return Move(Step.Confirm, "Meeting format selected");
             }
+            // An explicit format takes precedence over a generic affirmative label.
+            if (step is Step.Time or Step.Format && decision.Event == VoiceEvent.Yes && attempts < 2)
+            {
+                attempts++;
+                return ("Sure. " + Prompt, "Ask again", false, false);
+            }
             if (step == Step.Confirm && decision.Event == VoiceEvent.No)
             {
                 var (next, applied, finished, confirmed) = Move(Step.Day, "Reselect date and time");
@@ -1151,7 +1168,8 @@ sealed class Booking
             if (step == Step.Confirm && decision.Event == VoiceEvent.Yes)
             {
                 step = Step.Complete;
-                return ($"Confirmed in this simulation for {Appointment}, {Format}. Thanks for trying the demo.", "Simulated confirmation", true, true);
+                return (Conversational ? $"{Appointment}, {Format}. Enjoy the rest of your day." :
+                    $"Confirmed in this simulation for {Appointment}, {Format}. Thanks for trying the demo.", "Simulated confirmation", true, true);
             }
         }
         int? bounded = safeText && step == Step.Day && Bound(text) is int b && b >= 0 ? b : null;

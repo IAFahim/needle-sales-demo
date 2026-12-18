@@ -65,6 +65,37 @@
     ]
   },
   {
+    "name": "Hear an interrupted question and recover a misheard answer",
+    "turns": [
+      {"text":"Yeah, it's some river.","expect":{"after":"Opening.ASKINGHOMEOWNER","interpreted":"Yes, this is Sam."}},
+      {"text":"Yeah, it is like, is aren't we using when","expect":{"applied":"Clarify","after":"Opening.ASKINGHOMEOWNER"}},
+      {"text":"I own the home.","expect":{"after":"Opening.ASKINGUTILITY"}},
+      {"text":"DNA","expect":{"after":"Opening.ASKINGUTILITY","replyContains":"Pacific Gas"}},
+      {"text":"PDNA, yes.","expect":{"after":"Qualify.ASKINGSOLAR","interpreted":"PG&E, yes."}},
+      {"text":"Yes.","expect":{"after":"Qualify.ASKINGOWNERSHIP"}},
+      {"text":"They are owned.","expect":{"after":"Qualify.ASKINGTRUEUP"}},
+      {"text":"No, I meant they are least, I think.","expect":{"corrected":true,"turnCount":7,"after":"Qualify.ASKINGBATTERY","interpreted":"They are leased."}},
+      {"text":"I meant, stop calling.","expect":{"ended":true,"applied":"Stop"}}
+    ]
+  },
+  {
+    "name": "Remember solar mentioned before the utility question",
+    "turns": [
+      {"text":"Yes.","expect":{"after":"Opening.ASKINGHOMEOWNER"}},
+      {"text":"We already have solar on the roof.","expect":{"after":"Opening.ASKINGHOMEOWNER","ended":false}},
+      {"text":"We own the house.","expect":{"after":"Opening.ASKINGUTILITY"}},
+      {"text":"Yes.","expect":{"after":"Qualify.ASKINGOWNERSHIP","ended":false}}
+    ]
+  },
+  {
+    "name": "A utility answer includes a reason to stop",
+    "turns": [
+      {"text":"Yes.","expect":{"after":"Opening.ASKINGHOMEOWNER"}},
+      {"text":"Yes.","expect":{"after":"Opening.ASKINGUTILITY"}},
+      {"text":"We are with them, but I'm a tenant here.","expect":{"ended":true}}
+    ]
+  },
+  {
     "name": "Decline",
     "turns": [
       {"text":"I'm not interested.","expect":{"modelPasses":0,"ended":true,"applied":"Decline"}}

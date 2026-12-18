@@ -29,7 +29,7 @@ namespace Machines
     // This replaces Disclosures in the linked call. CallFlow and CallRuntime still play Disclosures (an open item).
     public sealed class ConversationFlow
     {
-        public readonly AnswerBinding Binding = new AnswerBinding();
+        public AnswerBinding Binding { get; private set; } = new AnswerBinding();
         readonly bool transferAvailable;
 
         // The machines are structs: they live in these fields and are changed only here. The properties hand out copies to read.
@@ -48,6 +48,14 @@ namespace Machines
             this.opening = opening;
             this.transferAvailable = transferAvailable;
             Stage = ConversationStage.Opening;
+        }
+
+        public ConversationFlow Copy()
+        {
+            var copy = (ConversationFlow)MemberwiseClone();
+            copy.Binding = Binding.Copy();
+            copy.Middle = Middle?.Copy();
+            return copy;
         }
 
         public static bool Start(PickupSm pickup, bool transferAvailable, out ConversationFlow flow)

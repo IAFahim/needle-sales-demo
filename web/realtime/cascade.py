@@ -17,6 +17,7 @@ from livekit.agents import StopResponse, room_io, utils
 from websockets.exceptions import ConnectionClosed
 import numpy as np
 
+from review_stt import ReviewSTT, ambiguous, corroborates, second_read
 from cascade_lines import scripts, validate
 from speech import spoken_form
 from mika_cache import MikaCache, RoomCache
@@ -69,9 +70,20 @@ class Emma(oc.Call):
         if not text or call.ended or b.closed:
             raise StopResponse()
         try:
+            clip = b.review.take(text) if b.review else None
             await call.send('status', text='Checking your answer')
-            state = await asyncio.to_thread(call.call.request, 'cascade', text)
+            pending = call.call.state['state']
+            start = time.monotonic()
+            alternate = await second_read(pending, text, clip)
+            checked = alternate if alternate and corroborates(pending, alternate) else text
+            b.asr_ms += round((time.monotonic() - start) * 1000)
+            state = await asyncio.to_thread(call.call.request, 'cascade', checked)
             turn = state['turns'][-1]
+            if alternate:
+                turn['voice']['alternate'] = alternate
+                if checked != text:
+                    turn['caller'] = text
+                    turn['voice']['interpreted'] = turn['voice'].get('interpreted') or checked
             call.ended = state['ended']
             turn['voice']['milliseconds'] += b.asr_ms
             options = scripts(turn) if not call.ended else []
@@ -88,6 +100,8 @@ class Emma(oc.Call):
                     turn['replySource'] = 'Script · Qwen unavailable'
             self.line = turn['reply']
             await call.send('turn', turn=turn, ended=call.ended)
+            if b.review and call.save_clips:
+                b.spawn(call.save_turn(clip, turn, call.call_id))
         except Exception as error:
             LOG.warning('Cascade turn failed (%s)', type(error).__name__)
             await call.send('error', text='This turn failed. Stop the mic and start a new call.')
@@ -128,7 +142,7 @@ class Cascade:
         self.server = web.AppRunner(app, access_log=None)
         await self.server.setup()
         await web.TCPSite(self.server, '127.0.0.1', 8302).start()
-        self.vad = await asyncio.to_thread(oc.silero.VAD.load)
+        self.vad = await asyncio.to_thread(oc.silero.VAD.load, min_silence_duration=.34, prefix_padding_duration=.42)
         # Scope LiveKit's default HTTP client to the realtime server's lifetime.
         self.http = utils.http_context.open()
         self.client = await self.http.__aenter__()
@@ -244,10 +258,15 @@ class Bridge:
         self.track = rtc.LocalAudioTrack.create_audio_track('microphone', self.source)
         await peer.local_participant.publish_track(self.track, rtc.TrackPublishOptions(
             source=rtc.TrackSource.SOURCE_MICROPHONE))
+        recognizer = oc.make_stt(self.cfg)
+        def retain(text):
+            return self.call.save_clips or ambiguous(self.call.call.state['state'], text)
+        self.review = None if self.free else ReviewSTT(recognizer, retain)
         session = self.session = oc.AgentSession(
-            stt=oc.make_stt(self.cfg), llm=oc.make_llm(self.cfg), tts=oc.make_tts(self.cfg),
+            stt=self.review or recognizer, llm=oc.make_llm(self.cfg), tts=oc.make_tts(self.cfg),
             tts_text_transforms=oc.make_tts_transforms(self.cfg), vad=self.service.vad,
             turn_handling={'turn_detection': oc.inference.TurnDetector(version='v1-mini'),
+                           'endpointing': {'min_delay': .30, 'max_delay': 2.1},
                            'interruption': {'mode': 'vad'}, 'preemptive_generation': {'enabled': self.free}})
         self.cleanup.push_async_callback(session.aclose)
 
@@ -268,6 +287,8 @@ class Bridge:
             if event.new_state == 'speaking':
                 self.spawn(self.call.send('status', text='Emma is speaking'))
             elif event.old_state == 'speaking':
+                if session.user_state == 'speaking':
+                    self.spawn(self.call.send('interrupt'))
                 if self.call.ended:
                     self.spawn(self.finish())
                 else:

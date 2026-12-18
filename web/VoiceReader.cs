@@ -82,4 +82,5 @@ sealed class VoiceReader(string? needle, string? whistle, string? asrUrl) : IDis
 
 sealed record VoiceTrace(string Input, string? Language, double? AsrQuality, string Label, string Reason, int? Number,
     int ModelPasses, string? GlobalResult, double? GlobalConfidence, string? LocalResult, double? LocalConfidence,
-    long Milliseconds, string? UnavailableRecognizer, string? Brain = null);
+    long Milliseconds, string? UnavailableRecognizer, string? Brain = null, bool CachedDecision = false,
+    string? Interpreted = null, bool Corrected = false, string[]? Recalled = null);

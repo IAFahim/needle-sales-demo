@@ -9,7 +9,36 @@ Choose **Open Cascade · Qwen3-ASR 0.6B** under **Speech recognition**. Select a
 
 Both flows retain direct stop, hazard, human request and audio quality checks. Neither loads the Needle model. All appointments are simulated.
 
-**Free conversation** uses the upstream `Call`, editable prompt, speech guidance and reply-length notes. It has its own conversation history and no appointment actions. Starting a new microphone session starts fresh. Use this mode to compare phrasing across voices. The microphone stream is ephemeral in both Cascade modes. Use the original local recognizers to review saved microphone clips.
+**Free conversation** uses the upstream `Call`, editable prompt, speech guidance and reply-length notes. It has its own conversation history and no appointment actions. Starting a new microphone session starts fresh. Use this mode to compare phrasing across voices. Free conversation keeps no recordings. Both solar flows support optional [recording and local review](README.md#review-recordings).
+
+## Trying the changes
+
+- Ask “What is PG&E?” or break off a question. In guided mode, Emma can answer or wait without spending a qualification step. The ASR transcript stays visible alongside any interpreted answer.
+- When asked about panel ownership, say “They are owned.” When Emma asks about the True-Up, say “No, I meant they are leased.” The next question should be about a battery. **Correct last answer** starts a typed correction. Qwen-only mode also sees the corrected history. Corrections apply one turn back on a live call using typed input or the Cascade mic. A closed call stays closed.
+- If Qwen3-ASR hears a short ambiguous phrase such as “DNA” while checking the utility, the relay can replay that one segment to a warm Cohere worker. Only specific readings can replace it. The loopback `SOLER_ASR_URL` must already serve Cohere. The recheck has an 850 ms deadline. A miss leaves the clarification path intact and saved audio still requires opt-in.
+- Edit [natural-lines.json](natural-lines.json) to change guided lines. Rebuild the .NET service and rerun the Mika cache renderer below. The audio cache removes long quiet tails while retaining a margin after speech. Interruption cancels queued Web Audio buffers.
+- A synthetic startup pass prepares Qwen's common yes/no decisions for individual guided questions. The cache is in memory and excludes caller history, booking, amounts, side questions and ambiguous answers. The UI marks cache hits. Set `SOLER_WARM_ANSWERS=0` to skip the startup pass. Qwen-only mode always generates its own reply.
+
+## Test your own recordings
+
+Run `replay_audio.py` from this directory with a local manifest and the same Python environment as the server. Store the manifest and all audio outside Git. Paths are relative to the manifest. Each case starts a fresh session. Use `setup` for short text answers to reach a question, then supply actual caller audio in order. The channel index starts at zero. Start and end times are seconds. A clip should contain one utterance of at most 30 seconds.
+
+```json
+[
+  {
+    "setup": ["Yes.", "I own the home."],
+    "steps": [
+      {"file": "caller.wav", "channel": 0, "start": 0, "end": 1.8, "after": "Qualify.ASKINGSOLAR", "ended": false}
+    ]
+  }
+]
+```
+
+```bash
+"$SOLER_REALTIME_PYTHON" replay_audio.py "$HOME/private/cases.json" --port 8787
+```
+
+The tool streams PCM at microphone speed through the loopback WebSocket. It checks the recognizer, presence of audible reply audio, expected state and call completion. `first_audio_ms` starts when the test begins sending a clip, so it includes 400 ms of leading quiet and the caller's own speech. Add `--direct` to compare Qwen4 without the state checks. `--transcripts` prints dialogue. `--output` creates a private directory for reply WAVs. These may contain details repeated by the agent. Microphone recording stays off. Use this only on your own evaluation system with recordings approved for that purpose.
 
 ## Components
 

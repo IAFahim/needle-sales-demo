@@ -19,6 +19,8 @@ namespace Machines
             RelayMode = relayMode;
         }
 
+        public UnbuiltMiddleStub Copy() => (UnbuiltMiddleStub)MemberwiseClone();
+
         public void Stop() => Leave(State.StopAsked);
         public void PersonAsked() => Leave(State.HumanAsked);
         public void NotInterested() => Leave(State.NotInterested);

@@ -14,6 +14,14 @@
     ]
   },
   {
+    "name": "Correct an answer before continuing",
+    "turns": [
+      {"text":"Yes, this is Sam.","expect":{"after":"Qwen4 only","ended":false}},
+      {"text":"I own the home.","expect":{"after":"Qwen4 only","ended":false}},
+      {"text":"Sorry, I meant I rent the house.","expect":{"turnCount":2,"corrected":true,"ended":true}}
+    ]
+  },
+  {
     "name": "Listen for several facts in one answer",
     "turns": [
       {"text":"Yes, I'm Sam. I own my home, PG&E supplies my power and I own my solar panels.","expect":{"before":"Qwen4 only","after":"Qwen4 only","modelPasses":0,"ended":false,"applied":"Reply"}},

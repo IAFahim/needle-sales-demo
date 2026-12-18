@@ -73,6 +73,10 @@ def compare(expect, trace, state):
         "reason": trace["voice"]["reason"],
         "modelPasses": trace["voice"]["modelPasses"],
         "ended": state["ended"],
+        "turnCount": len(state["turns"]),
+        "corrected": trace["voice"].get("corrected", False),
+        "cachedDecision": trace["voice"].get("cachedDecision", False),
+        "interpreted": trace["voice"].get("interpreted"),
     }
     failures = []
     for key, wanted in expect.items():

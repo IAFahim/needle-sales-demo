@@ -2,7 +2,7 @@
 
 For the three-PC demo, see [Open Cascade with Qwen4](CASCADE.md). Use **Solar assessment** for the guided simulator or **Free conversation** to try a voice prompt. The local GPU controls switch among Mika, Ming and Caramel. The following diagram covers the original recognizers.
 
-Play Sam Rivera in a simulated solar call. Choose **Speech recognition** and click **Start mic**. On a fresh call with automatic turn detection, Emma speaks first. On the local page, review **Save my voice on this PC** before starting. You can interrupt Emma, answer with text, or use the confirmation buttons. Stop the microphone before switching recognizers or playing a saved clip.
+Play Sam Rivera in a simulated solar call. Choose **Speech recognition** and click **Start mic**. On a fresh call with automatic turn detection, Emma speaks first. Choose **Save my replies and transcripts** before starting if you want the host to retain your voice for review. You can interrupt Emma, answer with text, or use the confirmation buttons. Stop the microphone before switching recognizers or playing a saved clip.
 
 ```mermaid
 flowchart LR
@@ -43,7 +43,7 @@ export SOLER_REALTIME_PORT=8787
 bash web/realtime/run.sh
 ```
 
-Open [Soler voice on port 8787](http://127.0.0.1:8787/). With no overrides, the browser port is 8784 and the API port is 8875. `SOLER_REALTIME_API_PORT`, `NEEDLE_SOURCE`, `DOTNET_BIN` and `SOLER_REALTIME_PYTHON` override the API port, checkout and runtimes. The browser and API bind to loopback. Keep these two ports private because the local client can review recordings. The optional public listener has a separate password gate and no clip operations.
+Open [Soler voice on port 8787](http://127.0.0.1:8787/). With no overrides, the browser port is 8784 and the API port is 8875. `SOLER_REALTIME_API_PORT`, `NEEDLE_SOURCE`, `DOTNET_BIN` and `SOLER_REALTIME_PYTHON` override the API port, checkout and runtimes. The browser and API bind to loopback. Keep these two ports private because the local client can review recordings. The optional public listener has a separate password gate. Only the local page can review or delete recordings.
 
 ## Emma’s voice
 
@@ -81,7 +81,7 @@ A browser that has saved a previous selection keeps it. Select **Ming 3.0 · Emm
 
 Set `SOLER_PUBLIC_HOST` to the exact public hostname and `SOLER_PUBLIC_PASSWORD_FILE` to an owner-only file containing the website password. Keep it separate from the generated internal API password. Without a public hostname the listener stays off. Route **only** that hostname through a TLS-terminating Cloudflare tunnel to `http://127.0.0.1:8790` (or override `SOLER_PUBLIC_PORT`). Preserve the original Host header. Keep the local UI, .NET API, inference backends and MCP private.
 
-The public UI requires HTTPS and uses a secure WebSocket for the mic and replies. The login session lasts up to 12 hours and ends on logout or a server restart. There are at most four concurrent public sockets. Signed-in visitors can use the simulator. They cannot save, list, play or delete microphone recordings. Submitted audio is processed for transcription and a live transcript is held for the call. Use fictional data.
+The public UI requires HTTPS and uses a secure WebSocket for the mic and replies. The login session lasts up to 12 hours and ends on logout or a server restart. There are at most four concurrent public sockets. Signed-in visitors can use the simulator. Saving requires opting in before starting the mic. Visitors cannot list, play or delete stored recordings. Submitted audio is processed for transcription and a live transcript is held for the call. Use fictional data.
 
 An optional authenticated `/voices` page compares prerecorded clips without opening a call. Set `SOLER_VOICE_SAMPLES` to a dedicated directory containing only synthetic samples approved for sharing. The page expects WAVs for `minggpu`, `qwenfast`, `qwenbase`, `kokoro`, `pocket` and `s2pro` with suffixes `0.wav`, `1.wav`, `2.wav` for the three lines in [voices.html](voices.html). The samples and weights are excluded from this repository. Fish S2 Pro is for non-commercial research in this comparison.
 
@@ -109,10 +109,10 @@ The optional offline classifier needs the Release build of `voice/SalesVoice.csp
 
 The `sales_simulate`, `sales_audio_check` and `sales_benchmark` tools accept `"statesmith":false` for Qwen4 alone. For audio, choose `"recognizer":"cascade"`. The [direct suite](direct-cases.json) checks the response mode and explicit opt-outs. Use identical custom replies for a head-to-head comparison, and allow the model to word its answers differently.
 
-Use these arguments with `sales_simulate` to reproduce the ownership correction.
+Use these arguments with `sales_simulate` to test correcting an earlier answer. A correction replaces the previous active turn while the visible transcript shows both versions.
 
 ```json
-{"replies":["Yes.","Yes.","Yes.","Yes.","They are on.","They are owned.","Stop calling me."],"voice":"ming"}
+{"replies":["Yes.","Yes.","Yes.","Yes.","They are owned.","I meant they are leased.","Stop calling me."],"voice":"ming"}
 ```
 
 Pass `{}` to `sales_benchmark` for the active suite ([Qwen4 cases](qwen-cases.json) in Qwen mode) or send a case with explicit expectations.
@@ -149,7 +149,7 @@ Whistle reports the lowest word probability. The GPU worker reports the geometri
 
 ## Review recordings
 
-The local browser defaults to saving and remembers your choice. The public listener always disables this feature. Change it before starting the mic. Only submitted voice turns are saved. Each WAV is paired with a JSON trace under `$SOLER_REALTIME_HOME/recordings` on the browser PC. They have owner-only permissions. The store keeps up to 100 clips. Expired clips are removed after 24 hours by the running service or at the next startup. **New call** resets the call and preserves clips. **Saved voice clips** offers playback, individual deletion and a confirmed delete-all action. The current chat remains in memory until reset or session expiry.
+Saving starts off. The local browser remembers the setting. The public page starts unchecked on reload and only supports submitting clips for review. Select it before starting the mic. Free conversation is never recorded by this feature. In sales mode only submitted voice turns are saved. For Cascade the audio must match the committed transcript. Unmatched or oversized segments are skipped with a visible notice. Each WAV is paired with a JSON trace under `$SOLER_REALTIME_HOME/recordings` on the host PC. They have owner-only permissions. The store keeps up to 100 clips. Expired clips are removed after 24 hours by the running service or at the next startup. **New call** resets the call and preserves clips. The loopback page’s **Saved voice clips** offers playback, individual deletion and a confirmed delete-all action. The current chat remains in memory until reset or session expiry.
 
 ```bash
 python3 web/realtime/review.py

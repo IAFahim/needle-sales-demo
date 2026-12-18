@@ -172,6 +172,18 @@ class Conversation:
     async def send(self, kind, **fields):
         await self.socket.send(json.dumps({'kind': kind, **fields}))
 
+    async def save_turn(self, wav, turn, call_id):
+        if not wav:
+            await self.send('clip_error', text='No matching audio for this turn. Recording skipped.')
+            return
+        try:
+            await asyncio.to_thread(CLIPS.save, wav, turn, call_id)
+            await self.send('saved')
+            if not self.public:
+                await self.send('clips', items=await asyncio.to_thread(CLIPS.summaries))
+        except OSError:
+            await self.send('clip_error', text='Could not save this recording. Check local storage.')
+
     async def submit(self, action, value=None):
         try:
             self.queue.put_nowait((action, value, self.recognizer, self.save_clips, self.voice))
@@ -216,12 +228,8 @@ class Conversation:
                     text = self.opening if action == 'reset' and not CASCADE else None
                 else:
                     turn = state['turns'][-1]
-                    if action == 'audio' and save and not self.public:
-                        try:
-                            CLIPS.save(value, turn, self.call_id)
-                            await self.send('clips', items=CLIPS.summaries())
-                        except OSError:
-                            await self.send('clip_error', text='Could not save this recording. Check local storage.')
+                    if action == 'audio' and save:
+                        await self.save_turn(value, turn, self.call_id)
                     await self.send('turn', turn=turn, ended=self.ended)
                     text = turn['reply']
                 if self.bridge and text:
@@ -362,7 +370,8 @@ class Conversation:
                 CONTROL.calls.add(self)
             if command.get('chat') is True and command.get('recognizer') == 'cascade':
                 self.ended = False
-            self.save_clips = not self.public and command.get('save') is True
+            self.save_clips = (command.get('save') is True and command.get('chat') is not True
+                               and (not self.public or command.get('review') == 'voice-and-transcript'))
             engine = command.get('recognizer')
             if engine == 'cascade':
                 if not CASCADE or not await asyncio.to_thread(CASCADE.available):
@@ -463,6 +472,32 @@ async def session(socket, public=False):
             pass
 
 
+async def warm_answers():
+    """Populate Qwen's short-answer cache through an isolated synthetic call."""
+    call = SolarCall()
+    try:
+        for replies in (
+            ('Yes.', 'I own the home.', 'Yes.', 'Yes.', 'They are owned.', 'Yes.', 'Yes.'),
+            ('Yes.', 'Yes.', 'Yes.', 'No.', 'Yes.'),
+            ('Yes.', 'Yes.', 'Yes.', 'Yes.', 'They are leased.'),
+        ):
+            await asyncio.to_thread(call.request, 'reset', True)
+            for text in replies:
+                if CONTROL and CONTROL.calls:
+                    return
+                state = await asyncio.to_thread(call.request, 'cascade', text)
+                if state['ended'] or state['turns'][-1]['voice']['label'] == 'unavailable':
+                    return
+                await asyncio.sleep(.1)
+    except (ReplayError, OSError):
+        pass  # The regular on-demand path can populate it later.
+    finally:
+        try:
+            await asyncio.to_thread(call.request, 'close')
+        except (ReplayError, OSError):
+            pass
+
+
 async def main():
     global CASCADE
     asyncio.get_running_loop().add_signal_handler(signal.SIGTERM, asyncio.current_task().cancel)
@@ -481,6 +516,9 @@ async def main():
     if os.environ.get('SOLER_PUBLIC_HOST'):
         from public_site import start_public
         public = await start_public(session, health)
+    prime = None
+    if CASCADE and os.getenv('SOLER_BRAIN') == 'qwen' and os.getenv('SOLER_WARM_ANSWERS', '1') == '1':
+        prime = asyncio.create_task(warm_answers())
     warm = None
     if SPEECH.host and 'mika' not in SPEECH.voices:
         warm = asyncio.create_task(SPEECH.speak(next(iter(SPEECH.voices)),
@@ -497,6 +535,9 @@ async def main():
                 await asyncio.sleep(60)
     finally:
         prepare.cancel()
+        if prime:
+            prime.cancel()
+            await asyncio.gather(prime, return_exceptions=True)
         if CASCADE:
             await CASCADE.close()
         if public:
