@@ -62,12 +62,12 @@ def sales_status() -> dict:
     """Show actual recognizers, voices and turn detector available on this host."""
     with httpx.Client(trust_env=False, timeout=5) as client:
         state = client.get(ORIGIN + '/health').raise_for_status().json()
-    return {k: state.get(k) for k in ('soler', 'models', 'voices', 'auto', 'detector', 'gpu')}
+    return {k: state.get(k) for k in ('soler', 'models', 'voices', 'auto', 'detector', 'gpu', 'brain', 'machines')}
 
 
 @server.tool()
 def sales_classify(samples: list[Sample] | None = None) -> dict:
-    """Check the default regression set or up to 1000 independent replies against individual question slots. Uses local SalesVoice rules and Needle in one batch. Excludes conversation flow, Qwen and speech synthesis. Returns event counts, model pass counts, first 25 mismatches and first 25 decisions."""
+    """Offline legacy Needle diagnostic only. Check the default regression set or up to 1000 independent replies against individual question slots. Uses local SalesVoice rules and Needle in one batch. Excludes conversation flow, Qwen and speech synthesis. Returns event counts, model pass counts, first 25 mismatches and first 25 decisions."""
     if samples is None:
         suite = json.loads((WEB / 'realtime/answer-cases.json').read_text())
         samples = [Sample(slot=slot, text=line, expected_event=event)
@@ -166,9 +166,10 @@ def sales_audio_check(recognizer: Literal['cascade', 'cohere', 'nano', 'whisper'
 
 @server.tool()
 def sales_benchmark(cases: list[Scenario] | None = None, repeat: int = 1) -> dict:
-    """Run the repository regression suite, or synthetic scenarios, against the real local .NET API without audio. Expect keys include before, after, applied, label, reason, ended, modelPasses, fallback and replyContains."""
+    """Run the active brain’s regression suite, or synthetic scenarios, against the real local .NET API without audio. Expect keys include before, after, applied, label, reason, ended, modelPasses, fallback and replyContains."""
     if cases is None:
-        cases = [Scenario.model_validate(case) for case in json.loads((WEB / 'replay-cases.json').read_text())]
+        path = WEB / 'realtime/qwen-cases.json' if sales_status().get('brain') == 'qwen' else WEB / 'replay-cases.json'
+        cases = [Scenario.model_validate(case) for case in json.loads(path.read_text())]
     if not cases or not 1 <= repeat <= 20 or repeat * sum(len(c.turns) for c in cases) > 1000:
         raise ValueError('Supply 1 to 20 repetitions and up to 1000 total turns.')
     client = Soler(f'http://127.0.0.1:{API}')

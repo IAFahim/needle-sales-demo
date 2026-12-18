@@ -2,7 +2,7 @@
 
 Choose **Open Cascade · Qwen3-ASR 0.6B** under **Speech recognition**. Select a voice and press **Load model** if it is unloaded. **Preview** reads the text inside **Try the same line in different voices**. Start the mic once the voice is ready.
 
-**Solar assessment** sends the committed transcript through Needle and the question-specific rules. StateSmith owns the next step. Qwen4 chooses natural wording on supported questions. The server checks the result before speaking. Scripted exits, numeric thresholds and appointment readbacks stay fixed. The trace distinguishes an accepted completion, a wording fallback and a scripted line.
+**Solar assessment** uses Qwen4 to interpret the caller and write conversational responses. Each request includes the pending question, input source and up to six recent turns. Qwen4 can answer a question without advancing the assessment. StateSmith advances on the interpreted answer and supplies the next required question. Fixed checks handle direct opt-outs, hazards, eligibility limits and booking readbacks. The server reports an unavailable model and holds the question if inference fails. No Needle weights are loaded in Qwen mode.
 
 **Free conversation** uses the upstream `Call`, editable prompt, speech guidance and reply-length notes. It has its own conversation history and no appointment actions. Starting a new microphone session starts fresh. Use this mode to compare phrasing across voices. The microphone stream is ephemeral in both Cascade modes. Use the original local recognizers to review saved microphone clips.
 
@@ -15,8 +15,8 @@ Browser mic, 16 kHz
 Local LiveKit room, Silero VAD, v1-mini turn detection
   |                         |
   |                         +--> Windows GPU, Qwen3-ASR 0.6B
-  |                         +--> Sales only, Needle and StateSmith
   |                         +--> LLM PC, Qwen4-35B-A3B
+  |                         +--> Sales only, StateSmith and booking rules
   v
 Local GPU, Mika / Ming / Caramel
   | LiveKit audio track
@@ -43,6 +43,7 @@ uv sync --project "$SOLER_CASCADE_ROOT" --locked --python 3.12 --no-dev
 uv pip install --python "$SOLER_REALTIME_PYTHON" -r web/realtime/requirements.txt
 export SOLER_LLM_URL=http://127.0.0.1:18875/v1
 export SOLER_LLM_MODEL=Qwen4-35B-A3B
+export SOLER_BRAIN=qwen
 ```
 
 Provide each endpoint on the simulator's loopback interface. Use a private tunnel if a worker lives on another machine.
@@ -64,6 +65,10 @@ sh serve/speech.sh cuda --tts --voice mika --port 8303
 ```
 
 The optional Mika integration uses the original reference inside the Open Cascade checkout. Keep the upstream weights, reference, cache and model environments outside Git. Enable it for private evaluation with `SOLER_MIKA_EVAL=1` and set `SOLER_MIKA_CACHE` to an owner-only cache directory. The stream uses 24 kHz PCM. Fixed lines persist across restarts. New Mika sentences are streamed on first use and reused within the same call. Only allowlisted script text is persisted. Incomplete audio is discarded. Bump the version in `mika_cache.py` when changing the reference or synthesis settings.
+
+### Three-PC readings
+
+The authenticated page shows GPU use, VRAM, temperature and power. The percentage is GPU activity. The bar represents VRAM. Measurements include the whole device. Set `SOLER_STATS_ASR` and `SOLER_STATS_LLM` to the two host names already configured in the operator's Herdr CLI. Use `SOLER_HC` for a nonstandard CLI path. The voice PC runs `nvidia-smi` locally. Each open page refreshes every 3.5 seconds. A shared sampler limits duplicate work and shows missing readings as unavailable. The browser never chooses commands or remote hosts.
 
 ### Caramel
 

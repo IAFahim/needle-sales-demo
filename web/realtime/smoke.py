@@ -114,7 +114,8 @@ async def check_cascade(host, health):
         await command(socket, 'voice', voice=key)
         await command(socket, 'listen', recognizer='cascade', save=False)
         assert (await wait_for(socket, 'listening'))['streamRate'] == 24000
-        for line, expected in [('Yes, this is Sam.', 'Opening.ASKINGHOMEOWNER'),
+        greeting = 'Yes, sir.' if health.get('brain') == 'qwen' else 'Yes, this is Sam.'
+        for line, expected in [(greeting, 'Opening.ASKINGHOMEOWNER'),
                                ('Please do not call again.', 'Stop')]:
             audio, rate = soundfile.read(io.BytesIO(spoken_reply(line)), dtype='float32')
             pcm = np.pad(resample_poly(audio, SAMPLE_RATE, rate).clip(-1, 1), (8000, 32000))
@@ -128,6 +129,10 @@ async def check_cascade(host, health):
                     result = await wait_for(socket, 'turn')
                     turn = result['turn']
                     assert turn['voice']['input'] == RECOGNIZERS['cascade'], turn
+                    if health.get('brain') == 'qwen':
+                        assert turn['voice']['modelPasses'] == 0, turn
+                        if not result['ended']:
+                            assert 'qwen4' in turn['voice']['brain'].lower(), turn
                     assert (turn['applied'] if result['ended'] else turn['after']) == expected, turn
                     audible = False
                     while True:

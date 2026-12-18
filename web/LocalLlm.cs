@@ -21,6 +21,25 @@ sealed class LocalLlm : IDisposable
     }
 
     public bool Configured => endpoint is not null;
+    public string Name => model ?? "Qwen4";
+
+    public async Task<(string Intent, string Speech)> Think(string system, object input)
+    {
+        var (value, _) = await Complete(system, input, true);
+        if (value is not null)
+        {
+            try
+            {
+                using var doc = JsonDocument.Parse(value);
+                var result = doc.RootElement;
+                var intent = result.GetProperty("intent").GetString()?.Trim().ToLowerInvariant();
+                var speech = result.GetProperty("speech").GetString()?.Trim();
+                if (intent is not null && speech is not null) return (intent, speech);
+            }
+            catch (Exception ex) when (ex is JsonException or InvalidOperationException or KeyNotFoundException) { }
+        }
+        return ("unavailable", "");
+    }
 
     public async Task<(string? Label, string Status)> Label(string prompt, string reply)
     {
@@ -40,15 +59,16 @@ sealed class LocalLlm : IDisposable
             ? ($"{value} {prompt}", $"{model} + script") : (prompt, $"Script · {status}");
     }
 
-    async Task<(string? Value, string Status)> Complete(string system, object input)
+    async Task<(string? Value, string Status)> Complete(string system, object input, bool brain = false)
     {
         if (endpoint is null) return (null, "LLM unconfigured");
-        if (!available.Wait(0)) return (null, "LLM busy");
+        if (!await available.WaitAsync(brain ? 2500 : 0)) return (null, "LLM busy");
         try
         {
             using var response = await http.PostAsJsonAsync(endpoint, new
             {
-                model, temperature = 0, max_tokens = 32, stream = false,
+                model, temperature = 0, max_tokens = brain ? 120 : 32, stream = false,
+                response_format = new { type = brain ? "json_object" : "text" },
                 chat_template_kwargs = new { enable_thinking = false },
                 messages = new[] { new { role = "system", content = system }, new { role = "user", content = JsonSerializer.Serialize(input) } }
             });

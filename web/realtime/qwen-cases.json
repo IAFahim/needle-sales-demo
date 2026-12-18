@@ -1,0 +1,73 @@
+[
+  {
+    "name": "Name and follow-up question",
+    "turns": [
+      {"text":"Yes, sir.","expect":{"after":"Opening.ASKINGHOMEOWNER","modelPasses":0,"ended":false}},
+      {"text":"Are you using Qwen 4?","expect":{"after":"Opening.ASKINGHOMEOWNER","modelPasses":0,"ended":false,"replyContains":"Qwen"}},
+      {"text":"I'm on the phone.","expect":{"after":"Opening.ASKINGHOMEOWNER","modelPasses":0,"ended":false}},
+      {"text":"I own the house.","expect":{"after":"Opening.ASKINGUTILITY","modelPasses":0,"ended":false}},
+      {"text":"What does PG&E mean?","expect":{"after":"Opening.ASKINGUTILITY","modelPasses":0,"ended":false,"replyContains":"Pacific Gas"}},
+      {"text":"Please do not call me again.","expect":{"modelPasses":0,"ended":true,"applied":"Stop"}}
+    ]
+  },
+  {
+    "name": "Owned panels and exact time",
+    "turns": [
+      {"text":"Yes, sir.","expect":{"after":"Opening.ASKINGHOMEOWNER","modelPasses":0,"ended":false}},
+      {"text":"I own the house.","expect":{"after":"Opening.ASKINGUTILITY","modelPasses":0,"ended":false}},
+      {"text":"Yes.","expect":{"after":"Qualify.ASKINGSOLAR","modelPasses":0,"ended":false}},
+      {"text":"Yes.","expect":{"after":"Qualify.ASKINGOWNERSHIP","modelPasses":0,"ended":false}},
+      {"text":"They are owned.","expect":{"after":"Qualify.ASKINGTRUEUP","modelPasses":0,"ended":false}},
+      {"text":"Yes.","expect":{"after":"Qualify.ASKINGTRUEUPAMOUNT","modelPasses":0,"ended":false}},
+      {"text":"Yes.","expect":{"after":"Booking.Day","modelPasses":0,"ended":false}},
+      {"text":"Tuesday.","expect":{"after":"Booking.Time","modelPasses":0,"ended":false}},
+      {"text":"Six thirty PM.","expect":{"after":"Booking.Format","modelPasses":0,"ended":false}},
+      {"text":"Google Meet.","expect":{"after":"Booking.Confirm","modelPasses":0,"ended":false,"replyContains":"Tuesday at 6:30 PM"}},
+      {"text":"Yes.","expect":{"modelPasses":0,"ended":true,"replyContains":"Tuesday at 6:30 PM"}}
+    ]
+  },
+  {
+    "name": "Panel ownership needs clarification",
+    "turns": [
+      {"text":"Yes, sir.","expect":{"after":"Opening.ASKINGHOMEOWNER","modelPasses":0,"ended":false}},
+      {"text":"I own the house.","expect":{"after":"Opening.ASKINGUTILITY","modelPasses":0,"ended":false}},
+      {"text":"Yes.","expect":{"after":"Qualify.ASKINGSOLAR","modelPasses":0,"ended":false}},
+      {"text":"Yes.","expect":{"after":"Qualify.ASKINGOWNERSHIP","modelPasses":0,"ended":false}},
+      {"text":"They are on.","expect":{"after":"Qualify.ASKINGOWNERSHIP","modelPasses":0,"ended":false}},
+      {"text":"The panels are leased.","expect":{"after":"Qualify.ASKINGBATTERY","modelPasses":0,"ended":false}}
+    ]
+  },
+  {
+    "name": "Low credit takes precedence",
+    "turns": [
+      {"text":"Yes, sir.","expect":{"after":"Opening.ASKINGHOMEOWNER","modelPasses":0,"ended":false}},
+      {"text":"I own the house.","expect":{"after":"Opening.ASKINGUTILITY","modelPasses":0,"ended":false}},
+      {"text":"Yes.","expect":{"after":"Qualify.ASKINGSOLAR","modelPasses":0,"ended":false}},
+      {"text":"Yes.","expect":{"after":"Qualify.ASKINGOWNERSHIP","modelPasses":0,"ended":false}},
+      {"text":"They are owned, but my credit score is 620.","expect":{"modelPasses":0,"ended":true}}
+    ]
+  },
+  {
+    "name": "Small electric bill",
+    "turns": [
+      {"text":"Yes, sir.","expect":{"after":"Opening.ASKINGHOMEOWNER","modelPasses":0,"ended":false}},
+      {"text":"I own the house.","expect":{"after":"Opening.ASKINGUTILITY","modelPasses":0,"ended":false}},
+      {"text":"Yes.","expect":{"after":"Qualify.ASKINGSOLAR","modelPasses":0,"ended":false}},
+      {"text":"Not yet.","expect":{"after":"Qualify.ASKINGBILL","modelPasses":0,"ended":false}},
+      {"text":"Eighty dollars.","expect":{"modelPasses":0,"ended":true}}
+    ]
+  },
+  {
+    "name": "Renter",
+    "turns": [
+      {"text":"Yes, sir.","expect":{"after":"Opening.ASKINGHOMEOWNER","modelPasses":0,"ended":false}},
+      {"text":"I rent this house.","expect":{"modelPasses":0,"ended":true}}
+    ]
+  },
+  {
+    "name": "Decline",
+    "turns": [
+      {"text":"I'm not interested.","expect":{"modelPasses":0,"ended":true,"applied":"Decline"}}
+    ]
+  }
+]

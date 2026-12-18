@@ -8,11 +8,9 @@ Play Sam Rivera in a simulated solar call. Choose **Speech recognition** and cli
 flowchart LR
     mic[Microphone] --> detector[Silero on CPU or Fish ATD on GPU]
     detector -->|One utterance| stt[Selected speech recognizer]
-    stt --> needle[Needle and question-specific rules]
-    needle --> flow[StateSmith call flow]
-    flow --> reply[Approved reply]
-    flow -.-> qwen[Qwen on the LLM PC]
-    qwen -.-> reply
+    stt --> qwen[Qwen4 on the LLM PC]
+    qwen --> flow[StateSmith and booking checks]
+    flow --> reply[Emma's response]
     reply --> speech[Voice selector and cache]
     speech --> local[Prepared clips, live Ming or Piper]
     speech --> remote[Optional tts-bakeoff worker]
@@ -20,11 +18,13 @@ flowchart LR
     remote --> speaker
 ```
 
-Silero detects speech and waits about half a second for silence. Fish uses its own turn and interruption labels. The recognizer transcribes a complete utterance in English. StateSmith controls the next question. Qwen can select an acknowledgement and help with a few bounded classification tasks. The trace identifies the recognizer, the applied decision, the question transition and the source of Emma’s reply.
+Silero detects speech and waits about half a second for silence. Fish uses its own turn and interruption labels. The recognizer transcribes a complete utterance in English. Qwen4 handles the dialogue and intent. StateSmith checks the progression and supplies required questions. The trace identifies the recognizer, the applied decision, the question transition and the source of Emma’s reply.
+
+The runner defaults to `SOLER_BRAIN=qwen` when the LLM URL and model are configured. This mode leaves Needle unloaded for typed and spoken calls. For the original offline implementation, set `SOLER_BRAIN=needle`. [Whistle and Earlybird comparison](ASR-RESULTS.md).
 
 ## Local runner
 
-Use Linux, Python 3.11, .NET 10 and a sibling `needle-cs` checkout with the pinned Needle and Whistle files described in the [Soler README](../README.md). Run these commands from the repository root.
+Use Linux, Python 3.11, .NET 10 and a sibling `needle-cs` checkout with the pinned Whistle file and, for legacy tests, the Needle file described in the [Soler README](../README.md). Run these commands from the repository root.
 
 ```bash
 export SOLER_REALTIME_HOME="$HOME/.local/share/fish-realtime-local"
@@ -95,13 +95,13 @@ uv run --python 3.12 --script web/realtime/sales_mcp.py
 
 | Tool | What it measures |
 | --- | --- |
-| `sales_status` | Live API, available recognizers, voice IDs and turn detection |
+| `sales_status` | Active brain, three-PC telemetry, recognizers, voices and turn detection |
 | `sales_classify` | Tests single answers against a question slot without replaying earlier turns. Runs the [answer regression set](answer-cases.json) by default or accepts up to 1,000 synthetic samples. Reports how many Needle passes actually ran |
 | `sales_simulate` | A fresh call using typed replies and an optional voice ID. Omitting it uses the server default. Reports the real labels, decisions, source, cache status and time to receive each complete WAV |
 | `sales_audio_check` | Synthetic caller audio through the selected recognizer, the decision layer and speech output. Tests missed speech and opt-out without turning on a mic or saving a clip |
 | `sales_benchmark` | Checks the repository replay suite or supplied text scenarios against the .NET backend with no synthesis. Reports failures, median and p95. Up to 1,000 turns per invocation |
 
-The classifier needs the Release build of `voice/SalesVoice.csproj` and the pinned Needle file, which the local runner also uses. It loads the weights once per batch. Each entry uses the same question-specific word rules and confidence checks as the running API, without conversation transitions or LLM calls. The supplied examples are regression fixtures used in development. A passing score does not estimate accuracy on new callers.
+The optional offline classifier needs the Release build of `voice/SalesVoice.csproj` and the pinned Needle file. It loads the weights once per batch. Each entry uses the same question-specific word rules and confidence checks as the running API, without conversation transitions or LLM calls. The supplied examples are regression fixtures used in development. A passing score does not estimate accuracy on new callers.
 
 ```json
 {"samples":[{"slot":"PanelOwnership","text":"They are owned.","expected_event":"Yes"},{"slot":"PanelOwnership","text":"It might be a lease.","expected_event":"Unclear"}]}
@@ -113,7 +113,7 @@ Use these arguments with `sales_simulate` to reproduce the ownership correction.
 {"replies":["Yes.","Yes.","Yes.","Yes.","They are on.","They are owned.","Stop calling me."],"voice":"ming"}
 ```
 
-Pass `{}` to `sales_benchmark` for the complete suite or send a case with explicit expectations.
+Pass `{}` to `sales_benchmark` for the active suite ([Qwen4 cases](qwen-cases.json) in Qwen mode) or send a case with explicit expectations.
 
 ```json
 {"cases":[{"name":"Callback","turns":[{"text":"Can you call me later?","expect":{"ended":true,"applied":"Callback requested"}}]}],"repeat":3}

@@ -32,7 +32,9 @@ sealed class Session(DateTimeOffset expires)
             if (snapshot.Revision != revision) return Conflict("This call changed. The latest transcript has been loaded.");
             if (snapshot.Ended || snapshot.Turns.Count >= TurnLimit) return Conflict("Start a new call to continue.");
             aborted.ThrowIfCancellationRequested();
-            var turn = await call.Run(text, audio, reader, llm, recognizer);
+            var turn = reader.Qwen
+                ? await call.QwenTurn(text, audio, reader, llm, recognizer, snapshot.Turns)
+                : await call.Run(text, audio, reader, llm, recognizer);
             var turns = new List<Turn>(snapshot.Turns) { turn };
             var next = new ChatState(revision + 1, Call.Opening, call.State, call.Ended || turns.Count >= TurnLimit,
                 reader.HasAudio, llm.Configured, turns.AsReadOnly());

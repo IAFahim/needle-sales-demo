@@ -10,6 +10,29 @@
   h1 { font-size: clamp(2rem, 5vw, 3.4rem); margin: 0 0 12px; letter-spacing: -.045em; }
   .stack, .status { color: #a6b9ae; margin: 0 0 12px; line-height: 1.5; }
   section { background: #18231f; border: 1px solid #2e4237; border-radius: 18px; padding: 18px; margin-top: 20px; }
+  main { margin: 3vh auto; }
+  #fleet { padding: 14px 16px; margin: 16px 0 0; }
+  #fleet header, .measure, .machine-title { display:flex; align-items:baseline; justify-content:space-between; gap:5px; }
+  #fleet header { font-size:.83rem; font-weight:600; }
+  #tick, .measure, .device { color:#adc1b8; font-size:.75rem; font-weight:400; }
+  #machines { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:10px; gap:18px; }
+  .machine { min-width:0; font-variant-numeric:tabular-nums; }
+  .machine-title { font-size:.84rem; }
+  .busy { color:#bdf0c1; }
+  .machine:nth-child(2) { --meter: #92c9ef; }
+  .machine:nth-child(3) { --meter: #eec28e; }
+  .machine .bar { height:5px; background:#35463f; border-radius:3px; margin:7px 0 6px; overflow:hidden; }
+  .bar span { display:block; border-radius:3px; height:100%; background:var(--meter,#91dba9); }
+  .device { display:block; margin:4px 0; }
+  @media (max-width:620px) {
+    #machines { grid-template-columns:1fr; gap:9px; }
+    .machine { display:grid; grid-template-columns: 46% 1fr; align-items:center; gap:0 14px; }
+    .machine .bar { grid-column:2; grid-row:1; }
+    .machine .device { margin:2px 0; }
+    .machine-title { font-size:.8rem; }
+    .measure, .device { font-size:.71rem; }
+    #fleet { padding:11px 13px; }
+  }
   .controls, form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   #confirm { margin-bottom: 12px; }
   [hidden] { display: none !important; }
@@ -67,6 +90,10 @@
   <form id="exit" method="post" action="/logout" hidden><button>Sign out</button></form>
   <h1>Soler voice simulation</h1>
   <p class="stack" id="intro">Play Sam Rivera in a simulated solar call. Start the mic to talk with Emma, or type a reply below. Use fictional details.</p>
+  <section id="fleet" aria-label="Live GPU statistics" hidden>
+    <header><span>GPU activity</span><span id="tick"></span></header>
+    <div id="machines"></div>
+  </section>
   <section aria-label="Voice controls">
     <div id="modes" class="modes" role="group" aria-label="Call mode" hidden>
       <button id="sales" aria-pressed="true">Solar assessment</button>
@@ -222,7 +249,34 @@
   let mic, context, worklet, url, flushAck, ready = false, opened = false, ended = false;
   let autoTurn = false, automatic = false, busy = false;
   let needsGreeting = false;
-  let gpu, switching = false;
+  let gpu, switching = false, qwenBrain = false;
+  const machineNames = {asr:'Windows', llm:'LLM PC', voice:'Voice PC'};
+  function renderMachines(rows) {
+    $('fleet').hidden = !rows?.length;
+    if (!rows?.length) return;
+    const item = (tag, cls, label='') => {
+      const el = document.createElement(tag); el.className = cls; el.textContent = label; return el;
+    };
+    const stamp = Math.max(...rows.map(r => r.age || 0));
+    $('tick').textContent = rows.some(r => r.total)
+      ? 'VRAM · ' + new Date(Date.now()-stamp*1000).toLocaleTimeString() : 'Waiting for readings';
+    $('machines').replaceChildren(...rows.map(r => {
+      const box = item('div','machine'), header = item('div','machine-title');
+      const label = r.role==='asr' ? 'Speech to text' : r.role==='llm' ? 'Qwen4' :
+                    (gpu?.loaded?.[0] || 'Voice').replace(/^./, c=>c.toUpperCase());
+      header.append(item('strong','',machineNames[r.role]), item('span','busy', r.total ? r.load+'%' : '—'));
+      const bar = item('div','bar'), width = item('span','');
+      width.style.width = r.total ? (100*r.used/r.total)+'%' : '0%';
+      bar.append(width);
+      const usage = r.total ? (r.used/1024).toFixed(1)+' / '+(r.total/1024).toFixed(0)+' GiB' : 'Unavailable';
+      const meta = item('div','measure');
+      meta.append(item('span','',usage), item('span','',r.watts==null ? '' : r.watts+' W'));
+      const temp = r.temperature==null ? '' : ' · '+r.temperature+'°C';
+      box.append(header,bar,item('span','device',label+temp),meta);
+      box.title = r.total ? r.gpu+' · '+r.load+'% GPU usage · '+r.used+' MiB allocated' : 'No recent reading';
+      return box;
+    }));
+  }
   for (const action of ['load', 'unload']) {
     $(action).onclick = () => {
       switching = true;
@@ -274,7 +328,8 @@
     $('preview').disabled = busy || !!context || !connected || !opened || !speaker.value || needsLoad;
     save.disabled = busy || !!context || cascade;
     recognizer.disabled = busy || !!context || free;
-    if (cascade) $('health').textContent = 'LiveKit · Silero + v1-mini · Qwen4' + (free ? '' : ' · Needle + StateSmith');
+    if (ready && (cascade || qwenBrain)) $('health').textContent = (cascade ? 'LiveKit · ' : '') +
+      (free ? 'Qwen4 · Free conversation' : qwenBrain ? 'Qwen4 · Solar assessment' : 'Needle + StateSmith');
     for (const b of document.querySelectorAll('[data-cmd="play_clip"]')) b.disabled = busy || !!context || !connected;
     $('send').disabled = !connected || !opened || (free ? !context : ended) || (!context && needsLoad);
   }
@@ -284,6 +339,8 @@
       const state = await (await fetch('/health')).json();
       ready = state.soler;
       gpu = state.gpu;
+      qwenBrain = state.brain === 'qwen';
+      renderMachines(state.machines);
       $('compare').hidden = !state.samples;
       if (speaker.dataset.options !== JSON.stringify(state.voices)) {
         speaker.dataset.options = JSON.stringify(state.voices);
@@ -299,6 +356,7 @@
     } catch {
       ready = false;
       $('health').textContent = 'Server disconnected';
+      renderMachines([]);
     }
     buttons();
   }
@@ -438,11 +496,11 @@
         const score = v.input === 'Whistle' ? 'lowest word score' : 'token score';
         const speech = v.input === 'Text' ? [] : [
           v.unavailableRecognizer ? v.unavailableRecognizer + ' unavailable' : '', v.input,
-          v.asrQuality == null ? '' : score + ' ' + v.asrQuality.toFixed(2), v.milliseconds + ' ms'];
-        const reader = v.modelPasses ? `Needle: ${v.modelPasses} ${v.modelPasses === 1 ? 'pass' : 'passes'}`
+          v.asrQuality == null ? '' : score + ' ' + v.asrQuality.toFixed(2), v.brain ? '' : v.milliseconds + ' ms'];
+        const reader = v.brain ? v.brain + ' · ' + v.milliseconds + ' ms' : v.modelPasses ? `Needle: ${v.modelPasses} ${v.modelPasses === 1 ? 'pass' : 'passes'}`
           : t.applied === 'Retry audio' ? '' : 'Word rules';
         $('trace').textContent = [...speech, reader, `${t.applied} (${v.reason.replaceAll('_', ' ')})`,
-          t.before === t.after ? `Waiting at ${t.after}` : `${t.before} → ${t.after}`, t.replySource].filter(Boolean).join(' · ');
+          t.before === t.after ? `Waiting at ${t.after}` : `${t.before} → ${t.after}`, v.brain ? '' : t.replySource].filter(Boolean).join(' · ');
         ended = result.ended;
         const owner = t.after === 'Opening.ASKINGHOMEOWNER';
         const panels = t.after === 'Qualify.ASKINGOWNERSHIP';

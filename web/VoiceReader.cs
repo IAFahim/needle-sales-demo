@@ -3,9 +3,10 @@ using System.Runtime.InteropServices;
 using System.Text.Json;
 using SalesVoice;
 
-sealed class VoiceReader(string needle, string? whistle, string? asrUrl) : IDisposable
+sealed class VoiceReader(string? needle, string? whistle, string? asrUrl) : IDisposable
 {
-    readonly Models models = new(needle, whistle);
+    readonly Models? models = needle is null && whistle is null ? null : new(needle, whistle);
+    public bool Qwen { get; } = needle is null;
     readonly object gate = new();
     readonly HttpClient http = new(new SocketsHttpHandler { AllowAutoRedirect = false, UseProxy = false })
     {
@@ -54,18 +55,20 @@ sealed class VoiceReader(string needle, string? whistle, string? asrUrl) : IDisp
         lock (gate)
         {
             bool cascade = typed is not null && recognizer == "cascade";
-            var heard = audio is null ? null : remote ?? models.Listen(audio, language: "en");
+            var heard = audio is null ? null : remote ?? models!.Listen(audio, language: "en");
             var text = typed ?? heard?.Text ?? "";
             var decision = heard?.Failure is { } failure
                 ? new VoiceDecision(VoiceEvent.Unclear, failure)
-                : models.Classify(text, heard?.Quality ?? 1, slot, fromSpeech: audio is not null || cascade);
+                : Qwen ? new VoiceDecision(VoiceEvent.Pending, "waiting_for_qwen")
+                : models!.Classify(text, heard?.Quality ?? 1, slot, fromSpeech: audio is not null || cascade);
             var input = cascade ? "Qwen3-ASR 0.6B" : audio is null ? "Text" : remote is null ? "Whistle" : selected!;
             // An empty remote transcription bypasses the local models entirely.
-            bool skipped = heard?.Failure is not null;
+            bool skipped = Qwen || heard?.Failure is not null;
+            if (!skipped && models is null) throw new InvalidOperationException("Classifier unavailable.");
             return (text, decision, new VoiceTrace(input, heard?.Language, heard?.AsrQuality,
-                decision.Event.ToString(), decision.Reason, decision.Number, skipped ? 0 : models.GlobalCalls + models.LocalCalls,
-                skipped ? null : models.GlobalOutcome, skipped ? null : models.GlobalConfidence,
-                skipped ? null : models.LocalOutcome, skipped ? null : models.LocalConfidence, timer.ElapsedMilliseconds,
+                decision.Event.ToString(), decision.Reason, decision.Number, skipped ? 0 : models!.GlobalCalls + models!.LocalCalls,
+                skipped ? null : models!.GlobalOutcome, skipped ? null : models!.GlobalConfidence,
+                skipped ? null : models!.LocalOutcome, skipped ? null : models!.LocalConfidence, timer.ElapsedMilliseconds,
                 input == "Whistle" ? selected : null));
         }
     }
@@ -73,10 +76,10 @@ sealed class VoiceReader(string needle, string? whistle, string? asrUrl) : IDisp
     public void Dispose()
     {
         http.Dispose();
-        models.Dispose();
+        models?.Dispose();
     }
 }
 
 sealed record VoiceTrace(string Input, string? Language, double? AsrQuality, string Label, string Reason, int? Number,
     int ModelPasses, string? GlobalResult, double? GlobalConfidence, string? LocalResult, double? LocalConfidence,
-    long Milliseconds, string? UnavailableRecognizer);
+    long Milliseconds, string? UnavailableRecognizer, string? Brain = null);

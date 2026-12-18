@@ -75,7 +75,7 @@ class Emma(oc.Call):
             call.ended = state['ended']
             turn['voice']['milliseconds'] += b.asr_ms
             options = scripts(turn) if not call.ended else []
-            if options:
+            if options and not turn['voice'].get('brain'):
                 try:
                     answer = await self.compose(turn_ctx, new_message, options)
                     if answer:

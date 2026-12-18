@@ -11,6 +11,9 @@ export SOLER_REALTIME_API_PORT=${SOLER_REALTIME_API_PORT:-8875}
 python=${SOLER_REALTIME_PYTHON:-$SOLER_REALTIME_HOME/.venv/bin/python}
 dotnet=${DOTNET_BIN:-dotnet}
 
+if [[ -n "${SOLER_LLM_URL:-}" && -n "${SOLER_LLM_MODEL:-}" ]]; then
+    export SOLER_BRAIN="${SOLER_BRAIN:-qwen}"
+fi
 export SOLER_NEEDLE=${SOLER_NEEDLE:-$needle/ref/hf/needle3.cact}
 export SOLER_WHISTLE=${SOLER_WHISTLE:-$needle/ref/hf/whistle/whistle.cact}
 export SOLER_PASSWORD_FILE=$SOLER_REALTIME_HOME/soler-password
@@ -25,7 +28,7 @@ fi
 export OPENBLAS_NUM_THREADS=${SOLER_REALTIME_BLAS_THREADS:-2}
 export OMP_NUM_THREADS=${SOLER_REALTIME_OMP_THREADS:-2}
 
-if [[ ! -x $python || ! -r $SOLER_NEEDLE || ! -r $SOLER_WHISTLE ]]; then
+if [[ ! -x $python || ( ${SOLER_BRAIN:-} != qwen && ! -r $SOLER_NEEDLE ) || ! -r $SOLER_WHISTLE ]]; then
     printf '%s\n' 'Set up the realtime Python environment and the pinned Needle and Whistle files first.' >&2
     exit 1
 fi

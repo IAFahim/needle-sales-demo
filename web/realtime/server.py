@@ -23,6 +23,7 @@ from turn_detection import TurnDetection, SileroTurns
 from speech import Speech
 from mika_cache import OPENING, PREVIEW
 from voice_models import VoiceModels
+from machines import Machines
 from recordings import ASSETS, Recordings
 
 HERE = Path(__file__).resolve().parent
@@ -30,6 +31,7 @@ sys.path.insert(0, str(HERE.parent))
 from replay import ReplayError, Soler
 
 CLIPS = Recordings()
+MACHINES = Machines()
 ASR_URL = os.environ.get('SOLER_ASR_URL')
 SOLER = f'http://127.0.0.1:{int(os.environ.get("SOLER_REALTIME_API_PORT", "8875"))}'
 PORT = int(os.environ.get('SOLER_REALTIME_PORT', '8784'))
@@ -90,7 +92,8 @@ async def health():
     models = await asyncio.to_thread(recognizers)
     if CASCADE and await asyncio.to_thread(CASCADE.available):
         models.insert(0, 'cascade')
-    return {'atd': ATD.status, 'auto': ATD.engine is not None, 'detector': ATD.kind,
+    return {'machines': MACHINES.snapshot(), 'brain': os.getenv('SOLER_BRAIN'),
+            'atd': ATD.status, 'auto': ATD.engine is not None, 'detector': ATD.kind,
             'gpu': await CONTROL.status() if CONTROL else None,
             'atd_download': ATD.progress, 'voices': SPEECH.voices,
             'soler': await asyncio.to_thread(api_ready), 'models': models}

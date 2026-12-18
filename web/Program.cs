@@ -24,7 +24,8 @@ public static class SolarApp
         var secret = File.ReadAllText(secretFile).TrimEnd('\r', '\n');
         if (string.IsNullOrWhiteSpace(secret)) throw new InvalidOperationException("The password file is empty.");
         var expected = PasswordDigest(secret);
-        var needle = config["SOLER_NEEDLE"] ?? throw new InvalidOperationException("Set SOLER_NEEDLE.");
+        bool qwen = config["SOLER_BRAIN"] == "qwen";
+        var needle = qwen ? null : config["SOLER_NEEDLE"] ?? throw new InvalidOperationException("Set SOLER_NEEDLE.");
         var whistle = string.IsNullOrWhiteSpace(config["SOLER_WHISTLE"]) ? null : config["SOLER_WHISTLE"];
         var publicOrigin = config["SOLER_ORIGIN"] ?? "https://soler.iafahim.tech";
         var port = config.GetValue("SOLER_PORT", 8874);
@@ -52,6 +53,7 @@ public static class SolarApp
         var sessions = app.Services.GetRequiredService<Sessions>();
         var reader = app.Services.GetRequiredService<VoiceReader>();
         var llm = app.Services.GetRequiredService<LocalLlm>();
+        if (qwen && !llm.Configured) throw new InvalidOperationException("Qwen needs SOLER_LLM_URL and SOLER_LLM_MODEL.");
 
         app.Use(async (context, next) =>
         {

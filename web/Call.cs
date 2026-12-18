@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 using Machines;
 using SalesVoice;
 
-sealed class Call
+sealed partial class Call
 {
     const string NameQuestion = "Am I speaking with Sam Rivera?";
     public const string Opening = "Hi, this is Emma from the solar assessment team. " + NameQuestion;
