@@ -109,6 +109,9 @@ def prompts():
     yield "That's okay, a rough idea is fine. Is it usually $100 a month or more?"
     yield 'This program is only for PG&E customers. Is PG&E your electric utility?'
     yield 'This simulation only has 10 AM, noon, 4 PM, or 6 PM Pacific. Which of those works best?'
+    yield 'This simulation has Tuesday or Wednesday. Which works better for you?'
+    yield "There's 10 AM, noon, 4 PM, or 6 PM Pacific. Which works best for you?"
+    yield 'Either works. A home visit is in person at the house, and Google Meet is a video call. Which would you prefer?'
     yield f"That's okay, the assessment can go over it. {day_prompt}"
     yield 'No problem. Would Wednesday work instead?'
     yield "That's fine, you don't need to share the number. Is it at least 650? A yes or no is enough."

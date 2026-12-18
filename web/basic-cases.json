@@ -4361,5 +4361,144 @@
         }
       }
     ]
+  },
+  {
+    "name": "Booking: 'whenever works' takes Tuesday",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Shingle."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Whenever works.",
+        "expect": {
+          "applied": "Day selected",
+          "after": "Booking.Time"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Booking: 'what days do you have?' gets the days, not a retry",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Shingle."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "What days do you have?",
+        "expect": {
+          "applied": "Answered question",
+          "after": "Booking.Day"
+        }
+      },
+      {
+        "text": "Wednesday.",
+        "expect": {
+          "applied": "Day selected",
+          "after": "Booking.Time"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Booking: 'which do you recommend?' at the format gets an answer",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Shingle."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Tuesday."
+      },
+      {
+        "text": "4 PM."
+      },
+      {
+        "text": "Which one do you recommend?",
+        "expect": {
+          "applied": "Answered question",
+          "after": "Booking.Format"
+        }
+      }
+    ]
   }
 ]

@@ -903,7 +903,7 @@ sealed class Booking
     const string Close = @"(?:'s (?:good|fine|great|okay|ok|perfect)|[,]?\s+(?:works|would work|(?:is|'s) (?:good|fine|great|better|best|perfect)|would be (?:good|great|fine|better|best|perfect)|sounds good|please|then|is okay|is ok))?" +
         @"(?:[,]?\s+(?:for (?:me|us)|thanks|thank you|please))*[.!? ]*\z";
     static readonly Regex Day = new(Lead + @"(?<day>tuesday|wednesday)" + Close, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-    static readonly Regex AnyDay = new(Lead + @"(?:either(?: (?:one|day|is fine|works))?|any(?: ?time| day| of them)?|whichever(?: (?:one|day|is easier|works))?|whatever(?: (?:works|is easier|you think))?|(?:it )?doesn't matter|i don't mind|both (?:work|are fine)|you (?:pick|choose)|(?:it's )?up to you)" + Close, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    static readonly Regex AnyDay = new(Lead + @"(?:either(?: (?:one|day|is fine|works))?|any(?: ?time| day| of them)?|whichever(?: (?:one|day|is easier|works))?|whatever(?: (?:works|is easier|you think))?|(?:it )?doesn't matter|i don't mind|both (?:work|are fine)|you (?:pick|choose)|(?:it's )?up to you|whenever(?: (?:works|is (?:good|fine|easiest|best)|you (?:want|like|have)))?|(?:i'm |i am )?(?:flexible|easy|free (?:both|either) days?))" + Close, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex Visit = new(Lead + @"(?:a |the )?(?:home visit|in[- ]person(?: visit)?|(?:come|coming) (?:to the house|over|by)|at (?:my|the|our) (?:house|home|place)|visit)" + Close, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex Remote = new(Lead + @"(?:via |on |over |a |with )?(?:google meet|meet|a video call|video(?: call)?|online|virtual(?:ly)?|remote(?:ly)?)" + Close, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly string[] Clarify = ["Sorry, I didn't quite catch that. ", "Just so I get this right: ", "Sorry, one more time. "];
@@ -957,6 +957,10 @@ sealed class Booking
         return fit.Length == 0 ? -1 : later ? fit[0] : fit[^1];
     }
     static string Clock(int at) => at == 720 ? "noon" : new TimeOnly(at / 60, at % 60).ToString(at % 60 == 0 ? "h tt" : "h:mm tt", CultureInfo.InvariantCulture);
+    static readonly Regex OptionsAsk = new(@"^(?:(?:um|uh|well|oh|so|okay|ok|sorry)[,. ]+)*(?:what|which) (?:days?|times?|slots?|time slots?|options?) (?:do you have|(?:are|is) (?:there|available|open|free)|can you do|work)" +
+        @"|^(?:(?:um|uh|well|oh|so|okay|ok)[,. ]+)*(?:when are you (?:free|available|open)|what(?:'s| is) (?:available|open|free)|what do you have(?: available| open)?" +
+        @"|which (?:one )?(?:do|would) you (?:recommend|suggest)|what (?:do|would) you (?:recommend|suggest)|what(?:'s| is) the difference|which (?:one )?is better)",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     public static bool MentionsTime(string text) => TimeWords.IsMatch(text);
     static readonly Regex Negated = new(@"\b(?:not|don't|no|rather not|instead of)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
@@ -991,6 +995,18 @@ sealed class Booking
     {
         // The day and format steps have no answer slot, so a plain yes reads as unclear there.
         if (safeText && decision.Event == VoiceEvent.Unclear && Call.SaysYes(text)) decision = new(VoiceEvent.Yes, "plain_yes");
+        // "What days do you have?" or "Which do you recommend?" is a question, not a garbled answer.
+        if (safeText && decision.Event == VoiceEvent.Unclear && !decision.RequiresSafetyReview && OptionsAsk.IsMatch(text))
+        {
+            string? answer = step switch
+            {
+                Step.Day => "This simulation has Tuesday or Wednesday. Which works better for you?",
+                Step.Time => "There's 10 AM, noon, 4 PM, or 6 PM Pacific. Which works best for you?",
+                Step.Format => "Either works. A home visit is in person at the house, and Google Meet is a video call. Which would you prefer?",
+                _ => null
+            };
+            if (answer is not null) return (answer, "Answered question", false, false);
+        }
         if (safeText && step == Step.Day && !DayAnywhere.IsMatch(text) && !offeredDays && offeredDay is null &&
             (OtherDay.IsMatch(text) || decision.Event == VoiceEvent.No || Neither.IsMatch(text)))
         {
