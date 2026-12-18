@@ -100,11 +100,13 @@ def sales_classify(samples: list[Sample] | None = None) -> dict:
 
 
 @server.tool()
-def sales_simulate(replies: list[str], voice: str = 'kokoro') -> dict:
+def sales_simulate(replies: list[str], voice: str = '') -> dict:
     """Run a fresh live WebSocket call with typed synthetic replies. Measure decisions and complete WAV arrival, including cache hits. No microphone or playback."""
     if not 1 <= len(replies) <= 30 or any(not text.strip() or len(text) > 512 for text in replies):
         raise ValueError('Supply 1 to 30 replies of 1 to 512 characters.')
-    if voice not in sales_status()['voices']:
+    voices = sales_status()['voices']
+    voice = voice or next(iter(voices))
+    if voice not in voices:
         raise ValueError('Select an available voice from sales_status.')
     turns = []
     with connect(f'ws://127.0.0.1:{PORT}/session', origin=ORIGIN, proxy=None, max_size=4_000_000) as ws:

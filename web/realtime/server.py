@@ -163,10 +163,10 @@ class Conversation:
         while True:
             action, value, recognizer, save, key = await self.queue.get()
             try:
-                if action == 'preview':
-                    if not self.listening and self.opening:
+                if action in ('preview', 'greet'):
+                    if self.opening and (not self.listening or action == 'greet'):
                         await self.speak(key, self.opening)
-                        await self.send('status', text='Call ended' if self.ended else 'Ready')
+                        await self.send('status', text='Call ended' if self.ended else 'Listening' if self.listening else 'Ready')
                     continue
                 if action in ('text', 'audio') and self.ended:
                     continue
@@ -299,6 +299,8 @@ class Conversation:
             engine = command.get('recognizer')
             self.recognizer = engine if engine in ('cohere', 'nano', 'whisper') else 'whistle'
             await self.listen()
+            if self.listening and self.engine is not None and command.get('greet') is True:
+                await self.submit('greet')
         elif action in ('clips', 'play_clip', 'delete_clip', 'clear_clips'):
             if self.public:
                 return

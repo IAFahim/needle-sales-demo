@@ -101,6 +101,30 @@
     ]
   },
   {
+    "name": "Read back and keep an exact off-list time after owned panels",
+    "turns": [
+      {"text": "Yes, this is Sam."},
+      {"text": "I own the home."},
+      {"text": "Yes."},
+      {"text": "Yes."},
+      {"text": "They are owned.", "expect": {"after": "Qualify.ASKINGTRUEUP"}},
+      {"text": "Yes."},
+      {"text": "Yes.", "expect": {"after": "Booking.Day"}},
+      {"text": "Tuesday."},
+      {"text": "Six thirty p.m.", "expect": {"after": "Booking.Format"}},
+      {"text": "Google Meet.", "expect": {"replyContains": "Tuesday at 6:30 PM Pacific, via Google Meet"}},
+      {"text": "Yes.", "expect": {"ended": true, "applied": "Simulated confirmation", "replyContains": "Tuesday at 6:30 PM Pacific, via Google Meet"}}
+    ]
+  },
+  {
+    "name": "A direct stop without the word me at True-Up",
+    "turns": [
+      {"text": "Yes."}, {"text": "Yes."}, {"text": "Yes."}, {"text": "Yes."},
+      {"text": "They are owned.", "expect": {"after": "Qualify.ASKINGTRUEUP"}},
+      {"text": "Please do not call again.", "expect": {"applied": "Stop", "ended": true}}
+    ]
+  },
+  {
     "name": "Direct opt-out",
     "turns": [
       {"text": "Do not call me again.", "expect": {"applied": "Stop", "ended": true}}

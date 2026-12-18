@@ -374,6 +374,7 @@ namespace SalesVoice
             "(?:(?:i need you to |i want you to )?(?:stop|quit) (?:calling|ringing|phoning|telephoning|contacting|dialing) " +
             Target + "(?: please| for good| from now on)?)|" +
             "(?:(?:don't|do not|never|you must not) (?:ever )?" + Verb + " " + Target + Ending + "(?: please)?)|" +
+            "(?:(?:don't|do not|never) (?:ever )?call again(?: please)?)|" +
             "(?:(?:remove|take) " + Target + " (?:off(?: of)?|from) (?:the|your) (?:(?:call|calling|contact|phone|sales|marketing) )?list(?: please)?)|" +
             "(?:(?:put|add|place) " + Target + " (?:on|to) (?:the|your) do not call list(?: please)?)|" +
             "(?:no more (?:calls|phone calls|sales calls|marketing calls)(?: to " + Target + "(?: please)?)?)|" +

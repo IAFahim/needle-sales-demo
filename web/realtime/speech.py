@@ -1,5 +1,6 @@
-"""Run existing tts-bakeoff CPU voices through a private SSH pipe, without a public service."""
+"""Speak scripted replies using prepared clips, a loopback Ming worker or private CPU voices."""
 import asyncio
+import base64
 from collections import OrderedDict
 import hashlib
 import io
@@ -8,6 +9,7 @@ import json
 import os
 import shlex
 import wave
+import aiohttp
 
 VOICES = {'kokoro': ('Kokoro · Heart', 'af_heart'), 'ming': ('Ming 3.0 · Emma', 'US_Emma'),
           'pocket': ('Pocket TTS · Alba', 'alba')}
@@ -32,7 +34,10 @@ with contextlib.redirect_stdout(sys.stderr):
 
 
 def spoken_form(text):
-    return (text.replace('PG&E', 'P G and E').replace('True-Up', 'true-up')
+    # The booking readback already spells the fictional address. Avoid having
+    # the model pronounce the raw punctuation and then repeat the address.
+    return (text.replace('sam.rivera@example.test, spelled ', 'spelled ')
+            .replace('PG&E', 'P G and E').replace('True-Up', 'true-up')
             .replace('$1,800', 'eighteen hundred dollars').replace('$150', 'a hundred and fifty dollars')
             .replace('$100', 'a hundred dollars').replace('650', 'six fifty'))
 
@@ -58,6 +63,9 @@ def command(host, engine):
 class Speech:
     def __init__(self, fallback):
         self.host = os.environ.get('SOLER_TTS_HOST')
+        self.ming_port = int(os.environ.get('SOLER_MING_PORT') or 0)
+        if not 0 <= self.ming_port <= 65535:
+            raise ValueError('Invalid SOLER_MING_PORT')
         self.clips = {key: Path(os.environ[var]) for key, var in
                       [('ming', 'SOLER_MING_CLIPS'), ('qwen', 'SOLER_QWEN_CLIPS')] if os.environ.get(var)}
         self.fallback = fallback
@@ -65,6 +73,9 @@ class Speech:
         for name in self.clips:
             self.voices[name] = 'Qwen3 · Serena (scripted)' if name == 'qwen' else VOICES['ming'][0]
         self.voices['piper'] = PIPER
+        if self.ming_port:
+            # Dict order is the default in both the browser and the WebSocket session.
+            self.voices = {'ming': VOICES['ming'][0], **self.voices}
         self.processes = {}
         self.locks = {k: asyncio.Lock() for k in self.voices}
         self.cache = OrderedDict()
@@ -98,6 +109,29 @@ class Speech:
                 raise ValueError('Empty speech')
         return wav
 
+    async def local_ming(self, line):
+        """Send only the approved reply to the local voice lab, never the caller recording."""
+        url = f'http://127.0.0.1:{self.ming_port}/generate'
+        job = {'model': 'ming', 'voice': 'US_Emma', 'seed': 1895, 'text': spoken_form(line)}
+        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=32)) as client:
+            async with client.post(url, json=job, allow_redirects=False) as response:
+                if response.status != 200:
+                    raise ValueError('Local speech service not ready')
+                result = await response.json()
+        if not isinstance(result, dict) or result.get('model') != 'ming':
+            raise ValueError('Wrong local speech model')
+        encoded = result.get('wav')
+        if not isinstance(encoded, str) or len(encoded) > 5_400_000:
+            raise ValueError('Unexpected speech size')
+        audio = base64.b64decode(encoded, validate=True)
+        with wave.open(io.BytesIO(audio)) as check:
+            if (check.getframerate(), check.getnchannels(), check.getsampwidth()) != (44100, 1, 2):
+                raise ValueError('Unexpected Ming audio format')
+            frames = check.getnframes()
+            if not 4410 <= frames <= 44_100 * 40 or len(check.readframes(frames)) != 2 * frames:
+                raise ValueError('Invalid Ming audio')
+        return audio
+
     async def speak(self, name, line):
         if name not in self.voices:
             name = 'piper'
@@ -115,10 +149,16 @@ class Speech:
                             return wav, name, True
                 except (OSError, EOFError, wave.Error):
                     pass
-                if name == 'qwen' or not self.host:
+                if name == 'qwen' or (not self.host and not self.ming_port):
                     return await self.speak('kokoro' if self.host else 'piper', line)
             if name == 'piper':
                 wav = await asyncio.to_thread(self.fallback, spoken_form(line))
+            elif name == 'ming' and self.ming_port:
+                try:
+                    wav = await self.local_ming(line)
+                except (aiohttp.ClientError, OSError, EOFError, ValueError, wave.Error, asyncio.TimeoutError) as error:
+                    print(f'Local Ming unavailable ({type(error).__name__}). Using backup voice.', flush=True)
+                    return await self.speak('kokoro' if self.host else 'piper', line)
             else:
                 try:
                     wav = await asyncio.wait_for(self.remote(name, line), timeout=36 if name == 'ming' else 18)

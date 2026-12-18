@@ -1,6 +1,6 @@
 # Soler realtime voice
 
-Play Sam Rivera in a simulated solar call. Choose **Speech recognition**, review **Save my voice on this PC**, and click **Start mic**. You can interrupt Emma, answer with text, or use the confirmation buttons. Stop the microphone before switching recognizers or playing a saved clip.
+Play Sam Rivera in a simulated solar call. Choose **Speech recognition** and click **Start mic**. On a fresh call with automatic turn detection, Emma speaks first. On the local page, review **Save my voice on this PC** before starting. You can interrupt Emma, answer with text, or use the confirmation buttons. Stop the microphone before switching recognizers or playing a saved clip.
 
 ```mermaid
 flowchart LR
@@ -12,7 +12,7 @@ flowchart LR
     flow -.-> qwen[Qwen on the LLM PC]
     qwen -.-> reply
     reply --> speech[Voice selector and cache]
-    speech --> local[Piper or prepared Ming clips]
+    speech --> local[Prepared clips, live Ming or Piper]
     speech --> remote[Optional tts-bakeoff worker]
     local --> speaker[Speaker]
     remote --> speaker
@@ -65,7 +65,15 @@ export SOLER_QWEN_CLIPS="$SOLER_REALTIME_HOME/qwen-clips"
 python web/realtime/render_voices.py qwen /path/to/custom-voice-weights "$SOLER_QWEN_CLIPS"
 ```
 
-The clip name is derived from the full spoken line. Editing a line invalidates its previous clip. For Ming, a cache miss uses the configured Ming CPU worker, which can take longer to start. The generator reads only fixed prompts. Keep the generated audio outside Git.
+The clip name is derived from the full spoken line. Editing a line invalidates its previous clip. The generator reads only fixed prompts. Keep the generated audio outside Git.
+
+### Live Ming on the simulator host
+
+Set `SOLER_MING_PORT=8796` when the private voice lab runs on the simulator host. The simulator then defaults to Ming US Emma and uses prepared WAVs first. For an uncached reply, it sends only Emma’s text to the loopback worker. A failed request uses Kokoro if configured or Piper locally. The player names the voice that actually ran. With no port configured, the existing remote CPU path remains available.
+
+The private worker accepts JSON via `POST http://127.0.0.1:8796/generate`. It expects `model` set to `ming`, `voice` set to `US_Emma`, integer `seed` 1895 and a `text` field. It returns `model` set to `ming` plus a base64 `wav` containing 44.1 kHz mono PCM16. Keep this service on loopback. The public WebSocket only speaks replies selected by the call flow.
+
+A browser that has saved a previous selection keeps it. Select **Ming 3.0 · Emma** and **Cohere Transcribe 2** to use the deployed defaults. The microphone needs HTTPS or localhost. The booking and callback outcomes are simulated.
 
 ## Password-protected public access
 
@@ -87,7 +95,7 @@ uv run --python 3.12 --script web/realtime/sales_mcp.py
 | --- | --- |
 | `sales_status` | Live API, available recognizers, voice IDs and turn detection |
 | `sales_classify` | Tests single answers against a question slot without replaying earlier turns. Runs the [answer regression set](answer-cases.json) by default or accepts up to 1,000 synthetic samples. Reports how many Needle passes actually ran |
-| `sales_simulate` | A fresh call using a list of typed replies and a voice ID. Reports the real labels, decisions, source, cache status and time to receive each complete WAV |
+| `sales_simulate` | A fresh call using typed replies and an optional voice ID. Omitting it uses the server default. Reports the real labels, decisions, source, cache status and time to receive each complete WAV |
 | `sales_audio_check` | Synthetic caller audio through the selected recognizer, the decision layer and speech output. Tests missed speech and opt-out without turning on a mic or saving a clip |
 | `sales_benchmark` | Checks the repository replay suite or supplied text scenarios against the .NET backend with no synthesis. Reports failures, median and p95. Up to 1,000 turns per invocation |
 

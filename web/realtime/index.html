@@ -56,7 +56,7 @@
 <main>
   <form id="exit" method="post" action="/logout" hidden><button>Sign out</button></form>
   <h1>Soler voice simulation</h1>
-  <p class="stack">You’re playing Sam Rivera, a homeowner on a simulated solar call.</p>
+  <p class="stack">Play Sam Rivera in a simulated solar call. Start the mic to talk with Emma, or type a reply below. Use fictional details.</p>
   <section aria-label="Voice controls">
     <p id="health" class="status">Connecting</p>
     <label for="recognizer">Speech recognition</label>
@@ -159,6 +159,7 @@
   $('history').ontoggle = () => { if ($('history').open) send('clips'); };
   let mic, context, worklet, url, flushAck, ready = false, opened = false, ended = false;
   let autoTurn = false, automatic = false, busy = false;
+  let needsGreeting = false;
 
   function send(action, fields = {}) {
     if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ action, ...fields }));
@@ -251,7 +252,8 @@
           }
         }
       };
-      send('listen', {save: save.checked, recognizer: recognizer.value});
+      send('listen', {save: save.checked, recognizer: recognizer.value, greet: needsGreeting});
+      needsGreeting = false;
       context.createMediaStreamSource(mic).connect(worklet);
       worklet.connect(context.destination);
       await context.resume();
@@ -278,7 +280,8 @@
     const result = JSON.parse(data);
     switch (result.kind) {
       case 'speech':
-        $('spoken').textContent = result.voice + (result.fallback ? ' · backup voice' : result.cached ? ' · cached' : '');
+        needsGreeting = false;
+        $('spoken').textContent = result.voice + (result.fallback ? ' · backup voice' : result.cached ? ' · cached' : ' · generated');
         break;
       case 'clips': showClips(result.items); break;
       case 'clip_error':
@@ -294,6 +297,7 @@
         try { await playback.play(); } catch { event.textContent = 'Press play to hear your clip.'; }
         break;
       case 'opening':
+        needsGreeting = true;
         $('spoken').textContent = '';
         opened = true;
         ended = false;
@@ -304,6 +308,7 @@
         buttons();
         break;
       case 'turn': {
+        needsGreeting = false;
         const t = result.turn, v = t.voice;
         addLine(v.input === 'Text' ? 'You' : v.input + ' heard', t.caller);
         if (t.reply) addLine('Emma', t.reply);
