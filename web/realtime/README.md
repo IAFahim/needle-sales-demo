@@ -107,7 +107,7 @@ The optional offline classifier needs the Release build of `voice/SalesVoice.csp
 {"samples":[{"slot":"PanelOwnership","text":"They are owned.","expected_event":"Yes"},{"slot":"PanelOwnership","text":"It might be a lease.","expected_event":"Unclear"}]}
 ```
 
-The `sales_simulate`, `sales_audio_check` and `sales_benchmark` tools accept `"statesmith":false` for Qwen4 alone. For audio, choose `"recognizer":"cascade"`. The [direct suite](direct-cases.json) checks the response mode and explicit opt-outs. Use identical custom replies for a head-to-head comparison, and allow the model to word its answers differently.
+The `sales_simulate`, `sales_audio_check` and `sales_benchmark` tools accept `"statesmith":false` for Qwen4 alone. For LiveKit audio, choose `"recognizer":"cascade"` or `"recognizer":"cascade-cohere"`. The [direct suite](direct-cases.json) checks the response mode and explicit opt-outs. Use identical custom replies for a head-to-head comparison, and allow the model to word its answers differently.
 
 Use these arguments with `sales_simulate` to test correcting an earlier answer. A correction replaces the previous active turn while the visible transcript shows both versions.
 

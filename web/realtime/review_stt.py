@@ -49,18 +49,25 @@ def corroborates(state, text, original=''):
 
 async def second_read(state, text, wav):
     """Retry through a warm Cohere process only. A miss falls back to clarification."""
+    if not wav or not ambiguous(state, text):
+        return None
+    with wave.open(io.BytesIO(wav)) as audio:
+        if audio.getnframes() > 16000 * 6:
+            return None
+        return await cohere_audio(audio.readframes(audio.getnframes()), warm_only=True)
+
+
+async def cohere_audio(samples, *, warm_only):
     url = os.environ.get('SOLER_ASR_URL', '').rstrip('/')
-    if not wav or not re.fullmatch(r'http://127\.0\.0\.1:\d{1,5}', url) or not ambiguous(state, text):
+    if not samples or not re.fullmatch(r'http://127\.0\.0\.1:\d{1,5}', url):
         return None
     try:
-        async with asyncio.timeout(.85), aiohttp.ClientSession() as client:
-            async with client.get(url + '/health', allow_redirects=False) as response:
-                if (await response.json()).get('active') != 'cohere':
-                    return None
-            with wave.open(io.BytesIO(wav)) as audio:
-                if audio.getnframes() > 16000 * 6:
-                    return None
-                pcm = np.frombuffer(audio.readframes(audio.getnframes()), dtype='<i2').astype('<f4') / 32768
+        async with asyncio.timeout(.85 if warm_only else 20), aiohttp.ClientSession() as client:
+            if warm_only:
+                async with client.get(url + '/health', allow_redirects=False) as response:
+                    if (await response.json()).get('active') != 'cohere':
+                        return None
+            pcm = np.frombuffer(samples, dtype='<i2').astype('<f4') / 32768
             async with client.post(url + '/asr/cohere', data=pcm.tobytes(), allow_redirects=False) as response:
                 result = await response.json()
                 if result.get('model') == 'cohere' and isinstance(result.get('text'), str):
@@ -82,25 +89,35 @@ def pcm16(buffer):
 
 class ReviewSTT(stt.STT):
     """The local OpenAI-compatible recognizer consumes one VAD segment per request."""
-    def __init__(self, inner, retain):
+    def __init__(self, inner, retain, cohere=False):
         super().__init__(capabilities=inner.capabilities)
         self.inner = inner
+        self.cohere = cohere
         self.retain = retain
         self.segments = deque(maxlen=6)
 
     @property
     def model(self):
-        return self.inner.model
+        return 'Cohere Transcribe 2' if self.cohere else self.inner.model
 
     @property
     def provider(self):
-        return self.inner.provider
+        return 'local' if self.cohere else self.inner.provider
 
     async def _recognize_impl(self, buffer, *, language, conn_options):
-        event = await self.inner.recognize(buffer, language=language, conn_options=conn_options)
+        if self.cohere:
+            samples = pcm16(buffer)
+            recognized = await cohere_audio(samples, warm_only=False)
+            if recognized is None:
+                raise RuntimeError('Cohere transcription unavailable')
+            event = stt.SpeechEvent(type=stt.SpeechEventType.FINAL_TRANSCRIPT,
+                                    alternatives=[stt.SpeechData(language='en', text=recognized)])
+        else:
+            samples = None
+            event = await self.inner.recognize(buffer, language=language, conn_options=conn_options)
         if event.alternatives and (text := event.alternatives[0].text.strip()):
             try:
-                self.segments.append((text, pcm16(buffer) if self.retain(text) else None))
+                self.segments.append((text, (samples or pcm16(buffer)) if self.retain(text) else None))
             except (TypeError, ValueError, RuntimeError, AttributeError):
                 self.segments.clear()
         return event

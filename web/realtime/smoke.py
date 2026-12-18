@@ -16,7 +16,7 @@ from recordings import Recordings
 
 
 RECOGNIZERS = {
-    'cascade': 'Qwen3-ASR 0.6B',
+    'cascade': 'Qwen3-ASR 0.6B', 'cascade-cohere': 'Cohere Transcribe 2',
     'whistle': 'Whistle', 'cohere': 'Cohere Transcribe 2',
     'nano': 'Cohere Transcribe 2 Nano', 'whisper': 'Whisper large-v3-turbo',
 }
@@ -103,9 +103,9 @@ async def check_capture(port, recognizer):
         print(f'Captured and replayed {turn["caller"]!r} at the homeowner step and removed the test clip.')
 
 
-async def check_cascade(host, health, statesmith=True):
+async def check_cascade(host, health, statesmith=True, recognizer='cascade'):
     """Send microphone-paced audio, require real ASR, a state change and audible PCM."""
-    if 'cascade' not in health['models']:
+    if recognizer not in health['models']:
         raise RuntimeError('Open Cascade is offline')
     gpu = health.get('gpu')
     key = next(iter(gpu['loaded']), 'piper') if gpu else next(iter(health['voices']))
@@ -115,7 +115,7 @@ async def check_cascade(host, health, statesmith=True):
             await command(socket, 'reset', statesmith=False)
             assert (await wait_for(socket, 'opening'))['statesmith'] is False
         await command(socket, 'voice', voice=key)
-        await command(socket, 'listen', recognizer='cascade', save=False)
+        await command(socket, 'listen', recognizer=recognizer, save=False)
         assert (await wait_for(socket, 'listening'))['streamRate'] == 24000
         greeting = 'Yes, sir.' if health.get('brain') == 'qwen' else 'Yes, this is Sam.'
         for line, expected in [(greeting, 'Opening.ASKINGHOMEOWNER' if statesmith else 'Qwen4 only'),
@@ -131,7 +131,7 @@ async def check_cascade(host, health, statesmith=True):
                 async with asyncio.timeout(45):
                     result = await wait_for(socket, 'turn')
                     turn = result['turn']
-                    assert turn['voice']['input'] == RECOGNIZERS['cascade'], turn
+                    assert turn['voice']['input'] == RECOGNIZERS[recognizer], turn
                     if health.get('brain') == 'qwen':
                         assert turn['voice']['modelPasses'] == 0, turn
                         if not result['ended']:
@@ -149,7 +149,7 @@ async def check_cascade(host, health, statesmith=True):
                         if event['kind'] == 'stop' or (audible and event.get('text') == 'Listening'):
                             break
                     assert audible
-                    print(f'Qwen3-ASR heard {turn["caller"]!r} → {expected} → {turn["replySource"]} → {key}')
+                    print(f'{RECOGNIZERS[recognizer]} heard {turn["caller"]!r} → {expected} → {turn["replySource"]} → {key}')
             finally:
                 sender.cancel()
                 await asyncio.gather(sender, return_exceptions=True)
@@ -159,8 +159,8 @@ async def run(port, require_atd, recognizer='whistle', statesmith=True):
     host = f'127.0.0.1:{port}'
     with urlopen(f'http://{host}/health', timeout=5) as response:
         health = json.load(response)
-    if recognizer == 'cascade':
-        return await check_cascade(host, health, statesmith)
+    if recognizer.startswith('cascade'):
+        return await check_cascade(host, health, statesmith, recognizer)
     if require_atd and not health['auto']:
         raise RuntimeError(health['atd'])
     await asyncio.to_thread(check_audio_retries, recognizer)
@@ -213,10 +213,10 @@ if __name__ == '__main__':
     parser.add_argument('--capture', action='store_true', help='Also save, replay and delete a synthetic homeowner clip')
     parser.add_argument('--direct', action='store_true', help='Test the Qwen4-only solar flow with Open Cascade')
     args = parser.parse_args()
-    if args.direct and args.recognizer != 'cascade':
+    if args.direct and not args.recognizer.startswith('cascade'):
         parser.error('--direct requires --recognizer cascade')
-    if args.capture and args.recognizer == 'cascade':
-        parser.error('Open Cascade does not store microphone clips.')
+    if args.capture and args.recognizer.startswith('cascade'):
+        parser.error('The Cascade smoke check runs with recording off.')
     asyncio.run(run(args.port, args.require_atd, args.recognizer, not args.direct))
     if args.capture:
         asyncio.run(check_capture(args.port, args.recognizer))

@@ -88,7 +88,7 @@ async def run(args):
                 if (await wait_for(socket, 'turn'))['ended']:
                     raise RuntimeError('Setup ended the call')
                 await wait_for(socket, 'audio')
-            await command(socket, 'listen', recognizer='cascade', save=False)
+            await command(socket, 'listen', recognizer=args.recognizer, save=False)
             await wait_for(socket, 'listening')
             for index, step in enumerate(case['steps'], 1):
                 pcm = read_clip(args.manifest.parent, step)
@@ -101,7 +101,9 @@ async def run(args):
                     sender.cancel()
                     await asyncio.gather(sender, return_exceptions=True)
                 turn = result['turn']
-                ok = (turn['voice']['input'] == 'Qwen3-ASR 0.6B'
+                ok = (turn['voice'].get('label') != 'unavailable'
+                      and 'unavailable' not in turn['replySource'].lower()
+                      and turn['voice']['input'] == ('Cohere Transcribe 2' if args.recognizer == 'cascade-cohere' else 'Qwen3-ASR 0.6B')
                       and (args.direct or step.get('after', turn['after']) == turn['after'])
                       and step.get('ended', result['ended']) == result['ended']
                       and (not result['ended'] or index == len(case['steps'])))
@@ -120,6 +122,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('manifest', type=Path)
     parser.add_argument('--port', type=int, default=8787)
+    parser.add_argument('--recognizer', choices=['cascade', 'cascade-cohere'], default='cascade')
     parser.add_argument('--voice', default='mika')
     parser.add_argument('--direct', action='store_true')
     parser.add_argument('--output', type=Path, help='New private directory for the generated replies')

@@ -1,6 +1,6 @@
 # Open Cascade in Soler
 
-Choose **Open Cascade · Qwen3-ASR 0.6B** under **Speech recognition**. Select a voice and press **Load model** if it is unloaded. **Preview** reads the text inside **Try the same line in different voices**. Start the mic once the voice is ready.
+Choose **Open Cascade · Qwen3-ASR 0.6B** under **Speech recognition**. For another comparison, **Open Cascade · Cohere Transcribe 2** uses the same LiveKit room, Qwen4 and selected voice with Cohere handling every solar turn. The Windows recognizer must be available via `SOLER_ASR_URL`. Selecting Cohere may reload the model on that worker. Free conversation always uses Qwen3-ASR. Select a voice and press **Load model** if it is unloaded. **Preview** reads the text inside **Try the same line in different voices**. Start the mic once the voice is ready.
 
 **Solar assessment** has two call flows. Switching starts a fresh simulated call in this tab. Stop the microphone before switching. **New call** keeps the selected flow. The tab remembers its selection through a refresh. Other sessions are independent.
 
@@ -38,7 +38,7 @@ Run `replay_audio.py` from this directory with a local manifest and the same Pyt
 "$SOLER_REALTIME_PYTHON" replay_audio.py "$HOME/private/cases.json" --port 8787
 ```
 
-The tool streams PCM at microphone speed through the loopback WebSocket. It checks the recognizer, presence of audible reply audio, expected state and call completion. `first_audio_ms` starts when the test begins sending a clip, so it includes 400 ms of leading quiet and the caller's own speech. Add `--direct` to compare Qwen4 without the state checks. `--transcripts` prints dialogue. `--output` creates a private directory for reply WAVs. These may contain details repeated by the agent. Microphone recording stays off. Use this only on your own evaluation system with recordings approved for that purpose.
+The tool streams PCM at microphone speed through the loopback WebSocket. It checks the recognizer, presence of audible reply audio, expected state and call completion. `first_audio_ms` starts when the test begins sending a clip, so it includes 400 ms of leading quiet and the caller's own speech. Add `--recognizer cascade-cohere` to use the Windows Cohere worker instead of Qwen3-ASR. Add `--direct` to compare Qwen4 without the state checks. `--transcripts` prints dialogue. `--output` creates a private directory for reply WAVs. These may contain details repeated by the agent. Microphone recording stays off. Use this only on your own evaluation system with recordings approved for that purpose.
 
 ## Components
 

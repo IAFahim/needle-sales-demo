@@ -92,6 +92,8 @@ async def health():
     models = await asyncio.to_thread(recognizers)
     if CASCADE and await asyncio.to_thread(CASCADE.available):
         models.insert(0, 'cascade')
+        if 'cohere' in models:
+            models.insert(1, 'cascade-cohere')
     return {'machines': MACHINES.snapshot(), 'brain': os.getenv('SOLER_BRAIN'),
             'atd': ATD.status, 'auto': ATD.engine is not None, 'detector': ATD.kind,
             'gpu': await CONTROL.status() if CONTROL else None,
@@ -136,9 +138,9 @@ class SolarCall:
                 if isinstance(value, bool):
                     path += '?statesmith=' + str(value).lower()
                 self.state = self.client.request('POST', path)
-            elif action in ('text', 'cascade'):
+            elif action in ('text', 'cascade', 'cascade-cohere'):
                 self.state = self.client.request('POST', '/api/chat', {'revision': self.state['revision'],
-                    'text': value, 'cascade': action == 'cascade'})
+                    'text': value, 'cascade': action != 'text', 'cohere': action == 'cascade-cohere'})
             elif action == 'audio':
                 url = f'/api/wav?revision={self.state["revision"]}&recognizer={recognizer}'
                 self.state = self.client.request('POST', url, wav=value)
@@ -373,7 +375,9 @@ class Conversation:
             self.save_clips = (command.get('save') is True and command.get('chat') is not True
                                and (not self.public or command.get('review') == 'voice-and-transcript'))
             engine = command.get('recognizer')
-            if engine == 'cascade':
+            if engine == 'cascade-cohere' and command.get('chat') is True:
+                engine = 'cascade'
+            if engine in ('cascade', 'cascade-cohere'):
                 if not CASCADE or not await asyncio.to_thread(CASCADE.available):
                     raise RuntimeError('Open Cascade unavailable')
                 from cascade import Bridge

@@ -253,7 +253,7 @@
     canCascade = models.includes('cascade');
     $('modes').hidden = !canCascade;
     for (const id of models) recognizer.add(new Option(id === 'cascade'
-      ? 'Open Cascade · Qwen3-ASR 0.6B' : names[id] + ' · Windows PC', id));
+      ? 'Open Cascade · Qwen3-ASR 0.6B' : id === 'cascade-cohere' ? 'Open Cascade · Cohere Transcribe 2' : names[id] + ' · Windows PC', id));
     recognizer.add(new Option('Whistle · This PC', 'whistle'));
     const saved = localStorage.getItem('recognizer');
     if (saved === 'whistle' || models.includes(saved)) recognizer.value = saved;
@@ -322,7 +322,7 @@
     const voice = {ming:'Ming',mika:'Mika',caramel:'Caramel',kokoro:'Kokoro',pocket:'Pocket TTS',piper:'Piper',qwen:'Serena clips'};
     if (role === 'asr') {
       if (asr === 'whistle') return 'ASR on Voice PC';
-      return asr === 'cascade' ? 'Qwen3-ASR 0.6B' : names[asr] || 'Speech recognition';
+      return asr === 'cascade' ? 'Qwen3-ASR 0.6B' : asr === 'cascade-cohere' ? names.cohere : names[asr] || 'Speech recognition';
     }
     if (role === 'llm') {
       lines.push(qwenBrain || free ? 'Qwen4' : 'LLM');
@@ -445,7 +445,7 @@
     $('flow-info').textContent = context ? 'Stop the mic to switch call flows.' :
       (guided ? 'StateSmith guides the questions.' : 'Qwen4 chooses every question and reply.') + ' Switching starts a new call.';
     showRouting();
-    const cascade = recognizer.value === 'cascade';
+    const cascade = recognizer.value.startsWith('cascade');
     const managed = gpu?.managed.includes(speaker.value);
     const loaded = gpu?.loaded.includes(speaker.value);
     const changing = switching || !!gpu?.switching;
@@ -541,7 +541,7 @@
       }
       forgetPlayback();
       automatic = autoTurn;
-      if (recognizer.value === 'cascade') {
+      if (recognizer.value.startsWith('cascade')) {
         audio.pause();
         audio.hidden = true;
         output = new AudioContext();

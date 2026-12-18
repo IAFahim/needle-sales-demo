@@ -129,6 +129,17 @@ sealed partial class Call
                     recent = history.TakeLast(key is null ? 6 : 0).Select(t => new { caller = t.Voice.Interpreted ?? t.Caller, emma = t.Reply }),
                     input = key is null ? trace.Input : "speech", topic = slot.ToString(), pending = prompt, caller = key ?? words
                 }, facts);
+                // In a question, a leading acknowledgement can just be a
+                // conversational lead-in. Require evidence of ownership before
+                // treating a mixed turn as an answer to that specific gate.
+                if (question == Questions.Homeowner && intent == "yes" && words.Contains('?') &&
+                    !OwnerSaid.IsMatch(words) &&
+                    !(facts.TryGetValue("homeowner", out var evidence) && evidence.Length > 5 &&
+                      words.Contains(evidence, StringComparison.OrdinalIgnoreCase)))
+                {
+                    intent = "question";
+                    if (!speech.Contains('?')) speech = speech.Trim() + " " + prompt;
+                }
                 if (key == null && intent is "yes" or "no" or "unclear" or "question")
                     Remember(facts, words, question);
                 if (key != null && intent is "yes" or "no")

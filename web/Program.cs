@@ -123,7 +123,7 @@ public static class SolarApp
             if (input?.Text?.Trim() is not { Length: > 0 and <= Boundary.MaxChars } text)
                 return Results.BadRequest(new { error = "Enter between 1 and 512 characters." });
             return await session.Send(input.Revision, text, null, reader, llm, context.RequestAborted,
-                input.Cascade ? "cascade" : null);
+                input.Cascade ? (input.Cohere ? "cascade-cohere" : "cascade") : null);
         });
         app.MapPost("/api/wav", async (HttpContext context, long revision, string? recognizer) =>
         {
@@ -156,7 +156,7 @@ public static class SolarApp
     static CookieOptions CookieSettings(TimeSpan? maxAge) =>
         new() { HttpOnly = true, Secure = true, SameSite = SameSiteMode.Strict, Path = "/", MaxAge = maxAge };
     sealed record Login(string? Password);
-    sealed record ChatInput(long Revision, string? Text, bool Cascade = false);
+    sealed record ChatInput(long Revision, string? Text, bool Cascade = false, bool Cohere = false);
 
     sealed class Sessions
     {

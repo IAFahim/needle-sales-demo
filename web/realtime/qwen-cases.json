@@ -82,6 +82,7 @@
     "name": "Remember solar mentioned before the utility question",
     "turns": [
       {"text":"Yes.","expect":{"after":"Opening.ASKINGHOMEOWNER"}},
+      {"text":"Yeah, are you trying to sell me panels?","expect":{"after":"Opening.ASKINGHOMEOWNER","ended":false}},
       {"text":"We already have solar on the roof.","expect":{"after":"Opening.ASKINGHOMEOWNER","ended":false}},
       {"text":"We own the house.","expect":{"after":"Opening.ASKINGUTILITY"}},
       {"text":"Yes.","expect":{"after":"Qualify.ASKINGOWNERSHIP","ended":false}}

@@ -5,7 +5,7 @@ using System.Text.Json;
 sealed class LocalLlm : IDisposable
 {
     const string Acknowledgments = "Thanks. | Got it. | Thanks for clarifying. | I appreciate that. | Understood.";
-    readonly HttpClient http = new(new SocketsHttpHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(5), MaxResponseContentBufferSize = 32768 };
+    readonly HttpClient http = new(new SocketsHttpHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(8), MaxResponseContentBufferSize = 32768 };
     readonly SemaphoreSlim available = new(1);
     readonly Uri? endpoint;
     readonly string? model;

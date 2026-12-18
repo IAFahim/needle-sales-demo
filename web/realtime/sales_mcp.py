@@ -159,16 +159,16 @@ def sales_simulate(replies: list[str], voice: str = '', statesmith: bool = True)
 
 
 @server.tool()
-def sales_audio_check(recognizer: Literal['cascade', 'cohere', 'nano', 'whisper', 'whistle'] = 'cohere', statesmith: bool = True) -> dict:
-    """Set recognizer=cascade and statesmith=false to test Qwen4-only calls. Test synthetic microphone audio, recognition, transitions, voice output and stop. Never opens a microphone or saves recordings. Changing recognizers reloads the shared ASR worker."""
+def sales_audio_check(recognizer: Literal['cascade', 'cascade-cohere', 'cohere', 'nano', 'whisper', 'whistle'] = 'cohere', statesmith: bool = True) -> dict:
+    """Set recognizer=cascade or cascade-cohere and statesmith=false to test Qwen4-only calls. Test synthetic microphone audio, recognition, transitions, voice output and stop. Never opens a microphone or saves recordings. Changing recognizers reloads the shared ASR worker."""
     if recognizer != 'whistle' and recognizer not in sales_status()['models']:
         raise ValueError('The requested recognizer is offline.')
     python = os.environ.get('SOLER_REALTIME_PYTHON', str(ROOT / '.venv/bin/python'))
     cmd = [python, '-u', str(WEB / 'realtime/smoke.py'), '--require-atd', '--port', str(PORT),
            '--recognizer', recognizer]
     if not statesmith:
-        if recognizer != 'cascade' or sales_status().get('brain') != 'qwen':
-            raise ValueError('Use recognizer=cascade and configure Qwen4 for the direct microphone check.')
+        if not recognizer.startswith('cascade') or sales_status().get('brain') != 'qwen':
+            raise ValueError('Use recognizer=cascade or cascade-cohere and configure Qwen4 for the direct microphone check.')
         cmd.append('--direct')
     start = time.perf_counter()
     proc = subprocess.run(cmd, text=True, capture_output=True, timeout=150, check=False,

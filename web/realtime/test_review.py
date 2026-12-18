@@ -61,6 +61,13 @@ class ReviewTests(unittest.IsolatedAsyncioTestCase):
         wrapper.segments.append(('Another turn', b'xx'))
         self.assertIsNone(wrapper.take('Mismatched audio'))
         await wrapper.aclose()
+        cohere = ReviewSTT(inner, lambda _: False, cohere=True)
+        with patch('review_stt.cohere_audio', new=AsyncMock(return_value='What is solar?')) as asr:
+            event = await cohere.recognize([frame])
+            self.assertEqual(event.alternatives[0].text, 'What is solar?')
+            self.assertFalse(asr.call_args.kwargs['warm_only'])
+            self.assertIsNone(cohere.take('What is solar?'))
+        await cohere.aclose()
 
     async def test_public_capture_needs_explicit_consent_and_is_write_only(self):
         call = Conversation(AsyncMock(), public=True)

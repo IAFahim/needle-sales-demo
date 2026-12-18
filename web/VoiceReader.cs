@@ -54,14 +54,14 @@ sealed class VoiceReader(string? needle, string? whistle, string? asrUrl) : IDis
         var remote = audio is not null && selected is not null ? await Transcribe(audio, recognizer!) : null;
         lock (gate)
         {
-            bool cascade = typed is not null && recognizer == "cascade";
+            bool cascade = typed is not null && recognizer is "cascade" or "cascade-cohere";
             var heard = audio is null ? null : remote ?? models!.Listen(audio, language: "en");
             var text = typed ?? heard?.Text ?? "";
             var decision = heard?.Failure is { } failure
                 ? new VoiceDecision(VoiceEvent.Unclear, failure)
                 : Qwen ? new VoiceDecision(VoiceEvent.Pending, "waiting_for_qwen")
                 : models!.Classify(text, heard?.Quality ?? 1, slot, fromSpeech: audio is not null || cascade);
-            var input = cascade ? "Qwen3-ASR 0.6B" : audio is null ? "Text" : remote is null ? "Whistle" : selected!;
+            var input = recognizer == "cascade-cohere" ? "Cohere Transcribe 2" : cascade ? "Qwen3-ASR 0.6B" : audio is null ? "Text" : remote is null ? "Whistle" : selected!;
             // An empty remote transcription bypasses the local models entirely.
             bool skipped = Qwen || heard?.Failure is not null;
             if (!skipped && models is null) throw new InvalidOperationException("Classifier unavailable.");

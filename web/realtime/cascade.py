@@ -74,10 +74,10 @@ class Emma(oc.Call):
             await call.send('status', text='Checking your answer')
             pending = call.call.state['state']
             start = time.monotonic()
-            alternate = await second_read(pending, text, clip)
+            alternate = None if b.review.cohere else await second_read(pending, text, clip)
             checked = alternate if alternate and corroborates(pending, alternate, text) else text
             b.asr_ms += round((time.monotonic() - start) * 1000)
-            state = await asyncio.to_thread(call.call.request, 'cascade', checked)
+            state = await asyncio.to_thread(call.call.request, call.recognizer, checked)
             turn = state['turns'][-1]
             if alternate:
                 turn['voice']['alternate'] = alternate
@@ -260,8 +260,8 @@ class Bridge:
             source=rtc.TrackSource.SOURCE_MICROPHONE))
         recognizer = oc.make_stt(self.cfg)
         def retain(text):
-            return self.call.save_clips or ambiguous(self.call.call.state['state'], text)
-        self.review = None if self.free else ReviewSTT(recognizer, retain)
+            return self.call.save_clips or (self.call.recognizer == 'cascade' and ambiguous(self.call.call.state['state'], text))
+        self.review = None if self.free else ReviewSTT(recognizer, retain, self.call.recognizer == "cascade-cohere")
         session = self.session = oc.AgentSession(
             stt=self.review or recognizer, llm=oc.make_llm(self.cfg), tts=oc.make_tts(self.cfg),
             tts_text_transforms=oc.make_tts_transforms(self.cfg), vad=self.service.vad,
