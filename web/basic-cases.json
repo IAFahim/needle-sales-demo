@@ -4680,5 +4680,62 @@
         }
       }
     ]
+  },
+  {
+    "name": "Booking: 'what's the email again?' repeats the read-back",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Shingle."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Tuesday."
+      },
+      {
+        "text": "Noon."
+      },
+      {
+        "text": "Google Meet."
+      },
+      {
+        "text": "Wait, what's the email again?",
+        "expect": {
+          "applied": "Repeat read-back",
+          "after": "Booking.Confirm"
+        }
+      },
+      {
+        "text": "Yes.",
+        "expect": {
+          "applied": "Simulated confirmation"
+        }
+      }
+    ]
   }
 ]

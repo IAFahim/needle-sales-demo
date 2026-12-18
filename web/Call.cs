@@ -989,6 +989,7 @@ sealed class Booking
         return fit.Length == 0 ? -1 : later ? fit[0] : fit[^1];
     }
     static string Clock(int at) => at == 720 ? "noon" : new TimeOnly(at / 60, at % 60).ToString(at % 60 == 0 ? "h tt" : "h:mm tt", CultureInfo.InvariantCulture);
+    static readonly Regex EmailAgain = new(@"\b(?:what(?:'s| is| was) (?:the|that) (?:email|e-mail|address)(?: again)?|what email|(?:can|could|would) you (?:repeat|say|spell|read) (?:the|that) (?:email|e-mail|address|again)|(?:repeat|spell|read) (?:the|that) (?:email|e-mail)(?: again)?|say (?:the|that) email again)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex OptionsAsk = new(@"^(?:(?:um|uh|well|oh|so|okay|ok|sorry)[,. ]+)*(?:what|which) (?:days?|times?|slots?|time slots?|options?) (?:do you have|(?:are|is) (?:there|available|open|free)|can you do|work)" +
         @"|^(?:(?:um|uh|well|oh|so|okay|ok)[,. ]+)*(?:when are you (?:free|available|open)|what(?:'s| is) (?:available|open|free)|what do you have(?: available| open)?" +
         @"|which (?:one )?(?:do|would) you (?:recommend|suggest)|what (?:do|would) you (?:recommend|suggest)|what(?:'s| is) the difference|which (?:one )?is better)",
@@ -1101,6 +1102,9 @@ sealed class Booking
                 step = Step.Complete;
                 return ("Of course. I won't book anything now. A callback is noted for this simulation.", "Callback", true, false);
             }
+            // "Wait, what's the email again?" asks for the read-back, not a change.
+            if (EmailAgain.IsMatch(text) && !text.Contains('@'))
+                return ("Sure. " + Prompt, "Repeat read-back", false, false);
             if (EmailChange.IsMatch(text) || text.Contains('@'))
                 return ($"This simulation only uses the sample email, so I won't take a real one. I have {Appointment}, {Format}. Is that correct?", "Sample email kept", false, false);
             var named = DayAnywhere.Matches(text).Select(m => char.ToLowerInvariant(m.Groups["day"].Value[0]) == 'w' ? "Wednesday" : "Tuesday").Distinct().ToList();
