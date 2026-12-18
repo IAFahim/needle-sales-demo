@@ -1,4 +1,4 @@
-"""Pair a committed utterance with its own audio, only for opted-in calls."""
+"""Pair short-lived ASR segments with committed turns. Persist only opted-in clips."""
 from collections import deque
 import asyncio
 import io
@@ -13,8 +13,17 @@ from livekit import rtc
 from livekit.agents import stt
 
 
-# Only recheck a small set of ambiguous, short utterances. Never send
-# ordinary answers, numbers, names or arbitrary dialogue to the second ASR.
+# A second hearing can recover a missed opt-out. A negative answer by
+# itself never ends the call. Require an explicit request in the audio.
+NEGATIVE = re.compile(r"\b(?:no|not|never|stop|remove)\b|n['’]t\b", re.I)
+OPT_OUT = re.compile(r"\b(?:not interested|no thanks|no thank you|stop calling|do not call|don['’]t call|remove my number|take me off)\b", re.I)
+
+
+def verify_negative(text):
+    return (2 <= len(text.split()) <= 10 and not OPT_OUT.search(text)
+            and not re.search(r"[\d@]", text) and bool(NEGATIVE.search(text)))
+
+
 RECHECK = {
     'Opening.ASKINGUTILITY': (
         r'(?:dna|p[gd](?:n| and )a)',
@@ -29,10 +38,12 @@ RECHECK = {
 
 
 def ambiguous(state, text):
-    return state in RECHECK and bool(re.fullmatch(RECHECK[state][0], text.lower().rstrip('!,. ')))
+    return verify_negative(text) or (state in RECHECK and bool(re.fullmatch(RECHECK[state][0], text.lower().rstrip('!,. '))))
 
 
-def corroborates(state, text):
+def corroborates(state, text, original=''):
+    if verify_negative(original):
+        return bool(OPT_OUT.search(text))
     return state in RECHECK and bool(re.fullmatch(RECHECK[state][1], text.lower().rstrip('!,. ')))
 
 

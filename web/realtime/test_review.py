@@ -28,6 +28,11 @@ class ReviewTests(unittest.IsolatedAsyncioTestCase):
 
     @unittest.skipIf(rtc is None, 'Needs the Open Cascade runtime')
     def test_only_conservative_second_reads(self):
+        self.assertTrue(ambiguous('Qualify.ASKINGSOLAR', "I'm not interrupted."))
+        self.assertTrue(corroborates('Qualify.ASKINGSOLAR', "I'm not interested.", "I'm not interrupted."))
+        self.assertFalse(corroborates('Opening.ASKINGUTILITY', 'Yes.', "No I don't."))
+        self.assertFalse(ambiguous('Qualify.ASKINGSOLAR', "I'm not interested."))
+        self.assertFalse(ambiguous('Booking.Time', "Not before 6."))
         self.assertTrue(ambiguous('Opening.ASKINGUTILITY', 'DNA.'))
         self.assertTrue(corroborates('Opening.ASKINGUTILITY', 'PDNA, yes.'))
         self.assertFalse(corroborates('Opening.ASKINGUTILITY', 'No, yes.'))

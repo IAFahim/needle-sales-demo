@@ -75,7 +75,7 @@ class Emma(oc.Call):
             pending = call.call.state['state']
             start = time.monotonic()
             alternate = await second_read(pending, text, clip)
-            checked = alternate if alternate and corroborates(pending, alternate) else text
+            checked = alternate if alternate and corroborates(pending, alternate, text) else text
             b.asr_ms += round((time.monotonic() - start) * 1000)
             state = await asyncio.to_thread(call.call.request, 'cascade', checked)
             turn = state['turns'][-1]
