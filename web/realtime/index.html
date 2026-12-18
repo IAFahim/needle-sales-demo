@@ -29,6 +29,16 @@
   #exit button { padding: 7px 12px; font-size: .85rem; }
   #spoken { margin-top: 10px; font-size: .88rem; color: #bcd2c6; }
   #spoken:empty { display:none; }
+  #models { margin:0 0 14px; font-size:.86rem; }
+  #model-state { color:#bde6cd; flex:1; min-width:90px; }
+  #models button { padding:8px 10px; font-size:.86rem; }
+  #models button:disabled { display:none; }
+  #model-info { color:#b6c7bd; margin:8px 0; }
+  .modes { display:flex; gap:6px; margin:0 0 14px; }
+  .modes button { flex:1; font-size:.94rem; }
+  .modes [aria-pressed=true] { background:#234432; color:#bbf0c2; border-color:#7ec38d; }
+  #prompt { box-sizing:border-box; width:100%; padding:12px; font:inherit; line-height:1.45; color:inherit;
+    background:#111a16; border:1px solid #577462; border-radius:10px; margin:6px 0 12px; resize:vertical; }
   select { background: #111a16; color: inherit; width: 100%; margin: 6px 0 12px; }
   .capture { font-size: .9rem; color: #bcd2c6; display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
   .capture input { flex: none; accent-color: #bbf0c2; width: 17px; height: 17px; margin: 0; }
@@ -56,16 +66,38 @@
 <main>
   <form id="exit" method="post" action="/logout" hidden><button>Sign out</button></form>
   <h1>Soler voice simulation</h1>
-  <p class="stack">Play Sam Rivera in a simulated solar call. Start the mic to talk with Emma, or type a reply below. Use fictional details.</p>
+  <p class="stack" id="intro">Play Sam Rivera in a simulated solar call. Start the mic to talk with Emma, or type a reply below. Use fictional details.</p>
   <section aria-label="Voice controls">
+    <div id="modes" class="modes" role="group" aria-label="Call mode" hidden>
+      <button id="sales" aria-pressed="true">Solar assessment</button>
+      <button id="talk" aria-pressed="false">Free conversation</button>
+    </div>
+    <div id="custom" hidden>
+      <label for="prompt">Voice prompt</label>
+      <textarea id="prompt" rows="4" maxlength="8000">You’re Mika, a warm and curious AI voice. You’ve just picked up the phone. Start with a casual hello. Listen closely, remember details and keep most replies to one or two sentences. When something is funny, enjoy it. Use an occasional hesitation only when thinking something through. Speak English.</textarea>
+    </div>
     <p id="health" class="status">Connecting</p>
     <label for="recognizer">Speech recognition</label>
     <select id="recognizer"><option value="whistle">Whistle · This PC</option></select>
     <a id="compare" href="/voices" target="_blank" rel="noopener" hidden>Compare samples ↗</a>
-    <label for="speaker">Emma’s voice</label>
+    <label for="speaker" id="voice-label">Emma’s voice</label>
     <div class="voice-picker">
       <select id="speaker" aria-label="Emma’s voice"></select>
       <button id="preview" type="button" disabled>Preview</button>
+    </div>
+    <div id="models" hidden>
+      <div class="controls">
+        <span id="model-state" role="status"></span>
+        <button type="button" id="load">Load model</button>
+        <button type="button" id="unload">Unload model</button>
+      </div>
+      <div id="model-info"></div>
+      <details>
+        <summary>Try the same line in different voices</summary>
+        <input id="sample" aria-label="Preview text" maxlength="300" style="box-sizing:border-box;width:100%;margin-top:8px"
+               value="Hi, it's me. This is how I sound on a call. Not bad, right?">
+        <p>Choose a voice, load its model, then press Preview.</p>
+      </details>
     </div>
     <label class="capture"><input id="save" type="checkbox" checked> Save my voice on this PC · 24 hours, up to 100 clips</label>
     <div class="controls">
@@ -111,20 +143,50 @@
   speaker.onchange = () => {
     localStorage.setItem('solerVoice', speaker.value);
     send('voice', {voice: speaker.value});
+    buttons();
   };
   const names = {cohere: 'Cohere Transcribe 2', nano: 'Cohere Transcribe 2 Nano', whisper: 'Whisper large-v3-turbo'};
   save.checked = !remote && localStorage.getItem('saveClips') !== 'off';
   save.onchange = () => localStorage.setItem('saveClips', save.checked ? 'on' : 'off');
-  recognizer.onchange = () => localStorage.setItem('recognizer', recognizer.value);
+  let free = false, opening = '', canCascade = false;
+  function mode(talk) {
+    if (context || busy) return;
+    free = talk && canCascade;
+    if (free) recognizer.value = 'cascade';
+    $('custom').hidden = !free;
+    $('sales').setAttribute('aria-pressed', String(!free));
+    $('talk').setAttribute('aria-pressed', String(free));
+    $('intro').textContent = free ? 'Try a voice and prompt with Qwen4. Each mic session starts a fresh conversation.'
+      : 'Play Sam Rivera in a simulated solar call with Emma. Use fictional details.';
+    $('voice-label').textContent = free ? 'Voice' : 'Emma’s voice';
+    $('chat').replaceChildren();
+    $('trace').textContent = $('spoken').textContent = '';
+    confirmName.hidden = true;
+    if (!free && opening) addLine('Emma', opening);
+    needsGreeting = true;
+    audio.pause();
+    buttons();
+  }
+  $('sales').onclick = () => { if (free) { mode(false); send('reset'); } };
+  $('talk').onclick = () => { if (!free) mode(true); };
+  recognizer.onchange = () => {
+    localStorage.setItem('recognizer', recognizer.value);
+    buttons();
+  };
   let socket, lastModels = '', playingClip;
   function setModels(models) {
     if (context || busy || lastModels === JSON.stringify(models)) return;
     lastModels = JSON.stringify(models);
     recognizer.replaceChildren();
-    for (const id of models) recognizer.add(new Option(names[id] + ' · Windows PC', id));
+    canCascade = models.includes('cascade');
+    $('modes').hidden = !canCascade;
+    for (const id of models) recognizer.add(new Option(id === 'cascade'
+      ? 'Open Cascade · Qwen3-ASR 0.6B' : names[id] + ' · Windows PC', id));
     recognizer.add(new Option('Whistle · This PC', 'whistle'));
     const saved = localStorage.getItem('recognizer');
     if (saved === 'whistle' || models.includes(saved)) recognizer.value = saved;
+    if (free && !canCascade) mode(false);
+    if (free) recognizer.value = 'cascade';
   }
   function forgetPlayback() {
     playback.pause();
@@ -160,6 +222,29 @@
   let mic, context, worklet, url, flushAck, ready = false, opened = false, ended = false;
   let autoTurn = false, automatic = false, busy = false;
   let needsGreeting = false;
+  let gpu, switching = false;
+  for (const action of ['load', 'unload']) {
+    $(action).onclick = () => {
+      switching = true;
+      send(action);
+      buttons();
+    };
+  }
+  let output, streamRate = 0, playAt = 0;
+  function stream(data) {
+    if (!output || output.state === 'closed' || !data.byteLength) return;
+    const words = new Int16Array(data), samples = output.createBuffer(1, words.length, streamRate);
+    const channel = samples.getChannelData(0);
+    for (let i = 0; i < words.length; ++i) channel[i] = words[i] / 32768;
+    const src = output.createBufferSource();
+    src.buffer = samples;
+    src.connect(output.destination);
+    if (playAt < output.currentTime) playAt = output.currentTime + .075;
+    if (playAt - output.currentTime < .55) {
+      src.start(playAt);
+      playAt += samples.duration;
+    }
+  }
 
   function send(action, fields = {}) {
     if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ action, ...fields }));
@@ -167,19 +252,38 @@
 
   function buttons() {
     const connected = socket?.readyState === WebSocket.OPEN && ready;
-    record.disabled = busy || !(context || connected && opened && !ended);
+    const cascade = recognizer.value === 'cascade';
+    const managed = gpu?.managed.includes(speaker.value);
+    const loaded = gpu?.loaded.includes(speaker.value);
+    const changing = switching || !!gpu?.switching;
+    const needsLoad = managed && (!loaded || changing);
+    $('models').hidden = !managed;
+    if (managed) {
+      const active = gpu.loaded.map(k => Array.from(speaker.options).find(o => o.value === k)?.label).join(', ');
+      $('model-state').textContent = changing ? 'Switching voice…' : loaded ? 'Loaded on GPU' : 'Unloaded';
+      $('load').disabled = !connected || changing || loaded || gpu.inUse || !!context;
+      $('unload').disabled = !connected || changing || !loaded || gpu.inUse || !!context;
+      $('model-info').textContent = changing ? 'First load can take a minute.' : gpu.inUse ? 'Model locked during a call.'
+        : !loaded && active ? 'Loading replaces ' + active + '.' : '';
+    }
+    record.disabled = busy || !(context || connected && opened && (!ended || free) && !needsLoad);
+    $('sales').disabled = $('talk').disabled = speaker.disabled = $('prompt').disabled = busy || !!context || changing;
+    save.parentElement.hidden = remote || cascade;
     reset.disabled = !connected;
     record.setAttribute('aria-pressed', String(!!context));
-    $('preview').disabled = busy || !!context || !connected || !opened || !speaker.value;
-    save.disabled = recognizer.disabled = busy || !!context;
+    $('preview').disabled = busy || !!context || !connected || !opened || !speaker.value || needsLoad;
+    save.disabled = busy || !!context || cascade;
+    recognizer.disabled = busy || !!context || free;
+    if (cascade) $('health').textContent = 'LiveKit · Silero + v1-mini · Qwen4' + (free ? '' : ' · Needle + StateSmith');
     for (const b of document.querySelectorAll('[data-cmd="play_clip"]')) b.disabled = busy || !!context || !connected;
-    $('send').disabled = !connected || !opened || ended;
+    $('send').disabled = !connected || !opened || (free ? !context : ended) || (!context && needsLoad);
   }
 
   async function refresh() {
     try {
       const state = await (await fetch('/health')).json();
       ready = state.soler;
+      gpu = state.gpu;
       $('compare').hidden = !state.samples;
       if (speaker.dataset.options !== JSON.stringify(state.voices)) {
         speaker.dataset.options = JSON.stringify(state.voices);
@@ -211,6 +315,10 @@
     mic?.getTracks().forEach(track => track.stop());
     worklet?.disconnect();
     const closing = context;
+    const speakerContext = output;
+    output = null;
+    playAt = 0;
+    if (speakerContext && speakerContext.state !== 'closed') await speakerContext.close();
     mic = context = worklet = null;
     record.textContent = 'Start mic';
     if (closing && closing.state !== 'closed') await closing.close();
@@ -233,6 +341,13 @@
       }
       forgetPlayback();
       automatic = autoTurn;
+      if (recognizer.value === 'cascade') {
+        audio.pause();
+        audio.hidden = true;
+        output = new AudioContext();
+        await output.resume();
+        if (free) $('chat').replaceChildren();
+      }
       if (!automatic) audio.pause();
       mic = await navigator.mediaDevices.getUserMedia({ audio: {
         channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: false,
@@ -252,7 +367,8 @@
           }
         }
       };
-      send('listen', {save: save.checked, recognizer: recognizer.value, greet: needsGreeting});
+      send('listen', {save: save.checked && recognizer.value !== 'cascade', recognizer: recognizer.value,
+        greet: needsGreeting, chat: free, prompt: free ? $('prompt').value : ''});
       needsGreeting = false;
       context.createMediaStreamSource(mic).connect(worklet);
       worklet.connect(context.destination);
@@ -269,6 +385,7 @@
 
   async function receive({ data }) {
     if (data instanceof ArrayBuffer) {
+      if (streamRate) return stream(data);
       if (url) URL.revokeObjectURL(url);
       url = URL.createObjectURL(new Blob([data], { type: 'audio/wav' }));
       audio.src = url;
@@ -279,6 +396,11 @@
     }
     const result = JSON.parse(data);
     switch (result.kind) {
+      case 'model':
+        switching = false;
+        event.textContent = result.text;
+        await refresh();
+        break;
       case 'speech':
         needsGreeting = false;
         $('spoken').textContent = result.voice + (result.fallback ? ' · backup voice' : result.cached ? ' · cached' : ' · generated');
@@ -303,8 +425,9 @@
         ended = false;
         confirmName.hidden = true;
         $('chat').replaceChildren();
-        addLine('Emma', result.text);
-        $('trace').textContent = result.state;
+        opening = result.text;
+        if (!free) addLine('Emma', result.text);
+        $('trace').textContent = free ? '' : result.state;
         buttons();
         break;
       case 'turn': {
@@ -333,14 +456,18 @@
         buttons();
         break;
       }
-      case 'listening': automatic = result.auto; break;
+      case 'dialogue':
+        addLine(result.role === 'user' ? 'You' : 'Agent', result.text + (result.interrupted ? ' …' : ''));
+        $('trace').textContent = 'Qwen3-ASR 0.6B · ' + result.model + ' · Open Cascade';
+        break;
+      case 'listening': automatic = result.auto; streamRate = result.streamRate || 0; break;
       case 'error':
       case 'status': event.textContent = result.text; break;
       case 'atd':
         if (!result.label.startsWith('background_')) event.textContent = `${result.label.replaceAll('_', ' ')} · ${result.milliseconds} ms`;
         break;
       case 'interrupt': audio.pause(); break;
-      case 'stop': await closeMic(); break;
+      case 'stop': streamRate = 0; await closeMic(); break;
     }
   }
   function connect() {
@@ -353,6 +480,8 @@
     };
     socket.onmessage = receive;
     socket.onclose = () => {
+      switching = false;
+      streamRate = 0;
       opened = false;
       confirmName.hidden = true;
       void closeMic();
@@ -369,13 +498,18 @@
   audio.onpause = audio.onended = () => send('playing', { value: false });
   $('preview').onclick = () => {
     audio.pause();
-    send('preview');
+    send('preview', {line: $('sample').value});
   };
   reset.onclick = () => {
     audio.pause();
     audio.hidden = true;
     confirmName.hidden = true;
-    send('reset');
+    if (free) {
+      if (context) send('stop');
+      $('chat').replaceChildren();
+      $('trace').textContent = '';
+      $('spoken').textContent = '';
+    } else send('reset');
   };
   confirmName.onclick = (e) => {
     const text = e.target.dataset.answer;

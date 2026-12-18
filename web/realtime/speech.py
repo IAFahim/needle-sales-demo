@@ -14,6 +14,9 @@ import aiohttp
 VOICES = {'kokoro': ('Kokoro · Heart', 'af_heart'), 'ming': ('Ming 3.0 · Emma', 'US_Emma'),
           'pocket': ('Pocket TTS · Alba', 'alba')}
 PIPER = 'Piper · Lessac'
+MIKA = 'Breeze TTS 2 · Mika'
+MIKA_URL = 'http://127.0.0.1:8303'
+CARAMEL_URL = 'http://127.0.0.1:8304'
 
 # The program is constant. Only approved Emma lines travel on stdin as JSON.
 WORKER = """
@@ -76,6 +79,10 @@ class Speech:
         if self.ming_port:
             # Dict order is the default in both the browser and the WebSocket session.
             self.voices = {'ming': VOICES['ming'][0], **self.voices}
+        if os.environ.get('SOLER_MIKA_EVAL') == '1':
+            self.voices = {'mika': MIKA, **self.voices}
+        if os.environ.get('SOLER_CARAMEL') == '1':
+            self.voices['caramel'] = 'Caramel 2 · Female'
         self.processes = {}
         self.locks = {k: asyncio.Lock() for k in self.voices}
         self.cache = OrderedDict()
@@ -132,6 +139,22 @@ class Speech:
                 raise ValueError('Invalid Ming audio')
         return audio
 
+    async def local_voice(self, name, line):
+        # Full WAV for Preview and text. Open Cascade voice calls stream PCM directly.
+        url, rate = (MIKA_URL, 24000) if name == 'mika' else (CARAMEL_URL, 48000)
+        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=35)) as client:
+            async with client.post(url + '/v1/audio/speech', allow_redirects=False,
+                    json={'voice': name, 'input': spoken_form(line)}) as response:
+                response.raise_for_status()
+                pcm = await response.read()
+        if not rate // 5 <= len(pcm) <= rate * 120 or len(pcm) % 2:
+            raise ValueError('Invalid voice audio')
+        out = io.BytesIO()
+        with wave.open(out, 'wb') as wav:
+            wav.setparams((1, 2, rate, 0, 'NONE', 'not compressed'))
+            wav.writeframes(pcm)
+        return out.getvalue()
+
     async def speak(self, name, line):
         if name not in self.voices:
             name = 'piper'
@@ -153,6 +176,11 @@ class Speech:
                     return await self.speak('kokoro' if self.host else 'piper', line)
             if name == 'piper':
                 wav = await asyncio.to_thread(self.fallback, spoken_form(line))
+            elif name in ('mika', 'caramel'):
+                try:
+                    wav = await self.local_voice(name, line)
+                except (aiohttp.ClientError, OSError, ValueError, asyncio.TimeoutError):
+                    return await self.speak('ming' if 'ming' in self.voices else 'piper', line)
             elif name == 'ming' and self.ming_port:
                 try:
                     wav = await self.local_ming(line)

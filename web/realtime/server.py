@@ -5,6 +5,7 @@ import io
 import json
 import os
 import secrets
+import signal
 from pathlib import Path
 import sys
 import threading
@@ -12,6 +13,7 @@ from urllib.request import urlopen
 import wave
 
 import numpy as np
+import aiohttp
 from websockets.asyncio.server import serve
 from websockets.datastructures import Headers
 from websockets.exceptions import ConnectionClosed
@@ -19,6 +21,8 @@ from websockets.http11 import Response
 
 from turn_detection import TurnDetection, SileroTurns
 from speech import Speech
+from mika_cache import OPENING, PREVIEW
+from voice_models import VoiceModels
 from recordings import ASSETS, Recordings
 
 HERE = Path(__file__).resolve().parent
@@ -60,6 +64,8 @@ def spoken_reply(text):
 
 
 SPEECH = Speech(spoken_reply)
+CASCADE = None
+CONTROL = VoiceModels(SPEECH) if os.environ.get('SOLER_GPU_CONTROL') == '1' else None
 
 
 def api_ready():
@@ -81,9 +87,13 @@ def recognizers():
 
 
 async def health():
+    models = await asyncio.to_thread(recognizers)
+    if CASCADE and await asyncio.to_thread(CASCADE.available):
+        models.insert(0, 'cascade')
     return {'atd': ATD.status, 'auto': ATD.engine is not None, 'detector': ATD.kind,
+            'gpu': await CONTROL.status() if CONTROL else None,
             'atd_download': ATD.progress, 'voices': SPEECH.voices,
-            'soler': await asyncio.to_thread(api_ready), 'models': await asyncio.to_thread(recognizers)}
+            'soler': await asyncio.to_thread(api_ready), 'models': models}
 
 
 async def http_request(connection, request):
@@ -120,8 +130,9 @@ class SolarCall:
                 self.state = self.client.request('GET', '/api/session')
             if action == 'reset':
                 self.state = self.client.request('POST', '/api/reset')
-            elif action == 'text':
-                self.state = self.client.request('POST', '/api/chat', {'revision': self.state['revision'], 'text': value})
+            elif action in ('text', 'cascade'):
+                self.state = self.client.request('POST', '/api/chat', {'revision': self.state['revision'],
+                    'text': value, 'cascade': action == 'cascade'})
             elif action == 'audio':
                 url = f'/api/wav?revision={self.state["revision"]}&recognizer={recognizer}'
                 self.state = self.client.request('POST', url, wav=value)
@@ -134,6 +145,8 @@ class Conversation:
         self.voice = next(iter(SPEECH.voices))
         self.opening = ''
         self.socket = socket
+        self.bridge = None
+        self.preview = {}
         self.call = SolarCall()
         self.call_id = secrets.token_hex(8)
         self.save_clips = False
@@ -165,7 +178,22 @@ class Conversation:
             try:
                 if action in ('preview', 'greet'):
                     if self.opening and (not self.listening or action == 'greet'):
-                        await self.speak(key, self.opening)
+                        if action == 'preview' and CONTROL and key in CONTROL.managed:
+                            await self.send('status', text='Preparing ' + SPEECH.voices[key])
+                            line = value or PREVIEW
+                            previous, wav = self.preview.get(key, (None, None))
+                            cached = line == previous
+                            if not cached:
+                                async with SPEECH.locks[key]:
+                                    if key == 'ming':
+                                        wav = await SPEECH.local_ming(line)
+                                    else:
+                                        wav = await SPEECH.local_voice(key, line)
+                                self.preview[key] = (line, wav)
+                            await self.send('speech', voice=SPEECH.voices[key], cached=cached, fallback=False)
+                            await self.socket.send(wav)
+                        else:
+                            await self.speak(key, self.opening)
                         await self.send('status', text='Call ended' if self.ended else 'Listening' if self.listening else 'Ready')
                     continue
                 if action in ('text', 'audio') and self.ended:
@@ -176,9 +204,9 @@ class Conversation:
                 self.ended = state['ended']
                 if action in ('open', 'reset'):
                     self.call_id = secrets.token_hex(8)
-                    self.opening = state['opening']
-                    await self.send('opening', text=state['opening'], state=state['state'])
-                    text = state['opening'] if action == 'reset' else None
+                    self.opening = OPENING if CASCADE else state['opening']
+                    await self.send('opening', text=self.opening, state=state['state'])
+                    text = self.opening if action == 'reset' and not CASCADE else None
                 else:
                     turn = state['turns'][-1]
                     if action == 'audio' and save and not self.public:
@@ -189,6 +217,9 @@ class Conversation:
                             await self.send('clip_error', text='Could not save this recording. Check local storage.')
                     await self.send('turn', turn=turn, ended=self.ended)
                     text = turn['reply']
+                if self.bridge and text:
+                    self.bridge.session.say(text)
+                    continue
                 if self.ended:
                     async with self.input_lock:
                         if self.listening:
@@ -197,13 +228,15 @@ class Conversation:
                 if text:
                     await self.speak(key, text)
                 await self.send('status', text='Call ended' if self.ended else 'Listening' if self.listening else 'Ready')
-            except (OSError, ReplayError, RuntimeError, ValueError) as error:
+            except (OSError, ReplayError, RuntimeError, ValueError, aiohttp.ClientError, wave.Error) as error:
                 print(f'Local voice turn failed: {error!r}', flush=True)
                 await self.send('error', text='The call could not complete that turn. Try again or start a new call.')
 
     async def speak(self, key, text):
         await self.send('status', text='Preparing ' + SPEECH.voices[key])
-        audio, actual, cached = await SPEECH.speak(key, text)
+        prepared = (await asyncio.to_thread(CASCADE.cache.wav, text)
+                    if key == 'mika' and CASCADE and CASCADE.cache else None)
+        audio, actual, cached = (prepared, key, True) if prepared else await SPEECH.speak(key, text)
         await self.send('speech', voice=SPEECH.voices[actual], cached=cached, fallback=actual != key)
         await self.socket.send(audio)
 
@@ -230,6 +263,8 @@ class Conversation:
         await self.send('status', text='Listening' if self.engine else 'Recording. Click Stop mic to send.')
 
     def release(self):
+        if CONTROL:
+            CONTROL.calls.discard(self)
         if self.engine is not None:
             if self.engine is ATD.engine:
                 ATD.lock.release()
@@ -251,6 +286,11 @@ class Conversation:
         pcm = np.frombuffer(data, dtype='<f4')
         if not np.isfinite(pcm).all() or np.abs(pcm).max(initial=0) > 1:
             raise ValueError('Invalid PCM')
+        if self.bridge:
+            if len(pcm) > SAMPLE_RATE:
+                raise ValueError('Expected short frames')
+            await self.bridge.feed(pcm)
+            return
         if self.engine is None:
             self.utterance.extend(data)
             if len(self.utterance) >= MAX_AUDIO:
@@ -283,22 +323,59 @@ class Conversation:
                     await self.commit()
                     self.recent.clear()
 
+    async def close_bridge(self):
+        if self.bridge:
+            bridge, self.bridge = self.bridge, None
+            self.release()
+            await bridge.close()
+
     async def command(self, text):
         command = json.loads(text)
         action = command.get('action')
-        if action == 'voice':
+        if CONTROL and action in ('load', 'unload'):
+            notice = await CONTROL.change(action, self.voice)
+            await self.send('model', text=notice)
+            return
+        if CONTROL and action in ('listen', 'preview', 'text') and self.voice in CONTROL.managed:
+            if CONTROL.switching or (not self.listening and self.voice not in (await CONTROL.status())['loaded']):
+                await self.send('error', text='Load the selected voice before starting.')
+                if action == 'listen':
+                    await self.send('stop')
+                return
+        if action == 'voice' and not self.listening:
             voice = command.get('voice')
             if isinstance(voice, str) and voice in SPEECH.voices:
                 self.voice = voice
-        elif action == 'preview':
-            await self.submit('preview')
+        elif action == 'preview' and not self.bridge:
+            await self.submit('preview', str(command.get('line', '')).strip()[:300])
         elif action == 'listen':
-            if self.listening:
+            if self.listening or (self.ended and command.get('chat') is not True):
                 return
+            if CONTROL:
+                CONTROL.calls.add(self)
+            if command.get('chat') is True and command.get('recognizer') == 'cascade':
+                self.ended = False
             self.save_clips = not self.public and command.get('save') is True
             engine = command.get('recognizer')
+            if engine == 'cascade':
+                if not CASCADE or not await asyncio.to_thread(CASCADE.available):
+                    raise RuntimeError('Open Cascade unavailable')
+                from cascade import Bridge
+                self.recognizer = engine
+                prompt = str(command.get('prompt', ''))[:8000] if command.get('chat') is True else None
+                self.bridge = Bridge(CASCADE, self, prompt)
+                await self.send('status', text='Connecting to Open Cascade')
+                try:
+                    await asyncio.wait_for(self.bridge.open(command.get('greet') is True), 16)
+                    self.listening = True
+                except Exception as error:
+                    await self.close_bridge()
+                    raise RuntimeError('Open Cascade failed to connect: ' + type(error).__name__) from error
+                return
             self.recognizer = engine if engine in ('cohere', 'nano', 'whisper') else 'whistle'
             await self.listen()
+            if not self.listening and CONTROL:
+                CONTROL.calls.discard(self)
             if self.listening and self.engine is not None and command.get('greet') is True:
                 await self.submit('greet')
         elif action in ('clips', 'play_clip', 'delete_clip', 'clear_clips'):
@@ -320,6 +397,10 @@ class Conversation:
             except OSError:
                 await self.send('clip_error', text='Recording unavailable.')
         elif action == 'stop' and self.listening:
+            if self.bridge:
+                await self.close_bridge()
+                await self.send('stop')
+                return
             if self.in_turn:
                 self.utterance.extend(self.pending)
             await self.commit()
@@ -330,8 +411,14 @@ class Conversation:
         elif action == 'text':
             text = str(command.get('text', '')).strip()[:512]
             if text:
-                await self.submit('text', text)
+                if self.bridge and self.bridge.free:
+                    self.bridge.session.generate_reply(user_input=text)
+                else:
+                    await self.submit('text', text)
         elif action == 'reset':
+            if self.bridge:
+                await self.close_bridge()
+                await self.send('stop')
             if self.listening:
                 self.release()
                 await self.send('stop')
@@ -351,6 +438,7 @@ async def session(socket, public=False):
                     else:
                         await call.command(message)
             except (ValueError, RuntimeError, AttributeError) as error:
+                await call.close_bridge()
                 call.release()
                 print(f'Local voice input failed: {error!r}', flush=True)
                 await call.send('error', text='Recording stopped. Start the mic again to retry.')
@@ -359,6 +447,7 @@ async def session(socket, public=False):
         pass
     finally:
         worker.cancel()
+        await call.close_bridge()
         call.release()
         await asyncio.gather(worker, return_exceptions=True)
         try:
@@ -368,13 +457,25 @@ async def session(socket, public=False):
 
 
 async def main():
+    global CASCADE
+    asyncio.get_running_loop().add_signal_handler(signal.SIGTERM, asyncio.current_task().cancel)
+    if os.environ.get('SOLER_CASCADE_ROOT'):
+        try:
+            from cascade import Cascade
+            CASCADE = Cascade(SPEECH)
+            await CASCADE.start()
+        except Exception as error:
+            print(f'Open Cascade unavailable ({type(error).__name__})', flush=True)
+            if CASCADE:
+                await CASCADE.close()
+                CASCADE = None
     prepare = asyncio.create_task(ATD.prepare())
     public = None
     if os.environ.get('SOLER_PUBLIC_HOST'):
         from public_site import start_public
         public = await start_public(session, health)
     warm = None
-    if SPEECH.host:
+    if SPEECH.host and 'mika' not in SPEECH.voices:
         warm = asyncio.create_task(SPEECH.speak(next(iter(SPEECH.voices)),
             'Hi, this is Emma from the solar assessment team. Am I speaking with Sam Rivera?'))
     try:
@@ -389,6 +490,8 @@ async def main():
                 await asyncio.sleep(60)
     finally:
         prepare.cancel()
+        if CASCADE:
+            await CASCADE.close()
         if public:
             await public.cleanup()
         if warm:
@@ -400,4 +503,7 @@ async def main():
 
 if __name__ == '__main__':
     os.environ.setdefault('HF_HUB_OFFLINE', '1')
-    asyncio.run(main())
+    try:
+        asyncio.run(main())
+    except asyncio.CancelledError:
+        pass

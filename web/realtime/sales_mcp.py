@@ -62,7 +62,7 @@ def sales_status() -> dict:
     """Show actual recognizers, voices and turn detector available on this host."""
     with httpx.Client(trust_env=False, timeout=5) as client:
         state = client.get(ORIGIN + '/health').raise_for_status().json()
-    return {k: state.get(k) for k in ('soler', 'models', 'voices', 'auto', 'detector')}
+    return {k: state.get(k) for k in ('soler', 'models', 'voices', 'auto', 'detector', 'gpu')}
 
 
 @server.tool()
@@ -104,8 +104,10 @@ def sales_simulate(replies: list[str], voice: str = '') -> dict:
     """Run a fresh live WebSocket call with typed synthetic replies. Measure decisions and complete WAV arrival, including cache hits. No microphone or playback."""
     if not 1 <= len(replies) <= 30 or any(not text.strip() or len(text) > 512 for text in replies):
         raise ValueError('Supply 1 to 30 replies of 1 to 512 characters.')
-    voices = sales_status()['voices']
-    voice = voice or next(iter(voices))
+    state = sales_status()
+    voices = state['voices']
+    gpu = state.get('gpu')
+    voice = voice or (next(iter(gpu['loaded']), 'piper') if gpu else next(iter(voices)))
     if voice not in voices:
         raise ValueError('Select an available voice from sales_status.')
     turns = []
@@ -147,7 +149,7 @@ def sales_simulate(replies: list[str], voice: str = '') -> dict:
 
 
 @server.tool()
-def sales_audio_check(recognizer: Literal['cohere', 'nano', 'whisper', 'whistle'] = 'cohere') -> dict:
+def sales_audio_check(recognizer: Literal['cascade', 'cohere', 'nano', 'whisper', 'whistle'] = 'cohere') -> dict:
     """Test synthetic microphone audio, missed speech, recognition, transitions, voice output and stop. Never opens a microphone or saves recordings. Changing recognizers reloads the shared ASR worker."""
     if recognizer != 'whistle' and recognizer not in sales_status()['models']:
         raise ValueError('The requested recognizer is offline.')

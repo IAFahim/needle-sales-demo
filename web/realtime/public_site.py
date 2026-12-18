@@ -125,8 +125,11 @@ async def start_public(session, health):
         if path == '/health':
             return web.json_response({**await health(), 'samples': bool(samples)})
         if samples and path == '/voices':
-            return web.Response(text=(ROOT / 'voices.html').read_text(), content_type='text/html')
-        if samples and re.fullmatch(r'/voice-samples/(minggpu|qwenfast|qwenbase|kokoro|pocket|s2pro)[0-2]\.wav', path):
+            page = (ROOT / 'voices.html').read_text()
+            if all((Path(samples) / n).is_file() for n in ('mika.wav', 'caramel.wav')):
+                page = page.replace('id="pair" hidden', 'id="pair"')
+            return web.Response(text=page, content_type='text/html')
+        if samples and re.fullmatch(r'/voice-samples/(?:(?:minggpu|qwenfast|qwenbase|kokoro|pocket|s2pro)[0-2]|mika|caramel)\.wav', path):
             sample = Path(samples) / Path(path).name
             if not sample.is_file() or sample.is_symlink():
                 raise web.HTTPNotFound()

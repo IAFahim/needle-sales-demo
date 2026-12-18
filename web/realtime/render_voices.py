@@ -7,7 +7,6 @@ import time
 import wave
 
 import numpy as np
-import torch
 
 from speech import clip_name, spoken_form
 
@@ -118,6 +117,7 @@ def prompts():
 
 
 def load_ming(args):
+    import torch
     if not args.source:
         raise ValueError('Supply --source with the Ming checkout directory.')
     sys.path.insert(0, str(args.source.resolve()))
@@ -135,6 +135,7 @@ def load_ming(args):
 
 
 def load_qwen(args):
+    import torch
     if args.accelerated:
         from faster_qwen3_tts import FasterQwen3TTS
         model = FasterQwen3TTS.from_pretrained(str(args.model.resolve()), device='cuda', dtype=torch.bfloat16,
@@ -158,6 +159,7 @@ def load_qwen(args):
 
 
 def main():
+    import torch
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('engine', choices=['ming', 'qwen'])
     parser.add_argument('--source', type=Path)

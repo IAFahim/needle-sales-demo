@@ -20,6 +20,8 @@ class SiteTests(unittest.IsolatedAsyncioTestCase):
         path = Path(directory.name) / 'password'
         path.write_text('synthetic-test-value\n')
         (path.parent / 'minggpu0.wav').write_bytes(b'RIFFpreview')
+        for name in ('mika', 'caramel'):
+            (path.parent / (name + '.wav')).write_bytes(b'RIFFpair')
         self.host = 'sales.example.test'
         self.headers = {'Host': self.host, 'Origin': 'https://' + self.host}
 
@@ -48,7 +50,7 @@ class SiteTests(unittest.IsolatedAsyncioTestCase):
             self.assertIn('Sign in', await page.text())
             self.assertEqual(page.headers['Referrer-Policy'], 'same-origin')
             self.assertIn('no-store', page.headers['Cache-Control'])
-        for path in ['/api/session', '/health', '/mic.js', '/session', '/voice-samples/minggpu0.wav']:
+        for path in ['/api/session', '/health', '/mic.js', '/session', '/voice-samples/minggpu0.wav', '/voice-samples/mika.wav']:
             async with self.client.get(path) as r:
                 self.assertEqual(r.status, 401)
         async with self.client.post('/login', headers={'Origin': 'null'}) as r:
@@ -75,6 +77,9 @@ class SiteTests(unittest.IsolatedAsyncioTestCase):
         await self.login()
         async with self.client.get('/voice-samples/minggpu0.wav') as r:
             self.assertEqual(await r.read(), b'RIFFpreview')
+        for name in ('mika', 'caramel'):
+            async with self.client.get('/voice-samples/' + name + '.wav') as r:
+                self.assertEqual(await r.read(), b'RIFFpair')
         for path in ['/voice-samples/password', '/voice-samples/else.wav', '/voice-samples/minggpu3.wav']:
             async with self.client.get(path) as r:
                 self.assertEqual(r.status, 404)

@@ -53,12 +53,13 @@ sealed class VoiceReader(string needle, string? whistle, string? asrUrl) : IDisp
         var remote = audio is not null && selected is not null ? await Transcribe(audio, recognizer!) : null;
         lock (gate)
         {
+            bool cascade = typed is not null && recognizer == "cascade";
             var heard = audio is null ? null : remote ?? models.Listen(audio, language: "en");
             var text = typed ?? heard?.Text ?? "";
             var decision = heard?.Failure is { } failure
                 ? new VoiceDecision(VoiceEvent.Unclear, failure)
-                : models.Classify(text, heard?.Quality ?? 1, slot, fromSpeech: audio is not null);
-            var input = audio is null ? "Text" : remote is null ? "Whistle" : selected!;
+                : models.Classify(text, heard?.Quality ?? 1, slot, fromSpeech: audio is not null || cascade);
+            var input = cascade ? "Qwen3-ASR 0.6B" : audio is null ? "Text" : remote is null ? "Whistle" : selected!;
             // An empty remote transcription bypasses the local models entirely.
             bool skipped = heard?.Failure is not null;
             return (text, decision, new VoiceTrace(input, heard?.Language, heard?.AsrQuality,

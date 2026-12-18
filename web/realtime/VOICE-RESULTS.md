@@ -37,3 +37,32 @@ A browser signed in to the Cloudflare site and fed synthetic caller speech from 
 The eleven spoken replies reached a simulated Google Meet booking for Tuesday at 6:30 PM Pacific. The public session returned mono 44.1 kHz WAVs from Ming for both prepared and newly synthesized lines. Cohere transcribed the generated confirmation back to the requested day, time and meeting format. The stop request in a separate simulated call ended it with a spoken acknowledgement.
 
 These checks cover one successful booking path and a stop. They do not measure performance on live microphones, accents or noisy rooms. Longer uncached lines can take several seconds because the player receives each completed WAV.
+
+## Open Cascade evaluation · December 18, 2026
+
+The [three-PC configuration](CASCADE.md) used the upstream Qwen3-ASR 0.6B speech server on Windows, Qwen4-35B-A3B on the LLM PC, and the LiveKit rooms and speech synthesis on the simulator PC. All three machines have a 12 GiB RTX 3060.
+
+The authenticated browser test fed eleven synthetic microphone turns into the Cloudflare site. The agent accepted “They are owned”, selected the True-Up branch, and read back Tuesday at 6:30 PM Pacific via Google Meet. The first five replies used Qwen4 wording. The flow used two Needle model passes in this run. The rest of the answers used local rules. Cohere independently transcribed the final audio and recovered the same day, time, time zone and meeting format. No real appointment was made.
+
+### Measured GPU memory
+
+These are the highest total device readings in 36 samples during the first part of the call. They include the desktop and other processes. The Windows recognizer also had Cohere loaded.
+
+| Host | Active role | Highest sampled VRAM |
+| --- | --- | ---: |
+| Simulator | LiveKit, call rules, Mika | 10,177 MiB |
+| LLM | Qwen4 | 11,083 MiB |
+| Windows | Qwen3-ASR | 7,522 MiB |
+
+### Voice latency and cache
+
+The direct Mika worker began returning audio after 217–312 ms on two test lines once warm. Loading it through the UI after Caramel took about 38 seconds. The Caramel 2 female preset generated the 4.32-second preview in 3.2 seconds. The two preview recordings use the same text. Both transcribed correctly through Cohere.
+
+The local MCP test replayed six typed answers with the model loaded. The second run used the persisted sentence bank after a simulator restart. The measurements cover the full WAV response, including the decision. The cold pass ran while other clips were being prepared. These figures cannot predict microphone endpointing, network delay or the time to the first streamed sample.
+
+| Six-turn run | Cache hits | Median | p95 |
+| --- | ---: | ---: | ---: |
+| Fresh synthesis | 0 | 4,730 ms | 6,333 ms |
+| Prepared clips | 6 | 9.5 ms | 229 ms |
+
+A separate HTTPS browser test measured 4.68 seconds for a fresh Mika preview and 228 ms on immediate replay. Each was a single observation. Use the same machine and line when comparing voices.

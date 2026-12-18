@@ -1,0 +1,95 @@
+# Open Cascade in Soler
+
+Choose **Open Cascade · Qwen3-ASR 0.6B** under **Speech recognition**. Select a voice and press **Load model** if it is unloaded. **Preview** reads the text inside **Try the same line in different voices**. Start the mic once the voice is ready.
+
+**Solar assessment** sends the committed transcript through Needle and the question-specific rules. StateSmith owns the next step. Qwen4 chooses natural wording on supported questions. The server checks the result before speaking. Scripted exits, numeric thresholds and appointment readbacks stay fixed. The trace distinguishes an accepted completion, a wording fallback and a scripted line.
+
+**Free conversation** uses the upstream `Call`, editable prompt, speech guidance and reply-length notes. It has its own conversation history and no appointment actions. Starting a new microphone session starts fresh. Use this mode to compare phrasing across voices. The microphone stream is ephemeral in both Cascade modes. Use the original local recognizers to review saved microphone clips.
+
+## Components
+
+```text
+Browser mic, 16 kHz
+  | authenticated WebSocket
+  v
+Local LiveKit room, Silero VAD, v1-mini turn detection
+  |                         |
+  |                         +--> Windows GPU, Qwen3-ASR 0.6B
+  |                         +--> Sales only, Needle and StateSmith
+  |                         +--> LLM PC, Qwen4-35B-A3B
+  v
+Local GPU, Mika / Ming / Caramel
+  | LiveKit audio track
+  v
+WebSocket, 24 kHz playback
+```
+
+The browser relay lets the same sign-in and Cloudflare tunnel carry audio in both directions. Room tokens stay on the server. LiveKit binds to loopback. The browser needs no direct connection to the GPU PCs. This is an internal evaluation setup. Use synthetic profiles.
+
+## Setup
+
+Start with the [base simulator](README.md#local-runner) and an OpenAI-compatible Qwen4 endpoint. Install [LiveKit Server](https://github.com/livekit/livekit/releases/tag/v1.14.1) for Linux. Place its binary outside this repository. The Python integration imports [Open Cascade at 98c86c8](https://github.com/egotv/open-cascade/tree/98c86c890db824d32752c7389405683f46a92c57) directly. Consult its [third-party notices](https://github.com/egotv/open-cascade/blob/98c86c890db824d32752c7389405683f46a92c57/THIRD-PARTY.md) for the models and libraries.
+
+From the root of this checkout, use a separate Python environment for the combined agent and browser relay.
+
+```bash
+export SOLER_CASCADE_ROOT="$HOME/GitHub/open-cascade"
+export SOLER_LIVEKIT_SERVER="$HOME/.local/share/soler-cascade/livekit-server"
+export UV_PROJECT_ENVIRONMENT="$HOME/.local/share/soler-cascade/runtime"
+export SOLER_REALTIME_PYTHON="$UV_PROJECT_ENVIRONMENT/bin/python"
+git clone https://github.com/egotv/open-cascade "$SOLER_CASCADE_ROOT"
+git -C "$SOLER_CASCADE_ROOT" checkout 98c86c890db824d32752c7389405683f46a92c57
+uv sync --project "$SOLER_CASCADE_ROOT" --locked --python 3.12 --no-dev
+uv pip install --python "$SOLER_REALTIME_PYTHON" -r web/realtime/requirements.txt
+export SOLER_LLM_URL=http://127.0.0.1:18875/v1
+export SOLER_LLM_MODEL=Qwen4-35B-A3B
+```
+
+Provide each endpoint on the simulator's loopback interface. Use a private tunnel if a worker lives on another machine.
+
+| Port | Process |
+| --- | --- |
+| 7880 TCP, 7882 UDP | LiveKit server managed by the Python relay |
+| 8301 | [Qwen3-ASR 0.6B](https://huggingface.co/Qwen/Qwen3-ASR-0.6B) via the upstream speech server |
+| 8302 | Internal sentence adapter started by the relay |
+| 8303 | Optional Breeze TTS 2 using upstream Mika |
+| 8304 | Optional Caramel 2 CUDA worker |
+| 8796 | Optional Ming Voice Lab with `/generate`, `/status` and `/release` |
+
+On separate CUDA workers, the corresponding upstream commands from the Open Cascade directory are below. Run each in its own environment. The Windows evaluation host runs the same `serve/speech.py` with local weights using Python, CUDA PyTorch, transformers 4.57.3, qwen-asr 0.0.6, nagisa 0.2.11, librosa, soundfile and aiohttp. Use the script directly from that environment. Warm ASR with a synthetic WAV after starting the process.
+
+```bash
+sh serve/speech.sh cuda --stt --port 8301
+sh serve/speech.sh cuda --tts --voice mika --port 8303
+```
+
+The optional Mika integration uses the original reference inside the Open Cascade checkout. Keep the upstream weights, reference, cache and model environments outside Git. Enable it for private evaluation with `SOLER_MIKA_EVAL=1` and set `SOLER_MIKA_CACHE` to an owner-only cache directory. The stream uses 24 kHz PCM. Fixed lines persist across restarts. New Mika sentences are streamed on first use and reused within the same call. Only allowlisted script text is persisted. Incomplete audio is discarded. Bump the version in `mika_cache.py` when changing the reference or synthesis settings.
+
+### Caramel
+
+Install the [original Caramel 2 weights](https://huggingface.co/naklecha/caramel-2/tree/c9d3330b16626cbbf49339387c67386326aed792) in `$SOLER_CARAMEL_HOME/caramel`. Place the [pinned CUDA port](https://huggingface.co/axiomofmind/Caramel-2-Pytorch/blob/8ec88a0d4594e679b172e497c1f9be6c3da1c9cd/generate_caramel2.py) in `$SOLER_CARAMEL_HOME/generate_caramel2.py`. The worker verifies the runner's SHA-256 before import. Use a CUDA PyTorch environment with NumPy, soundfile, aiohttp, scipy, safetensors and tokenizers. The worker serves the female voice with 16 flow steps and 48 kHz PCM. Enable `SOLER_CARAMEL=1` in the simulator.
+
+```bash
+python web/realtime/caramel_service.py
+```
+
+### Running and testing
+
+For optional load and unload controls, register the Mika and Caramel launch commands as local systemd user units `soler-mika.service` and `soler-caramel.service` that listen on the ports above. Configure `SOLER_MING_PORT=8796` only with a running Ming lab. Set `SOLER_GPU_CONTROL=1` only on the trusted, access-controlled simulator. Loading one of these voices releases the other managed voice first. Finish active calls first. The separate ASR and Qwen4 workers remain loaded.
+
+```bash
+export SOLER_REALTIME_PORT=8787
+bash web/realtime/run.sh
+```
+
+Use a second terminal with the same environment. The cache renderer can resume after interruption. The idle check pauses between lines while someone is on a call.
+
+```bash
+cd web/realtime
+"$SOLER_REALTIME_PYTHON" -m unittest discover -q
+"$SOLER_REALTIME_PYTHON" mika_cache.py --status
+"$SOLER_REALTIME_PYTHON" mika_cache.py --idle-port 8787
+"$SOLER_REALTIME_PYTHON" smoke.py --port 8787 --recognizer cascade
+```
+
+The MCP tool `sales_audio_check` accepts `recognizer="cascade"`. It sends synthetic audio, checks the recognizer and sales state, and requires audible PCM and a successful opt-out. `sales_status` reports the loaded voices. A fresh call with the browser is still useful for judging timing, interruptions and voice quality.

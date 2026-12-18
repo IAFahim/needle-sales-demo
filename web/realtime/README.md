@@ -1,5 +1,7 @@
 # Soler realtime voice
 
+For the three-PC demo, see [Open Cascade with Qwen4](CASCADE.md). Use **Solar assessment** for the guided simulator or **Free conversation** to try a voice prompt. The local GPU controls switch among Mika, Ming and Caramel. The following diagram covers the original recognizers.
+
 Play Sam Rivera in a simulated solar call. Choose **Speech recognition** and click **Start mic**. On a fresh call with automatic turn detection, Emma speaks first. On the local page, review **Save my voice on this PC** before starting. You can interrupt Emma, answer with text, or use the confirmation buttons. Stop the microphone before switching recognizers or playing a saved clip.
 
 ```mermaid
@@ -71,9 +73,9 @@ The clip name is derived from the full spoken line. Editing a line invalidates i
 
 Set `SOLER_MING_PORT=8796` when the private voice lab runs on the simulator host. The simulator then defaults to Ming US Emma and uses prepared WAVs first. For an uncached reply, it sends only Emma’s text to the loopback worker. A failed request uses Kokoro if configured or Piper locally. The player names the voice that actually ran. With no port configured, the existing remote CPU path remains available.
 
-The private worker accepts JSON via `POST http://127.0.0.1:8796/generate`. It expects `model` set to `ming`, `voice` set to `US_Emma`, integer `seed` 1895 and a `text` field. It returns `model` set to `ming` plus a base64 `wav` containing 44.1 kHz mono PCM16. Keep this service on loopback. The public WebSocket only speaks replies selected by the call flow.
+The private worker accepts JSON via `POST http://127.0.0.1:8796/generate`. It expects `model` set to `ming`, `voice` set to `US_Emma`, integer `seed` 1895 and a `text` field. It returns `model` set to `ming` plus a base64 `wav` containing 44.1 kHz mono PCM16. Keep this service on loopback. The authenticated WebSocket supports guided replies, free conversation and voice previews.
 
-A browser that has saved a previous selection keeps it. Select **Ming 3.0 · Emma** and **Cohere Transcribe 2** to use the deployed defaults. The microphone needs HTTPS or localhost. The booking and callback outcomes are simulated.
+A browser that has saved a previous selection keeps it. Select **Ming 3.0 · Emma** and **Cohere Transcribe 2** to compare the previous setup. The microphone needs HTTPS or localhost. The booking and callback outcomes are simulated.
 
 ## Password-protected public access
 

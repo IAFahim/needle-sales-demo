@@ -13,6 +13,7 @@
   button{cursor:pointer;font:inherit;background:#1a2922;border:1px solid #3d5245;color:inherit;border-radius:12px;padding:12px}
   nav{display:flex;gap:6px;flex-wrap:wrap}
   nav button{font-size:.9rem}
+  [hidden]{display:none!important}
   button:is(:hover,:focus-visible){border-color:#9fe6b0}
   button[aria-pressed="true"]{background:#bbf0c2;color:#14221a}
   blockquote{font-size:1.2rem;line-height:1.4;margin:22px 0}
@@ -28,6 +29,7 @@
   <h1>Compare Emma’s voices</h1>
   <p>Choose a line, then switch voices to hear the difference. These are pre-recorded test samples. No microphone is needed.</p>
   <nav aria-label="Line">
+    <button id="pair" hidden>Mika vs Caramel</button>
     <button>Greeting</button><button>Panel ownership</button><button>PG&amp;E</button>
   </nav>
   <blockquote></blockquote>
@@ -36,9 +38,11 @@
   <footer>For the clearest comparison, listen for Sam’s last name, the difference between “own” and “leased,” and the initials in PG&amp;E. Fish S2 Pro is a research sample only. Select a supported voice in the simulator to try a full call.</footer>
 </main>
 <script type="module">
-  const lines = ['Hi, this is Emma from the solar assessment team. Am I speaking with Sam Rivera?',
+  const lines = ["Hi, it's me. This is how I sound on a call. Not bad, right?",
+    'Hi, this is Emma from the solar assessment team. Am I speaking with Sam Rivera?',
     'Do you own the panels, or are they leased?', 'Is PG&E your electric utility?'];
-  const labels = {minggpu:['Ming 3.0', 'Emma'],qwenfast:['Qwen3-TTS', 'Serena · accelerated'],
+  const labels = {mika:['Breeze TTS 2','Mika'],caramel:['Caramel 2','Female'],
+    minggpu:['Ming 3.0', 'Emma'],qwenfast:['Qwen3-TTS', 'Serena · accelerated'],
     qwenbase:['Qwen3-TTS', 'Serena · standard'],kokoro:['Kokoro', 'Heart'],pocket:['Pocket TTS', 'Alba'],
     s2pro:['Fish S2 Pro', 'Speaker 0']};
   const audio = document.querySelector('audio'), list = document.querySelector('section');
@@ -50,6 +54,7 @@
     audio.removeAttribute('src');
     reset();
     line = i;
+    for (const voice of list.children) voice.hidden = (voice.dataset.pair === 'true') !== (line === 0);
     nav.forEach(n => n.setAttribute('aria-pressed', String(n === b)));
     document.querySelector('blockquote').textContent = lines[i];
   });
@@ -57,16 +62,17 @@
     const b = document.createElement('button'), title = document.createElement('span'),
           note = document.createElement('small');
     title.textContent = name;
+    b.dataset.pair = String(['mika', 'caramel'].includes(key));
     note.textContent = speaker;
     b.append('▶',title,note);
     b.onclick = async () => {
       reset();
       b.setAttribute('aria-pressed','true');
-      audio.src = '/voice-samples/' + key + line + '.wav';
+      audio.src = '/voice-samples/' + key + (line === 0 ? '' : line - 1) + '.wav';
       try { await audio.play(); } catch { b.setAttribute('aria-pressed','false'); }
     };
     list.append(b);
   }
-  nav[0].click();
+  nav.find(button => !button.hidden).click();
 </script>
 </html>

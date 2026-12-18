@@ -77,10 +77,13 @@ sealed class Call
         int asked = flow.Question;
         bool spokeIntro = false;
         var slot = checkingCredit ? AnswerSlot.YesNo : flow.Stage == ConversationStage.Middle ? booking.Slot : flow.Binding.Slot;
+        // Open Cascade already transcribed the microphone. Apply the same speech
+        // safeguards without asking a second recognizer to decode it again.
+        bool fromSpeech = audio is not null || recognizer == "cascade";
         var (text, decision, trace) = await voice.Read(typed, audio, slot, recognizer);
         string applied = decision.Event.ToString(), fallback = "Skipped", source = "Script", reply, after;
         string current = checkingCredit ? "Is the fictional score below six fifty?" : Prompt();
-        bool safeText = trace.Input == "Text" || trace.AsrQuality is >= Boundary.AsrFloor;
+        bool safeText = trace.Input is "Text" or "Qwen3-ASR 0.6B" || trace.AsrQuality is >= Boundary.AsrFloor;
         string words = text.Replace('’', '\'').Trim();
         // Whistle often wraps a whole turn in quotation marks. The speech boundary sends a quoted
         // turn to review, which ended the call on a plain "Thank you." Read the words without the
@@ -88,7 +91,7 @@ sealed class Call
         // talk gets its usual reply, and anything else is asked again, never taken as an answer.
         string heard = words;
         bool quoted = false;
-        if (audio is not null)
+        if (fromSpeech)
         {
             words = Unstray(words);
             if (decision.Reason == "ambiguous_context" && words.IndexOfAny(QuoteMarks) >= 0)
@@ -185,7 +188,7 @@ sealed class Call
         applied = decision.Event.ToString();
         if (safeText && !checkingCredit && flow.Stage is ConversationStage.Opening or ConversationStage.Qualify or ConversationStage.Middle &&
             !decision.RequiresSafetyReview && decision.Event is VoiceEvent.Unclear or VoiceEvent.Acknowledge or VoiceEvent.Yes or VoiceEvent.Repeat &&
-            !Decline.IsMatch(words) && !Courtesy.Protected(words) && !(audio is not null && Filler.IsMatch(words)))
+            !Decline.IsMatch(words) && !Courtesy.Protected(words) && !(fromSpeech && Filler.IsMatch(words)))
         {
             var core = Courtesy.Strip(words, flow.Question == Questions.Identity);
             courtesy = Courtesy.Read(words, core);
@@ -236,10 +239,10 @@ sealed class Call
         else if (courtesy != Courtesy.Kind.None)
             (reply, after, applied) = (Courtesy.Reply(courtesy, flow.Question == Questions.Identity && courtesy == Courtesy.Kind.Repeat
                 ? "This is Emma from the solar assessment team. " + NameQuestion : current, courtesies++), State, "Courtesy");
-        else if (audio is not null && flow.Question == Questions.Identity &&
+        else if (fromSpeech && flow.Question == Questions.Identity &&
                  (decision.Reason == "ambiguous_context" || quoted) && QuotedIntroduction(heard))
             (reply, after, applied) = Misheard(ConfirmName, "", "Confirm name");
-        else if (audio is not null && flow.Question == Questions.Homeowner && (decision.Reason == "ambiguous_context" || quoted) &&
+        else if (fromSpeech && flow.Question == Questions.Homeowner && (decision.Reason == "ambiguous_context" || quoted) &&
                  (AnswerReading.OwnsHome(words.Trim('"')) || PhonePhrase.IsMatch(words.Trim('"')) || PlainYes.IsMatch(words.Trim('"'))))
             (reply, after, applied) = Misheard(ConfirmOwner, "", "Confirm ownership");
         else if (decision.RequiresSafetyReview)
@@ -260,7 +263,7 @@ sealed class Call
                     : "This is Emma, the AI salesperson in this solar assessment simulation. ") + current, State, "Answered question");
         else if (safeText && SoundCheck.IsMatch(words))
             (reply, after, applied) = ("Yes, I can hear you. " + (flow.Question == Questions.Identity ? NameQuestion : current), State, "Sound check");
-        else if (audio is not null && decision.Event == VoiceEvent.Unclear && Filler.IsMatch(words))
+        else if (fromSpeech && decision.Event == VoiceEvent.Unclear && Filler.IsMatch(words))
             (reply, after, applied, source) = ("", State, "Listening", "Silence");
         else if (safeText && !checkingCredit && flow.Question == Questions.Solar && SolarQuestion.IsMatch(words) &&
                  decision.Event is VoiceEvent.Unclear or VoiceEvent.Repeat or VoiceEvent.IdentityQuestion)
@@ -311,13 +314,13 @@ sealed class Call
                 (reply, after, applied) = ("Is the fictional score below six fifty? Just yes or no.", State, "Check credit");
         }
         else if (flow.Question == Questions.Homeowner &&
-                 (PhonePhrase.IsMatch(words) || PastOwnership.IsMatch(words) || (audio is not null && decision.Event == VoiceEvent.Unclear &&
+                 (PhonePhrase.IsMatch(words) || PastOwnership.IsMatch(words) || (fromSpeech && decision.Event == VoiceEvent.Unclear &&
                   decision.Reason is "asr_quality" or "model_abstained" or "ungrounded" or "answer_unclear")))
             (reply, after, applied) = Misheard(AnswerReading.OwnsHome(words)
                 ? "Did you say you own the home? Just say yes or no." : ConfirmOwner, "", "Confirm ownership");
         // A failed transcription isn't an answer. Keep the question (and its retry budget)
         // intact, including during booking. Global safety decisions above always take priority.
-        else if (audio is not null && decision.Event == VoiceEvent.Unclear &&
+        else if (fromSpeech && decision.Event == VoiceEvent.Unclear &&
                  decision.Reason is "asr_quality" or "invalid_audio" or "no_english_speech" or "no_words")
         {
             // A weak transcript is never an answer, but when it plainly reads as a question about
@@ -333,7 +336,7 @@ sealed class Call
                 (lead, question) = (Courtesy.Reply(small, question, courtesies++), "");
             (reply, after, applied) = Misheard(question, lead);
         }
-        else if (flow.Question == Questions.Identity && NeedsNameCheck(words, decision, audio is not null))
+        else if (flow.Question == Questions.Identity && NeedsNameCheck(words, decision, fromSpeech))
             (reply, after, applied) = Misheard(misheard == 0 || misheardAt != State ? ConfirmName : "Sorry, is this Sam Rivera? A yes or no is fine.", "", "Confirm name");
         else if (flow.Stage == ConversationStage.Middle)
         {
@@ -423,7 +426,7 @@ sealed class Call
                 // an answer once we have one, leaving the pending question intact.
                 if (decision.Event == VoiceEvent.Unclear && question == Questions.Ownership)
                     applied = "Confirm panels";
-                else if (decision.Event == VoiceEvent.Unclear && audio is not null && decision.Reason is not ("hedged_answer" or "greeting_only"))
+                else if (decision.Event == VoiceEvent.Unclear && fromSpeech && decision.Reason is not ("hedged_answer" or "greeting_only"))
                     applied = "Retry audio";
                 else if (SpareReask(decision))
                     applied = "Unclear";
@@ -493,7 +496,7 @@ sealed class Call
                     reply = decision.Reason != "hedged_answer" ? Clarify[unclearTurns++ % Clarify.Length] + reply
                         : !lastHedged ? "A best guess is fine. " + reply
                         : "That's okay. If you had to guess, " + char.ToLowerInvariant(reply[0]) + reply[1..];
-                else if (after != before && applied is "Yes" or "No" or "Number" && llm.Configured && !lastAcknowledged)
+                else if (after != before && applied is "Yes" or "No" or "Number" && llm.Configured && !lastAcknowledged && recognizer != "cascade")
                     (reply, source) = await llm.Say(reply);
                 if (flow.Stage != ConversationStage.Middle) flow.Spoke();
             }
