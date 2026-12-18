@@ -48,6 +48,8 @@ sealed class Call
     static readonly Regex AiQuestion = Pattern(@"\b(?:are you|is this|am i (?:talking|speaking) (?:to|with)) (?:a |an )?(?:robot|bot|ai|machine|computer|recording|real person|human|actual person|live person)\b");
     static readonly Regex Proxy = Pattern(LeadIn + @"(?:i'm|i am|this is) (?:his|her|sam's) (?:wife|husband|spouse|partner)(?:[, ]+(?:but |and )?i have permission(?: to take action)?)?(?:[,. ]+go ahead)?[.! ]*$");
     bool lastAcknowledged, notAvailable;
+    int acknowledged;
+    static readonly string[] Acknowledgements = ["Got it. ", "Thanks. ", "Okay. "];
     int courtesies, unclearTurns, misheard;
     bool lastHedged;
     string? misheardAt;
@@ -79,6 +81,7 @@ sealed class Call
         var slot = checkingCredit ? AnswerSlot.YesNo : flow.Stage == ConversationStage.Middle ? booking.Slot : flow.Binding.Slot;
         var (text, decision, trace) = await voice.Read(typed, audio, slot, recognizer);
         string applied = decision.Event.ToString(), fallback = "Skipped", source = "Script", reply, after;
+        bool scriptAck = false;
         string current = checkingCredit ? "Is the fictional score below six fifty?" : Prompt();
         bool safeText = trace.Input == "Text" || trace.AsrQuality is >= Boundary.AsrFloor;
         string words = text.Replace('’', '\'').Trim();
@@ -495,6 +498,10 @@ sealed class Call
                         : "That's okay. If you had to guess, " + char.ToLowerInvariant(reply[0]) + reply[1..];
                 else if (after != before && applied is "Yes" or "No" or "Number" && llm.Configured && !lastAcknowledged)
                     (reply, source) = await llm.Say(reply);
+                // Without a local model, question after question with no word between them sounds
+                // like a form. Every other answer gets a short scripted acknowledgement instead.
+                else if (after != before && applied is "Yes" or "No" or "Number" && !llm.Configured && !lastAcknowledged)
+                    (reply, scriptAck) = (Acknowledgements[acknowledged++ % Acknowledgements.Length] + reply, true);
                 if (flow.Stage != ConversationStage.Middle) flow.Spoke();
             }
         }
@@ -502,7 +509,7 @@ sealed class Call
         if (applied != "Courtesy") courtesies = 0;
         lastHedged = decision.Reason == "hedged_answer" && before == after && !Ended;
         if (applied is not ("Retry audio" or "Confirm heard" or "Confirm name" or "Confirm ownership") || Ended) misheard = 0;
-        lastAcknowledged = source.EndsWith(" + script", StringComparison.Ordinal);
+        lastAcknowledged = source.EndsWith(" + script", StringComparison.Ordinal) || scriptAck;
         string caller = text.Length <= Boundary.MaxChars ? text : text[..Boundary.MaxChars];
         if (string.IsNullOrWhiteSpace(caller)) caller = "WAV utterance";
         return new(caller, reply, trace, slot.ToString(), applied, before, after, fallback, source);
