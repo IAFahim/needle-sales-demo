@@ -18,7 +18,7 @@ flowchart LR
     remote --> speaker
 ```
 
-Silero detects speech and waits about half a second for silence. Fish uses its own turn and interruption labels. The recognizer transcribes a complete utterance in English. Qwen4 handles the dialogue and intent. StateSmith checks the progression and supplies required questions. The trace identifies the recognizer, the applied decision, the question transition and the source of Emma’s reply.
+Silero detects speech and waits about half a second for silence. Fish uses its own turn and interruption labels. The recognizer transcribes a complete utterance in English. Qwen4 handles the dialogue and intent. In the guided flow, StateSmith checks progression and supplies required questions. Choose **Qwen4 only** under **Call flow** to have the model run the entire simulated conversation. The trace identifies the recognizer, the applied decision, the question transition and the source of Emma’s reply.
 
 The runner defaults to `SOLER_BRAIN=qwen` when the LLM URL and model are configured. This mode leaves Needle unloaded for typed and spoken calls. For the original offline implementation, set `SOLER_BRAIN=needle`. [Whistle and Earlybird comparison](ASR-RESULTS.md).
 
@@ -106,6 +106,8 @@ The optional offline classifier needs the Release build of `voice/SalesVoice.csp
 ```json
 {"samples":[{"slot":"PanelOwnership","text":"They are owned.","expected_event":"Yes"},{"slot":"PanelOwnership","text":"It might be a lease.","expected_event":"Unclear"}]}
 ```
+
+The `sales_simulate`, `sales_audio_check` and `sales_benchmark` tools accept `"statesmith":false` for Qwen4 alone. For audio, choose `"recognizer":"cascade"`. The [direct suite](direct-cases.json) checks the response mode and explicit opt-outs. Use identical custom replies for a head-to-head comparison, and allow the model to word its answers differently.
 
 Use these arguments with `sales_simulate` to reproduce the ownership correction.
 

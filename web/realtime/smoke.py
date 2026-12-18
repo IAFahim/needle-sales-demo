@@ -103,7 +103,7 @@ async def check_capture(port, recognizer):
         print(f'Captured and replayed {turn["caller"]!r} at the homeowner step and removed the test clip.')
 
 
-async def check_cascade(host, health):
+async def check_cascade(host, health, statesmith=True):
     """Send microphone-paced audio, require real ASR, a state change and audible PCM."""
     if 'cascade' not in health['models']:
         raise RuntimeError('Open Cascade is offline')
@@ -111,11 +111,14 @@ async def check_cascade(host, health):
     key = next(iter(gpu['loaded']), 'piper') if gpu else next(iter(health['voices']))
     async with connect(f'ws://{host}/session', origin=f'http://{host}') as socket:
         await wait_for(socket, 'opening')
+        if not statesmith:
+            await command(socket, 'reset', statesmith=False)
+            assert (await wait_for(socket, 'opening'))['statesmith'] is False
         await command(socket, 'voice', voice=key)
         await command(socket, 'listen', recognizer='cascade', save=False)
         assert (await wait_for(socket, 'listening'))['streamRate'] == 24000
         greeting = 'Yes, sir.' if health.get('brain') == 'qwen' else 'Yes, this is Sam.'
-        for line, expected in [(greeting, 'Opening.ASKINGHOMEOWNER'),
+        for line, expected in [(greeting, 'Opening.ASKINGHOMEOWNER' if statesmith else 'Qwen4 only'),
                                ('Please do not call again.', 'Stop')]:
             audio, rate = soundfile.read(io.BytesIO(spoken_reply(line)), dtype='float32')
             pcm = np.pad(resample_poly(audio, SAMPLE_RATE, rate).clip(-1, 1), (8000, 32000))
@@ -152,12 +155,12 @@ async def check_cascade(host, health):
                 await asyncio.gather(sender, return_exceptions=True)
 
 
-async def run(port, require_atd, recognizer='whistle'):
+async def run(port, require_atd, recognizer='whistle', statesmith=True):
     host = f'127.0.0.1:{port}'
     with urlopen(f'http://{host}/health', timeout=5) as response:
         health = json.load(response)
     if recognizer == 'cascade':
-        return await check_cascade(host, health)
+        return await check_cascade(host, health, statesmith)
     if require_atd and not health['auto']:
         raise RuntimeError(health['atd'])
     await asyncio.to_thread(check_audio_retries, recognizer)
@@ -208,9 +211,12 @@ if __name__ == '__main__':
     parser.add_argument('--require-atd', action='store_true')
     parser.add_argument('--recognizer', choices=RECOGNIZERS, default='whistle')
     parser.add_argument('--capture', action='store_true', help='Also save, replay and delete a synthetic homeowner clip')
+    parser.add_argument('--direct', action='store_true', help='Test the Qwen4-only solar flow with Open Cascade')
     args = parser.parse_args()
+    if args.direct and args.recognizer != 'cascade':
+        parser.error('--direct requires --recognizer cascade')
     if args.capture and args.recognizer == 'cascade':
         parser.error('Open Cascade does not store microphone clips.')
-    asyncio.run(run(args.port, args.require_atd, args.recognizer))
+    asyncio.run(run(args.port, args.require_atd, args.recognizer, not args.direct))
     if args.capture:
         asyncio.run(check_capture(args.port, args.recognizer))

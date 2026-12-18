@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import AsyncMock, patch
 
-from machines import Machines, parse
+from machines import Machines, counters, parse
 
 
 class MachineTests(unittest.IsolatedAsyncioTestCase):
@@ -11,6 +11,28 @@ class MachineTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(parse('GPU, 8192, 3000, 0, N/A, [Not Supported]')['watts'])
         with self.assertRaises(ValueError):
             parse('GPU, 8192, 10000, 30, 50, 12')
+
+    def test_linux_and_windows_memory(self):
+        self.assertEqual(counters(['cpu  10 5 10 70 5 0 0 0 15 0', 'MemTotal: 204800 kB',
+                                   'MemFree: 8192 kB', 'MemAvailable: 71680 kB']), (75, 100, 200, 70))
+        self.assertEqual(counters(['75 100 200 70']), (75, 100, 200, 70))
+
+    async def test_interval_cpu_and_bad_probe(self):
+        sampler = Machines()
+        proc = AsyncMock()
+        proc.returncode = 0
+        gpu = b'RTX 3060, 12288, 7528, 25, 55, 18.2\n'
+        proc.communicate.side_effect = [(c + gpu, None) for c in
+                                       (b'75 100 200 70\n', b'95 200 200 65\n', b'unavailable\n')]
+        with patch('asyncio.create_subprocess_exec', return_value=proc):
+            first = await sampler.sample('asr', 'admin')
+            second = await sampler.sample('asr', 'admin')
+            third = await sampler.sample('asr', 'admin')
+        self.assertNotIn('cpu', first)
+        self.assertEqual(second['cpu'], 80)
+        self.assertEqual(second['ramUsed'], 135)
+        self.assertEqual(third['load'], 25)
+        self.assertNotIn('cpu', third)
 
     async def test_shared_and_expired(self):
         with patch.dict('os.environ', SOLER_STATS_ASR='worker-a', SOLER_STATS_LLM='worker-b'):

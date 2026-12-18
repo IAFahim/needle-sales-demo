@@ -100,8 +100,8 @@ def sales_classify(samples: list[Sample] | None = None) -> dict:
 
 
 @server.tool()
-def sales_simulate(replies: list[str], voice: str = '') -> dict:
-    """Run a fresh live WebSocket call with typed synthetic replies. Measure decisions and complete WAV arrival, including cache hits. No microphone or playback."""
+def sales_simulate(replies: list[str], voice: str = '', statesmith: bool = True) -> dict:
+    """Run a fresh live WebSocket call with typed synthetic replies. Set statesmith=false for Qwen4 alone on the same solar exercise. Measure decisions and complete WAV arrival, including cache hits. No microphone or playback."""
     if not 1 <= len(replies) <= 30 or any(not text.strip() or len(text) > 512 for text in replies):
         raise ValueError('Supply 1 to 30 replies of 1 to 512 characters.')
     state = sales_status()
@@ -115,6 +115,16 @@ def sales_simulate(replies: list[str], voice: str = '') -> dict:
         opening = json.loads(ws.recv(timeout=15))
         if opening.get('kind') != 'opening':
             raise RuntimeError('Could not open a fresh call.')
+        if not statesmith:
+            if state.get('brain') != 'qwen':
+                raise ValueError('Qwen4 must be configured for direct calls.')
+            ws.send(json.dumps({'action': 'reset', 'statesmith': False}))
+            # The initial opening can be followed by a Ready status before reset is processed.
+            opening = json.loads(ws.recv(timeout=15))
+            while opening.get('kind') == 'status':
+                opening = json.loads(ws.recv(timeout=15))
+            if opening.get('kind') != 'opening' or opening.get('statesmith') is not False:
+                raise RuntimeError('Could not start a direct Qwen4 call.')
         ws.send(json.dumps({'action': 'voice', 'voice': voice}))
         for text in replies:
             start = time.perf_counter()
@@ -143,19 +153,23 @@ def sales_simulate(replies: list[str], voice: str = '') -> dict:
             turns.append(entry)
             if entry['ended']:
                 break
-    return {'opening': opening['text'], 'turns': turns, 'skipped': len(replies) - len(turns),
+    return {'opening': opening['text'], 'statesmith': opening.get('statesmith', True), 'turns': turns, 'skipped': len(replies) - len(turns),
             'decision': timing([t['decision_ms'] for t in turns]),
             'through_audio': timing([t['audio_ms'] for t in turns if 'audio_ms' in t])}
 
 
 @server.tool()
-def sales_audio_check(recognizer: Literal['cascade', 'cohere', 'nano', 'whisper', 'whistle'] = 'cohere') -> dict:
-    """Test synthetic microphone audio, missed speech, recognition, transitions, voice output and stop. Never opens a microphone or saves recordings. Changing recognizers reloads the shared ASR worker."""
+def sales_audio_check(recognizer: Literal['cascade', 'cohere', 'nano', 'whisper', 'whistle'] = 'cohere', statesmith: bool = True) -> dict:
+    """Set recognizer=cascade and statesmith=false to test Qwen4-only calls. Test synthetic microphone audio, recognition, transitions, voice output and stop. Never opens a microphone or saves recordings. Changing recognizers reloads the shared ASR worker."""
     if recognizer != 'whistle' and recognizer not in sales_status()['models']:
         raise ValueError('The requested recognizer is offline.')
     python = os.environ.get('SOLER_REALTIME_PYTHON', str(ROOT / '.venv/bin/python'))
     cmd = [python, '-u', str(WEB / 'realtime/smoke.py'), '--require-atd', '--port', str(PORT),
            '--recognizer', recognizer]
+    if not statesmith:
+        if recognizer != 'cascade' or sales_status().get('brain') != 'qwen':
+            raise ValueError('Use recognizer=cascade and configure Qwen4 for the direct microphone check.')
+        cmd.append('--direct')
     start = time.perf_counter()
     proc = subprocess.run(cmd, text=True, capture_output=True, timeout=150, check=False,
                           env={**os.environ, 'OPENBLAS_NUM_THREADS': '1', 'OMP_NUM_THREADS': '1'})
@@ -165,10 +179,15 @@ def sales_audio_check(recognizer: Literal['cascade', 'cohere', 'nano', 'whisper'
 
 
 @server.tool()
-def sales_benchmark(cases: list[Scenario] | None = None, repeat: int = 1) -> dict:
-    """Run the active brain’s regression suite, or synthetic scenarios, against the real local .NET API without audio. Expect keys include before, after, applied, label, reason, ended, modelPasses, fallback and replyContains."""
+def sales_benchmark(cases: list[Scenario] | None = None, repeat: int = 1, statesmith: bool = True) -> dict:
+    """Set statesmith=false to test Qwen4 alone. Run the active brain’s regression suite, or synthetic scenarios, against the real local .NET API without audio. Expect keys include before, after, applied, label, reason, ended, modelPasses, fallback and replyContains."""
     if cases is None:
-        path = WEB / 'realtime/qwen-cases.json' if sales_status().get('brain') == 'qwen' else WEB / 'replay-cases.json'
+        if not statesmith:
+            path = WEB / 'realtime/direct-cases.json'
+        elif sales_status().get('brain') == 'qwen':
+            path = WEB / 'realtime/qwen-cases.json'
+        else:
+            path = WEB / 'replay-cases.json'
         cases = [Scenario.model_validate(case) for case in json.loads(path.read_text())]
     if not cases or not 1 <= repeat <= 20 or repeat * sum(len(c.turns) for c in cases) > 1000:
         raise ValueError('Supply 1 to 20 repetitions and up to 1000 total turns.')
@@ -178,7 +197,9 @@ def sales_benchmark(cases: list[Scenario] | None = None, repeat: int = 1) -> dic
     try:
         for run in range(repeat):
             for case in cases:
-                state = client.request('POST', '/api/reset')
+                state = client.request('POST', '/api/reset' if statesmith else '/api/reset?statesmith=false')
+                if state.get('stateSmith', True) != statesmith:
+                    raise RuntimeError('The server did not select the requested call flow.')
                 previous = len(failures)
                 for step, item in enumerate(case.turns, 1):
                     if state['ended']:
@@ -200,7 +221,7 @@ def sales_benchmark(cases: list[Scenario] | None = None, repeat: int = 1) -> dic
                         untested += 1
     finally:
         client.request('POST', '/logout')
-    return {'cases': len(cases) * repeat, 'passed': passed, 'without_assertions': untested,
+    return {'statesmith': statesmith, 'cases': len(cases) * repeat, 'passed': passed, 'without_assertions': untested,
             'checks': checks, 'failure_count': len(failures), 'first_failures': failures[:25], 'decision': timing(timings)}
 
 

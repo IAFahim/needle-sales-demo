@@ -2,7 +2,12 @@
 
 Choose **Open Cascade · Qwen3-ASR 0.6B** under **Speech recognition**. Select a voice and press **Load model** if it is unloaded. **Preview** reads the text inside **Try the same line in different voices**. Start the mic once the voice is ready.
 
-**Solar assessment** uses Qwen4 to interpret the caller and write conversational responses. Each request includes the pending question, input source and up to six recent turns. Qwen4 can answer a question without advancing the assessment. StateSmith advances on the interpreted answer and supplies the next required question. Fixed checks handle direct opt-outs, hazards, eligibility limits and booking readbacks. The server reports an unavailable model and holds the question if inference fails. No Needle weights are loaded in Qwen mode.
+**Solar assessment** has two call flows. Switching starts a fresh simulated call in this tab. Stop the microphone before switching. **New call** keeps the selected flow. The tab remembers its selection through a refresh. Other sessions are independent.
+
+- **Qwen4 + StateSmith** is the initial setting. Qwen4 interprets the caller and writes conversational responses using the pending question and up to six recent turns. StateSmith supplies the next required question. Eligibility limits and booking readbacks are checked by code.
+- **Qwen4 only** uses the same opening and fictional solar scenario. Qwen4 gets the conversation history, picks the next question, writes the whole reply and decides when to finish. The server bypasses StateSmith and the booking parser. Verify any appointment or qualification details yourself when comparing the two versions.
+
+Both flows retain direct stop, hazard, human request and audio quality checks. Neither loads the Needle model. All appointments are simulated.
 
 **Free conversation** uses the upstream `Call`, editable prompt, speech guidance and reply-length notes. It has its own conversation history and no appointment actions. Starting a new microphone session starts fresh. Use this mode to compare phrasing across voices. The microphone stream is ephemeral in both Cascade modes. Use the original local recognizers to review saved microphone clips.
 
@@ -16,7 +21,7 @@ Local LiveKit room, Silero VAD, v1-mini turn detection
   |                         |
   |                         +--> Windows GPU, Qwen3-ASR 0.6B
   |                         +--> LLM PC, Qwen4-35B-A3B
-  |                         +--> Sales only, StateSmith and booking rules
+  |                         +--> Guided sales only, StateSmith and booking rules
   v
 Local GPU, Mika / Ming / Caramel
   | LiveKit audio track
@@ -68,7 +73,11 @@ The optional Mika integration uses the original reference inside the Open Cascad
 
 ### Three-PC readings
 
-The authenticated page shows GPU use, VRAM, temperature and power. The percentage is GPU activity. The bar represents VRAM. Measurements include the whole device. Set `SOLER_STATS_ASR` and `SOLER_STATS_LLM` to the two host names already configured in the operator's Herdr CLI. Use `SOLER_HC` for a nonstandard CLI path. The voice PC runs `nvidia-smi` locally. Each open page refreshes every 3.5 seconds. A shared sampler limits duplicate work and shows missing readings as unavailable. The browser never chooses commands or remote hosts.
+The authenticated page shows GPU activity, video memory, temperature, power, CPU activity and system RAM. The top bar shows GPU activity. Desktop also has a thin VRAM bar. Resource readings include the entire PC. The model labels reflect the current selection and loaded voice. A GPU can still occupy memory while idle.
+
+Select **Reset peaks** before each trial. Peak GPU use and VRAM reflect the samples observed by that tab. Brief spikes may fall between samples. The page polls every two seconds while visible. The CPU figure needs two consecutive readings. Missing data is marked unavailable.
+
+Set `SOLER_STATS_ASR` and `SOLER_STATS_LLM` to the Windows speech and Linux LLM machines already configured in the operator's Herdr CLI. Use `SOLER_HC` for a nonstandard CLI path. All hosts need `nvidia-smi`. The Windows probe uses Python with the standard library. Linux reads `/proc/stat` and `/proc/meminfo`. A shared sampler limits duplicate work. The browser never chooses commands or remote hosts.
 
 ### Caramel
 
@@ -97,4 +106,4 @@ cd web/realtime
 "$SOLER_REALTIME_PYTHON" smoke.py --port 8787 --recognizer cascade
 ```
 
-The MCP tool `sales_audio_check` accepts `recognizer="cascade"`. It sends synthetic audio, checks the recognizer and sales state, and requires audible PCM and a successful opt-out. `sales_status` reports the loaded voices. A fresh call with the browser is still useful for judging timing, interruptions and voice quality.
+The MCP tool `sales_audio_check` accepts `recognizer="cascade"`. Set `statesmith=false` for the Qwen4-only audio check, or run `python web/realtime/smoke.py --port 8787 --recognizer cascade --direct`. It sends synthetic audio, checks the recognizer and sales state, and requires audible PCM and a successful opt-out. `sales_status` reports the loaded voices. A fresh call with the browser is still useful for judging timing, interruptions and voice quality.

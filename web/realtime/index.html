@@ -6,32 +6,58 @@
 <style>
   :root { color-scheme: dark; font: 16px system-ui, sans-serif; background: #101615; color: #e6eeea; }
   body { margin: 0; }
-  main { max-width: 690px; margin: 6vh auto; padding: 0 22px; }
+  main { max-width: 690px; margin: 3vh auto; padding: 0 22px; }
   h1 { font-size: clamp(2rem, 5vw, 3.4rem); margin: 0 0 12px; letter-spacing: -.045em; }
   .stack, .status { color: #a6b9ae; margin: 0 0 12px; line-height: 1.5; }
   section { background: #18231f; border: 1px solid #2e4237; border-radius: 18px; padding: 18px; margin-top: 20px; }
-  main { margin: 3vh auto; }
-  #fleet { padding: 14px 16px; margin: 16px 0 0; }
-  #fleet header, .measure, .machine-title { display:flex; align-items:baseline; justify-content:space-between; gap:5px; }
-  #fleet header { font-size:.83rem; font-weight:600; }
-  #tick, .measure, .device { color:#adc1b8; font-size:.75rem; font-weight:400; }
-  #machines { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:10px; gap:18px; }
-  .machine { min-width:0; font-variant-numeric:tabular-nums; }
-  .machine-title { font-size:.84rem; }
-  .busy { color:#bdf0c1; }
-  .machine:nth-child(2) { --meter: #92c9ef; }
-  .machine:nth-child(3) { --meter: #eec28e; }
-  .machine .bar { height:5px; background:#35463f; border-radius:3px; margin:7px 0 6px; overflow:hidden; }
-  .bar span { display:block; border-radius:3px; height:100%; background:var(--meter,#91dba9); }
-  .device { display:block; margin:4px 0; }
-  @media (max-width:620px) {
-    #machines { grid-template-columns:1fr; gap:9px; }
-    .machine { display:grid; grid-template-columns: 46% 1fr; align-items:center; gap:0 14px; }
-    .machine .bar { grid-column:2; grid-row:1; }
-    .machine .device { margin:2px 0; }
-    .machine-title { font-size:.8rem; }
-    .measure, .device { font-size:.71rem; }
+  #studio { min-width:0; }
+  #fleet { padding:16px 18px; }
+  #fleet header, .measure, .machine-title, #flow-head { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+  #fleet header { font-size:1rem; font-weight:650; }
+  #peaks { padding:6px 9px; font-size:.76rem; }
+  #tick, .measure, .device, .peak, #flow-info { color:#adc1b8; font-size:.79rem; font-weight:400; }
+  #tick { display:block; margin-top:4px; }
+  .machine { border-top:1px solid #35463f; margin-top:14px; padding-top:14px; font-variant-numeric:tabular-nums; --meter:#91dba9; }
+  .machine-title { font-size:.94rem; }
+  .busy { color:var(--meter); font-weight:600; }
+  .machine:nth-child(2) { --meter:#92c9ef; }
+  .machine:nth-child(3) { --meter:#eec28e; }
+  .machine .bar { height:6px; background:#35463f; border-radius:3px; margin:6px 0; overflow:hidden; }
+  .bar span { display:block; border-radius:3px; height:100%; background:var(--meter); transition:width .35s; }
+  .machine .memory { height:3px; opacity:.7; }
+  .device { color:#d3e4db; display:block; margin:4px 0; }
+  .measure { margin-top:4px; color:#c0d0c9; }
+  .peak { margin-top:5px; color:var(--meter); }
+  #flow-head { margin-bottom:7px; font-size:.9rem; }
+  #flow .modes { margin-bottom:6px; }
+  #flow button { padding:9px 3px; font-size:.86rem; }
+  #flow-info { margin:0 0 14px; }
+  #flow { border-top:1px solid #35463f; padding-top:12px; }
+  @media (min-width:1000px) {
+    main:has(#fleet:not([hidden])) { max-width:1080px; }
+    #workspace:has(#fleet:not([hidden])) { display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:22px; align-items:start; }
+    #studio { grid-area:1 / 1; }
+    #fleet { grid-area:1 / 2; position:sticky; top:14px; max-height:calc(100dvh - 68px); overflow-y:auto; }
+  }
+  @media (max-width:999px) {
     #fleet { padding:11px 13px; }
+    #fleet header { font-size:.92rem; }
+    .machine { margin-top:8px; padding-top:7px; }
+    .machine-title { font-size:.82rem; }
+    .machine .bar { height:4px; margin:3px 0; }
+    .device, .measure, .peak, #tick { margin:2px 0 0; font-size:.74rem; }
+    #machines { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+    .machine-title,.measure { align-items:start; flex-wrap:wrap; gap:3px; }
+  }
+  @media (max-width:660px) {
+    #machines { grid-template-columns:1fr; gap:0; }
+    .machine { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); column-gap:12px; }
+    .machine .memory { display:none; }
+    .machine .bar { grid-column:2; grid-row:1; align-self:center; }
+    .machine .device { grid-column:1; grid-row:2 / 4; }
+    .peak { grid-column:1 / -1; }
+    .machine-title { font-size:.8rem; }
+    .measure, .device, .peak { font-size:.71rem; }
   }
   .controls, form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   #confirm { margin-bottom: 12px; }
@@ -90,14 +116,25 @@
   <form id="exit" method="post" action="/logout" hidden><button>Sign out</button></form>
   <h1>Soler voice simulation</h1>
   <p class="stack" id="intro">Play Sam Rivera in a simulated solar call. Start the mic to talk with Emma, or type a reply below. Use fictional details.</p>
-  <section id="fleet" aria-label="Live GPU statistics" hidden>
-    <header><span>GPU activity</span><span id="tick"></span></header>
+  <div id="workspace">
+  <section id="fleet" aria-label="Live PC statistics" hidden>
+    <header><span>Live PC stats</span><button type="button" id="peaks">Reset peaks</button></header>
+    <span id="tick"></span>
     <div id="machines"></div>
   </section>
+  <div id="studio">
   <section aria-label="Voice controls">
     <div id="modes" class="modes" role="group" aria-label="Call mode" hidden>
       <button id="sales" aria-pressed="true">Solar assessment</button>
       <button id="talk" aria-pressed="false">Free conversation</button>
+    </div>
+    <div id="flow" hidden>
+      <div id="flow-head"><span>Call flow</span></div>
+      <div class="modes" role="group" aria-label="Call flow">
+        <button id="guided" aria-pressed="true">Qwen4 + StateSmith</button>
+        <button id="direct" aria-pressed="false">Qwen4 only</button>
+      </div>
+      <p id="flow-info"></p>
     </div>
     <div id="custom" hidden>
       <label for="prompt">Voice prompt</label>
@@ -155,6 +192,8 @@
       <button id="send" disabled>Send</button>
     </form>
   </section>
+  </div>
+  </div>
 </main>
 <script type="module">
   const $ = (id) => document.getElementById(id);
@@ -250,33 +289,99 @@
   let autoTurn = false, automatic = false, busy = false;
   let needsGreeting = false;
   let gpu, switching = false, qwenBrain = false;
+  let guided = true, restoreFlow = true, resetting = false;
+  function chooseFlow(value) {
+    if (context || busy || resetting || !qwenBrain || !opened || !ready) return;
+    resetting = true;
+    audio.pause();
+    audio.hidden = true;
+    confirmName.hidden = true;
+    send('reset', {statesmith:value});
+    buttons();
+  }
+  $('guided').onclick = () => { if (!guided) chooseFlow(true); };
+  $('direct').onclick = () => { if (guided) chooseFlow(false); };
   const machineNames = {asr:'Windows', llm:'LLM PC', voice:'Voice PC'};
+  const peaks = new Map();
+  let latest = [], resetAt = 0;
+  const gib = mb => (mb/1024).toFixed(1).replace(/\.0$/,'');
+  function workload(role) {
+    const lines = [], asr = recognizer.value, key = speaker.value;
+    const voice = {ming:'Ming',mika:'Mika',caramel:'Caramel',kokoro:'Kokoro',pocket:'Pocket TTS',piper:'Piper',qwen:'Serena clips'};
+    if (role === 'asr') {
+      if (asr === 'whistle') return 'ASR on Voice PC';
+      return asr === 'cascade' ? 'Qwen3-ASR 0.6B' : names[asr] || 'Speech recognition';
+    }
+    if (role === 'llm') {
+      lines.push(qwenBrain || free ? 'Qwen4' : 'LLM');
+      if (['kokoro','pocket'].includes(key)) lines.push(voice[key]+' on CPU');
+    } else {
+      if (asr === 'whistle') lines.push('Whistle');
+      if (!free && guided) lines.push('StateSmith');
+      if (gpu?.managed.includes(key)) {
+        lines.push(voice[key] + (gpu.loaded.includes(key) ? '' : ' (unloaded)'));
+      } else if (['qwen','piper'].includes(key)) lines.push(voice[key]);
+      for (const id of gpu?.loaded || []) if (key !== id) lines.push((voice[id] || id)+' loaded');
+      if (!lines.length) lines.push('Audio relay');
+    }
+    return lines.join(' · ');
+  }
+  function showRouting() {
+    for (const box of $('machines').children) box.querySelector('.device').textContent = workload(box.dataset.role);
+  }
   function renderMachines(rows) {
-    $('fleet').hidden = !rows?.length;
-    if (!rows?.length) return;
+    latest = rows || [];
+    $('fleet').hidden = !latest.length;
+    if (!latest.length) return;
     const item = (tag, cls, label='') => {
       const el = document.createElement(tag); el.className = cls; el.textContent = label; return el;
     };
     const stamp = Math.max(...rows.map(r => r.age || 0));
     $('tick').textContent = rows.some(r => r.total)
-      ? 'VRAM · ' + new Date(Date.now()-stamp*1000).toLocaleTimeString() : 'Waiting for readings';
+      ? 'Sampled ' + new Date(Date.now()-stamp*1000).toLocaleTimeString() + ' · whole PC'
+      : 'Waiting for readings';
     $('machines').replaceChildren(...rows.map(r => {
       const box = item('div','machine'), header = item('div','machine-title');
-      const label = r.role==='asr' ? 'Speech to text' : r.role==='llm' ? 'Qwen4' :
-                    (gpu?.loaded?.[0] || 'Voice').replace(/^./, c=>c.toUpperCase());
-      header.append(item('strong','',machineNames[r.role]), item('span','busy', r.total ? r.load+'%' : '—'));
-      const bar = item('div','bar'), width = item('span','');
-      width.style.width = r.total ? (100*r.used/r.total)+'%' : '0%';
-      bar.append(width);
-      const usage = r.total ? (r.used/1024).toFixed(1)+' / '+(r.total/1024).toFixed(0)+' GiB' : 'Unavailable';
-      const meta = item('div','measure');
-      meta.append(item('span','',usage), item('span','',r.watts==null ? '' : r.watts+' W'));
-      const temp = r.temperature==null ? '' : ' · '+r.temperature+'°C';
-      box.append(header,bar,item('span','device',label+temp),meta);
-      box.title = r.total ? r.gpu+' · '+r.load+'% GPU usage · '+r.used+' MiB allocated' : 'No recent reading';
+      box.dataset.role = r.role;
+      const name = item('strong','',machineNames[r.role]);
+      header.append(name, item('span','busy',r.total ? 'GPU '+r.load+'%' : '—'));
+      const bar = item('div','bar'), fill = item('span','');
+      fill.style.width = r.total ? r.load+'%' : '0%';
+      bar.append(fill);
+      bar.title = 'GPU activity';
+      box.append(header,bar,item('span','device',workload(r.role)));
+      const measure = (a,b) => {
+        const line = item('div','measure');
+        line.append(item('span','',a),item('span','',b));
+        box.append(line);
+      };
+      if (!r.total) {
+        measure('No recent reading','');
+        return box;
+      }
+      const temp = [r.temperature==null ? '' : r.temperature+'°C', r.watts==null ? '' : r.watts+' W'].filter(Boolean);
+      measure('VRAM '+gib(r.used)+' / '+gib(r.total)+' GiB',temp.join(' · '));
+      const memory = item('div','bar memory'), allocation = item('span','');
+      allocation.style.width = (100*r.used/r.total)+'%';
+      memory.title = 'Video memory in use';
+      memory.append(allocation);
+      box.append(memory);
+      measure(r.ram ? 'RAM '+gib(r.ramUsed)+' / '+gib(r.ram)+' GiB' : 'RAM —',r.cpu==null ? 'CPU —' : 'CPU '+r.cpu+'%');
+      if (Date.now() - (r.age || 0)*1000 >= resetAt) {
+        const p = peaks.get(r.role) || {load:0,used:0};
+        peaks.set(r.role,{load:Math.max(p.load,r.load),used:Math.max(p.used,r.used)});
+      }
+      const p = peaks.get(r.role);
+      box.append(item('div','peak',p ? 'Peak GPU '+p.load+'% · VRAM '+gib(p.used)+' GiB' : 'Waiting for next sample'));
+      box.title = r.gpu + ' · Peaks from samples since page load or reset';
       return box;
     }));
   }
+  $('peaks').onclick = () => {
+    peaks.clear();
+    resetAt = Date.now()+1;
+    renderMachines(latest);
+  };
   for (const action of ['load', 'unload']) {
     $(action).onclick = () => {
       switching = true;
@@ -306,6 +411,19 @@
 
   function buttons() {
     const connected = socket?.readyState === WebSocket.OPEN && ready;
+    if (connected && opened && restoreFlow && !free) {
+      restoreFlow = false;
+      if (qwenBrain && sessionStorage.getItem('solerFlow') === 'direct' && guided) {
+        chooseFlow(false);
+        return;
+      }
+    }
+    $('flow').hidden = free || !qwenBrain;
+    $('guided').setAttribute('aria-pressed', String(guided));
+    $('direct').setAttribute('aria-pressed', String(!guided));
+    $('flow-info').textContent = context ? 'Stop the mic to switch call flows.' :
+      (guided ? 'StateSmith guides the questions.' : 'Qwen4 chooses every question and reply.') + ' Switching starts a new call.';
+    showRouting();
     const cascade = recognizer.value === 'cascade';
     const managed = gpu?.managed.includes(speaker.value);
     const loaded = gpu?.loaded.includes(speaker.value);
@@ -320,18 +438,19 @@
       $('model-info').textContent = changing ? 'First load can take a minute.' : gpu.inUse ? 'Model locked during a call.'
         : !loaded && active ? 'Loading replaces ' + active + '.' : '';
     }
-    record.disabled = busy || !(context || connected && opened && (!ended || free) && !needsLoad);
-    $('sales').disabled = $('talk').disabled = speaker.disabled = $('prompt').disabled = busy || !!context || changing;
+    $('direct').disabled = $('guided').disabled = !connected || !opened || busy || !!context || changing || resetting;
+    record.disabled = resetting || busy || !(context || connected && opened && (!ended || free) && !needsLoad);
+    $('sales').disabled = $('talk').disabled = speaker.disabled = $('prompt').disabled = resetting || busy || !!context || changing;
     save.parentElement.hidden = remote || cascade;
-    reset.disabled = !connected;
+    reset.disabled = !connected || resetting;
     record.setAttribute('aria-pressed', String(!!context));
     $('preview').disabled = busy || !!context || !connected || !opened || !speaker.value || needsLoad;
     save.disabled = busy || !!context || cascade;
     recognizer.disabled = busy || !!context || free;
     if (ready && (cascade || qwenBrain)) $('health').textContent = (cascade ? 'LiveKit · ' : '') +
-      (free ? 'Qwen4 · Free conversation' : qwenBrain ? 'Qwen4 · Solar assessment' : 'Needle + StateSmith');
+      (free ? 'Qwen4 · Free conversation' : qwenBrain ? (guided ? 'Qwen4 + StateSmith' : 'Qwen4 only') : 'Needle + StateSmith');
     for (const b of document.querySelectorAll('[data-cmd="play_clip"]')) b.disabled = busy || !!context || !connected;
-    $('send').disabled = !connected || !opened || (free ? !context : ended) || (!context && needsLoad);
+    $('send').disabled = resetting || !connected || !opened || (free ? !context : ended) || (!context && needsLoad);
   }
 
   async function refresh() {
@@ -340,7 +459,7 @@
       ready = state.soler;
       gpu = state.gpu;
       qwenBrain = state.brain === 'qwen';
-      renderMachines(state.machines);
+
       $('compare').hidden = !state.samples;
       if (speaker.dataset.options !== JSON.stringify(state.voices)) {
         speaker.dataset.options = JSON.stringify(state.voices);
@@ -350,6 +469,7 @@
         send('voice', {voice: speaker.value});
       }
       setModels(state.models ?? []);
+      renderMachines(state.machines);
       autoTurn = state.auto;
       const fish = state.atd_download < 100 ? `Downloading Fish ATD (${state.atd_download}%)` : state.atd;
       $('health').textContent = `${ready ? 'Soler ready' : 'Waiting for Soler'} · ${fish}`;
@@ -477,6 +597,9 @@
         try { await playback.play(); } catch { event.textContent = 'Press play to hear your clip.'; }
         break;
       case 'opening':
+        guided = result.statesmith !== false;
+        if (resetting) sessionStorage.setItem('solerFlow', guided ? 'guided' : 'direct');
+        resetting = false;
         needsGreeting = true;
         $('spoken').textContent = '';
         opened = true;
@@ -499,7 +622,8 @@
           v.asrQuality == null ? '' : score + ' ' + v.asrQuality.toFixed(2), v.brain ? '' : v.milliseconds + ' ms'];
         const reader = v.brain ? v.brain + ' · ' + v.milliseconds + ' ms' : v.modelPasses ? `Needle: ${v.modelPasses} ${v.modelPasses === 1 ? 'pass' : 'passes'}`
           : t.applied === 'Retry audio' ? '' : 'Word rules';
-        $('trace').textContent = [...speech, reader, `${t.applied} (${v.reason.replaceAll('_', ' ')})`,
+        $('trace').textContent = !guided ? [...speech, reader, 'StateSmith off', t.applied].filter(Boolean).join(' · ') :
+          [...speech, reader, `${t.applied} (${v.reason.replaceAll('_', ' ')})`,
           t.before === t.after ? `Waiting at ${t.after}` : `${t.before} → ${t.after}`, v.brain ? '' : t.replySource].filter(Boolean).join(' · ');
         ended = result.ended;
         const owner = t.after === 'Opening.ASKINGHOMEOWNER';
@@ -519,7 +643,7 @@
         $('trace').textContent = 'Qwen3-ASR 0.6B · ' + result.model + ' · Open Cascade';
         break;
       case 'listening': automatic = result.auto; streamRate = result.streamRate || 0; break;
-      case 'error':
+      case 'error': resetting = false; buttons();
       case 'status': event.textContent = result.text; break;
       case 'atd':
         if (!result.label.startsWith('background_')) event.textContent = `${result.label.replaceAll('_', ' ')} · ${result.milliseconds} ms`;
@@ -541,6 +665,8 @@
       switching = false;
       streamRate = 0;
       opened = false;
+      resetting = false;
+      restoreFlow = true;
       confirmName.hidden = true;
       void closeMic();
       event.textContent = 'Reconnecting';
@@ -587,6 +713,7 @@
     input.value = '';
   };
   connect();
-  setInterval(refresh, 3500);
+  setInterval(() => { if (!document.hidden) refresh(); }, 2000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 </script>
 </html>

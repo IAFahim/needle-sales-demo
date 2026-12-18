@@ -132,7 +132,10 @@ class SolarCall:
                 self.client.request('POST', '/login', {'password': password})
                 self.state = self.client.request('GET', '/api/session')
             if action == 'reset':
-                self.state = self.client.request('POST', '/api/reset')
+                path = '/api/reset'
+                if isinstance(value, bool):
+                    path += '?statesmith=' + str(value).lower()
+                self.state = self.client.request('POST', path)
             elif action in ('text', 'cascade'):
                 self.state = self.client.request('POST', '/api/chat', {'revision': self.state['revision'],
                     'text': value, 'cascade': action == 'cascade'})
@@ -208,7 +211,8 @@ class Conversation:
                 if action in ('open', 'reset'):
                     self.call_id = secrets.token_hex(8)
                     self.opening = OPENING if CASCADE else state['opening']
-                    await self.send('opening', text=self.opening, state=state['state'])
+                    await self.send('opening', text=self.opening, state=state['state'],
+                                    statesmith=state.get('stateSmith', True))
                     text = self.opening if action == 'reset' and not CASCADE else None
                 else:
                     turn = state['turns'][-1]
@@ -425,7 +429,7 @@ class Conversation:
             if self.listening:
                 self.release()
                 await self.send('stop')
-            await self.submit('reset')
+            await self.submit('reset', command.get('statesmith'))
 
 
 async def session(socket, public=False):

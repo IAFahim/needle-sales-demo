@@ -107,8 +107,13 @@ public static class SolarApp
         });
         app.MapGet("/api/session", (HttpContext context) => Current(context) is { } session
             ? Results.Ok(session.Snapshot(reader.HasAudio, llm.Configured)) : Results.Unauthorized());
-        app.MapPost("/api/reset", (HttpContext context) => Current(context) is { } session
-            ? session.Reset(reader.HasAudio, llm.Configured) : Results.Unauthorized());
+        app.MapPost("/api/reset", (HttpContext context, bool? statesmith) =>
+        {
+            if (Current(context) is not { } session) return Results.Unauthorized();
+            if (statesmith == false && !reader.Qwen)
+                return Results.BadRequest(new { error = "Qwen4 needs to be configured for direct calls." });
+            return session.Reset(reader.HasAudio, llm.Configured, statesmith);
+        });
         app.MapPost("/api/chat", async (HttpContext context) =>
         {
             if (Current(context) is not { } session) return Results.Unauthorized();

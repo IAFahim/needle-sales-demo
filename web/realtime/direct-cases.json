@@ -1,0 +1,23 @@
+[
+  {
+    "name": "Confirm and then opt out",
+    "turns": [
+      {"text":"Yes, sir.","expect":{"before":"Qwen4 only","after":"Qwen4 only","applied":"Reply","modelPasses":0,"ended":false}},
+      {"text":"Please do not call me again.","expect":{"before":"Qwen4 only","applied":"Stop","modelPasses":0,"ended":true}}
+    ]
+  },
+  {
+    "name": "Answer a question about the simulation",
+    "turns": [
+      {"text":"How did you get my details?","expect":{"after":"Qwen4 only","applied":"Reply","replyContains":"fictional","modelPasses":0,"ended":false}},
+      {"text":"I'm not interested.","expect":{"ended":true,"applied":"Decline","modelPasses":0}}
+    ]
+  },
+  {
+    "name": "Listen for several facts in one answer",
+    "turns": [
+      {"text":"Yes, I'm Sam. I own my home, PG&E supplies my power and I own my solar panels.","expect":{"before":"Qwen4 only","after":"Qwen4 only","modelPasses":0,"ended":false,"applied":"Reply"}},
+      {"text":"Stop calling.","expect":{"ended":true,"applied":"Stop","modelPasses":0}}
+    ]
+  }
+]
