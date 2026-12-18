@@ -710,6 +710,8 @@ sealed class Call
         };
     }
 
+    static readonly Regex Seasonal = Pattern(@"\b(?:summers?|winters?|springs?|falls?|autumn|season(?:s|al(?:ly)?)?|month to month|depends on the (?:month|season|time of year)|varies|goes up and down)\b");
+
     // "It's like 250, maybe 300": the amounts said, in dollars. Only plain amounts count.
     static List<int>? BillAmounts(string words, int most = 2000)
     {
@@ -781,7 +783,10 @@ sealed class Call
             case Questions.Solar when NoPanelsAnyMore.IsMatch(words): return VoiceEvent.No;
             case Questions.Bill or Questions.BillOver100 when !Hypothetical.IsMatch(words) && !words.Contains('?') && BillAmounts(words) is { Count: > 0 } amounts:
                 int line = question == Questions.Bill ? 150 : 100;
-                return amounts.All(a => a >= line) ? VoiceEvent.Yes : amounts.All(a => a < line) ? VoiceEvent.No : null;
+                if (amounts.All(a => a >= line)) return VoiceEvent.Yes;
+                if (amounts.All(a => a < line)) return VoiceEvent.No;
+                // "Summer it's like 300, winter 100": the question asks for the average, so average the seasons.
+                return Seasonal.IsMatch(words) ? amounts.Average() >= line ? VoiceEvent.Yes : VoiceEvent.No : null;
             case Questions.Bill or Questions.BillOver100 when BillLow.IsMatch(words): return VoiceEvent.No;
             case Questions.Shade when SunAllDay.IsMatch(words) && !Shady.IsMatch(words): return VoiceEvent.No;
             case Questions.Bill or Questions.BillOver100 when BillHigh.IsMatch(words) && !Negation.IsMatch(words): return VoiceEvent.Yes;

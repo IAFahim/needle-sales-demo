@@ -4500,5 +4500,51 @@
         }
       }
     ]
+  },
+  {
+    "name": "Bill: summer and winter amounts are averaged",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Summer it's like 300, winter 100.",
+        "expect": {
+          "after": "Qualify.ASKINGROOFTYPE"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Bill: a low seasonal average asks the $100 question",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "It varies, 90 to 120.",
+        "expect": {
+          "after": "Qualify.ASKINGBILLOVER100"
+        }
+      }
+    ]
   }
 ]
