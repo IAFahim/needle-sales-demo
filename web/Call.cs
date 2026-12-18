@@ -172,6 +172,11 @@ sealed class Call
             ClauseBreak.Split(words).FirstOrDefault(c => c.Trim(' ', ',', '.', '!', ';').Length > 0)?.Trim(' ', ',', '.', '!', ';') is { } opening &&
             ProfileAnswer.IsMatch(opening) && !Proxy.IsMatch(words))
             (decision, aside) = (new VoiceDecision(VoiceEvent.Yes, "profile_introduction"), true);
+        // "Yeah, go ahead" or "That's me, what's up?" confirms the name and invites the pitch.
+        if (safeText && aside is null && flow.Question == Questions.Identity && decision.Event is VoiceEvent.Yes or VoiceEvent.Unclear &&
+            !decision.RequiresSafetyReview && GoAhead.Match(words) is { Success: true } invite &&
+            invite.Groups["lead"].Value.Trim(' ', ',', '.', '!', ';') is { Length: > 0 } invited && (PlainYes.IsMatch(invited) || ProfileAnswer.IsMatch(invited)))
+            (decision, words) = (new VoiceDecision(VoiceEvent.Yes, "go_ahead"), invited);
         if (safeText && flow.Question == Questions.Identity && decision.Event == VoiceEvent.Unclear && !decision.RequiresSafetyReview && NotHere.IsMatch(words))
             (decision, notAvailable) = (new VoiceDecision(VoiceEvent.No, "not_available"), true);
         // "Yes, but I'm kind of busy, make it quick" confirms the name and asks for brevity.
@@ -622,6 +627,7 @@ sealed class Call
     static readonly Regex HowLong = Pattern(@"\b(?:how long (?:is|will|does) (?:this|it|the call)(?: going to)?(?: take| be| last)?|how many more questions|is this (?:going to|gonna) take long|are we almost done|almost done)\b");
     static readonly Regex WhatQuestion = Pattern(@"\b(?:what (?:was|is) the question|what did you (?:ask|just ask)|(?:can|could) you (?:repeat|ask) (?:that|the question)(?: again)?)\b");
     static readonly Regex PoliteIf = Pattern(@",? *\bif (?:at all )?(?:possible|you can|you could|that's (?:okay|ok|alright|all right|fine|possible)|that is (?:okay|ok|fine|possible)|that works|it works|you don't mind|it's not too much trouble)\b");
+    static readonly Regex GoAhead = Pattern(@"^(?<lead>.+?)[\s,.!;-]+(?:(?:sure|okay|ok|yeah)[,. ]+)?(?:go ahead|go for it|i'm listening|what's up|what is it|what's going on|shoot|fire away)[?.!\s]*$");
     static readonly Regex LeadYes = Pattern(@"^(?:yes|yeah|yep|yup|speaking|that's me|this is (?:sam|him|her|he|she))\b");
     static readonly Regex Hurry = Pattern(@"\b(?:busy|in a hurry|rushed|short on time|make it (?:quick|fast|short)|keep it (?:quick|short|brief)|be quick|(?:only )?(?:have|got) a (?:minute|sec|second))\b");
     static readonly Regex NotNow = Pattern(@"\b(?:call (?:me |us )?(?:back|later|tomorrow)|can't talk|cannot talk|driving|not a good time|bad time|another time|later)\b");

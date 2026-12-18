@@ -4325,5 +4325,41 @@
         }
       }
     ]
+  },
+  {
+    "name": "Opening: 'uh-huh' confirms the name",
+    "turns": [
+      {
+        "text": "Uh huh.",
+        "expect": {
+          "applied": "Yes",
+          "after": "Opening.ASKINGHOMEOWNER"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Opening: 'yeah, go ahead' confirms the name without a recheck",
+    "turns": [
+      {
+        "text": "Yeah, go ahead.",
+        "expect": {
+          "applied": "Yes",
+          "after": "Opening.ASKINGHOMEOWNER"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Opening: 'huh?' still repeats the question",
+    "turns": [
+      {
+        "text": "Huh?",
+        "expect": {
+          "applied": "Courtesy",
+          "after": "Opening.CONFIRMINGNAME"
+        }
+      }
+    ]
   }
 ]
