@@ -241,6 +241,16 @@ sealed class Call
             applied = "Callback requested";
             (reply, after) = End(null, "Of course. I'll end this call here. A callback is noted for this simulation.");
         }
+        // "Thanks, bye" or "I gotta go" means they're hanging up; say goodbye instead of asking again.
+        else if (safeText && !decision.RequiresSafetyReview && decision.Event is VoiceEvent.Unclear or VoiceEvent.Acknowledge &&
+                 decision.Reason is not ("asr_quality" or "invalid_audio" or "no_english_speech" or "no_words") &&
+                 !(flow.Stage == ConversationStage.Middle && booking.State == "Booking.Confirm") && SignOff.IsMatch(words))
+        {
+            applied = "Goodbye";
+            (reply, after) = End(null, MustGo.IsMatch(words)
+                ? "Of course. I'll end this call here. A callback is noted for this simulation."
+                : "No problem. Thanks for your time. Goodbye.");
+        }
         else if (courtesy != Courtesy.Kind.None)
             (reply, after, applied) = (Courtesy.Reply(courtesy, flow.Question == Questions.Identity && courtesy == Courtesy.Kind.Repeat
                 ? "This is Emma from the solar assessment team. " + NameQuestion : current, courtesies++), State, "Courtesy");
@@ -629,6 +639,10 @@ sealed class Call
     static readonly Regex BareHour = Pattern(@"^(?:at )?(?<h>[0-9]{1,2})(?: o'clock)?$");
     static readonly Regex InsteadOf = Pattern(@"\b(?:instead of|rather than|not at)\b.*$");
     static readonly Regex AssessmentTopic = Pattern(@"\b(?:how much (?:does|do|would|will|is) (?:it|solar|this|that|panels?|a system|the (?:system|panels|install|installation)) (?:usually |normally |typically )?(?:cost|run|be)|what (?:does|would) (?:it|solar|this) cost|what's the (?:cost|price)|(?:do|does|will) (?:you|you guys|your company|they|y'all) (?:do|handle|take care of|also do) (?:the )?install(?:ation|ing)?|who does the install(?:ation)?)\b");
+    static readonly Regex SignOff = Pattern(@"^(?:(?:okay|ok|alright|all right|well|um|uh|oh|sorry|thanks|thank you|anyway|so|yeah)[,.!]* )*" +
+        @"(?:(?:i (?:gotta|got to|have to|need to|must) go|i've got to go)(?: now)?(?:[,.!]* (?:sorry|thanks|thank you))*(?:[,.!]* (?:bye(?: bye| now)?|goodbye))?" +
+        @"|(?:bye(?: bye| now| for now)?|goodbye|see (?:ya|you)|take care|talk (?:to you )?later)(?:[,.!]* (?:thanks|thank you|take care|have a (?:good|nice|great) (?:day|one|night|evening)))*)[.!]*$");
+    static readonly Regex MustGo = Pattern(@"\b(?:gotta|got to|have to|need to|must) go\b");
     static readonly Regex CostToCaller = Pattern(@"\b(?:is (?:this|it|the (?:assessment|call|visit)) (?:going to|gonna) cost(?: me)?(?: anything| money)?|(?:does|will|would) (?:this|it|the assessment|the visit) cost(?: me)? (?:anything|money)|is (?:this|it|the assessment|the visit) free|do (?:i|we) have to pay(?: anything| for (?:this|it|the assessment))?|is there (?:a|any) (?:cost|charge|fee))\b");
     static readonly Regex NotBuying = Pattern(@"\b(?:(?:i'm|we're|i am|we are) not (?:buying|paying for|purchasing) anything|(?:i|we) (?:don't|do not) want to (?:buy|pay for) anything)\b");
     static readonly Regex HowLong = Pattern(@"\b(?:how long (?:is|will|does) (?:this|it|the call)(?: going to)?(?: take| be| last)?|how many more questions|is this (?:going to|gonna) take long|are we almost done|almost done)\b");

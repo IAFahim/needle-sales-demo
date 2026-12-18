@@ -4589,5 +4589,50 @@
         }
       }
     ]
+  },
+  {
+    "name": "Opening: 'thanks, bye' says goodbye instead of asking again",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Okay, thanks, bye.",
+        "expect": {
+          "applied": "Goodbye",
+          "after": "Ended"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Opening: 'I gotta go' notes a callback",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "I gotta go, bye.",
+        "expect": {
+          "applied": "Goodbye",
+          "after": "Ended"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Opening: a plain 'thank you' still never ends the call",
+    "turns": [
+      {
+        "text": "Thank you.",
+        "expect": {
+          "applied": "Courtesy",
+          "after": "Opening.CONFIRMINGNAME"
+        }
+      }
+    ]
   }
 ]
