@@ -5,7 +5,7 @@ using System.Text.Json;
 sealed class LocalLlm : IDisposable
 {
     const string Acknowledgments = "Thanks. | Got it. | Thanks for clarifying. | I appreciate that. | Understood.";
-    readonly HttpClient http = new(new SocketsHttpHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(8), MaxResponseContentBufferSize = 32768 };
+    readonly HttpClient http = new(new SocketsHttpHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(12), MaxResponseContentBufferSize = 32768 };
     readonly SemaphoreSlim available = new(1);
     readonly Uri? endpoint;
     readonly string? model;
@@ -70,7 +70,9 @@ sealed class LocalLlm : IDisposable
     async Task<(string? Value, string Status)> Complete(string system, object input, bool brain = false)
     {
         if (endpoint is null) return (null, "LLM unconfigured");
-        if (!await available.WaitAsync(brain ? 2500 : 0)) return (null, "LLM busy");
+        // Allow an in-flight Qwen turn to finish when a replay and a call overlap.
+        // Keep wait + inference within the local runner's 30-second request budget.
+        if (!await available.WaitAsync(brain ? 12000 : 0)) return (null, "LLM busy");
         try
         {
             using var response = await http.PostAsJsonAsync(endpoint, new

@@ -24,7 +24,7 @@ from speech import Speech
 from mika_cache import OPENING, PREVIEW
 from voice_models import VoiceModels
 from machines import Machines
-from recordings import ASSETS, Recordings
+from recordings import ASSETS, CallArchive, Recordings
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
@@ -158,6 +158,9 @@ class Conversation:
         self.call = SolarCall()
         self.call_id = secrets.token_hex(8)
         self.save_clips = False
+        self.archive = None
+        self.archive_error = False
+        self.guided = True
         self.recognizer = 'whistle'
         self.queue = asyncio.Queue(maxsize=3)
         self.input_lock = asyncio.Lock()
@@ -171,7 +174,47 @@ class Conversation:
         self.in_turn = False
         self.first = True
 
+    def archive_call(self, method, *args, **fields):
+        if not self.archive:
+            return
+        try:
+            getattr(self.archive, method)(*args, **fields)
+        except (OSError, wave.Error):
+            self.archive_error = True
+            self.close_archive()
+
+    def close_archive(self):
+        if self.archive:
+            archive, self.archive = self.archive, None
+            try:
+                archive.close()
+            except OSError:
+                self.archive_error = True
+
+    def configure_archive(self, command):
+        requested = command.get('archive') == 'full-call'
+        if not requested or command.get('action') == 'listen':
+            self.archive_call('event', 'capture_stopped')
+            self.close_archive()
+        if not requested or self.archive:
+            return
+        try:
+            self.archive = CallArchive(self.call_id)
+            free = command.get('chat') is True
+            self.archive.event('start', mode='free' if free else 'guided' if self.guided else 'direct',
+                               voice=self.voice, recognizer=self.recognizer,
+                               opening=None if free else self.opening, model=os.getenv('SOLER_LLM_MODEL'))
+        except OSError:
+            self.archive_error = True
+            self.close_archive()
+
     async def send(self, kind, **fields):
+        if kind in ('turn', 'dialogue', 'status', 'speech', 'interrupt', 'error', 'stop',
+                    'atd', 'listening', 'clip_error'):
+            self.archive_call('event', kind, **fields)
+        if self.archive_error:
+            self.archive_error = False
+            await self.socket.send(json.dumps({'kind': 'archive_error', 'text': 'Could not save the full call. Check storage on the host PC.'}))
         await self.socket.send(json.dumps({'kind': kind, **fields}))
 
     async def save_turn(self, wav, turn, call_id):
@@ -213,7 +256,7 @@ class Conversation:
                             await self.send('speech', voice=SPEECH.voices[key], cached=cached, fallback=False)
                             await self.socket.send(wav)
                         else:
-                            await self.speak(key, self.opening)
+                            await self.speak(key, self.opening, log=action == 'greet')
                         await self.send('status', text='Call ended' if self.ended else 'Listening' if self.listening else 'Ready')
                     continue
                 if action in ('text', 'audio') and self.ended:
@@ -224,6 +267,7 @@ class Conversation:
                 self.ended = state['ended']
                 if action in ('open', 'reset'):
                     self.call_id = secrets.token_hex(8)
+                    self.guided = state.get('stateSmith', True)
                     self.opening = OPENING if CASCADE else state['opening']
                     await self.send('opening', text=self.opening, state=state['state'],
                                     statesmith=state.get('stateSmith', True))
@@ -249,12 +293,14 @@ class Conversation:
                 print(f'Local voice turn failed: {error!r}', flush=True)
                 await self.send('error', text='The call could not complete that turn. Try again or start a new call.')
 
-    async def speak(self, key, text):
+    async def speak(self, key, text, *, log=True):
         await self.send('status', text='Preparing ' + SPEECH.voices[key])
         prepared = (await asyncio.to_thread(CASCADE.cache.wav, text)
                     if key == 'mika' and CASCADE and CASCADE.cache else None)
         audio, actual, cached = (prepared, key, True) if prepared else await SPEECH.speak(key, text)
         await self.send('speech', voice=SPEECH.voices[actual], cached=cached, fallback=actual != key)
+        if log:
+            self.archive_call('reply', audio)
         await self.socket.send(audio)
 
     async def listen(self):
@@ -303,6 +349,8 @@ class Conversation:
         pcm = np.frombuffer(data, dtype='<f4')
         if not np.isfinite(pcm).all() or np.abs(pcm).max(initial=0) > 1:
             raise ValueError('Invalid PCM')
+        if self.archive:
+            self.archive_call('pcm', 'caller', (pcm * 32767).astype('<i2').tobytes(), SAMPLE_RATE)
         if self.bridge:
             if len(pcm) > SAMPLE_RATE:
                 raise ValueError('Expected short frames')
@@ -382,6 +430,9 @@ class Conversation:
                     raise RuntimeError('Open Cascade unavailable')
                 from cascade import Bridge
                 self.recognizer = engine
+                if command.get('chat') is True:
+                    self.call_id = secrets.token_hex(8)
+                self.configure_archive(command)
                 prompt = str(command.get('prompt', ''))[:8000] if command.get('chat') is True else None
                 self.bridge = Bridge(CASCADE, self, prompt)
                 await self.send('status', text='Connecting to Open Cascade')
@@ -393,6 +444,7 @@ class Conversation:
                     raise RuntimeError('Open Cascade failed to connect: ' + type(error).__name__) from error
                 return
             self.recognizer = engine if engine in ('cohere', 'nano', 'whisper') else 'whistle'
+            self.configure_archive(command)
             await self.listen()
             if not self.listening and CONTROL:
                 CONTROL.calls.discard(self)
@@ -426,11 +478,23 @@ class Conversation:
             await self.commit()
             self.release()
             await self.send('stop')
+        elif action == 'greeting_playback':
+            self.archive_call('event', 'greeting_playback')
+        elif action == 'repeat_opening' and self.listening and not self.ended:
+            if self.call.state and not self.call.state.get('turns'):
+                self.archive_call('event', 'repeat_opening')
+                if self.bridge and not self.bridge.free:
+                    self.bridge.session.say(self.opening, allow_interruptions=False)
+                elif not self.bridge:
+                    await self.submit('greet')
         elif action == 'playing':
             self.playing = command.get('value') is True
         elif action == 'text':
             text = str(command.get('text', '')).strip()[:512]
             if text:
+                if not self.listening:
+                    self.configure_archive(command)
+                self.archive_call('event', 'typed', text=text)
                 if self.bridge and self.bridge.free:
                     self.bridge.session.generate_reply(user_input=text)
                 else:
@@ -442,6 +506,8 @@ class Conversation:
             if self.listening:
                 self.release()
                 await self.send('stop')
+            self.archive_call('event', 'reset')
+            self.close_archive()
             await self.submit('reset', command.get('statesmith'))
 
 
@@ -470,6 +536,8 @@ async def session(socket, public=False):
         await call.close_bridge()
         call.release()
         await asyncio.gather(worker, return_exceptions=True)
+        call.archive_call('event', 'disconnect')
+        call.close_archive()
         try:
             await asyncio.to_thread(call.call.request, 'close')
         except ReplayError:

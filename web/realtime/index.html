@@ -163,11 +163,13 @@
         <p>Choose a voice, load its model, then press Preview.</p>
       </details>
     </div>
-    <label class="capture"><input id="save" type="checkbox"> Save my replies and transcripts on the host PC for review · 24 hours, last 100 clips</label>
+    <label class="capture"><input id="save" type="checkbox" checked> Record both voices, transcripts and call logs on the host PC until deleted</label>
+    <small id="record-status" role="status"></small>
     <small id="saved" role="status"></small>
     <div class="controls">
       <button id="record" class="primary" disabled>Start mic</button>
       <button id="reset" disabled>New call</button>
+      <button type="button" id="repeat-opening" hidden>Replay greeting</button>
     </div>
     <p id="event" role="status"></p>
     <p id="trace"></p>
@@ -176,10 +178,10 @@
     <p id="clip-error" role="status" hidden></p>
     <details id="history">
       <summary>Saved voice clips (<span id="count">0</span>)</summary>
-      <p class="status">Stop the mic before playing a clip.</p>
+      <p class="status">Latest 100 caller clips. Stop the mic before playback. Full calls are stored separately in the host’s calls folder.</p>
       <audio id="playback" controls hidden></audio>
       <div id="clips"></div>
-      <button id="clear" hidden>Delete all clips</button>
+      <button id="clear" hidden>Delete caller clips</button>
     </details>
   </section>
   <section id="chat" aria-label="Conversation" aria-live="polite"></section>
@@ -214,9 +216,9 @@
     buttons();
   };
   const names = {cohere: 'Cohere Transcribe 2', nano: 'Cohere Transcribe 2 Nano', whisper: 'Whisper large-v3-turbo'};
-  save.checked = !remote && localStorage.getItem('saveClips') === 'on';
+  save.checked = localStorage.getItem('solerArchiveCalls') !== 'off';
   save.onchange = () => {
-    if (!remote) localStorage.setItem('saveClips', save.checked ? 'on' : 'off');
+    localStorage.setItem('solerArchiveCalls', save.checked ? 'on' : 'off');
     $('saved').textContent = '';
   };
   let free = false, opening = '', canCascade = false;
@@ -294,12 +296,22 @@
     buttons();
   }
   $('clear').onclick = () => {
-    if (window.confirm('Delete all saved microphone clips and their transcripts from this PC?')) send('clear_clips');
+    if (window.confirm('Delete all individual caller clips? Full call archives will remain on the host.')) send('clear_clips');
   };
   $('history').ontoggle = () => { if ($('history').open) send('clips'); };
   let mic, context, worklet, url, flushAck, ready = false, opened = false, ended = false;
   let autoTurn = false, automatic = false, busy = false;
-  let needsGreeting = false;
+  let needsGreeting = false, canRepeat = false, greetingPending = false;
+  function greetingStarted() {
+    if (!greetingPending) return;
+    greetingPending = needsGreeting = false;
+    send('greeting_playback');
+  }
+  $('repeat-opening').onclick = async () => {
+    if (output) await output.resume();
+    greetingPending = true;
+    send('repeat_opening');
+  };
   let gpu, switching = false, qwenBrain = false;
   let guided = true, restoreFlow = true, resetting = false;
   function chooseFlow(value) {
@@ -418,15 +430,26 @@
     src.buffer = samples;
     src.connect(output.destination);
     if (playAt < output.currentTime) playAt = output.currentTime + .075;
-    if (playAt - output.currentTime < .55) {
+    // A network burst may deliver most of a sentence together. Keep it intact.
+    // An interruption clears the scheduled sources, including any queued audio.
+    if (playAt - output.currentTime < 15) {
       sources.add(src);
       src.onended = () => sources.delete(src);
       src.start(playAt);
+      if (greetingPending && channel.some(x => Math.abs(x) > .018)) {
+        const active = output;
+        const at = playAt;
+        src.onended = () => {
+          sources.delete(src);
+          if (active === output && active.state === 'running' && active.currentTime >= at) greetingStarted();
+        };
+      }
       playAt += samples.duration;
     }
   }
 
   function send(action, fields = {}) {
+    if (save.checked && (action === 'listen' || action === 'text')) fields.archive = 'full-call';
     if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ action, ...fields }));
   }
 
@@ -462,11 +485,13 @@
     $('direct').disabled = $('guided').disabled = !connected || !opened || busy || !!context || changing || resetting;
     record.disabled = resetting || busy || !(context || connected && opened && (!ended || free) && !needsLoad);
     $('sales').disabled = $('talk').disabled = speaker.disabled = $('prompt').disabled = resetting || busy || !!context || changing;
-    save.parentElement.hidden = free;
+    $('record-status').textContent = context && save.checked ? '● Recording this call on the host PC' : '';
+    $('repeat-opening').hidden = !context || free || ended || !opened || !opening || !canRepeat;
+    $('repeat-opening').disabled = busy || !connected;
     reset.disabled = !connected || resetting;
     record.setAttribute('aria-pressed', String(!!context));
     $('preview').disabled = busy || !!context || !connected || !opened || !speaker.value || needsLoad;
-    save.disabled = busy || !!context || free;
+    save.disabled = busy || !!context;
     recognizer.disabled = busy || !!context || free;
     if (ready && (cascade || qwenBrain)) $('health').textContent = (cascade ? 'LiveKit · ' : '') +
       (free ? 'Qwen4 · Free conversation' : qwenBrain ? (guided ? 'Qwen4 + StateSmith' : 'Qwen4 only') : 'Needle + StateSmith');
@@ -516,6 +541,7 @@
     const closing = context;
     const speakerContext = output;
     output = null;
+    greetingPending = false;
     sources.clear();
     playAt = 0;
     if (speakerContext && speakerContext.state !== 'closed') await speakerContext.close();
@@ -567,9 +593,9 @@
           }
         }
       };
+      greetingPending = needsGreeting && !free;
       send('listen', {save: save.checked && !free, review: save.checked && !free ? 'voice-and-transcript' : '', recognizer: recognizer.value,
         greet: needsGreeting, chat: free, prompt: free ? $('prompt').value : ''});
-      needsGreeting = false;
       context.createMediaStreamSource(mic).connect(worklet);
       worklet.connect(context.destination);
       await context.resume();
@@ -602,8 +628,12 @@
         await refresh();
         break;
       case 'speech':
-        needsGreeting = false;
         $('spoken').textContent = result.voice + (result.fallback ? ' · backup voice' : result.cached ? ' · cached' : ' · generated');
+        break;
+      case 'archive_error':
+        $('record-status').textContent = result.text;
+        $('clip-error').hidden = false;
+        $('clip-error').textContent = result.text;
         break;
       case 'saved':
         $('clip-error').hidden = true;
@@ -626,7 +656,7 @@
         guided = result.statesmith !== false;
         if (resetting) sessionStorage.setItem('solerFlow', guided ? 'guided' : 'direct');
         resetting = false;
-        needsGreeting = true;
+        needsGreeting = canRepeat = true;
         $('spoken').textContent = '';
         opened = true;
         ended = false;
@@ -640,7 +670,7 @@
         buttons();
         break;
       case 'turn': {
-        needsGreeting = false;
+        needsGreeting = canRepeat = greetingPending = false;
         const t = result.turn, v = t.voice;
         addLine(v.input === 'Text' ? 'You' : v.input + ' heard', t.caller);
         if (v.recalled?.length) addLine('Remembered', v.recalled.join(', '));
@@ -681,7 +711,18 @@
         if (!result.label.startsWith('background_')) event.textContent = `${result.label.replaceAll('_', ' ')} · ${result.milliseconds} ms`;
         break;
       case 'interrupt': interrupt(); break;
-      case 'stop': streamRate = 0; await closeMic(); break;
+      case 'stop': {
+        streamRate = 0;
+        // The server can finish before the last words reach the speakers.
+        const lastOutput = output;
+        const remaining = lastOutput ? playAt - lastOutput.currentTime : 0;
+        if (remaining > 0 && lastOutput.state === 'running') {
+          await new Promise(resolve => setTimeout(resolve, remaining * 1000 + 50));
+          if (output !== lastOutput) break;
+        }
+        await closeMic();
+        break;
+      }
     }
   }
   function connect() {
@@ -711,6 +752,7 @@
     };
   }
   audio.onplaying = () => send('playing', { value: true });
+  audio.addEventListener('playing', greetingStarted);
   audio.onpause = audio.onended = () => send('playing', { value: false });
   $('preview').onclick = () => {
     audio.pause();

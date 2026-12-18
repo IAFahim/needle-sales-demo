@@ -5,7 +5,7 @@ using SalesVoice;
 
 sealed partial class Call
 {
-    const string BrainPrompt = """
+    const string BrainPrompt = PhoneRole + """
         You're Emma, an AI talking by phone with a person playing Sam Rivera in a fictional solar assessment on Maple Court.
         You're powered by Qwen4. The input field tells you the actual recognizer. PG&E stands for Pacific Gas and Electric and is listed on the fictional test profile. You're not PG&E. No real account access, calls, savings guarantees, appointments or transfers.
         Interpret the latest caller utterance against the pending question in context. Allow filler and speech recognition errors.
@@ -23,6 +23,7 @@ sealed partial class Call
         renter / no_utility / behind / low_credit / low_bill = clear disqualifier volunteered. Requires PG&E, home ownership, bills current, score at least 650 and monthly power bill at least $100. Distinguish monthly bills from annual true-up.
         Disqualifiers take priority over a simultaneous answer. Not owning the house or place means renter even if answering yes about the utility. Leasing panels is different.
         stop / decline / human / callback / danger = requests no calls, not interested, requests a human, wants to talk later, or needs to attend to safety.
+        upset = irritated or taken aback. For upset give them room to decline. Never treat irritation as a recognition failure.
         question = asks something without a clear answer. hold = asks to wait or talks to someone else. unclear = ambiguous or interrupted.
         speech is your actual spoken response in conversational English. Answer caller questions directly including when they also answered yours.
         If they ask about Qwen, answer honestly. If a question trails off, pick up the audible fragment and let them finish.
@@ -110,10 +111,21 @@ sealed partial class Call
             return Result(Natural.Line("Retry"), "Retry audio");
         else
         {
+            if (IsGreeting(words))
+            {
+                intent = "greeting";
+                return Result(Greeting(history), "Greeting");
+            }
             if (Natural.Check(question, words) is string retry) return Result(retry, "Clarify");
             var interpreted = Natural.Interpret(question, words);
             if (interpreted != words) trace = trace with { Interpreted = interpreted };
             words = interpreted;
+            if (question == Questions.Identity && history.Count > 0 &&
+                !history[^1].Reply.Contains('?') && Natural.ShortAnswer(question, words, []) is "yes" or "no")
+            {
+                intent = "resume";
+                return Result(Natural.Line("Identity"), "Confirm name");
+            }
             asked = true;
             var key = middle ? null : Natural.ShortAnswer(question, words, history);
             if (key != null && llm.ShortAnswers.TryGetValue((question, key), out var saved))
@@ -124,10 +136,11 @@ sealed partial class Call
             else
             {
                 var facts = new Dictionary<string, string>();
-                (intent, speech) = await llm.Think(BrainPrompt, new
+                (intent, speech) = await llm.Think(question == Questions.Identity ? PickupPrompt : BrainPrompt, new
                 {
-                    recent = history.TakeLast(key is null ? 6 : 0).Select(t => new { caller = t.Voice.Interpreted ?? t.Caller, emma = t.Reply }),
-                    input = key is null ? trace.Input : "speech", topic = slot.ToString(), pending = prompt, caller = key ?? words
+                    opening = Natural.Line("Opening"),
+                    recent = history.TakeLast(key is null ? 6 : 0).Select(t => new { person = t.Voice.Interpreted ?? t.Caller, emma = t.Reply }),
+                    input = key is null ? trace.Input : "speech", topic = slot.ToString(), pending = prompt, person = key ?? words
                 }, facts);
                 // In a question, a leading acknowledgement can just be a
                 // conversational lead-in. Require evidence of ownership before
@@ -149,7 +162,23 @@ sealed partial class Call
                 }
             }
             speech = Natural.Clean(Whitespace.Replace(speech, " "), words, true);
-            if (speech.Length > 260 || UnsafeSpeech.IsMatch(speech)) speech = "";
+            if (speech.Length > 260 || UnsafeSpeech.IsMatch(speech) || Inbound.IsMatch(speech)) speech = "";
+            // A volunteered introduction can accompany a question. Accept the name
+            // without losing the question or treating a mention of Sam as proof.
+            if (question == Questions.Identity && intent is "who" or "reason" or "question" or "unclear" &&
+                ExplicitName.IsMatch(words))
+                intent = "yes";
+            if (question == Questions.Identity && intent == "yes" && !SupportsIdentity(words, history))
+            {
+                intent = "unclear";
+                speech = Natural.Line("Identity");
+            }
+            if (intent == "upset")
+                return Result(GiveSpace(speech, intent, history), "Pause");
+            if (intent is "who" or "reason" || (question == Questions.Identity && intent == "question"))
+                return Result(GiveSpace(speech, intent, history), "Answer question");
+            if (question == Questions.Identity && intent is "question" or "unclear" && speech.Length == 0)
+                speech = intent == "question" ? Natural.Line("Why") : Natural.Line("Identity");
         }
         switch (intent)
         {
@@ -230,7 +259,7 @@ sealed partial class Call
             var last = speech.LastIndexOfAny(['.', '!'], speech.IndexOf('?'));
             speech = last > 0 ? speech[..(last + 1)] : "";
         }
-        if (intro && speech.Length < 30 && !words.Contains('?'))
+        if (intro && speech.Length < 30 && !words.Contains('?') && !history.Any(t => t.Voice.Label == "reason"))
             speech = Natural.Line("Intro");
         else if (speech.Contains('$')) speech = "";
         if (history.Count > 0 && speech.Length > 0 && history[^1].Reply.StartsWith(speech, StringComparison.OrdinalIgnoreCase))

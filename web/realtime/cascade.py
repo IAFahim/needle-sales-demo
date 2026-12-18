@@ -111,6 +111,21 @@ class Emma(oc.Call):
         # compose() above already ran the upstream node for the committed turn.
         yield spoken_form(self.line) if self.bridge.mika else self.line
 
+    async def tts_node(self, text, model_settings):
+        # Both sales modes already have the complete reply. Give Mika the whole
+        # thought so pauses and intonation carry across sentence boundaries.
+        # Keep the default adapter for other voices with sentence-based assets.
+        if not self.bridge.mika:
+            async for frame in super().tts_node(text, model_settings):
+                yield frame
+            return
+        line = ''.join([chunk async for chunk in text]).strip()
+        if line:
+            options = self.session.conn_options.tts_conn_options
+            async with self.session.tts.synthesize(line, conn_options=options) as stream:
+                async for event in stream:
+                    yield event.frame
+
 
 class Cascade:
     """One loopback room server per process. Short-lived room grants stay on this PC."""
@@ -247,10 +262,13 @@ class Bridge:
         self.cleanup.push_async_callback(peer.disconnect)
         self.cleanup.push_async_callback(agent.disconnect)
 
+        subscribed = asyncio.Event()
+
         @peer.on('track_subscribed')
         def track_subscribed(track, publication, participant):
             if track.kind == rtc.TrackKind.KIND_AUDIO:
                 self.spawn(self.forward(track))
+                subscribed.set()
 
         for room, identity in ((peer, 'caller'), (agent, 'emma')):
             await room.connect(URL, self.service.token(self.room_id, identity),
@@ -279,6 +297,8 @@ class Bridge:
 
         @session.on('user_input_transcribed')
         def transcript(event):
+            if event.is_final:
+                self.call.archive_call('event', 'asr', text=event.transcript)
             if event.is_final and self.last_pause is not None:
                 self.asr_ms = max(0, round((time.monotonic() - self.last_pause) * 1000))
 
@@ -301,6 +321,8 @@ class Bridge:
         @session.on('conversation_item_added')
         def message(event):
             item = event.item
+            if not self.free and getattr(item, 'role', '') == 'assistant' and item.text_content:
+                self.call.archive_call('event', 'spoken', text=item.text_content, interrupted=item.interrupted)
             if self.free and getattr(item, 'role', '') in ('user', 'assistant') and item.text_content:
                 self.spawn(self.call.send('dialogue', role=item.role, text=item.text_content,
                                           interrupted=item.interrupted, model=MODEL))
@@ -315,7 +337,13 @@ class Bridge:
         if self.free:
             session.generate_reply(instructions=oc.HELLO)
         elif greet:
-            session.say(self.call.opening)
+            # Wait for the relay to attach to the agent's output before speaking.
+            # Some versions only publish once the first playout starts.
+            try:
+                await asyncio.wait_for(subscribed.wait(), timeout=.75)
+            except asyncio.TimeoutError:
+                pass
+            session.say(self.call.opening, allow_interruptions=False)
 
     async def finish(self):
         await asyncio.sleep(.55)
@@ -337,7 +365,9 @@ class Bridge:
             async for event in audio:
                 if self.closed:
                     break
-                await self.call.socket.send(bytes(event.frame.data))
+                pcm = bytes(event.frame.data)
+                self.call.archive_call('pcm', 'emma', pcm, RATE)
+                await self.call.socket.send(pcm)
 
     async def close(self):
         self.closed = True

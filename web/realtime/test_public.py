@@ -89,6 +89,23 @@ class SiteTests(unittest.IsolatedAsyncioTestCase):
             async with self.client.post('/login', data={'password': 'wrong'}) as r:
                 self.assertEqual(r.status, code)
 
+    async def test_archive_tracks_browser_choice_and_does_not_log_credentials(self):
+        chat = Conversation(AsyncMock(), public=True)
+        with patch('server.CallArchive') as create:
+            chat.configure_archive({'action': 'listen'})
+            create.assert_not_called()
+            chat.configure_archive({'action': 'listen', 'archive': 'full-call', 'password': 'ignored'})
+            create.assert_called_once_with(chat.call_id)
+            archive = create.return_value
+            self.assertNotIn('password', archive.event.call_args.kwargs)
+            await chat.send('turn', turn={'caller': 'A synthetic reply'})
+            archive.event.assert_called_with('turn', turn={'caller': 'A synthetic reply'})
+            chat.configure_archive({'action': 'listen'})
+            archive.close.assert_called_once()
+            archive.event.reset_mock()
+            await chat.send('turn', turn={'caller': 'Unrecorded'})
+            archive.event.assert_not_called()
+
     async def test_public_session_cannot_touch_recordings(self):
         chat = Conversation(AsyncMock(), public=True)
         chat.listen = AsyncMock()

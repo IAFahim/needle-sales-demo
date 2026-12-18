@@ -26,6 +26,16 @@ class Wording(unittest.TestCase):
 
 
 class Cache(unittest.IsolatedAsyncioTestCase):
+    async def test_full_utterance_preferred_over_spliced_sentences(self):
+        parts = ['Hello there.', 'Is this Sam?']
+        full = ' '.join(parts)
+        with tempfile.TemporaryDirectory() as d, patch('mika_cache.sentences', return_value=parts + [full]):
+            lib = MikaCache(d)
+            for part in parts:
+                lib.save(part, b'bb' * 3600)
+            lib.save(full, b'aa' * 4800)
+            self.assertEqual(lib.wav(full)[44:], b'aa' * 4800)
+
     async def test_only_complete_fixed_lines_persist(self):
         with tempfile.TemporaryDirectory() as d, patch('mika_cache.sentences', return_value=['Ready.']):
             lib = MikaCache(d)

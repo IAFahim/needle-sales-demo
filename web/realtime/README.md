@@ -2,7 +2,7 @@
 
 For the three-PC demo, see [Open Cascade with Qwen4](CASCADE.md). Use **Solar assessment** for the guided simulator or **Free conversation** to try a voice prompt. The local GPU controls switch among Mika, Ming and Caramel. The following diagram covers the original recognizers.
 
-Play Sam Rivera in a simulated solar call. Choose **Speech recognition** and click **Start mic**. On a fresh call with automatic turn detection, Emma speaks first. Choose **Save my replies and transcripts** before starting if you want the host to retain your voice for review. You can interrupt Emma, answer with text, or use the confirmation buttons. Stop the microphone before switching recognizers or playing a saved clip.
+Play Sam Rivera in a simulated solar call. Choose **Speech recognition** and click **Start mic**. On a fresh call with automatic turn detection, Emma speaks first. The **Record both voices** setting starts on and remembers your last choice in this browser. Switch it off before starting if you do not want to record. You can interrupt Emma, answer with text, or use the confirmation buttons. Stop the microphone before switching recognizers or playing a saved clip.
 
 ```mermaid
 flowchart LR
@@ -81,7 +81,7 @@ A browser that has saved a previous selection keeps it. Select **Ming 3.0 · Emm
 
 Set `SOLER_PUBLIC_HOST` to the exact public hostname and `SOLER_PUBLIC_PASSWORD_FILE` to an owner-only file containing the website password. Keep it separate from the generated internal API password. Without a public hostname the listener stays off. Route **only** that hostname through a TLS-terminating Cloudflare tunnel to `http://127.0.0.1:8790` (or override `SOLER_PUBLIC_PORT`). Preserve the original Host header. Keep the local UI, .NET API, inference backends and MCP private.
 
-The public UI requires HTTPS and uses a secure WebSocket for the mic and replies. The login session lasts up to 12 hours and ends on logout or a server restart. There are at most four concurrent public sockets. Signed-in visitors can use the simulator. Saving requires opting in before starting the mic. Visitors cannot list, play or delete stored recordings. Submitted audio is processed for transcription and a live transcript is held for the call. Use fictional data.
+The public UI requires HTTPS and uses a secure WebSocket for the mic and replies. The login session lasts up to 12 hours and ends on logout or a server restart. There are at most four concurrent public sockets. Signed-in visitors can use the simulator. The browser indicates whether permanent recording is enabled before joining. Visitors cannot list, play or delete stored recordings. Submitted audio is processed for transcription and a live transcript is held for the call. Use fictional data.
 
 An optional authenticated `/voices` page compares prerecorded clips without opening a call. Set `SOLER_VOICE_SAMPLES` to a dedicated directory containing only synthetic samples approved for sharing. The page expects WAVs for `minggpu`, `qwenfast`, `qwenbase`, `kokoro`, `pocket` and `s2pro` with suffixes `0.wav`, `1.wav`, `2.wav` for the three lines in [voices.html](voices.html). The samples and weights are excluded from this repository. Fish S2 Pro is for non-commercial research in this comparison.
 
@@ -149,7 +149,12 @@ Whistle reports the lowest word probability. The GPU worker reports the geometri
 
 ## Review recordings
 
-Saving starts off. The local browser remembers the setting. The public page starts unchecked on reload and only supports submitting clips for review. Select it before starting the mic. Free conversation is never recorded by this feature. In sales mode only submitted voice turns are saved. For Cascade the audio must match the committed transcript. Unmatched or oversized segments are skipped with a visible notice. Each WAV is paired with a JSON trace under `$SOLER_REALTIME_HOME/recordings` on the host PC. They have owner-only permissions. The store keeps up to 100 clips. Expired clips are removed after 24 hours by the running service or at the next startup. **New call** resets the call and preserves clips. The loopback page’s **Saved voice clips** offers playback, individual deletion and a confirmed delete-all action. The current chat remains in memory until reset or session expiry.
+Both the local and signed-in remote UI show a recording checkbox. New browsers start with it checked. With recording enabled, the host keeps call data until the owner deletes it. **New call**, logout and restarts do not erase saved calls. The server records only sessions whose client explicitly requests an archive. The replay tool and MCP smoke checks leave it off.
+
+- Each call gets an owner-only folder in `$SOLER_REALTIME_HOME/calls` (default `~/.local/share/fish-realtime-local/calls`). `events.jsonl` records time-stamped call settings, ASR, dialogue, decisions, interruptions, playback events and errors. Logins, model credentials and other users’ clips are excluded.
+- Each mic connection starts a fresh caller WAV and a separate WAV for the outgoing LiveKit audio. For non-streaming playback the service keeps the individual reply WAVs. Output is the audio sent to the browser. Device volume and speakers are outside the recording.
+- For sales turns, individual caller WAV and JSON pairs also live under `$SOLER_REALTIME_HOME/recordings`. The loopback **Saved voice clips** panel shows the newest 100 and supports playback and deletion. Deleting these clips leaves the separate full call archive intact. There is no time or count expiry on disk.
+- The archive is private to the host account. It is never served by the public listener. Monitor free disk space. A two-track live call can use roughly 5 MB per minute plus logs and individual clips.
 
 ```bash
 python3 web/realtime/review.py

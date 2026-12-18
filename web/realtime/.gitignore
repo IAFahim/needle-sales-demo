@@ -1,5 +1,7 @@
 /models/
 /recordings/
+/calls/
+*.jsonl
 /.gpu/
 /.venv/
 *.wav

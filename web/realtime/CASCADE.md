@@ -9,10 +9,12 @@ Choose **Open Cascade · Qwen3-ASR 0.6B** under **Speech recognition**. For anot
 
 Both flows retain direct stop, hazard, human request and audio quality checks. Neither loads the Needle model. All appointments are simulated.
 
-**Free conversation** uses the upstream `Call`, editable prompt, speech guidance and reply-length notes. It has its own conversation history and no appointment actions. Starting a new microphone session starts fresh. Use this mode to compare phrasing across voices. Free conversation keeps no recordings. Both solar flows support optional [recording and local review](README.md#review-recordings).
+**Free conversation** uses the upstream `Call`, editable prompt, speech guidance and reply-length notes. It has its own conversation history and no appointment actions. Starting a new microphone session starts fresh. Use this mode to compare phrasing across voices. All three modes support [recording and local review](README.md#review-recordings). The browser shows the recording setting before the call. Turn it off before starting if recording is unwanted.
 
 ## Trying the changes
 
+- Press **Start mic** to hear Emma introduce herself. A voice preview does not use up the opening. **Replay greeting** is available until the first turn. The archive distinguishes the browser playing an audio buffer from the server sending speech.
+- The call is outbound. A greeting or a question about the call does not establish identity. Ask who is calling or why the call was made. Then introduce yourself to continue.
 - Ask “What is PG&E?” or break off a question. In guided mode, Emma can answer or wait without spending a qualification step. The ASR transcript stays visible alongside any interpreted answer.
 - When asked about panel ownership, say “They are owned.” When Emma asks about the True-Up, say “No, I meant they are leased.” The next question should be about a battery. **Correct last answer** starts a typed correction. Qwen-only mode also sees the corrected history. Corrections apply one turn back on a live call using typed input or the Cascade mic. A closed call stays closed.
 - If Qwen3-ASR hears a short ambiguous phrase such as “DNA” while checking the utility, the relay can replay that one segment to a warm Cohere worker. Short negative phrases also get a second hearing for missed opt-outs. In that case only a clear opt-out in the second reading can replace the primary transcript. The loopback `SOLER_ASR_URL` must already serve Cohere. The recheck has an 850 ms deadline. A miss leaves the clarification path intact and saved audio still requires opt-in.
@@ -98,7 +100,7 @@ sh serve/speech.sh cuda --stt --port 8301
 sh serve/speech.sh cuda --tts --voice mika --port 8303
 ```
 
-The optional Mika integration uses the original reference inside the Open Cascade checkout. Keep the upstream weights, reference, cache and model environments outside Git. Enable it for private evaluation with `SOLER_MIKA_EVAL=1` and set `SOLER_MIKA_CACHE` to an owner-only cache directory. The stream uses 24 kHz PCM. Fixed lines persist across restarts. New Mika sentences are streamed on first use and reused within the same call. Only allowlisted script text is persisted. Incomplete audio is discarded. Bump the version in `mika_cache.py` when changing the reference or synthesis settings.
+The optional Mika integration uses the original reference inside the Open Cascade checkout. Keep the upstream weights, reference, cache and model environments outside Git. Enable it for private evaluation with `SOLER_MIKA_EVAL=1` and set `SOLER_MIKA_CACHE` to an owner-only cache directory. The stream uses 24 kHz PCM. Fixed lines persist across restarts. Mika voices each sales reply in one take so the delivery can continue naturally across sentences. Free conversation uses the upstream sentence adapter. New utterances stream on first use and are reused within the same call. Only allowlisted script text is persisted. Incomplete audio is discarded. Bump the version in `mika_cache.py` when changing the reference or synthesis settings.
 
 ### Three-PC readings
 

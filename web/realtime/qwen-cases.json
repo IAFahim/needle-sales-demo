@@ -1,5 +1,15 @@
 [
   {
+    "name": "Outbound pickup and a caller who needs an explanation",
+    "turns": [
+      {"text":"Hello there.","expect":{"after":"Opening.CONFIRMINGNAME","ended":false}},
+      {"text":"Hang on, you rang me.","expect":{"after":"Opening.CONFIRMINGNAME","ended":false}},
+      {"text":"Who am I speaking to?","expect":{"after":"Opening.CONFIRMINGNAME","ended":false,"replyContains":"Emma"}},
+      {"text":"Hello?","expect":{"after":"Opening.CONFIRMINGNAME","ended":false,"replyContains":"here"}},
+      {"text":"This is Sam speaking.","expect":{"after":"Opening.ASKINGHOMEOWNER","ended":false}}
+    ]
+  },
+  {
     "name": "Name and follow-up question",
     "turns": [
       {"text":"Yes, sir.","expect":{"after":"Opening.ASKINGHOMEOWNER","modelPasses":0,"ended":false}},

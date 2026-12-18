@@ -1,4 +1,4 @@
-"""Sentence-level cache for Open Cascade's 24 kHz mono Mika stream.
+"""Utterance and sentence cache for Open Cascade's 24 kHz mono Mika stream.
 
 Only the fixed simulation script can be written to disk. Other lines live
 in the current call's bounded cache and disappear when the room closes.
@@ -39,7 +39,9 @@ def sentences():
              'What exact time works for you?', 'Would you prefer a home visit or Google Meet?',
              'Got it.', 'Okay.', 'Thanks.', 'I see.', 'Thanks for clarifying.', 'That helps.', 'Thank you.',
              'Is this Sam Rivera?', "Hi, it's Emma.", "I'm with the solar assessment team."]
-    yield OPENING
+    # Sales replies use an unbroken take, free conversation may use sentences.
+    yield from (spoken_form(line) for line in NATURAL.values())
+    yield spoken_form(NATURAL['Intro'] + ' ' + NATURAL['Homeowner'])
     yield PREVIEW
     for line in lines + list(prompts()):
         for piece in splitter.tokenize(spoken_form(line)):
