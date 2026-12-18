@@ -265,6 +265,11 @@ sealed class Call
             applied = "Review";
             (reply, after) = End(null, "Understood. I'll end the call here. Thanks for your time.");
         }
+        // "Why do you need my credit score?" or "Is this a credit check?" gets a straight answer before the question again.
+        else if (safeText && !decision.RequiresSafetyReview && flow.Stage == ConversationStage.Qualify && flow.Question == Questions.Credit &&
+                 decision.Event is VoiceEvent.Unclear && CreditWhy.IsMatch(words))
+            (reply, after, applied) = ("Nothing is checked or pulled in this simulation. It's only to see whether the test profile would qualify. " + current,
+                State, "Answered question");
         // "Is this going to cost me anything?" or "I'm not buying anything" isn't an answer, even when it reads as a no.
         else if (safeText && flow.Stage is ConversationStage.Opening or ConversationStage.Qualify && flow.Question != Questions.Identity &&
                  (CostToCaller.IsMatch(words) || NotBuying.IsMatch(words)))
@@ -643,6 +648,7 @@ sealed class Call
         @"(?:(?:i (?:gotta|got to|have to|need to|must) go|i've got to go)(?: now)?(?:[,.!]* (?:sorry|thanks|thank you))*(?:[,.!]* (?:bye(?: bye| now)?|goodbye))?" +
         @"|(?:bye(?: bye| now| for now)?|goodbye|see (?:ya|you)|take care|talk (?:to you )?later)(?:[,.!]* (?:thanks|thank you|take care|have a (?:good|nice|great) (?:day|one|night|evening)))*)[.!]*$");
     static readonly Regex MustGo = Pattern(@"\b(?:gotta|got to|have to|need to|must) go\b");
+    static readonly Regex CreditWhy = Pattern(@"\b(?:why (?:do|would|did) you (?:need|want|ask(?: about| for)?) (?:to know )?(?:my |the |our )?(?:credit|score)|why (?:does|would) (?:my |the )?(?:credit|score) matter|is this a (?:hard |soft )?credit (?:check|pull)|are you (?:running|pulling|doing|checking) (?:a |my )?(?:credit|score)|(?:will|would|does) (?:this|it|that|you) (?:check|pull|run|affect|hurt|ding|lower) (?:my )?(?:credit|score))\b");
     static readonly Regex CostToCaller = Pattern(@"\b(?:is (?:this|it|the (?:assessment|call|visit)) (?:going to|gonna) cost(?: me)?(?: anything| money)?|(?:does|will|would) (?:this|it|the assessment|the visit) cost(?: me)? (?:anything|money)|is (?:this|it|the assessment|the visit) free|do (?:i|we) have to pay(?: anything| for (?:this|it|the assessment))?|is there (?:a|any) (?:cost|charge|fee))\b");
     static readonly Regex NotBuying = Pattern(@"\b(?:(?:i'm|we're|i am|we are) not (?:buying|paying for|purchasing) anything|(?:i|we) (?:don't|do not) want to (?:buy|pay for) anything)\b");
     static readonly Regex HowLong = Pattern(@"\b(?:how long (?:is|will|does) (?:this|it|the call)(?: going to)?(?: take| be| last)?|how many more questions|is this (?:going to|gonna) take long|are we almost done|almost done)\b");

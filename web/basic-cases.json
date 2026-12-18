@@ -4634,5 +4634,51 @@
         }
       }
     ]
+  },
+  {
+    "name": "Credit: 'why do you need my credit score?' gets an answer",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Shingle."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Why do you need my credit score?",
+        "expect": {
+          "applied": "Answered question",
+          "after": "Qualify.ASKINGCREDIT"
+        }
+      },
+      {
+        "text": "Yes, it's over 700.",
+        "expect": {
+          "applied": "Yes",
+          "after": "Booking.Day"
+        }
+      }
+    ]
   }
 ]
