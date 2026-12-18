@@ -4013,5 +4013,250 @@
         }
       }
     ]
+  },
+  {
+    "name": "Identity: yes but busy keeps it quick",
+    "turns": [
+      {
+        "text": "Yes, but I'm kind of busy, make it quick",
+        "expect": {
+          "applied": "Yes",
+          "after": "Opening.ASKINGHOMEOWNER",
+          "replyContains": "keep it quick"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Identity: yes, call me back later is a callback",
+    "turns": [
+      {
+        "text": "Yeah, I'm busy, call me back later",
+        "expect": {
+          "applied": "Callback requested",
+          "ended": true
+        }
+      }
+    ]
+  },
+  {
+    "name": "Booking: a day with only after 5 picks 6 PM",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Shingle."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Wednesday, but only after 5",
+        "expect": {
+          "after": "Booking.Format",
+          "replyContains": "Wednesday at 6 PM"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Booking: before noon picks 10 AM, not noon",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Shingle."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Tuesday before noon",
+        "expect": {
+          "after": "Booking.Format",
+          "replyContains": "Tuesday at 10 AM"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Booking: after 5 at the time question picks 6 PM",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Shingle."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Tuesday."
+      },
+      {
+        "text": "After 5",
+        "expect": {
+          "after": "Booking.Format",
+          "replyContains": "6 PM it is"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Booking: if possible doesn't end the call",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Shingle."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Tuesday."
+      },
+      {
+        "text": "Before 11 if possible",
+        "expect": {
+          "after": "Booking.Format",
+          "replyContains": "10 AM it is",
+          "ended": false
+        }
+      }
+    ]
+  },
+  {
+    "name": "Booking: no slot after 7 lists the times",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Shingle."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Tuesday."
+      },
+      {
+        "text": "After 7",
+        "expect": {
+          "after": "Booking.Time",
+          "replyContains": "only has 10 AM"
+        }
+      }
+    ]
   }
 ]
