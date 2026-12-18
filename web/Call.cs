@@ -34,7 +34,7 @@ sealed partial class Call
     static readonly Regex SideTalk = Pattern(@"^(?:(?:uh|um)[, ]+)*(?:honey|sweetie|dear)[, ]+.*\b(?:can you|could you|would you|do we|is .* our)\b");
     static readonly Regex Credit = Pattern(@"^(?:my|our) credit(?: score)? (?:is |is around |is about |is currently )?(?<score>[0-9]{3})[.! ]*$");
     // At the credit question a hedged score on its own answers it: "I think it's around 700".
-    static readonly Regex CreditGuess = Pattern(@"^(?:(?:um|uh|well|oh|yeah|yes|i think|i believe|probably|maybe)[,. ]+)*(?:(?:my|our) credit(?: score)?(?: is|'s)?|it's|it is|that's|it was)? ?(?:(?:around|about|like|roughly|maybe|probably|currently|over|above|at least|somewhere around)[, ]+)*(?<score>[0-9]{3}|(?:three|four|five|six|seven|eight) hundred(?:(?: and)? (?:ten|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?)?)(?: or so|-ish| ish| something)?[.! ]*$");
+    static readonly Regex CreditGuess = Pattern(@"^(?:(?:um|uh|well|oh|yeah|yes|i think|i believe|probably|maybe)[,. ]+)*(?:(?:my|our) credit(?: score)?(?: is|'s)?|it's|it is|that's|it was)? ?(?:(?:around|about|like|roughly|maybe|probably|currently|over|above|at least|somewhere around)[, ]+)*(?<score>[0-9]{3}|(?:three|four|five|six|seven|eight) hundred(?:(?: and)? (?:ten|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?)?)(?: or so|-ish| ish| something)?(?:[,. ]+(?:last (?:time )?i (?:checked|looked)|when i last (?:checked|looked)|i think|i believe|give or take|roughly|at least|probably|or so))?[.! ]*$");
     static readonly Regex PrivateNumber = Pattern(@"\b(?:(?:i'd|i would) (?:rather|prefer) not (?:say|share|tell|to)|(?:i )?prefer not to (?:say|share)|don't (?:want|like) to (?:say|share)|that's (?:private|personal)|none of your business|not comfortable (?:saying|sharing))\b");
     static readonly Regex NegatedNumber = Pattern(@"\b(?:not|instead of|except|anything but|can't|cannot|won't)\b");
     static readonly Regex SoundCheck = Pattern(LeadIn + @"(?:can|could) you hear me(?: now| okay)?[.?! ]*$");
@@ -48,6 +48,8 @@ sealed partial class Call
     static readonly Regex AiQuestion = Pattern(@"\b(?:are you|is this|am i (?:talking|speaking) (?:to|with)) (?:a |an )?(?:robot|bot|ai|machine|computer|recording|real person|human|actual person|live person)\b");
     static readonly Regex Proxy = Pattern(LeadIn + @"(?:i'm|i am|this is) (?:his|her|sam's) (?:wife|husband|spouse|partner)(?:[, ]+(?:but |and )?i have permission(?: to take action)?)?(?:[,. ]+go ahead)?[.! ]*$");
     bool lastAcknowledged, notAvailable;
+    int acknowledged;
+    static readonly string[] Acknowledgements = ["Got it. ", "Thanks. ", "Okay. "];
     int courtesies, unclearTurns, misheard;
     bool lastHedged;
     string? misheardAt;
@@ -92,6 +94,7 @@ sealed partial class Call
         bool fromSpeech = audio is not null || recognizer == "cascade";
         var (text, decision, trace) = await voice.Read(typed, audio, slot, recognizer);
         string applied = decision.Event.ToString(), fallback = "Skipped", source = "Script", reply, after;
+        bool scriptAck = false;
         string current = checkingCredit ? "Is the fictional score below six fifty?" : Prompt();
         bool safeText = trace.Input is "Text" or "Qwen3-ASR 0.6B" || trace.AsrQuality is >= Boundary.AsrFloor;
         string words = text.Replace('’', '\'').Trim();
@@ -182,6 +185,11 @@ sealed partial class Call
             ClauseBreak.Split(words).FirstOrDefault(c => c.Trim(' ', ',', '.', '!', ';').Length > 0)?.Trim(' ', ',', '.', '!', ';') is { } opening &&
             ProfileAnswer.IsMatch(opening) && !Proxy.IsMatch(words))
             (decision, aside) = (new VoiceDecision(VoiceEvent.Yes, "profile_introduction"), true);
+        // "Yeah, go ahead" or "That's me, what's up?" confirms the name and invites the pitch.
+        if (safeText && aside is null && flow.Question == Questions.Identity && decision.Event is VoiceEvent.Yes or VoiceEvent.Unclear &&
+            !decision.RequiresSafetyReview && GoAhead.Match(words) is { Success: true } invite &&
+            invite.Groups["lead"].Value.Trim(' ', ',', '.', '!', ';') is { Length: > 0 } invited && (PlainYes.IsMatch(invited) || ProfileAnswer.IsMatch(invited)))
+            (decision, words) = (new VoiceDecision(VoiceEvent.Yes, "go_ahead"), invited);
         if (safeText && flow.Question == Questions.Identity && decision.Event == VoiceEvent.Unclear && !decision.RequiresSafetyReview && NotHere.IsMatch(words))
             (decision, notAvailable) = (new VoiceDecision(VoiceEvent.No, "not_available"), true);
         // "Yes, but I'm kind of busy, make it quick" confirms the name and asks for brevity.
@@ -508,6 +516,10 @@ sealed partial class Call
                         : "That's okay. If you had to guess, " + char.ToLowerInvariant(reply[0]) + reply[1..];
                 else if (after != before && applied is "Yes" or "No" or "Number" && llm.Configured && !lastAcknowledged && recognizer != "cascade")
                     (reply, source) = await llm.Say(reply);
+                // Without a local model, question after question with no word between them sounds
+                // like a form. Every other answer gets a short scripted acknowledgement instead.
+                else if (after != before && applied is "Yes" or "No" or "Number" && !llm.Configured && !lastAcknowledged)
+                    (reply, scriptAck) = (Acknowledgements[acknowledged++ % Acknowledgements.Length] + reply, true);
                 if (flow.Stage != ConversationStage.Middle) flow.Spoke();
             }
         }
@@ -515,7 +527,7 @@ sealed partial class Call
         if (applied != "Courtesy") courtesies = 0;
         lastHedged = decision.Reason == "hedged_answer" && before == after && !Ended;
         if (applied is not ("Retry audio" or "Confirm heard" or "Confirm name" or "Confirm ownership") || Ended) misheard = 0;
-        lastAcknowledged = source.EndsWith(" + script", StringComparison.Ordinal);
+        lastAcknowledged = source.EndsWith(" + script", StringComparison.Ordinal) || scriptAck;
         string caller = text.Length <= Boundary.MaxChars ? text : text[..Boundary.MaxChars];
         if (string.IsNullOrWhiteSpace(caller)) caller = "WAV utterance";
         return new(caller, reply, trace, slot.ToString(), applied, before, after, fallback, source);
@@ -628,6 +640,7 @@ sealed partial class Call
     static readonly Regex HowLong = Pattern(@"\b(?:how long (?:is|will|does) (?:this|it|the call)(?: going to)?(?: take| be| last)?|how many more questions|is this (?:going to|gonna) take long|are we almost done|almost done)\b");
     static readonly Regex WhatQuestion = Pattern(@"\b(?:what (?:was|is) the question|what did you (?:ask|just ask)|(?:can|could) you (?:repeat|ask) (?:that|the question)(?: again)?)\b");
     static readonly Regex PoliteIf = Pattern(@",? *\bif (?:at all )?(?:possible|you can|you could|that's (?:okay|ok|alright|all right|fine|possible)|that is (?:okay|ok|fine|possible)|that works|it works|you don't mind|it's not too much trouble)\b");
+    static readonly Regex GoAhead = Pattern(@"^(?<lead>.+?)[\s,.!;-]+(?:(?:sure|okay|ok|yeah)[,. ]+)?(?:go ahead|go for it|i'm listening|what's up|what is it|what's going on|shoot|fire away)[?.!\s]*$");
     static readonly Regex LeadYes = Pattern(@"^(?:yes|yeah|yep|yup|speaking|that's me|this is (?:sam|him|her|he|she))\b");
     static readonly Regex Hurry = Pattern(@"\b(?:busy|in a hurry|rushed|short on time|make it (?:quick|fast|short)|keep it (?:quick|short|brief)|be quick|(?:only )?(?:have|got) a (?:minute|sec|second))\b");
     static readonly Regex NotNow = Pattern(@"\b(?:call (?:me |us )?(?:back|later|tomorrow)|can't talk|cannot talk|driving|not a good time|bad time|another time|later)\b");
@@ -905,7 +918,7 @@ sealed class Booking
     const string Close = @"(?:'s (?:good|fine|great|okay|ok|perfect)|[,]?\s+(?:works|would work|(?:is|'s) (?:good|fine|great|better|best|perfect)|would be (?:good|great|fine|better|best|perfect)|sounds good|please|then|is okay|is ok))?" +
         @"(?:[,]?\s+(?:for (?:me|us)|thanks|thank you|please))*[.!? ]*\z";
     static readonly Regex Day = new(Lead + @"(?<day>tuesday|wednesday)" + Close, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-    static readonly Regex AnyDay = new(Lead + @"(?:either(?: (?:one|day|is fine|works))?|any(?: ?time| day| of them)?|whichever(?: (?:one|day|is easier|works))?|whatever(?: (?:works|is easier|you think))?|(?:it )?doesn't matter|i don't mind|both (?:work|are fine)|you (?:pick|choose)|(?:it's )?up to you)" + Close, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    static readonly Regex AnyDay = new(Lead + @"(?:either(?: (?:one|day|is fine|works))?|any(?: ?time| day| of them)?|whichever(?: (?:one|day|is easier|works))?|whatever(?: (?:works|is easier|you think))?|(?:it )?doesn't matter|i don't mind|both (?:work|are fine)|you (?:pick|choose)|(?:it's )?up to you|whenever(?: (?:works|is (?:good|fine|easiest|best)|you (?:want|like|have)))?|(?:i'm |i am )?(?:flexible|easy|free (?:both|either) days?))" + Close, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex Visit = new(Lead + @"(?:a |the )?(?:home visit|in[- ]person(?: visit)?|(?:come|coming) (?:to the house|over|by)|at (?:my|the|our) (?:house|home|place)|visit)" + Close, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex Remote = new(Lead + @"(?:via |on |over |a |with )?(?:google meet|meet|a video call|video(?: call)?|online|virtual(?:ly)?|remote(?:ly)?)" + Close, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly string[] Clarify = ["Sorry, I didn't quite catch that. ", "Just so I get this right: ", "Sorry, one more time. "];
@@ -959,6 +972,10 @@ sealed class Booking
         return fit.Length == 0 ? -1 : later ? fit[0] : fit[^1];
     }
     static string Clock(int at) => at == 720 ? "noon" : new TimeOnly(at / 60, at % 60).ToString(at % 60 == 0 ? "h tt" : "h:mm tt", CultureInfo.InvariantCulture);
+    static readonly Regex OptionsAsk = new(@"^(?:(?:um|uh|well|oh|so|okay|ok|sorry)[,. ]+)*(?:what|which) (?:days?|times?|slots?|time slots?|options?) (?:do you have|(?:are|is) (?:there|available|open|free)|can you do|work)" +
+        @"|^(?:(?:um|uh|well|oh|so|okay|ok)[,. ]+)*(?:when are you (?:free|available|open)|what(?:'s| is) (?:available|open|free)|what do you have(?: available| open)?" +
+        @"|which (?:one )?(?:do|would) you (?:recommend|suggest)|what (?:do|would) you (?:recommend|suggest)|what(?:'s| is) the difference|which (?:one )?is better)",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     public static bool MentionsTime(string text) => TimeWords.IsMatch(text);
     static readonly Regex Negated = new(@"\b(?:not|don't|no|rather not|instead of)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
@@ -997,6 +1014,18 @@ sealed class Booking
     {
         // The day and format steps have no answer slot, so a plain yes reads as unclear there.
         if (safeText && decision.Event == VoiceEvent.Unclear && Call.SaysYes(text)) decision = new(VoiceEvent.Yes, "plain_yes");
+        // "What days do you have?" or "Which do you recommend?" is a question, not a garbled answer.
+        if (safeText && decision.Event == VoiceEvent.Unclear && !decision.RequiresSafetyReview && OptionsAsk.IsMatch(text))
+        {
+            string? answer = step switch
+            {
+                Step.Day => "This simulation has Tuesday or Wednesday. Which works better for you?",
+                Step.Time => "There's 10 AM, noon, 4 PM, or 6 PM Pacific. Which works best for you?",
+                Step.Format => "Either works. A home visit is in person at the house, and Google Meet is a video call. Which would you prefer?",
+                _ => null
+            };
+            if (answer is not null) return (answer, "Answered question", false, false);
+        }
         if (safeText && step == Step.Day && !DayAnywhere.IsMatch(text) && !offeredDays && offeredDay is null &&
             (OtherDay.IsMatch(text) || decision.Event == VoiceEvent.No || Neither.IsMatch(text)))
         {
