@@ -255,6 +255,11 @@ sealed class Call
             applied = "Review";
             (reply, after) = End(null, "Understood. I'll end the call here. Thanks for your time.");
         }
+        // "Is this going to cost me anything?" or "I'm not buying anything" isn't an answer, even when it reads as a no.
+        else if (safeText && flow.Stage is ConversationStage.Opening or ConversationStage.Qualify && flow.Question != Questions.Identity &&
+                 (CostToCaller.IsMatch(words) || NotBuying.IsMatch(words)))
+            (reply, after, applied) = ((NotBuying.IsMatch(words) ? "That's fine. " : "") + "Nothing is bought or charged in this simulation. " + current,
+                State, "Answered question");
         else if (safeText && decision.Event == VoiceEvent.Unclear && flow.Stage is ConversationStage.Opening or ConversationStage.Qualify &&
                  (HowNumber.IsMatch(words) || ScamQuestion.IsMatch(words) || CompanyQuestion.IsMatch(words) ||
                   AssessmentTopic.IsMatch(words) && clarification is null || HowLong.IsMatch(words) || WhatQuestion.IsMatch(words)))
@@ -624,6 +629,8 @@ sealed class Call
     static readonly Regex BareHour = Pattern(@"^(?:at )?(?<h>[0-9]{1,2})(?: o'clock)?$");
     static readonly Regex InsteadOf = Pattern(@"\b(?:instead of|rather than|not at)\b.*$");
     static readonly Regex AssessmentTopic = Pattern(@"\b(?:how much (?:does|do|would|will|is) (?:it|solar|this|that|panels?|a system|the (?:system|panels|install|installation)) (?:usually |normally |typically )?(?:cost|run|be)|what (?:does|would) (?:it|solar|this) cost|what's the (?:cost|price)|(?:do|does|will) (?:you|you guys|your company|they|y'all) (?:do|handle|take care of|also do) (?:the )?install(?:ation|ing)?|who does the install(?:ation)?)\b");
+    static readonly Regex CostToCaller = Pattern(@"\b(?:is (?:this|it|the (?:assessment|call|visit)) (?:going to|gonna) cost(?: me)?(?: anything| money)?|(?:does|will|would) (?:this|it|the assessment|the visit) cost(?: me)? (?:anything|money)|is (?:this|it|the assessment|the visit) free|do (?:i|we) have to pay(?: anything| for (?:this|it|the assessment))?|is there (?:a|any) (?:cost|charge|fee))\b");
+    static readonly Regex NotBuying = Pattern(@"\b(?:(?:i'm|we're|i am|we are) not (?:buying|paying for|purchasing) anything|(?:i|we) (?:don't|do not) want to (?:buy|pay for) anything)\b");
     static readonly Regex HowLong = Pattern(@"\b(?:how long (?:is|will|does) (?:this|it|the call)(?: going to)?(?: take| be| last)?|how many more questions|is this (?:going to|gonna) take long|are we almost done|almost done)\b");
     static readonly Regex WhatQuestion = Pattern(@"\b(?:what (?:was|is) the question|what did you (?:ask|just ask)|(?:can|could) you (?:repeat|ask) (?:that|the question)(?: again)?)\b");
     static readonly Regex PoliteIf = Pattern(@",? *\bif (?:at all )?(?:possible|you can|you could|that's (?:okay|ok|alright|all right|fine|possible)|that is (?:okay|ok|fine|possible)|that works|it works|you don't mind|it's not too much trouble)\b");

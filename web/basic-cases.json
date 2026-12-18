@@ -4546,5 +4546,48 @@
         }
       }
     ]
+  },
+  {
+    "name": "Utility: 'I'm not buying anything' is not a no to PG&E",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "I'm not buying anything.",
+        "expect": {
+          "applied": "Answered question",
+          "after": "Opening.ASKINGUTILITY"
+        }
+      },
+      {
+        "text": "Yes.",
+        "expect": {
+          "applied": "Yes",
+          "after": "Qualify.ASKINGSOLAR"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Opening: 'is this going to cost me anything?' gets an answer",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Is this going to cost me anything?",
+        "expect": {
+          "applied": "Answered question",
+          "after": "Opening.ASKINGUTILITY"
+        }
+      }
+    ]
   }
 ]
