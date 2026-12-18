@@ -17,6 +17,7 @@ def prompts():
     # Only fixed script lines, never caller audio, user text or dynamic booking slots.
     yield 'Hi, this is Emma from the solar assessment team. Am I speaking with Sam Rivera?'
     yield "Thanks, Sam. I'm following up about a solar assessment for homes on Maple Court. Do you own or co-own the home?"
+    yield "Thanks, Sam. I'll keep it quick. I'm following up about a solar assessment for homes on Maple Court. Do you own or co-own the home?"
     yield 'Yes, I can hear you. Am I speaking with Sam Rivera?'
     yield 'Understood. The simulated call will stop here. Goodbye.'
     yield 'Understood. Thanks for your time. Goodbye.'
@@ -103,6 +104,7 @@ def prompts():
     yield 'No problem. Would Tuesday work instead?'
     yield "That's okay, a rough idea is fine. Is it usually $100 a month or more?"
     yield 'This program is only for PG&E customers. Is PG&E your electric utility?'
+    yield 'This simulation only has 10 AM, noon, 4 PM, or 6 PM Pacific. Which of those works best?'
     yield f"That's okay, the assessment can go over it. {day_prompt}"
     yield 'No problem. Would Wednesday work instead?'
     yield "That's fine, you don't need to share the number. Is it at least 650? A yes or no is enough."
