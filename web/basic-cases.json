@@ -4258,5 +4258,72 @@
         }
       }
     ]
+  },
+  {
+    "name": "Flow: answers get a short acknowledgement every other question",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes.",
+        "expect": {
+          "after": "Opening.ASKINGUTILITY",
+          "replyContains": "Got it. Is PG&E"
+        }
+      },
+      {
+        "text": "Yes.",
+        "expect": {
+          "after": "Qualify.ASKINGSOLAR"
+        }
+      },
+      {
+        "text": "No.",
+        "expect": {
+          "after": "Qualify.ASKINGBILL",
+          "replyContains": "Thanks. Is your"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Credit: a score with 'last I checked' is read",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Shingle."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Around 680 last I checked",
+        "expect": {
+          "applied": "Yes",
+          "after": "Booking.Day"
+        }
+      }
+    ]
   }
 ]
