@@ -34,7 +34,7 @@ sealed partial class Call
     static readonly Regex SideTalk = Pattern(@"^(?:(?:uh|um)[, ]+)*(?:honey|sweetie|dear)[, ]+.*\b(?:can you|could you|would you|do we|is .* our)\b");
     static readonly Regex Credit = Pattern(@"^(?:my|our) credit(?: score)? (?:is |is around |is about |is currently )?(?<score>[0-9]{3})[.! ]*$");
     // At the credit question a hedged score on its own answers it: "I think it's around 700".
-    static readonly Regex CreditGuess = Pattern(@"^(?:(?:um|uh|well|oh|yeah|yes|i think|i believe|probably|maybe)[,. ]+)*(?:(?:my|our) credit(?: score)?(?: is|'s)?|it's|it is|that's|it was)? ?(?:(?:around|about|like|roughly|maybe|probably|currently|over|above|at least|somewhere around)[, ]+)*(?<score>[0-9]{3}|(?:three|four|five|six|seven|eight) hundred(?:(?: and)? (?:ten|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?)?)(?: or so|-ish| ish| something)?[.! ]*$");
+    static readonly Regex CreditGuess = Pattern(@"^(?:(?:um|uh|well|oh|yeah|yes|i think|i believe|probably|maybe)[,. ]+)*(?:(?:my|our) credit(?: score)?(?: is|'s)?|it's|it is|that's|it was)? ?(?:(?:around|about|like|roughly|maybe|probably|currently|over|above|at least|somewhere around)[, ]+)*(?<score>[0-9]{3}|(?:three|four|five|six|seven|eight) hundred(?:(?: and)? (?:ten|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?)?)(?: or so|-ish| ish| something)?(?:[,. ]+(?:last (?:time )?i (?:checked|looked)|when i last (?:checked|looked)|i think|i believe|give or take|roughly|at least|probably|or so))?[.! ]*$");
     static readonly Regex PrivateNumber = Pattern(@"\b(?:(?:i'd|i would) (?:rather|prefer) not (?:say|share|tell|to)|(?:i )?prefer not to (?:say|share)|don't (?:want|like) to (?:say|share)|that's (?:private|personal)|none of your business|not comfortable (?:saying|sharing))\b");
     static readonly Regex NegatedNumber = Pattern(@"\b(?:not|instead of|except|anything but|can't|cannot|won't)\b");
     static readonly Regex SoundCheck = Pattern(LeadIn + @"(?:can|could) you hear me(?: now| okay)?[.?! ]*$");
@@ -48,6 +48,8 @@ sealed partial class Call
     static readonly Regex AiQuestion = Pattern(@"\b(?:are you|is this|am i (?:talking|speaking) (?:to|with)) (?:a |an )?(?:robot|bot|ai|machine|computer|recording|real person|human|actual person|live person)\b");
     static readonly Regex Proxy = Pattern(LeadIn + @"(?:i'm|i am|this is) (?:his|her|sam's) (?:wife|husband|spouse|partner)(?:[, ]+(?:but |and )?i have permission(?: to take action)?)?(?:[,. ]+go ahead)?[.! ]*$");
     bool lastAcknowledged, notAvailable;
+    int acknowledged;
+    static readonly string[] Acknowledgements = ["Got it. ", "Thanks. ", "Okay. "];
     int courtesies, unclearTurns, misheard;
     bool lastHedged;
     string? misheardAt;
@@ -92,6 +94,7 @@ sealed partial class Call
         bool fromSpeech = audio is not null || recognizer == "cascade";
         var (text, decision, trace) = await voice.Read(typed, audio, slot, recognizer);
         string applied = decision.Event.ToString(), fallback = "Skipped", source = "Script", reply, after;
+        bool scriptAck = false;
         string current = checkingCredit ? "Is the fictional score below six fifty?" : Prompt();
         bool safeText = trace.Input is "Text" or "Qwen3-ASR 0.6B" || trace.AsrQuality is >= Boundary.AsrFloor;
         string words = text.Replace('’', '\'').Trim();
@@ -508,6 +511,10 @@ sealed partial class Call
                         : "That's okay. If you had to guess, " + char.ToLowerInvariant(reply[0]) + reply[1..];
                 else if (after != before && applied is "Yes" or "No" or "Number" && llm.Configured && !lastAcknowledged && recognizer != "cascade")
                     (reply, source) = await llm.Say(reply);
+                // Without a local model, question after question with no word between them sounds
+                // like a form. Every other answer gets a short scripted acknowledgement instead.
+                else if (after != before && applied is "Yes" or "No" or "Number" && !llm.Configured && !lastAcknowledged)
+                    (reply, scriptAck) = (Acknowledgements[acknowledged++ % Acknowledgements.Length] + reply, true);
                 if (flow.Stage != ConversationStage.Middle) flow.Spoke();
             }
         }
@@ -515,7 +522,7 @@ sealed partial class Call
         if (applied != "Courtesy") courtesies = 0;
         lastHedged = decision.Reason == "hedged_answer" && before == after && !Ended;
         if (applied is not ("Retry audio" or "Confirm heard" or "Confirm name" or "Confirm ownership") || Ended) misheard = 0;
-        lastAcknowledged = source.EndsWith(" + script", StringComparison.Ordinal);
+        lastAcknowledged = source.EndsWith(" + script", StringComparison.Ordinal) || scriptAck;
         string caller = text.Length <= Boundary.MaxChars ? text : text[..Boundary.MaxChars];
         if (string.IsNullOrWhiteSpace(caller)) caller = "WAV utterance";
         return new(caller, reply, trace, slot.ToString(), applied, before, after, fallback, source);
