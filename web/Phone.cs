@@ -46,8 +46,8 @@ sealed partial class Call
         If they volunteer additional facts, optionally include "facts" with homeowner, pge, solar, no_solar, owned_panels or leased_panels as keys and exact supporting quotes as values.
         """;
 
-    static readonly Regex ExplicitName = Pattern(@"^(?:(?:hi|hello|hey|oh|yes|yeah|uh|um)[,!. ]+)*(?:(?:i'm|i am|this is|it's|it is|my name is) sam(?: rivera)?|sam(?: rivera)? (?:here|speaking)|speaking|that's me)(?:[,!. ]|$)");
-    static readonly Regex SelfIdentification = Pattern(@"\b(?:sam|speaking|that's me|this is (?:he|she)|you've got (?:him|her|me)|that would be me|you got (?:him|her|me))\b");
+    static readonly Regex ExplicitName = Pattern(@"^(?:(?:hi|hello|hey|oh|yes|yeah|uh|um)[,!. ]+)*(?:(?:i'm|i am|this is|it's|it is|my name is) sam(?: rivera)?|sam(?: rivera)? (?:here|speaking)|speaking|that's me|it's me|it is me)(?:[,!. ]|$)");
+    static readonly Regex SelfIdentification = Pattern(@"\b(?:sam|speaking|that's me|it's me|it is me|this is (?:he|she)|you've got (?:him|her|me)|that would be me|you got (?:him|her|me))\b");
     static readonly Regex Affirmation = Pattern(@"^(?:yes|yep|yeah|yup|correct|right|that's right|it is|i am|sure am|uh huh|mm hmm|this is me)\b");
     static readonly Regex Inbound = Pattern(@"\b(?:how (?:can|may|could) i (?:help|assist)|what can i (?:help|do) for you|thanks for (?:calling|reaching out)|what brings you here|how can i be of (?:help|service))\b");
 
@@ -88,13 +88,33 @@ sealed partial class Call
         return Natural.Line(intent switch { "upset" => "EaseOff", "who" => "Who", _ => "Why" });
     }
 
+    // Keep this limited to short, complete responses to the name question.
+    // Don't let a leading "yeah" mask a correction, a relative or a side question.
+    static readonly Regex AskedName = Pattern(@"\bsam(?: rivera)?\s*\?\s*$|\bsam\b[^?]*\bis that you\?\s*$");
+    static readonly Regex PhoneYes = Pattern(@"^(?:(?:yes|yeah|yep|yup|uh huh|mm hmm) )*(?:(?:yes|yeah|yep|yup)(?: sir| ma'am)?|uh huh|mm hmm|correct|that's right|it is|i am|sure am|speaking|(?:it's|it is|its|that's|that is|this is|that would be) me|this is (?:he|she)|(?:you've|you have|you) got (?:him|her|me)|(?:(?:it's|it is|this is|i'm|i am) )?sam(?: rivera)?(?: here| speaking)?)$");
+    static readonly Regex NameSound = Pattern(@"^(?:(?:yes|yeah|yep|yup|uh huh|mm hmm) )+(?:(?:it's|its|it is|this is|i'm|i am) )?(?:similar|(?:sam|some|sum) (?:river|rivera|riviera|ripper))$");
+    static readonly Regex PhoneBreaks = Pattern(@"[\s,!.…-]+");
+
+    static bool ConfirmsName(string words, IReadOnlyList<Turn> history, out string? interpretation)
+    {
+        interpretation = null;
+        if (history.Count > 0 && !AskedName.IsMatch(history[^1].Reply)) return false;
+        if (words.Contains('?')) return false;
+        var answer = PhoneBreaks.Replace(Courtesy.Strip(words, true), " ").Trim();
+        if (PhoneYes.IsMatch(answer)) return true;
+        // In the fictional pickup, an affirmative and a distorted name are
+        // enough. Leave the actual ASR transcript untouched for review.
+        if (!NameSound.IsMatch(answer)) return false;
+        interpretation = "Yes, this is Sam.";
+        return true;
+    }
+
     static bool SupportsIdentity(string words, IReadOnlyList<Turn> history)
     {
         var core = Courtesy.Strip(words.ToLowerInvariant(), true).Trim();
         if (SelfIdentification.IsMatch(core)) return true;
-        var last = history.LastOrDefault();
-        bool askedName = last == null || (last.Reply.Contains("Sam", StringComparison.OrdinalIgnoreCase) && last.Reply.Contains('?'));
-        return askedName && Affirmation.IsMatch(core) && !words.Contains('?');
+        return (history.Count == 0 || AskedName.IsMatch(history[^1].Reply)) &&
+            Affirmation.IsMatch(core) && !words.Contains('?');
     }
 
     static bool IsGreeting(string words) =>

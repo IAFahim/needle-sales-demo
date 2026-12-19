@@ -1,5 +1,37 @@
 [
   {
+    "name": "A brief affirmative and a misheard name",
+    "turns": [
+      {"text":"Yep, similar.","expect":{"after":"Opening.ASKINGHOMEOWNER","label":"yes","interpreted":"Yes, this is Sam.","ended":false}}
+    ]
+  },
+  {
+    "name": "A distorted self-introduction after a greeting",
+    "turns": [
+      {"text":"Hi.","expect":{"after":"Opening.CONFIRMINGNAME","ended":false}},
+      {"text":"Yes, it's similar.","expect":{"after":"Opening.ASKINGHOMEOWNER","label":"yes","interpreted":"Yes, this is Sam."}}
+    ]
+  },
+  {
+    "name": "Self-identification without repeating the name",
+    "turns": [
+      {"text":"Oh, it's me!","expect":{"after":"Opening.ASKINGHOMEOWNER","label":"yes","ended":false}}
+    ]
+  },
+  {
+    "name": "Affirmation before asking who called is not identification",
+    "turns": [
+      {"text":"Yeah, who's calling?","expect":{"after":"Opening.CONFIRMINGNAME","ended":false,"replyContains":"Emma"}},
+      {"text":"Speaking.","expect":{"after":"Opening.ASKINGHOMEOWNER","ended":false}}
+    ]
+  },
+  {
+    "name": "Stop overrides pickup",
+    "turns": [
+      {"text":"Yep, it's me, please stop calling.","expect":{"applied":"Stop","ended":true}}
+    ]
+  },
+  {
     "name": "Outbound pickup and a caller who needs an explanation",
     "turns": [
       {"text":"Hello there.","expect":{"after":"Opening.CONFIRMINGNAME","ended":false}},

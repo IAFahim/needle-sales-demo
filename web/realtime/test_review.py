@@ -42,6 +42,19 @@ class ReviewTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(corroborates('Opening.ASKINGHOMEOWNER', 'I own the home.'))
 
     @unittest.skipIf(rtc is None, 'Needs the Open Cascade runtime')
+    def test_name_fragment_needs_positive_second_hearing(self):
+        state = 'Opening.CONFIRMINGNAME'
+        for fragment in ['In it.', 'Is me.', 'Uh, similar.']:
+            self.assertTrue(ambiguous(state, fragment))
+            self.assertTrue(corroborates(state, "It's me.", fragment))
+            self.assertTrue(corroborates(state, 'This is Sam.', fragment))
+            for guess in ['Yes.', "I'm his wife.", 'Is it me?', "It's me, don't call again."]:
+                self.assertFalse(corroborates(state, guess, fragment))
+        for first in ['No.', "No, he isn't here.", 'Wrong number.', 'Hello.', 'Is it?', 'Call later.']:
+            self.assertFalse(corroborates(state, 'Speaking.', first))
+        self.assertFalse(ambiguous('Opening.ASKINGHOMEOWNER', 'In it.'))
+
+    @unittest.skipIf(rtc is None, 'Needs the Open Cascade runtime')
     async def test_match_only_opted_in_audio(self):
         frame = rtc.AudioFrame(np.zeros(48000, dtype='<i2').tobytes(), 48000, 1, 48000)
         self.assertLess(abs(len(pcm16(frame)) - 32000), 200)

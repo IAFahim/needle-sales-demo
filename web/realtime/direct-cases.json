@@ -1,5 +1,11 @@
 [
   {
+    "name": "Name interpretation on a direct call",
+    "turns": [
+      {"text":"Yeah, it's some river.","expect":{"after":"Qwen4 only","applied":"Reply","ended":false,"interpreted":"Yes, this is Sam."}}
+    ]
+  },
+  {
     "name": "Confirm and then opt out",
     "turns": [
       {"text":"Yes, sir.","expect":{"before":"Qwen4 only","after":"Qwen4 only","applied":"Reply","modelPasses":0,"ended":false}},

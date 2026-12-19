@@ -25,6 +25,11 @@ def verify_negative(text):
 
 
 RECHECK = {
+    # Short function-word fragments sometimes replace "it's me". Only an
+    # explicit self-identification on the same audio can resolve them.
+    'Opening.CONFIRMINGNAME': (
+        r"(?:(?:uh|um|yeah|yes)[, ]+)?(?:similar|(?:it['’]s|its|it|that|this|is|in|at|me)(?:[, ]+(?:it|is|me|he|she)){0,2})",
+        r"(?:(?:yes|yeah|yep)[, ]+)?(?:(?:it['’]s|it is|that['’]s|this is) me|this is (?:he|she)|speaking|(?:it['’]s|this is|i['’]m) sam(?: rivera)?|sam(?: rivera)? speaking)"),
     'Opening.ASKINGUTILITY': (
         r'(?:dna|p[gd](?:n| and )a)',
         r'(?:(?:p[gd]\s*(?:&|n|and)\s*[ae]|dna)[,. ]+)?(?:yes|yeah|correct)'),
@@ -44,6 +49,8 @@ def ambiguous(state, text):
 def corroborates(state, text, original=''):
     if verify_negative(original):
         return bool(OPT_OUT.search(text))
+    if state == 'Opening.CONFIRMINGNAME' and not ambiguous(state, original):
+        return False
     return state in RECHECK and bool(re.fullmatch(RECHECK[state][1], text.lower().rstrip('!,. ')))
 
 
@@ -62,7 +69,7 @@ async def cohere_audio(samples, *, warm_only):
     if not samples or not re.fullmatch(r'http://127\.0\.0\.1:\d{1,5}', url):
         return None
     try:
-        async with asyncio.timeout(.85 if warm_only else 20), aiohttp.ClientSession() as client:
+        async with asyncio.timeout(1.5 if warm_only else 20), aiohttp.ClientSession() as client:
             if warm_only:
                 async with client.get(url + '/health', allow_redirects=False) as response:
                     if (await response.json()).get('active') != 'cohere':

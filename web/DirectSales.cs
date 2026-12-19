@@ -55,6 +55,13 @@ sealed partial class Call
 
         if (IsGreeting(words) && history.Count > 0)
             return Reply(Greeting(history), "Reply", false, "Phone context", "greeting");
+        // Normalize just the pickup in the model input. Qwen still chooses
+        // the next question and wording in direct mode.
+        if (ConfirmsName(words, history, out var nameReading) && nameReading != null)
+        {
+            trace = trace with { Interpreted = nameReading };
+            words = nameReading;
+        }
         var (intent, speech) = await llm.Think(DirectPrompt, new
         {
             opening = Natural.Line("Opening"), input = trace.Input,

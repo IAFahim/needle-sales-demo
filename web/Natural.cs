@@ -28,7 +28,6 @@ static class Natural
     static readonly Regex PanelSound = Pattern(@"^(?:(?:yeah|yes|uh|um|so)[, ]+)*(?:they are|they're|the panels are) (?:uh[ ,]+)?least(?:,? i think)?[.! ]*$");
     static readonly Regex HomeSound = Pattern(@"^(?:i'm|i am|are you) on (?:the|my) phone[.?! ]*$");
     static readonly Regex PanelOn = Pattern(@"^(?:they are|they're|the panels are) on[.?! ]*$");
-    static readonly Regex RetryName = Pattern(@"^(?:yeah|yes|yep)[,. ]+(?:it's |this is )?(?:some river|sam river|sam riviera|sam ripper)[.! ]*$");
     static readonly Regex Answer = Pattern(@"^(?:yes|yes sir|yes ma'am|yes this is sam|yes speaking|yeah|yep|no|nope|not yet|i own the home|i own the house|they are owned|they are leased|i rent|we own them|we lease them)$");
     static readonly Regex UncertainUtility = Pattern(@"^(?:dna|p[ .]?[gd]\s*(?:n|and|&)\s*a)[.?! ]*$");
 
@@ -39,7 +38,6 @@ static class Natural
     {
         Questions.Utility when UtilitySound.IsMatch(words) => "PG&E, yes.",
         Questions.Ownership when PanelSound.IsMatch(words) => "They are leased.",
-        Questions.Identity when RetryName.IsMatch(words) => "Yes, this is Sam.",
         _ => words
     };
     public static string? Check(int id, string words) => Trailing.IsMatch(words) ? Line("Trailing") : id switch

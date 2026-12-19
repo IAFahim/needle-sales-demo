@@ -109,6 +109,13 @@ sealed partial class Call
         else if (HumanRequest.IsMatch(words)) intent = "human";
         else if (words.Length is 0 or > Boundary.MaxChars || trace.Reason == "no_english_speech" || trace.AsrQuality < Boundary.AsrFloor)
             return Result(Natural.Line("Retry"), "Retry audio");
+        else if (question == Questions.Identity && ConfirmsName(words, history, out var nameReading))
+        {
+            // The caller already answered the opening. A cold model or a
+            // misheard surname shouldn't make them say it again.
+            trace = trace with { Interpreted = nameReading };
+            intent = "yes";
+        }
         else
         {
             if (IsGreeting(words))
