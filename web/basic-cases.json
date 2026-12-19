@@ -4258,5 +4258,484 @@
         }
       }
     ]
+  },
+  {
+    "name": "Flow: answers get a short acknowledgement every other question",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes.",
+        "expect": {
+          "after": "Opening.ASKINGUTILITY",
+          "replyContains": "Got it. Is PG&E"
+        }
+      },
+      {
+        "text": "Yes.",
+        "expect": {
+          "after": "Qualify.ASKINGSOLAR"
+        }
+      },
+      {
+        "text": "No.",
+        "expect": {
+          "after": "Qualify.ASKINGBILL",
+          "replyContains": "Thanks. Is your"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Credit: a score with 'last I checked' is read",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Shingle."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Around 680 last I checked",
+        "expect": {
+          "applied": "Yes",
+          "after": "Booking.Day"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Opening: 'uh-huh' confirms the name",
+    "turns": [
+      {
+        "text": "Uh huh.",
+        "expect": {
+          "applied": "Yes",
+          "after": "Opening.ASKINGHOMEOWNER"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Opening: 'yeah, go ahead' confirms the name without a recheck",
+    "turns": [
+      {
+        "text": "Yeah, go ahead.",
+        "expect": {
+          "applied": "Yes",
+          "after": "Opening.ASKINGHOMEOWNER"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Opening: 'huh?' still repeats the question",
+    "turns": [
+      {
+        "text": "Huh?",
+        "expect": {
+          "applied": "Courtesy",
+          "after": "Opening.CONFIRMINGNAME"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Booking: 'whenever works' takes Tuesday",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Shingle."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Whenever works.",
+        "expect": {
+          "applied": "Day selected",
+          "after": "Booking.Time"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Booking: 'what days do you have?' gets the days, not a retry",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Shingle."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "What days do you have?",
+        "expect": {
+          "applied": "Answered question",
+          "after": "Booking.Day"
+        }
+      },
+      {
+        "text": "Wednesday.",
+        "expect": {
+          "applied": "Day selected",
+          "after": "Booking.Time"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Booking: 'which do you recommend?' at the format gets an answer",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Shingle."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Tuesday."
+      },
+      {
+        "text": "4 PM."
+      },
+      {
+        "text": "Which one do you recommend?",
+        "expect": {
+          "applied": "Answered question",
+          "after": "Booking.Format"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Bill: summer and winter amounts are averaged",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Summer it's like 300, winter 100.",
+        "expect": {
+          "after": "Qualify.ASKINGROOFTYPE"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Bill: a low seasonal average asks the $100 question",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "It varies, 90 to 120.",
+        "expect": {
+          "after": "Qualify.ASKINGBILLOVER100"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Utility: 'I'm not buying anything' is not a no to PG&E",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "I'm not buying anything.",
+        "expect": {
+          "applied": "Answered question",
+          "after": "Opening.ASKINGUTILITY"
+        }
+      },
+      {
+        "text": "Yes.",
+        "expect": {
+          "applied": "Yes",
+          "after": "Qualify.ASKINGSOLAR"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Opening: 'is this going to cost me anything?' gets an answer",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Is this going to cost me anything?",
+        "expect": {
+          "applied": "Answered question",
+          "after": "Opening.ASKINGUTILITY"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Opening: 'thanks, bye' says goodbye instead of asking again",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Okay, thanks, bye.",
+        "expect": {
+          "applied": "Goodbye",
+          "after": "Ended"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Opening: 'I gotta go' notes a callback",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "I gotta go, bye.",
+        "expect": {
+          "applied": "Goodbye",
+          "after": "Ended"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Opening: a plain 'thank you' still never ends the call",
+    "turns": [
+      {
+        "text": "Thank you.",
+        "expect": {
+          "applied": "Courtesy",
+          "after": "Opening.CONFIRMINGNAME"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Credit: 'why do you need my credit score?' gets an answer",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Shingle."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Why do you need my credit score?",
+        "expect": {
+          "applied": "Answered question",
+          "after": "Qualify.ASKINGCREDIT"
+        }
+      },
+      {
+        "text": "Yes, it's over 700.",
+        "expect": {
+          "applied": "Yes",
+          "after": "Booking.Day"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Booking: 'what's the email again?' repeats the read-back",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Shingle."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "No."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Tuesday."
+      },
+      {
+        "text": "Noon."
+      },
+      {
+        "text": "Google Meet."
+      },
+      {
+        "text": "Wait, what's the email again?",
+        "expect": {
+          "applied": "Repeat read-back",
+          "after": "Booking.Confirm"
+        }
+      },
+      {
+        "text": "Yes.",
+        "expect": {
+          "applied": "Simulated confirmation"
+        }
+      }
+    ]
   }
 ]
