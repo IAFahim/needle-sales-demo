@@ -24,11 +24,11 @@ sealed class Call
     static readonly Regex Busy = Pattern(@"^(?:(?:sorry|um|uh|oh|actually)[,. ]+)*(?:(?:i'm|i am) (?:driving|in a meeting|at work|busy|in the middle of something|about to (?:go|leave)|with a customer)(?: right now| at the moment)?|(?:this is a |it's a |now's a |now is a )?bad time|(?:i )?can't talk(?: right)? now)[.! ]*$");
     static readonly Regex HowNumber = Pattern(@"\b(?:how did you get (?:my|this) (?:number|info|information|details)|where did you get (?:my|this) (?:number|info))\b");
     static readonly Regex ScamQuestion = Pattern(@"\b(?:is this (?:a )?(?:scam|spam|legit|real|a sales call)|are you (?:a )?scam(?:mer)?|is this for real)\b");
-    static readonly Regex CompanyQuestion = Pattern(@"\b(?:what company|which company|who (?:do you|are you) (?:work(?:ing)? for|with|calling (?:from|for|on behalf of))|where are you calling from|who's this with)\b");
+    static readonly Regex CompanyQuestion = Pattern(@"\b(?:what company|which company|who (?:do you|are you) (?:work(?:ing)? for|with|calling (?:from|for|on behalf of))|where are you calling from|who's this with|who wants to know|who(?:'s| is) asking)\b");
     static readonly Regex GuessYes = Pattern(@"\b(?:i think so|i believe so|probably|i guess so|should be|likely|pretty sure|i'd say yes|maybe yes)\b");
     static readonly Regex GuessNo = Pattern(@"\b(?:probably not|i don't think so|i doubt it|doubt it|likely not|i guess not|i'd say no)\b");
     static readonly Regex HumanRequest = Pattern(@"^(?:(?:can|could|may) i|i (?:want|need) to|i'd like to|please let me) (?:speak|talk) (?:to|with) a (?:real person|human|representative)(?: please)?[.?! ]*$");
-    static readonly Regex Purpose = Pattern(@"\b(?:what(?:'s| is) (?:this|the call) about|what are you calling about|why are you (?:asking|calling)|why do you (?:need|want) to know|why does (?:that|it) matter|why do you ask)\b");
+    static readonly Regex Purpose = Pattern(@"\b(?:what(?:'s| is) (?:this|the call) about|what are you calling about|why are you (?:asking|calling)|why do you (?:need|want) to know|why does (?:that|it) matter|why do you ask|what(?:'s| is) (?:this|the call|it) (?:regarding|in regards? to|in reference to|for)|what do you want)\b");
     static readonly Regex UtilitySource = Pattern(@"\bhow (?:do|did) you know(?: that)?\b");
     static readonly Regex LeasedSoundalike = Pattern(@"^(?:(?:uh|um)[, ]+)*(?:they(?:'re| are)|the panels are) (?:uh[, ]+)?least(?:[, ]+i think)?[.! ]*$");
     static readonly Regex SideTalk = Pattern(@"^(?:(?:uh|um)[, ]+)*(?:honey|sweetie|dear)[, ]+.*\b(?:can you|could you|would you|do we|is .* our)\b");

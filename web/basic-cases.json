@@ -4737,5 +4737,34 @@
         }
       }
     ]
+  },
+  {
+    "name": "Opening: 'who wants to know?' and 'what's this regarding?' get answers",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Who wants to know?",
+        "expect": {
+          "applied": "Answered question",
+          "after": "Opening.ASKINGHOMEOWNER"
+        }
+      },
+      {
+        "text": "What's this regarding?",
+        "expect": {
+          "applied": "Answered question",
+          "after": "Opening.ASKINGHOMEOWNER"
+        }
+      },
+      {
+        "text": "Yes.",
+        "expect": {
+          "applied": "Yes",
+          "after": "Opening.ASKINGUTILITY"
+        }
+      }
+    ]
   }
 ]
