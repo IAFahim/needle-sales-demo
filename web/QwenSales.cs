@@ -58,6 +58,10 @@ sealed partial class Call
     // retains the ordering, exit conditions, numeric cutoffs and booking rules.
     readonly Dictionary<int, VoiceEvent> volunteered = new();
 
+    // Accept an explicit first-person statement with a trailing false start.
+    // A qualification, question or contrast after "solar" still goes to Qwen.
+    static readonly Regex HasSolarSpoken = Pattern(
+        @"^(?:(?:yes|yeah|yep|uh|um)[,. ]+)*(?:i|we) (?:already )?have (?:the |a )?solar(?: panels?)?(?:[,. ]+(?:solar|i|we|yeah|uh|um|the))*[.! ]*$");
     // Owning the house doesn't imply owning the panels. Check the object
     // of the quoted claim before using it to skip an ownership question.
     static readonly Regex FinalOwner = Pattern(@"\b(?:but|actually|i mean) (?:i|we) (?:own|co-own) (?:it|the (?:house|home|place))[.! ]*$");
@@ -149,6 +153,19 @@ sealed partial class Call
         else if (statedScore is < 650 && !words.Contains('?')) intent = "low_credit";
         else if (RobotQuestion.IsMatch(words))
             return Result(Natural.Line("Robot"), "Answer question");
+        // A literal answer to our own short follow-up has a known polarity.
+        // Never apply it after an aside, or to an either/or or generated question.
+        else if (((checkingSolarUse && question == Questions.Solar && previous == Natural.Line("SolarUse")) ||
+                  (question == Questions.Ownership &&
+                   (previous == Natural.Line("OwnSystem") || previous == Natural.Line("PanelDistinction")))) &&
+                 Natural.ShortAnswer(question, words, []) is string literal && literal is "yes" or "no")
+            intent = literal;
+        else if (question == Questions.Solar && !checkingSolarUse && trace.Input != "Text" &&
+                 HasSolarSpoken.IsMatch(words))
+        {
+            intent = "yes";
+            trace = trace with { Interpreted = "I have solar." };
+        }
         // A bare "yeah" to an either/or question doesn't say which option.
         // Ask a positive yes/no question once, then use that exact wording.
         else if (question == Questions.Ownership && previous?.Contains(" or ", StringComparison.OrdinalIgnoreCase) == true &&
@@ -162,13 +179,14 @@ sealed partial class Call
         else if (middle && booking.IsLiteralChoice(words) &&
                  (slot != AnswerSlot.TimeOfDay || ReadNumber(words, slot) != null))
             intent = booking.State == "Booking.Confirm" ? "yes" : "booking";
-        // A late repeat of the homeowner answer can't confirm the utility.
-        else if (question == Questions.Ownership && !words.Contains('?') &&
+        // A late repeat of the homeowner answer cannot confirm a different topic.
+        else if ((question == Questions.Ownership || (checkingSolarUse && question == Questions.Solar)) &&
+                 !words.Contains('?') &&
                  (OwnershipReply(words) || CarryOwner.IsMatch(words)) &&
                  HomeObject.IsMatch(words) && !PanelObject.IsMatch(words) && !Negation.IsMatch(words))
         {
             intent = "previous_answer";
-            return Result(Natural.Line("PanelDistinction"), "Clarify");
+            return Result(Natural.Line(checkingSolarUse ? "SolarUse" : "PanelDistinction"), "Clarify");
         }
         else if (question == Questions.Utility && trace.Input != "Text" && OwnershipReply(words))
         {
@@ -223,9 +241,12 @@ sealed partial class Call
                     recent = history.TakeLast(key is null ? 6 : 0).Select(t => new { person = t.Voice.Interpreted ?? t.Caller, emma = t.Reply }),
                     input = key is null ? trace.Input : "speech", topic = slot.ToString(), pending = prompt, person = key ?? words
                 }, facts);
-                if (question == Questions.Homeowner && intent == "unclear" && FinalOwner.IsMatch(words) &&
+                if (question == Questions.Homeowner && intent is "unclear" or "unavailable" && FinalOwner.IsMatch(words) &&
                     !words.Contains('?') && !PanelObject.IsMatch(words))
+                {
+                    if (intent == "unavailable") asked = false;
                     (intent, speech) = ("yes", "");
+                }
                 // In a question, a leading acknowledgement can just be a
                 // conversational lead-in. Require evidence of ownership before
                 // treating a mixed turn as an answer to that specific gate.
