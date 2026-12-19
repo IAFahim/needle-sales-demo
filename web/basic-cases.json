@@ -4258,5 +4258,33 @@
         }
       }
     ]
+  },
+  {
+    "name": "Flow: answers get a short acknowledgement every other question",
+    "turns": [
+      {
+        "text": "Yes."
+      },
+      {
+        "text": "Yes.",
+        "expect": {
+          "after": "Opening.ASKINGUTILITY",
+          "replyContains": "Got it. Is PG&E"
+        }
+      },
+      {
+        "text": "Yes.",
+        "expect": {
+          "after": "Qualify.ASKINGSOLAR"
+        }
+      },
+      {
+        "text": "No.",
+        "expect": {
+          "after": "Qualify.ASKINGBILL",
+          "replyContains": "Thanks. Is your"
+        }
+      }
+    ]
   }
 ]
