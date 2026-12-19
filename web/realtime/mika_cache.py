@@ -31,8 +31,9 @@ def sentences():
     from render_voices import prompts
     from cascade_lines import ALTERNATIVES
     splitter = tokenize.blingfire.SentenceTokenizer(retain_format=True)
-    lines = [*NATURAL.values(), 'Tuesday at 6:30 PM Pacific, via Google Meet. Is that right?',
-             "Tuesday at 6:30 PM Pacific, via Google Meet. Enjoy the rest of your day.", OPENING, PREVIEW, 'Thanks, Sam.', *ALTERNATIVES, *ALTERNATIVES.values(),
+    example = 'Tuesday at 6:30 PM Pacific, via Google Meet. '
+    readbacks = [example + ending for ending in ('Is that right?', NATURAL['Goodbye'])]
+    lines = [*NATURAL.values(), *readbacks, OPENING, PREVIEW, 'Thanks, Sam.', *ALTERNATIVES, *ALTERNATIVES.values(),
              'Understood. The simulated call will stop here. Goodbye.',
              "Thanks, Sam. I'm following up about a solar assessment for homes on Maple Court. Do you own or co-own the home?",
              'For this simulation, would Tuesday or Wednesday work for an assessment?',
@@ -40,7 +41,7 @@ def sentences():
              'Got it.', 'Okay.', 'Thanks.', 'I see.', 'Thanks for clarifying.', 'That helps.', 'Thank you.',
              'Is this Sam Rivera?', "Hi, it's Emma.", "I'm with the solar assessment team."]
     # Sales replies use an unbroken take, free conversation may use sentences.
-    yield from (spoken_form(line) for line in NATURAL.values())
+    yield from (spoken_form(line) for line in (*NATURAL.values(), *readbacks))
     yield spoken_form(NATURAL['Intro'] + ' ' + NATURAL['Homeowner'])
     yield PREVIEW
     for line in lines + list(prompts()):

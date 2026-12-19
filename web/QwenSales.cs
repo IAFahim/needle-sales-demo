@@ -128,6 +128,9 @@ sealed partial class Call
             return Result(Natural.Line("BillThreshold"), "Clarify");
         else if (middle && booking.State == "Booking.Format" && FormatQuestion.IsMatch(words))
             return Result(Natural.Line("FormatChoices"), "Answer question");
+        else if (middle && booking.IsLiteralChoice(words) &&
+                 (slot != AnswerSlot.TimeOfDay || ReadNumber(words, slot) != null))
+            intent = booking.State == "Booking.Confirm" ? "yes" : "booking";
         else if (question == Questions.Identity && ConfirmsName(words, history, out var nameReading))
         {
             // The caller already answered the opening. A cold model or a

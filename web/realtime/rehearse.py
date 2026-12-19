@@ -14,6 +14,7 @@ from mika_cache import LIMIT, NATURAL, MikaCache, valid
 from speech import MIKA_URL, spoken_form
 
 GROUPS = {
+    "booking": ["Day", "Time", "Format"],
     "pickup": ["Opening", "Intro Homeowner"],
     "panels": ["Utility", "Solar", "OwnFollowUp"],
 }

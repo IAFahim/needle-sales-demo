@@ -16,7 +16,8 @@ except ModuleNotFoundError as exc:
 import numpy as np
 
 from mika_cache import trim_pause
-from rehearse import divide
+from rehearse import divide, script
+from speech import spoken_form
 from server import Conversation
 
 
@@ -28,6 +29,12 @@ class ReviewTests(unittest.IsolatedAsyncioTestCase):
         for cuts in ([], [.2], [.95], [2]):
             with self.assertRaises(ValueError):
                 divide(pcm, cuts, 2)
+
+    def test_booking_voice_keeps_time_and_uses_spoken_preposition(self):
+        text = 'Wednesday at 7:15 PM Pacific, via Google Meet. Is that right?'
+        self.assertEqual(spoken_form(text), 'Wednesday at 7:15 PM Pacific on Google Meet. Is that right?')
+        self.assertEqual(len(script('booking')), 3)
+        self.assertIn('Google Meet', script('booking')[-1])
 
     def test_trim_does_not_cut_speech(self):
         a = b'\x11\x20' * 4800

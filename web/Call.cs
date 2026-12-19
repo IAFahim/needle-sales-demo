@@ -962,6 +962,24 @@ sealed class Booking
     public static bool MentionsTime(string text) => TimeWords.IsMatch(text);
     static readonly Regex Negated = new(@"\b(?:not|don't|no|rather not|instead of)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
+    // A complete literal choice already has an unambiguous route in Hear.
+    // Mixed answers, corrections, questions and uncertainty still go to Qwen.
+    public bool IsLiteralChoice(string words)
+    {
+        var value = words.Trim().TrimEnd('.', '!');
+        if (value.Length == 0 || value.Contains('?')) return false;
+        bool Whole(Regex pattern) => pattern.Match(value).Length == value.Length;
+        return step switch
+        {
+            Step.Day => Whole(DayAnywhere) && Day.IsMatch(value),
+            Step.Time => Whole(TimeWords),
+            Step.Format => (Whole(RemoteAnywhere) && Remote.IsMatch(value)) ||
+                           (Whole(VisitAnywhere) && Visit.IsMatch(value)),
+            Step.Confirm => Call.SaysYes(value),
+            _ => false
+        };
+    }
+
     public string State => "Booking." + step;
     // "Wednesday, I'm working Tuesday": the day in the clause with the conflict is out, so the other is the pick.
     static char DayLeftOpen(string text)

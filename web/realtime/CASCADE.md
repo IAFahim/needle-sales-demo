@@ -4,7 +4,7 @@ Choose **Open Cascade · Qwen3-ASR 0.6B** under **Speech recognition**. For anot
 
 **Solar assessment** has two call flows. Switching starts a fresh simulated call in this tab. Stop the microphone before switching. **New call** keeps the selected flow. The tab remembers its selection through a refresh. Other sessions are independent.
 
-- **Qwen4 + StateSmith** is the initial setting. Qwen4 interprets the caller and writes conversational responses using the pending question and up to six recent turns. StateSmith supplies the next required question. Eligibility limits and booking readbacks are checked by code.
+- **Qwen4 + StateSmith** is the initial setting. Qwen4 interprets the caller and writes conversational responses using the pending question and up to six recent turns. StateSmith supplies the next required question. The booking parser handles single explicit choices such as a day or a time. A question or a longer answer still goes to Qwen4. Eligibility limits and booking readbacks are checked by code.
 - **Qwen4 only** uses the same opening and fictional solar scenario. Qwen4 gets the conversation history, picks the next question, writes the whole reply and decides when to finish. The server bypasses StateSmith and the booking parser. Verify any appointment or qualification details yourself when comparing the two versions.
 
 Both flows retain direct stop, hazard, human request and audio quality checks. Neither loads the Needle model. All appointments are simulated.
@@ -106,20 +106,22 @@ The optional Mika integration uses the original reference inside the Open Cascad
 
 The browser sends mono PCM directly to the LiveKit agent's audio input. This avoids another compression pass before recognition. LiveKit still handles turns, interruptions and the output audio track. Compare a real microphone replay before and after changing any stage. The [phone benchmark](research/README.md) measures recognizers separately.
 
-A fresh voice generation for each turn can make Emma sound like different speakers. On an idle machine with the Mika worker running, speak two or three adjacent replies together, listen for pauses, and split the take. The caller's words are never part of the script. Only the `pickup` and `panels` groups of prepared lines are supported.
+A fresh voice generation for each turn can make Emma sound like different speakers. On an idle machine with the Mika worker running, speak two or three adjacent replies together, listen for pauses, and split the take. The caller's words are never part of the script. The supported groups are `pickup`, `panels` and `booking`. The booking group stops at the format question so that a variable appointment time never becomes part of the fixed script.
 
 ```bash
 cd web/realtime
 trial=$(mktemp -d "$HOME/soler-takes.XXXXXXXX")
 "$SOLER_REALTIME_PYTHON" rehearse.py pickup "$trial/pickup"
 "$SOLER_REALTIME_PYTHON" rehearse.py panels "$trial/panels" --pause
+"$SOLER_REALTIME_PYTHON" rehearse.py booking "$trial/booking" --pause
 ```
 
-Listen to each `take.wav` and choose the middle of the quiet gap between replies, in seconds. The times below were used for one specific pair of recordings. New takes will have different pauses.
+Listen to each `take.wav` and choose the middle of the quiet gap between replies, in seconds. The times below were used for one specific set of recordings. New takes will have different pauses.
 
 ```bash
 "$SOLER_REALTIME_PYTHON" rehearse.py pickup "$trial/pickup" --cuts 3.50
 "$SOLER_REALTIME_PYTHON" rehearse.py panels "$trial/panels" --cuts 1.85 3.91
+"$SOLER_REALTIME_PYTHON" rehearse.py booking "$trial/booking" --cuts 3.94 5.45
 ```
 
 Listen to the individual `line-*.wav` files before repeating a split command with `--install`. Check that each question is complete, every word matches the script and the pause doesn't cut off a breath. The tool checks the audio format, script and cut levels. It keeps the previous cached clips in the trial folder. A fresh call uses the newly installed clips. Takes stay on the host. A rebuild on another PC uses the same script but won't sound identical.

@@ -40,6 +40,7 @@ def spoken_form(text):
     # The booking readback already spells the fictional address. Avoid having
     # the model pronounce the raw punctuation and then repeat the address.
     return (text.replace('sam.rivera@example.test, spelled ', 'spelled ')
+            .replace(', via Google Meet.', ' on Google Meet.')
             .replace('PG&E', 'P G and E').replace('True-Up', 'true-up')
             .replace('$1,800', 'eighteen hundred dollars').replace('$150', 'a hundred and fifty dollars')
             .replace('$100', 'a hundred dollars').replace('650', 'six fifty'))
