@@ -413,17 +413,22 @@
       buttons();
     };
   }
-  let output, streamRate = 0, playAt = 0;
+  let output, streamRate = 0, playAt = 0, quietSeconds = 0;
   const sources = new Set();
   function interrupt() {
     audio.pause();
     for (const src of sources) src.stop();
     sources.clear();
-    playAt = 0;
+    playAt = quietSeconds = 0;
   }
   function stream(data) {
     if (!output || output.state === 'closed' || !data.byteLength) return;
     const words = new Int16Array(data), samples = output.createBuffer(1, words.length, streamRate);
+    // LiveKit keeps sending near-zero PCM between turns. After a network
+    // stall, drain excess queued time there. Preserve short pauses and every
+    // frame with speech, including breaths and quiet word endings.
+    quietSeconds = words.every(x => Math.abs(x) <= 4) ? quietSeconds + samples.duration : 0;
+    if (quietSeconds > .48 && playAt - output.currentTime > .10) return;
     const channel = samples.getChannelData(0);
     for (let i = 0; i < words.length; ++i) channel[i] = words[i] / 32768;
     const src = output.createBufferSource();
@@ -543,7 +548,7 @@
     output = null;
     greetingPending = false;
     sources.clear();
-    playAt = 0;
+    playAt = quietSeconds = 0;
     if (speakerContext && speakerContext.state !== 'closed') await speakerContext.close();
     mic = context = worklet = null;
     record.textContent = 'Start mic';
