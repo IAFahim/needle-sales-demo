@@ -101,12 +101,26 @@ async def health():
             'soler': await asyncio.to_thread(api_ready), 'models': models}
 
 
+async def starter(name):
+    if CASCADE and CASCADE.cache:
+        return await asyncio.to_thread(CASCADE.cache.starter, name)
+    return None
+
+
 async def http_request(connection, request):
     if request.path == '/session':
         return None
     if request.path == '/health':
         body = json.dumps(await health()).encode()
         kind = 'application/json'
+    elif request.path in ('/takes/hello', '/takes/intro'):
+        body = await starter(request.path.split('/')[-1])
+        if not body:
+            return connection.respond(404, 'Not found')
+        kind = 'application/octet-stream'
+    elif request.path in ('/nunito.woff2', '/studio.css', '/character.js'):
+        body = (HERE / request.path[1:]).read_bytes()
+        kind = {'/nunito.woff2': 'font/woff2', '/studio.css': 'text/css', '/character.js': 'text/javascript'}[request.path]
     elif request.path in ('/', '/mic.js'):
         name = 'index.html' if request.path == '/' else 'mic.js'
         body = (HERE / name).read_bytes()
@@ -434,7 +448,8 @@ class Conversation:
                     self.call_id = secrets.token_hex(8)
                 self.configure_archive(command)
                 prompt = str(command.get('prompt', ''))[:8000] if command.get('chat') is True else None
-                self.bridge = Bridge(CASCADE, self, prompt)
+                self.bridge = Bridge(CASCADE, self, prompt, whole_takes=command.get('wholeTakes') is True,
+                                     preloaded=command.get('preloaded'))
                 await self.send('status', text='Connecting to Open Cascade')
                 try:
                     await asyncio.wait_for(self.bridge.open(command.get('greet') is True), 16)
@@ -478,6 +493,11 @@ class Conversation:
             await self.commit()
             self.release()
             await self.send('stop')
+        elif action == 'playout' and self.listening:
+            # Only aggregate timing, never accept client log records or text.
+            ms = command.get('milliseconds')
+            if command.get('event') in ('take', 'underrun') and type(ms) is int and 0 <= ms <= 60000:
+                self.archive_call('event', 'playout', event=command['event'], milliseconds=ms)
         elif action == 'greeting_playback':
             self.archive_call('event', 'greeting_playback')
         elif action == 'repeat_opening' and self.listening and not self.ended:
@@ -587,7 +607,7 @@ async def main():
     public = None
     if os.environ.get('SOLER_PUBLIC_HOST'):
         from public_site import start_public
-        public = await start_public(session, health)
+        public = await start_public(session, health, starter)
     prime = None
     if CASCADE and os.getenv('SOLER_BRAIN') == 'qwen' and os.getenv('SOLER_WARM_ANSWERS', '1') == '1':
         prime = asyncio.create_task(warm_answers())

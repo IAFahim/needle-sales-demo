@@ -2,7 +2,13 @@
 
 For the three-PC demo, see [Open Cascade with Qwen4](CASCADE.md). Compare [telephone recognition trials](research/README.md) or [record adjacent lines together](CASCADE.md#rehearsing-fixed-lines) to tune the delivery. Use **Solar assessment** for the guided simulator or **Free conversation** to try a voice prompt. The local GPU controls switch among Mika, Ming and Caramel. The following diagram covers the original recognizers.
 
-Play Sam Rivera in a simulated solar call. Choose **Speech recognition** and click **Start mic**. On a fresh call with automatic turn detection, Emma speaks first. The **Record both voices** setting starts on and remembers your last choice in this browser. Switch it off before starting if you do not want to record. You can interrupt Emma, answer with text, or use the confirmation buttons. Stop the microphone before switching recognizers or playing a saved clip.
+## Soler Studio
+
+Press the green phone in **Try** to play Sam Rivera in a simulated solar call. Emma speaks first. The checkbox under the composer controls recording of both voices, transcripts and logs on the host. It starts on and remembers your preference in this browser. Turn it off before starting to skip archiving. **New call** clears the conversation. Use **Events** to see the recognizer, interpretation, state transitions and audio delivery. The PC monitor shows measurements for all three machines.
+
+**Characters** opens your browser’s character list. Emma has a fixed solar role, name in conversation and scenario. Her image, list name, description and notes are local metadata. Choose **Free conversation** to start a custom character from the visible settings or **New character** to start blank. **Raw** edits the same character fields as JSON. Variables expand when the prompt is compiled. Save keeps the profile in the current browser. Use fictional details. Sign-out closes the connection and retains browser preferences and profiles.
+
+Custom characters use Qwen4 with English speech recognition. Start a mic session before typing in this mode. The custom persona, conversational name, scene, relationship and backchannel preference go into the prompt. Select a voice separately to change how it sounds. Backchannels are prompting guidance. The microphone, speaker, recognizer, flow, preview, correction and call reset controls are connected to the live server.
 
 ```mermaid
 flowchart LR
@@ -22,6 +28,34 @@ Silero detects speech and waits about half a second for silence. Fish uses its o
 
 The runner defaults to `SOLER_BRAIN=qwen` when the LLM URL and model are configured. This mode leaves Needle unloaded for typed and spoken calls. For the original offline implementation, set `SOLER_BRAIN=needle`. [Whistle and Earlybird comparison](ASR-RESULTS.md).
 
+## Browser checks
+
+Run in `web/realtime` with Open Cascade, Qwen4 and Mika loaded, the script cache prepared, and Chromium installed. The test uses a fresh browser profile and switches off archiving. Only the microphone is substituted. The test exercises the actual worklet, server, recognizer, conversation, speech synthesis and rendered Web Audio signal. The output WAV contains the browser’s reply audio and the gaps between turns. Add `--mix` to include the synthetic caller. It cannot measure a physical speaker, echo or room noise.
+
+Prepare synthetic speech clips in a private folder. The local voice runtime can create them with Piper. For example, from the runtime environment that has the project dependencies installed, run
+
+```bash
+export CLIPS="$(mktemp -d)"
+python - <<'PY'
+from server import spoken_reply
+from pathlib import Path
+from os import environ
+for key, line in {
+    "sir": "Yes, sir.", "home": "I own the home.", "yes": "Yes.",
+    "panels": "They are owned.", "day": "Tuesday.", "exact": "Six thirty in the evening.",
+    "video": "Google Meet.", "stop": "Please do not call again."
+}.items():
+    (Path(environ["CLIPS"]) / (key + ".wav")).write_bytes(spoken_reply(line))
+PY
+node --test playback.test.mjs
+uv run --with playwright python browser_check.py "$CLIPS" --typed --output "$CLIPS/booking.wav"
+uv run --with playwright python browser_check.py "$CLIPS" --barge
+```
+
+Use `--origin` for a different server. For an authenticated HTTPS deployment, also supply `--password-file` with a private local file path. Use synthetic clips for public tests. The runner verifies the first reply, voice selection, call outcome and playback continuity. Test the booking with **Tuesday at 6:30 PM Pacific** on Google Meet. The interruption case requires an actual interrupt followed by a stop.
+
+For Mika solar calls, the browser can preload the two fixed opening recordings. Matching the exact PCM lets the server reuse the in-memory copy. Other prepared lines arrive as a single audio buffer. LiveKit still runs interruption detection and records its room track when enabled. Live synthesis and free conversation use the streamed track. With recording enabled, the call events also include browser playback durations and detected buffer underruns. The room track alone cannot establish how the browser sounded.
+
 ## Local runner
 
 Use Linux, Python 3.11, .NET 10 and a sibling `needle-cs` checkout with the pinned Whistle file and, for legacy tests, the Needle file described in the [Soler README](../README.md). Run these commands from the repository root.
@@ -33,7 +67,7 @@ uv pip install --python "$SOLER_REALTIME_HOME/.venv/bin/python" -r web/realtime/
 bash web/realtime/fetch-assets.sh
 ```
 
-Silero is the default and needs no GPU. For Fish ATD, set `SOLER_TURN_ENGINE=fish` before both fetching assets and starting the runner. Install `requirements-fish.txt` in the same environment and provide the `hf` command. Fish requires a BF16-capable CUDA GPU. Its bundled sample test writes `atd-sample-results.json` in the assets directory. Manual capture is available while a detector loads. Click **Stop mic** to submit the recording in manual mode.
+Silero is the default and needs no GPU. For Fish ATD, set `SOLER_TURN_ENGINE=fish` before both fetching assets and starting the runner. Install `requirements-fish.txt` in the same environment and provide the `hf` command. Fish requires a BF16-capable CUDA GPU. Its bundled sample test writes `atd-sample-results.json` in the assets directory. Manual capture is available while a detector loads. Click the red phone to submit the recording in manual mode.
 
 ```bash
 # These two settings are optional. Use your own private OpenAI-compatible endpoint.
@@ -154,7 +188,7 @@ Whistle reports the lowest word probability. The GPU worker reports the geometri
 Both the local and signed-in remote UI show a recording checkbox. New browsers start with it checked. With recording enabled, the host keeps call data until the owner deletes it. **New call**, logout and restarts do not erase saved calls. The server records only sessions whose client explicitly requests an archive. The replay tool and MCP smoke checks leave it off.
 
 - Each call gets an owner-only folder in `$SOLER_REALTIME_HOME/calls` (default `~/.local/share/fish-realtime-local/calls`). `events.jsonl` records time-stamped call settings, ASR, dialogue, decisions, interruptions, playback events and errors. Logins, model credentials and other users’ clips are excluded.
-- Each mic connection starts a fresh caller WAV and a separate WAV for the outgoing LiveKit audio. For non-streaming playback the service keeps the individual reply WAVs. Output is the audio sent to the browser. Device volume and speakers are outside the recording.
+- Each mic connection starts a fresh caller WAV and a separate WAV for the outgoing LiveKit audio. For non-streaming playback the service keeps the individual reply WAVs. For cached Mika replies the browser plays the original take and the archive captures the corresponding LiveKit track. Browser scheduling, device volume and speakers are outside the recording.
 - For sales turns, individual caller WAV and JSON pairs also live under `$SOLER_REALTIME_HOME/recordings`. The loopback **Saved voice clips** panel shows the newest 100 and supports playback and deletion. Deleting these clips leaves the separate full call archive intact. There is no time or count expiry on disk.
 - The archive is private to the host account. It is never served by the public listener. Monitor free disk space. A two-track live call can use roughly 5 MB per minute plus logs and individual clips.
 

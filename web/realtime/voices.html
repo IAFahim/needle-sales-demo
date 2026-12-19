@@ -5,27 +5,28 @@
 <title>Compare voices · Soler</title>
 <style>
   *{box-sizing:border-box}
-  :root{color-scheme:dark;background:#101615;color:#e6eeea;font:16px system-ui,sans-serif}
+  @font-face{font-family:Nunito;src:url('/nunito.woff2');font-weight:200 1000;font-display:swap}
+  :root{background:#fffbed;color:#2c2924;font:16px Nunito,system-ui,sans-serif}
   main{width:min(640px,92vw);margin:6vh auto}
-  a{color:#bbf0c2}
+  a{color:#2c2924;text-underline-offset:3px}
   h1{font-size:clamp(2rem,6vw,3rem);line-height:1;letter-spacing:-.04em}
-  p,small{color:#b4c8bc;line-height:1.5}
-  button{cursor:pointer;font:inherit;background:#1a2922;border:1px solid #3d5245;color:inherit;border-radius:12px;padding:12px}
+  p,small{color:#655f55;line-height:1.5}
+  button{cursor:pointer;font:inherit;background:#f5efd9;border:1px solid #ded9c6;color:inherit;border-radius:12px;padding:12px}
   nav{display:flex;gap:6px;flex-wrap:wrap}
-  nav button{font-size:.9rem}
+  nav button{font-size:.9rem;border-radius:22px;color:#2c2924;background:transparent;border-color:#2c2924}
   [hidden]{display:none!important}
-  button:is(:hover,:focus-visible){border-color:#9fe6b0}
-  button[aria-pressed="true"]{background:#bbf0c2;color:#14221a}
+  button:is(:hover,:focus-visible){border-color:#ff419d}
+  button[aria-pressed="true"]{background:#2c2924;color:#fffbed}
   blockquote{font-size:1.2rem;line-height:1.4;margin:22px 0}
   section{display:grid;gap:8px}
   section button{display:flex;align-items:center;gap:12px;text-align:left;padding:16px;width:100%}
   section button span{flex:1}
   section small{color:inherit;font-size:.8rem;opacity:.82}
   audio{width:100%;margin:12px 0}
-  footer{font-size:.9rem;color:#b4c8bc;line-height:1.5}
+  footer{font-size:.9rem;color:#655f55;line-height:1.5}
 </style>
 <main>
-  <a href="/">Soler simulation</a>
+  <a href="/">‹ Soler Studio</a>
   <h1>Compare Emma’s voices</h1>
   <p>Choose a line, then switch voices to hear the difference. These are pre-recorded test samples. No microphone is needed.</p>
   <nav aria-label="Line">

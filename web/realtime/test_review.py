@@ -8,7 +8,7 @@ from unittest.mock import AsyncMock, patch
 try:
     from livekit import rtc
     from livekit.agents import stt
-    from review_stt import Microphone, ReviewSTT, ambiguous, corroborates, pcm16
+    from review_stt import Microphone, ReviewSTT, ambiguous, corroborates, fresh_pcm, pcm16
 except ModuleNotFoundError as exc:
     if exc.name != 'livekit':
         raise
@@ -22,6 +22,19 @@ from server import Conversation
 
 
 class ReviewTests(unittest.IsolatedAsyncioTestCase):
+    @unittest.skipIf(rtc is None, 'Needs the Open Cascade runtime')
+    def test_remove_only_exact_shared_mic_samples(self):
+        rng = np.random.default_rng(42)
+        def noise(n):
+            return rng.integers(-4000, 4000, size=n, dtype='<i2').tobytes()
+        old, shared, new = noise(4800), noise(11136), noise(16384)
+        self.assertEqual(fresh_pcm(old + shared, shared + new), new)
+        # Two separate words with the same beginning must both be kept.
+        repeat = shared[:5500] + noise(6000) + new
+        self.assertEqual(fresh_pcm(old + shared, repeat), repeat)
+        self.assertEqual(fresh_pcm(old + bytes(4000), bytes(4000) + new), bytes(4000) + new)
+        self.assertEqual(fresh_pcm(old + shared, shared), shared)
+
     def test_rehearsal_boundaries(self):
         syllable = b'\x11\x20' * 9600
         pcm = syllable + bytes(9600) + syllable

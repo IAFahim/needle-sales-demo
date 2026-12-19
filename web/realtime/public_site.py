@@ -16,12 +16,12 @@ LOGIN = """<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Soler · Sign in</title>
 <style>
-*{box-sizing:border-box}body{margin:0;display:grid;min-height:100svh;place-items:center;background:#101615;color:#e6eeea;font:16px system-ui}
-main{width:min(90vw,400px);padding:32px;border:1px solid #31483b;border-radius:22px;background:#18231f}
-h1{letter-spacing:-.05em;font-size:2.4rem;margin:0}p{color:#b7cbbf;line-height:1.5}
-input,button{display:block;width:100%;background:#101615;border:1px solid #456051;color:inherit;font:inherit;border-radius:10px;padding:14px;margin:8px 0 18px}
-button{background:#bbf0c2;color:#183722;font-weight:650;cursor:pointer;margin-bottom:0}
-</style><main><h1>Soler</h1><p>Practice a solar call with Emma using your microphone or keyboard.</p>
+*{box-sizing:border-box}body{margin:0;display:grid;min-height:100svh;place-items:center;background:#fffbeb;color:#2c2924;font:16px system-ui}
+main{width:min(90vw,416px);padding:34px;border:1px solid #dfdbc9;border-radius:20px;background:#f5efd9}
+h1{letter-spacing:-.05em;font-size:2rem;margin:0;color:#db1a79}p{color:#635d54;line-height:1.5}
+input,button{display:block;width:100%;background:#fffbeb;border:1px solid #9f998a;color:inherit;font:inherit;border-radius:9px;padding:12px;margin:8px 0 18px}
+button{background:#2c2924;color:#fffbeb;font-weight:700;cursor:pointer;border-radius:30px;margin-bottom:0}
+</style><main><h1>Soler Studio</h1><p>Sign in to try a voice, edit a character or practice a solar call with Emma.</p>
 <form action="/login" method="post"><label for="password">Password</label>
 <input id="password" name="password" type="password" autocomplete="current-password" required>
 <button>Sign in</button></form>MESSAGE</main></html>"""
@@ -45,7 +45,7 @@ class Socket:
                 break
 
 
-async def start_public(session, health):
+async def start_public(session, health, starter=None):
     host = os.environ['SOLER_PUBLIC_HOST']
     password = Path(os.environ['SOLER_PUBLIC_PASSWORD_FILE']).read_bytes().rstrip(b'\r\n')
     if not password:
@@ -60,7 +60,7 @@ async def start_public(session, health):
             'X-Content-Type-Options': 'nosniff',
             'Permissions-Policy': 'microphone=(self), camera=(), geolocation=()',
             'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; "
-                "style-src 'self' 'unsafe-inline'; media-src 'self' blob:; frame-ancestors 'none'; "
+                "style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; frame-ancestors 'none'; "
                 f"form-action 'self'; base-uri 'none'; connect-src 'self' wss://{host}",
         })
 
@@ -119,6 +119,14 @@ async def start_public(session, health):
             if path == '/':
                 return web.Response(text=LOGIN.replace('MESSAGE', ''), content_type='text/html')
             raise web.HTTPUnauthorized()
+        if starter and path in ('/takes/hello', '/takes/intro'):
+            body = await starter(path.split('/')[-1])
+            if not body:
+                raise web.HTTPNotFound()
+            return web.Response(body=body, content_type='application/octet-stream')
+        if path in ('/nunito.woff2', '/studio.css', '/character.js'):
+            kind = {'/nunito.woff2': 'font/woff2', '/studio.css': 'text/css', '/character.js': 'text/javascript'}[path]
+            return web.FileResponse(ROOT / path[1:], headers={'Content-Type': kind})
         if path in ('/', '/mic.js'):
             filename, content = ('index.html', 'text/html') if path == '/' else ('mic.js', 'text/javascript')
             return web.Response(text=(ROOT / filename).read_text(), content_type=content)

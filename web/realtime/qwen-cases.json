@@ -1,5 +1,35 @@
 [
   {
+    "name": "A partial installation needs a new solar question before checking panel ownership",
+    "turns": [
+      {"text":"Yeah, this is Sam.","cascade":true},
+      {"text":"Yeah, I don't remember, but I own it.","cascade":true},
+      {"text":"Yeah, I'm with P G N.","cascade":true,"expect":{"after":"Qualify.ASKINGSOLAR"}},
+      {"text":"I have a solar. I I yeah the.","cascade":true,"expect":{"after":"Qualify.ASKINGOWNERSHIP"}},
+      {"text":"We have one solar panel, but this not fully solar panel here.","cascade":true,"expect":{"after":"Qualify.ASKINGSOLAR","applied":"Clarify"}},
+      {"text":"Yeah.","cascade":true,"expect":{"after":"Qualify.ASKINGOWNERSHIP","replyContains":"own that system"}},
+      {"text":"So what's up?","cascade":true,"expect":{"after":"Qualify.ASKINGOWNERSHIP"}},
+      {"text":"Yeah, I on the home.","cascade":true,"expect":{"label":"previous_answer","after":"Qualify.ASKINGOWNERSHIP"}},
+      {"text":"They are owned.","cascade":true,"expect":{"after":"Qualify.ASKINGTRUEUP"}}
+    ]
+  },
+  {
+    "name": "A small standalone panel can lead back to the monthly bill",
+    "turns": [
+      {"text":"Speaking."},{"text":"I own the home."},{"text":"Yes."},{"text":"Yes."},
+      {"text":"We only have one tiny panel out back. I'm not sure it counts.","cascade":true,"expect":{"after":"Qualify.ASKINGSOLAR","applied":"Clarify"}},
+      {"text":"No, it just runs a light in the garden.","cascade":true,"expect":{"after":"Qualify.ASKINGBILL","ended":false}}
+    ]
+  },
+  {
+    "name": "A bare yes does not choose between buying and leasing",
+    "turns": [
+      {"text":"Speaking."},{"text":"I own the home."},{"text":"Yes."},{"text":"Yes."},
+      {"text":"Yeah.","cascade":true,"expect":{"after":"Qualify.ASKINGOWNERSHIP","applied":"Clarify","replyContains":"own that system"}},
+      {"text":"Yes.","cascade":true,"expect":{"after":"Qualify.ASKINGTRUEUP","ended":false}}
+    ]
+  },
+  {
     "name": "Contextual speech repair without counting a repeat twice",
     "turns": [
       {"text":"Yep, you're talking to some.","cascade":true,"expect":{"after":"Opening.ASKINGHOMEOWNER","interpreted":"Yes, this is Sam."}},

@@ -31,7 +31,7 @@ class SiteTests(unittest.IsolatedAsyncioTestCase):
                 await socket.send(packet)
 
         with patch.dict(os.environ, SOLER_PUBLIC_HOST=self.host, SOLER_PUBLIC_PASSWORD_FILE=str(path), SOLER_PUBLIC_PORT='0', SOLER_VOICE_SAMPLES=directory.name):
-            self.runner = await start_public(session, AsyncMock(return_value={'soler': True}))
+            self.runner = await start_public(session, AsyncMock(return_value={'soler': True}), AsyncMock(return_value=b'pcm'))
         self.addAsyncCleanup(self.runner.cleanup)
         self.url = 'http://127.0.0.1:' + str(self.runner.addresses[0][1])
         self.client = aiohttp.ClientSession(base_url=self.url, headers=self.headers, cookie_jar=aiohttp.DummyCookieJar())
@@ -70,6 +70,23 @@ class SiteTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual((await asyncio.wait_for(ws.receive(), 3)).type, aiohttp.WSMsgType.CLOSE)
         async with self.client.get('/health') as r:
             self.assertEqual(r.status, 401)
+
+    async def test_studio_assets_follow_login(self):
+        for path in ['/nunito.woff2', '/character.js', '/studio.css', '/takes/hello', '/takes/intro']:
+            async with self.client.get(path) as r:
+                self.assertEqual(r.status, 401)
+        await self.login()
+        for path, kind in [('/nunito.woff2','font/woff2'),('/character.js','text/javascript'),('/studio.css','text/css')]:
+            async with self.client.get(path) as r:
+                self.assertEqual(r.status, 200)
+                self.assertEqual(r.content_type, kind)
+                self.assertGreater(len(await r.read()), 1000)
+        async with self.client.get('/takes/intro') as r:
+            self.assertEqual(await r.read(), b'pcm')
+        async with self.client.get('/takes/other') as r:
+            self.assertEqual(r.status, 404)
+        async with self.client.get('/server.py') as r:
+            self.assertEqual(r.status, 404)
 
     async def test_sample_whitelist(self):
         async with self.client.get('/voices') as r:

@@ -33,6 +33,7 @@ def sentences():
     splitter = tokenize.blingfire.SentenceTokenizer(retain_format=True)
     example = 'Tuesday at 6:30 PM Pacific, via Google Meet. '
     readbacks = [example + ending for ending in ('Is that right?', NATURAL['Goodbye'])]
+    readbacks.append(f"We'll plan on {example}Take care.")
     lines = [*NATURAL.values(), *readbacks, OPENING, PREVIEW, 'Thanks, Sam.', *ALTERNATIVES, *ALTERNATIVES.values(),
              'Understood. The simulated call will stop here. Goodbye.',
              "Thanks, Sam. I'm following up about a solar assessment for homes on Maple Court. Do you own or co-own the home?",
@@ -96,6 +97,11 @@ class MikaCache:
         finally:
             temp.unlink(missing_ok=True)
 
+    def starter(self, name):
+        # Only these two non-personal, scripted lines may be prefetched.
+        line = {'hello': OPENING, 'intro': NATURAL['Intro'] + ' ' + NATURAL['Homeowner']}.get(name)
+        return self.read(spoken_form(line)) if line else None
+
     def wav(self, text):
         """Use the same sentence bank for the full-WAV browser and MCP clients."""
         from livekit.agents import tokenize
@@ -126,7 +132,7 @@ class RoomCache:
         async with self.lock:
             pcm = self.recent.get(text) or await asyncio.to_thread(self.library.read, text)
             if pcm:
-                await hit(True)
+                await hit(True, pcm)
                 yield pcm
                 return
             async with client.post(MIKA_URL + '/v1/audio/speech', json={'voice': 'mika', 'input': text},

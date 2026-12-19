@@ -55,7 +55,9 @@ sealed partial class Call
     string? spareUsed;
     bool checkingCredit;
     bool creditPrivate;
-    readonly ConversationFlow flow;
+    ConversationFlow flow;
+    ConversationFlow? beforeSolar;
+    bool checkingSolarUse;
     readonly Booking booking = new();
     public bool Ended { get; private set; }
     public string State => Ended ? "Ended" : flow.Stage == ConversationStage.Middle ? booking.State : flow.State;
@@ -64,6 +66,8 @@ sealed partial class Call
     Call(Call current)
     {
         flow = current.flow.Copy();
+        beforeSolar = current.beforeSolar?.Copy();
+        checkingSolarUse = current.checkingSolarUse;
         booking = current.booking.Copy();
         volunteered = new(current.volunteered);
     }
@@ -1186,7 +1190,7 @@ sealed class Booking
             if (step == Step.Confirm && decision.Event == VoiceEvent.Yes)
             {
                 step = Step.Complete;
-                return (Conversational ? $"{Appointment}, {Format}. Enjoy the rest of your day." :
+                return (Conversational ? $"We'll plan on {Appointment}, {Format}. Take care." :
                     $"Confirmed in this simulation for {Appointment}, {Format}. Thanks for trying the demo.", "Simulated confirmation", true, true);
             }
         }

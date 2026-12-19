@@ -47,12 +47,22 @@ sealed partial class Call
         Avoid repetitive thanks. Do not repeat the pending question after a clear response. Do not claim access to their address, bills, records or utility account.
         No new sales questions, stage directions, markup, promises, solicitation of sensitive details, or financial advice. Never announce a booking. Maximum two short sentences.
         """;
+    const string SolarUsePrompt = BrainPrompt + "\n" + """
+        The pending question asks if the panel supplies electricity to the home. A single appliance, garden light, charger, or outdoor gadget does not count as a residential solar installation. If they say no or only mention powering one such device, return no. A system feeding power into the house counts as yes even if it only covers some of the bill. If unsure, let them explain.
+        """;
+    const string PanelPrompt = BrainPrompt + "\n" + """
+        Partial equipment: when asked about solar or panel ownership, use intent partial_solar if the caller describes a small, incomplete or incidental panel and it is unclear if it supplies their home. An ordinary working system that only covers part of the bill still counts as solar. An explicit lease or purchase answers ownership directly.
+        Never ask about a topic that was already settled. If asked why, explain the specific reason for the pending question, then let them respond. Do not go back to home ownership when discussing panels.
+        """;
     // Only grounded, non-financial facts can answer later questions. StateSmith
     // retains the ordering, exit conditions, numeric cutoffs and booking rules.
     readonly Dictionary<int, VoiceEvent> volunteered = new();
 
     // Owning the house doesn't imply owning the panels. Check the object
     // of the quoted claim before using it to skip an ownership question.
+    static readonly Regex FinalOwner = Pattern(@"\b(?:but|actually|i mean) (?:i|we) (?:own|co-own) (?:it|the (?:house|home|place))[.! ]*$");
+    static readonly Regex HomeObject = Pattern(@"\b(?:home|house|place|homeowner)\b");
+    static readonly Regex PanelObject = Pattern(@"\b(?:solar|panels?|system|lease[ds]?)\b");
     static readonly Regex BoughtPanels = Pattern(@"\b(?:(?:own|bought|purchased) (?:the |our |my )?(?:solar )?(?:panels|system)|panels (?:are )?(?:ours|owned)|(?:they're|they are) owned)\b");
 
     void Remember(Dictionary<string, string> facts, string words, int pending)
@@ -111,6 +121,12 @@ sealed partial class Call
         string prompt = Natural.Question(question, Prompt());
         if (question == Questions.Bill && history.LastOrDefault()?.Reply == Natural.Line("BillThreshold"))
             prompt = Natural.Line("BillThreshold");
+        if (question == Questions.Solar && checkingSolarUse)
+            prompt = Natural.Line("SolarUse");
+        var previous = history.LastOrDefault()?.Reply;
+        if (question == Questions.Ownership &&
+            (previous == Natural.Line("OwnSystem") || previous == Natural.Line("PanelDistinction")))
+            prompt = previous;
         bool asked = false, cached = false;
         string intent = "unclear", speech = "";
         Turn Result(string line, string action, string? after = null)
@@ -133,6 +149,11 @@ sealed partial class Call
         else if (statedScore is < 650 && !words.Contains('?')) intent = "low_credit";
         else if (RobotQuestion.IsMatch(words))
             return Result(Natural.Line("Robot"), "Answer question");
+        // A bare "yeah" to an either/or question doesn't say which option.
+        // Ask a positive yes/no question once, then use that exact wording.
+        else if (question == Questions.Ownership && previous?.Contains(" or ", StringComparison.OrdinalIgnoreCase) == true &&
+                 Natural.ShortAnswer(question, words, []) is "yes" or "no")
+            return Result(Natural.Line("OwnSystem"), "Clarify");
         else if (question == Questions.Bill && prompt == Natural.Line("Bill") &&
                  Natural.ShortAnswer(question, words, []) is "yes" or "no")
             return Result(Natural.Line("BillThreshold"), "Clarify");
@@ -142,6 +163,13 @@ sealed partial class Call
                  (slot != AnswerSlot.TimeOfDay || ReadNumber(words, slot) != null))
             intent = booking.State == "Booking.Confirm" ? "yes" : "booking";
         // A late repeat of the homeowner answer can't confirm the utility.
+        else if (question == Questions.Ownership && !words.Contains('?') &&
+                 (OwnershipReply(words) || CarryOwner.IsMatch(words)) &&
+                 HomeObject.IsMatch(words) && !PanelObject.IsMatch(words) && !Negation.IsMatch(words))
+        {
+            intent = "previous_answer";
+            return Result(Natural.Line("PanelDistinction"), "Clarify");
+        }
         else if (question == Questions.Utility && trace.Input != "Text" && OwnershipReply(words))
         {
             intent = "previous_answer";
@@ -187,12 +215,17 @@ sealed partial class Call
             else
             {
                 var facts = new Dictionary<string, string>();
-                (intent, speech) = await llm.Think(question == Questions.Identity ? PickupPrompt : BrainPrompt, new
+                (intent, speech) = await llm.Think(question == Questions.Identity ? PickupPrompt :
+                    question == Questions.Solar && checkingSolarUse ? SolarUsePrompt :
+                    question is Questions.Solar or Questions.Ownership ? PanelPrompt : BrainPrompt, new
                 {
                     opening = Natural.Line("Opening"),
                     recent = history.TakeLast(key is null ? 6 : 0).Select(t => new { person = t.Voice.Interpreted ?? t.Caller, emma = t.Reply }),
                     input = key is null ? trace.Input : "speech", topic = slot.ToString(), pending = prompt, person = key ?? words
                 }, facts);
+                if (question == Questions.Homeowner && intent == "unclear" && FinalOwner.IsMatch(words) &&
+                    !words.Contains('?') && !PanelObject.IsMatch(words))
+                    (intent, speech) = ("yes", "");
                 // In a question, a leading acknowledgement can just be a
                 // conversational lead-in. Require evidence of ownership before
                 // treating a mixed turn as an answer to that specific gate.
@@ -214,6 +247,9 @@ sealed partial class Call
             }
             speech = Natural.Clean(Whitespace.Replace(speech, " "), words, true);
             if (speech.Length > 260 || UnsafeSpeech.IsMatch(speech) || Inbound.IsMatch(speech)) speech = "";
+            if (question == Questions.Ownership && intent is "reason" or "question" or "unclear" &&
+                HomeObject.IsMatch(speech) && AskedHome.IsMatch(speech))
+                speech = Natural.Line("WhyPanels");
             // A volunteered introduction can accompany a question. Accept the name
             // without losing the question or treating a mention of Sam as proof.
             if (question == Questions.Identity && intent is "who" or "reason" or "question" or "unclear" &&
@@ -259,6 +295,16 @@ sealed partial class Call
                 "low_bill" => Natural.Line("BillExit"),
                 _ => Natural.Line("NotFit")
             });
+        if (intent == "partial_solar" && !checkingSolarUse && (question == Questions.Solar ||
+            question == Questions.Ownership && beforeSolar != null))
+        {
+            // Reopen only the system question. A subsequent "yes" answers
+            // whether it powers the home, never whether it was purchased.
+            if (question == Questions.Ownership) flow = beforeSolar!.Copy();
+            checkingSolarUse = true;
+            volunteered.Remove(Questions.Ownership);
+            return Result(Natural.Line("SolarUse"), "Clarify");
+        }
         var answer = intent switch { "yes" => VoiceEvent.Yes, "no" => VoiceEvent.No, _ => VoiceEvent.Unclear };
         bool aside = intent is "question" or "unclear";
         var decision = new VoiceDecision(answer, "qwen");
@@ -286,6 +332,11 @@ sealed partial class Call
             decision = new(VoiceEvent.Number, "parsed_amount", dollars);
         if (decision.Event == VoiceEvent.Unclear)
             return Result(speech.Length > 0 ? speech : "Could you tell me a little more about what you mean?", intent == "question" ? "Answer question" : "Clarify");
+        if (question == Questions.Solar)
+        {
+            beforeSolar = flow.Copy();
+            checkingSolarUse = false;
+        }
         var applied = flow.Hear(decision).ToString();
         if (flow.Stage is ConversationStage.Closing or ConversationStage.Ended)
         {
@@ -303,6 +354,7 @@ sealed partial class Call
         {
             recalled.Add(Questions.SlotFor(flow.Question).ToString());
             flow.Spoke();
+            if (flow.Question == Questions.Solar) beforeSolar = flow.Copy();
             flow.Hear(new VoiceDecision(remembered, "volunteered"));
         }
         if (recalled.Count > 0) trace = trace with { Recalled = recalled.ToArray() };
@@ -314,6 +366,9 @@ sealed partial class Call
         if (question == Questions.Solar && flow.Question == Questions.Ownership &&
             speech.Length == 0 && Natural.ShortAnswer(question, words, history) == "yes")
             next = Natural.Line("OwnFollowUp");
+        if (question == Questions.Solar && prompt == Natural.Line("SolarUse") &&
+            flow.Question == Questions.Ownership)
+            next = Natural.Line("OwnSystem");
         if (speech.Contains('?'))
         {
             var last = speech.LastIndexOfAny(['.', '!'], speech.IndexOf('?'));

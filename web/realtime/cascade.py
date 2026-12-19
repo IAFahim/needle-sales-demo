@@ -2,6 +2,7 @@
 import asyncio
 from contextlib import AsyncExitStack, aclosing
 from datetime import timedelta
+import hashlib
 import json
 import logging
 import os
@@ -157,7 +158,7 @@ class Cascade:
         self.server = web.AppRunner(app, access_log=None)
         await self.server.setup()
         await web.TCPSite(self.server, '127.0.0.1', 8302).start()
-        self.vad = await asyncio.to_thread(oc.silero.VAD.load, min_silence_duration=.34, prefix_padding_duration=.76)
+        self.vad = await asyncio.to_thread(oc.silero.VAD.load, min_silence_duration=.50, prefix_padding_duration=.70)
         # Scope LiveKit's default HTTP client to the realtime server's lifetime.
         self.http = utils.http_context.open()
         self.client = await self.http.__aenter__()
@@ -197,9 +198,19 @@ class Cascade:
             raise web.HTTPBadRequest()
         key = b.call.voice
         if b.mika:
-            async def hit(cached):
+            async def hit(cached, pcm=None):
+                # In sales mode there is one synthesis per committed reply.
+                # Only bypass the return track for a *complete* cached take.
+                # LiveKit still plays the same take for VAD, interruptions and
+                # the timed room archive. Free chat can synthesize ahead.
+                b.playing_take = b.whole_takes and cached
                 if not b.closed:
-                    await b.call.send('speech', voice=self.speech.voices[key], cached=cached, fallback=False)
+                    fingerprint = hashlib.sha256(pcm).hexdigest() if b.playing_take and b.preloaded else None
+                    available = fingerprint if fingerprint in b.preloaded else None
+                    await b.call.send('speech', voice=self.speech.voices[key], cached=cached, fallback=False,
+                                      delivery='take' if b.playing_take else 'stream', localTake=available)
+                    if b.playing_take and not available:
+                        await b.call.socket.send(pcm)
             out = web.StreamResponse(headers={'Content-Type': 'audio/pcm'})
             try:
                 async with aclosing(b.cache.stream(self.client, line, hit)) as chunks:
@@ -218,7 +229,7 @@ class Cascade:
 
 class Bridge:
     """The WebSocket is a local LiveKit participant, so remote browsers need no UDP access."""
-    def __init__(self, service, call, prompt=None):
+    def __init__(self, service, call, prompt=None, *, whole_takes=False, preloaded=None):
         self.service, self.call = service, call
         self.room_id = secrets.token_hex(16)
         self.closed = False
@@ -230,6 +241,9 @@ class Bridge:
         self.cache = RoomCache(service.cache) if self.mika else None
         self.free = prompt is not None
         self.prompt = prompt
+        self.whole_takes = bool(whole_takes and self.mika and not self.free)
+        self.playing_take = self.whole_takes
+        self.preloaded = {k for k in preloaded[:2] if isinstance(k, str) and len(k) == 64} if isinstance(preloaded, list) else set()
         self.cfg = oc.config({
             'MODEL_NAME': MODEL, 'MODEL_BASE_URL': os.environ['SOLER_LLM_URL'],
             'MODEL_TEMPERATURE': '0.9' if self.free else '0.4',
@@ -280,7 +294,7 @@ class Bridge:
             stt=self.review or recognizer, llm=oc.make_llm(self.cfg), tts=oc.make_tts(self.cfg),
             tts_text_transforms=oc.make_tts_transforms(self.cfg), vad=self.service.vad,
             turn_handling={'turn_detection': oc.inference.TurnDetector(version='v1-mini'),
-                           'endpointing': {'min_delay': .30, 'max_delay': 2.1},
+                           'endpointing': {'min_delay': .52, 'max_delay': 2.1},
                            'interruption': {'mode': 'vad'}, 'preemptive_generation': {'enabled': self.free}})
         session.input.audio = self.source
         self.cleanup.push_async_callback(session.aclose)
@@ -363,7 +377,8 @@ class Bridge:
                     break
                 pcm = bytes(event.frame.data)
                 self.call.archive_call('pcm', 'emma', pcm, RATE)
-                await self.call.socket.send(pcm)
+                if not self.playing_take:
+                    await self.call.socket.send(pcm)
 
     async def close(self):
         self.closed = True

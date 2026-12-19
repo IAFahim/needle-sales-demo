@@ -145,6 +145,22 @@ class Microphone(voice_io.AudioInput):
         return await self.frames.get()
 
 
+def fresh_pcm(tail, current):
+    """Remove a sample-exact shared VAD prefix, never a similar spoken word."""
+    if not tail or not current:
+        return current
+    # Search at most a second of 16 kHz PCM. Compare a 100 ms anchor,
+    # then insist on an exact, non-constant match all the way to the seam.
+    start = tail.find(current[:3200])
+    overlap = len(tail) - start
+    if (start < 0 or start % 2 or overlap < 3200 or overlap + 3200 > len(current)
+            or tail[start:] != current[:overlap]):
+        return current
+    if np.ptp(np.frombuffer(current[:overlap], '<i2').astype(np.int32)) < 100:
+        return current
+    return current[overlap:]
+
+
 class ReviewSTT(stt.STT):
     """The local OpenAI-compatible recognizer consumes one VAD segment per request."""
     def __init__(self, inner, retain, cohere=False):
@@ -153,6 +169,7 @@ class ReviewSTT(stt.STT):
         self.cohere = cohere
         self.retain = retain
         self.segments = deque(maxlen=6)
+        self.tail = b''
 
     @property
     def model(self):
@@ -163,15 +180,20 @@ class ReviewSTT(stt.STT):
         return 'local' if self.cohere else self.inner.provider
 
     async def _recognize_impl(self, buffer, *, language, conn_options):
+        # Silero can pad consecutive segments with the same tail. Sending
+        # that tail twice creates an extra syllable in both ASR and replay.
+        original = pcm16(buffer)
+        samples = fresh_pcm(self.tail, original)
+        self.tail = original[-32000:] if original else b''
+        if samples is not original:
+            buffer = rtc.AudioFrame(samples, 16000, 1, len(samples) // 2)
         if self.cohere:
-            samples = pcm16(buffer)
             recognized = await cohere_audio(samples, warm_only=False)
             if recognized is None:
                 raise RuntimeError('Cohere transcription unavailable')
             event = stt.SpeechEvent(type=stt.SpeechEventType.FINAL_TRANSCRIPT,
                                     alternatives=[stt.SpeechData(language='en', text=recognized)])
         else:
-            samples = None
             event = await self.inner.recognize(buffer, language=language, conn_options=conn_options)
         if event.alternatives and (text := event.alternatives[0].text.strip()):
             # A mic bump can yield only punctuation. Don't spend a turn on it.
@@ -179,7 +201,7 @@ class ReviewSTT(stt.STT):
                 event.alternatives[0].text = ''
                 return event
             try:
-                self.segments.append((text, (samples or pcm16(buffer)) if self.retain(text) else None))
+                self.segments.append((text, samples if self.retain(text) else None))
             except (TypeError, ValueError, RuntimeError, AttributeError):
                 self.segments.clear()
         return event
@@ -202,4 +224,5 @@ class ReviewSTT(stt.STT):
 
     async def aclose(self):
         self.segments.clear()
+        self.tail = b''
         await self.inner.aclose()

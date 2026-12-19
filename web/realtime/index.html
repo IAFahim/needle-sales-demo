@@ -2,204 +2,198 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Soler voice simulation</title>
-<style>
-  :root { color-scheme: dark; font: 16px system-ui, sans-serif; background: #101615; color: #e6eeea; }
-  body { margin: 0; }
-  main { max-width: 690px; margin: 3vh auto; padding: 0 22px; }
-  h1 { font-size: clamp(2rem, 5vw, 3.4rem); margin: 0 0 12px; letter-spacing: -.045em; }
-  .stack, .status { color: #a6b9ae; margin: 0 0 12px; line-height: 1.5; }
-  section { background: #18231f; border: 1px solid #2e4237; border-radius: 18px; padding: 18px; margin-top: 20px; }
-  #studio { min-width:0; }
-  #fleet { padding:16px 18px; }
-  #fleet header, .measure, .machine-title, #flow-head { display:flex; align-items:center; justify-content:space-between; gap:6px; }
-  #fleet header { font-size:1rem; font-weight:650; }
-  #peaks { padding:6px 9px; font-size:.76rem; }
-  #tick, .measure, .device, .peak, #flow-info { color:#adc1b8; font-size:.79rem; font-weight:400; }
-  #tick { display:block; margin-top:4px; }
-  .machine { border-top:1px solid #35463f; margin-top:14px; padding-top:14px; font-variant-numeric:tabular-nums; --meter:#91dba9; }
-  .machine-title { font-size:.94rem; }
-  .busy { color:var(--meter); font-weight:600; }
-  .machine:nth-child(2) { --meter:#92c9ef; }
-  .machine:nth-child(3) { --meter:#eec28e; }
-  .machine .bar { height:6px; background:#35463f; border-radius:3px; margin:6px 0; overflow:hidden; }
-  .bar span { display:block; border-radius:3px; height:100%; background:var(--meter); transition:width .35s; }
-  .machine .memory { height:3px; opacity:.7; }
-  .device { color:#d3e4db; display:block; margin:4px 0; }
-  .measure { margin-top:4px; color:#c0d0c9; }
-  .peak { margin-top:5px; color:var(--meter); }
-  #flow-head { margin-bottom:7px; font-size:.9rem; }
-  #flow .modes { margin-bottom:6px; }
-  #flow button { padding:9px 3px; font-size:.86rem; }
-  #flow-info { margin:0 0 14px; }
-  #flow { border-top:1px solid #35463f; padding-top:12px; }
-  @media (min-width:1000px) {
-    main:has(#fleet:not([hidden])) { max-width:1080px; }
-    #workspace:has(#fleet:not([hidden])) { display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:22px; align-items:start; }
-    #studio { grid-area:1 / 1; }
-    #fleet { grid-area:1 / 2; position:sticky; top:14px; max-height:calc(100dvh - 68px); overflow-y:auto; }
-  }
-  @media (max-width:999px) {
-    #fleet { padding:11px 13px; }
-    #fleet header { font-size:.92rem; }
-    .machine { margin-top:8px; padding-top:7px; }
-    .machine-title { font-size:.82rem; }
-    .machine .bar { height:4px; margin:3px 0; }
-    .device, .measure, .peak, #tick { margin:2px 0 0; font-size:.74rem; }
-    #machines { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
-    .machine-title,.measure { align-items:start; flex-wrap:wrap; gap:3px; }
-  }
-  @media (max-width:660px) {
-    #machines { grid-template-columns:1fr; gap:0; }
-    .machine { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); column-gap:12px; }
-    .machine .memory { display:none; }
-    .machine .bar { grid-column:2; grid-row:1; align-self:center; }
-    .machine .device { grid-column:1; grid-row:2 / 4; }
-    .peak { grid-column:1 / -1; }
-    .machine-title { font-size:.8rem; }
-    .measure, .device, .peak { font-size:.71rem; }
-  }
-  .controls, form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  #confirm { margin-bottom: 12px; }
-  [hidden] { display: none !important; }
-  #exit { float: right; }
-  #compare { float: right; font-size: .88rem; color: #bbf0c2; }
-  .voice-picker { display:flex; align-items:center; gap:8px; margin:6px 0 12px; }
-  .voice-picker select { flex:1; min-width:0; margin:0; }
-  .voice-picker button { font-size:.9rem; padding:11px; }
-  button:hover:not(:disabled) { filter:brightness(1.12); }
-  button.primary[aria-pressed="true"] { color:#361412; background:#ffb4aa; border-color:#ffb4aa; }
-  @media (max-width:540px) {
-    main { margin:20px auto; padding:0 12px; }
-    section { margin-top:10px; padding:14px; }
-    h1 { font-size:1.5rem; margin:0 0 14px; }
-    .stack, #health { font-size:.88rem; }
-  }
-  #exit button { padding: 7px 12px; font-size: .85rem; }
-  #spoken { margin-top: 10px; font-size: .88rem; color: #bcd2c6; }
-  #spoken:empty { display:none; }
-  #models { margin:0 0 14px; font-size:.86rem; }
-  #model-state { color:#bde6cd; flex:1; min-width:90px; }
-  #models button { padding:8px 10px; font-size:.86rem; }
-  #models button:disabled { display:none; }
-  #model-info { color:#b6c7bd; margin:8px 0; }
-  .modes { display:flex; gap:6px; margin:0 0 14px; }
-  .modes button { flex:1; font-size:.94rem; }
-  .modes [aria-pressed=true] { background:#234432; color:#bbf0c2; border-color:#7ec38d; }
-  #prompt { box-sizing:border-box; width:100%; padding:12px; font:inherit; line-height:1.45; color:inherit;
-    background:#111a16; border:1px solid #577462; border-radius:10px; margin:6px 0 12px; resize:vertical; }
-  select { background: #111a16; color: inherit; width: 100%; margin: 6px 0 12px; }
-  .capture { font-size: .9rem; color: #bcd2c6; display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
-  .capture input { flex: none; accent-color: #bbf0c2; width: 17px; height: 17px; margin: 0; }
-  details { border-top: 1px solid #344a41; margin-top: 14px; padding-top: 14px; }
-  summary { cursor: pointer; color: #b3ebc5; }
-  #clips { max-height: 38vh; overflow: auto; }
-  .clip { border-bottom: 1px solid #344a41; padding: 10px 0; overflow-wrap: anywhere; }
-  .clip small { color: #a6b9ae; display: block; margin: 4px 0 8px; }
-  details button { font-size: .875rem; padding: 6px 12px; margin: 4px 6px 0 0; }
-  #clip-error { color: #ffcd9b; }
-  button, input, select { font: inherit; border-radius: 9px; padding: 10px 14px; border: 1px solid #577462; }
-  button { background: #253d30; color: #e6eeea; cursor: pointer; }
-  button.primary { background: #bbf0c2; border-color: #bbf0c2; color: #14221a; font-weight: 650; }
-  button:disabled { opacity: .45; cursor: default; }
-  input { background: #111a16; color: inherit; min-width: 0; flex: 1; }
-  #event { color: #b3ebc5; margin: 14px 0 0; min-height: 1.4em; }
-  #chat:empty { display: none; }
-  #chat { max-height: 50vh; overflow: auto; }
-  #chat p { margin: 0 0 14px; line-height: 1.45; }
-  #chat b { margin-right: 8px; color: #b3ebc5; }
-  #trace { color: #a6b9ae; font-size: .875rem; margin: 8px 0 0; overflow-wrap: anywhere; }
-  audio { display: block; margin: 13px 0 0; max-width: 100%; }
-  audio[hidden] { display: none; }
-</style>
-<main>
-  <form id="exit" method="post" action="/logout" hidden><button>Sign out</button></form>
-  <h1>Soler voice simulation</h1>
-  <p class="stack" id="intro">Play Sam Rivera in a simulated solar call. Start the mic to talk with Emma, or type a reply below. Use fictional details.</p>
-  <div id="workspace">
-  <section id="fleet" aria-label="Live PC statistics" hidden>
-    <header><span>Live PC stats</span><button type="button" id="peaks">Reset peaks</button></header>
-    <span id="tick"></span>
-    <div id="machines"></div>
-  </section>
-  <div id="studio">
-  <section aria-label="Voice controls">
-    <div id="modes" class="modes" role="group" aria-label="Call mode" hidden>
-      <button id="sales" aria-pressed="true">Solar assessment</button>
-      <button id="talk" aria-pressed="false">Free conversation</button>
-    </div>
-    <div id="flow" hidden>
-      <div id="flow-head"><span>Call flow</span></div>
-      <div class="modes" role="group" aria-label="Call flow">
-        <button id="guided" aria-pressed="true">Qwen4 + StateSmith</button>
-        <button id="direct" aria-pressed="false">Qwen4 only</button>
-      </div>
-      <p id="flow-info"></p>
-    </div>
-    <div id="custom" hidden>
-      <label for="prompt">Voice prompt</label>
-      <textarea id="prompt" rows="4" maxlength="8000">You’re Mika, a warm and curious AI voice. You’ve just picked up the phone. Start with a casual hello. Listen closely, remember details and keep most replies to one or two sentences. When something is funny, enjoy it. Use an occasional hesitation only when thinking something through. Speak English.</textarea>
-    </div>
-    <p id="health" class="status">Connecting</p>
-    <label for="recognizer">Speech recognition</label>
-    <select id="recognizer"><option value="whistle">Whistle · This PC</option></select>
-    <a id="compare" href="/voices" target="_blank" rel="noopener" hidden>Compare samples ↗</a>
-    <label for="speaker" id="voice-label">Emma’s voice</label>
-    <div class="voice-picker">
-      <select id="speaker" aria-label="Emma’s voice"></select>
-      <button id="preview" type="button" disabled>Preview</button>
-    </div>
-    <div id="models" hidden>
-      <div class="controls">
-        <span id="model-state" role="status"></span>
-        <button type="button" id="load">Load model</button>
-        <button type="button" id="unload">Unload model</button>
-      </div>
-      <div id="model-info"></div>
-      <details>
-        <summary>Try the same line in different voices</summary>
-        <input id="sample" aria-label="Preview text" maxlength="300" style="box-sizing:border-box;width:100%;margin-top:8px"
-               value="Hi, it's me. This is how I sound on a call. Not bad, right?">
-        <p>Choose a voice, load its model, then press Preview.</p>
-      </details>
-    </div>
-    <label class="capture"><input id="save" type="checkbox" checked> Record both voices, transcripts and call logs on the host PC until deleted</label>
-    <small id="record-status" role="status"></small>
-    <small id="saved" role="status"></small>
-    <div class="controls">
-      <button id="record" class="primary" disabled>Start mic</button>
-      <button id="reset" disabled>New call</button>
-      <button type="button" id="repeat-opening" hidden>Replay greeting</button>
-    </div>
-    <p id="event" role="status"></p>
-    <p id="trace"></p>
-    <div id="spoken" role="status"></div>
-    <audio id="reply" controls hidden></audio>
-    <p id="clip-error" role="status" hidden></p>
-    <details id="history">
-      <summary>Saved voice clips (<span id="count">0</span>)</summary>
-      <p class="status">Latest 100 caller clips. Stop the mic before playback. Full calls are stored separately in the host’s calls folder.</p>
-      <audio id="playback" controls hidden></audio>
-      <div id="clips"></div>
-      <button id="clear" hidden>Delete caller clips</button>
-    </details>
-  </section>
-  <section id="chat" aria-label="Conversation" aria-live="polite"></section>
-  <section aria-label="Send a text message">
-    <div class="controls" id="confirm" role="group" aria-label="Are you Sam Rivera?" hidden>
-      <button data-answer="Yes.">Yes, I’m Sam</button>
-      <button data-answer="No.">No, I’m not Sam</button>
-    </div>
-    <button id="correct" hidden>Correct last answer</button>
-    <form>
-      <input id="message" aria-label="Caller reply" placeholder="Type your reply" maxlength="512" autocomplete="off" required>
-      <button id="send" disabled>Send</button>
-    </form>
-  </section>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath stroke='%23ff419d' stroke-width='3' stroke-linecap='round' d='M3 10v5m5-10v14m5-17v20m5-16v13m5-9v5'/%3E%3C/svg%3E">
+<title>Characters · Soler Studio</title>
+<link rel="preload" href="/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/studio.css">
+<body>
+<a href="#editor" class="skip">Skip to content</a>
+<aside id="side">
+  <div class="brand">
+    <svg width="27" height="28" viewBox="0 0 27 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <path d="M2 12v8m3-14v10m0 3v4M8 4v8m0 3v7M11 3v5m0 3v14M14 2v9m0 3v10M17 4v14m0 3v3M20 6v9m0 3v5M23 8v12m3-9v6"/>
+    </svg>Soler Studio
   </div>
+  <nav>
+    <a href="#trial">Try a call</a>
+    <button data-dialog="library" aria-current="page">Characters</button>
+    <a href="#voices">Voices</a>
+    <h3>Configure</h3>
+    <a href="#model">Call flow</a>
+    <button id="navSettings">Call settings</button>
+    <h3>Activity</h3>
+    <button id="navEvents">Session events</button>
+    <button data-dialog="hardware">PC monitor</button>
+    <a href="/voices" target="_blank" rel="noopener" id="compare" hidden>Voice samples ↗</a>
+  </nav>
+  <div class="sidefoot">
+    <button data-dialog="hardware" id="quickStats" aria-label="Open live PC stats"></button>
+    <form id="exit" method="post" action="/logout" hidden><button>Sign out ↗</button></form>
+  </div>
+</aside>
+<main id="editor">
+  <header class="page-head">
+    <div>
+      <button data-dialog="library" class="link">Characters</button> <span class="muted">›</span>
+      <h1 id="title">Edit character</h1>
+    </div>
+    <div class="actions">
+      <small id="notice" role="status">Changes are saved in this browser.</small>
+      <button id="cancel">Cancel</button><button id="saveProfile" class="dark" disabled>Save</button>
+    </div>
+  </header>
+  <div class="columns">
+    <article>
+      <section class="identity">
+        <div class="portrait">
+          <button class="face" id="picture" aria-label="Choose a character image">+</button>
+          <button class="link" id="choose">Choose an image</button>
+          <button class="link" id="removeImage" hidden>Remove</button>
+          <input id="image" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+        </div>
+        <div class="stack">
+          <label>Character name <em>*</em><input id="name" required maxlength="48" value="Emma" placeholder="e.g. Emma"></label>
+          <label>Introduction<input id="introText" maxlength="100" placeholder="A short description for your character list"></label>
+          <small id="countIntro"></small>
+        </div>
+      </section>
+      <section>
+        <header>
+          <div><h2>Character</h2><small>Who they are, how they talk and how they sound.</small></div>
+          <div class="segments" role="group" aria-label="Editor format">
+            <button id="fields" aria-pressed="true">Fields</button><button id="raw" aria-pressed="false">Raw</button>
+          </div>
+        </header>
+        <div id="modes" class="segments" role="group" aria-label="Call mode" hidden>
+          <button id="sales" aria-pressed="true">Solar assessment</button><button id="talk" aria-pressed="false">Free conversation</button>
+        </div>
+        <div id="custom" hidden><textarea id="prompt" hidden></textarea></div>
+        <fieldset id="characterFields" class="grid">
+          <label>Speaking language<select id="language"><option>English (US)</option></select></label>
+          <label>Name in conversation<input id="agentName" maxlength="64" placeholder="e.g. Emma"></label>
+          <label class="full">Character persona <em>*</em>
+            <textarea id="persona" rows="5" required maxlength="4200" placeholder="Describe the character’s role, tone and how they listen."></textarea>
+          </label>
+
+          <div class="full" id="backchannels">
+            Character backchannels
+            <div class="segments" role="group" aria-label="Character backchannels">
+              <button data-level="Sparse">Sparse</button><button data-level="Moderate">Moderate</button><button data-level="Frequent">Frequent</button>
+            </div>
+          </div>
+        </fieldset>
+        <div id="customHint"><small>Emma follows the solar script. Select <button id="customize" class="link">Free conversation</button> to write your own persona.</small></div>
+        <label id="jsonEditor" hidden>Character settings (JSON)<textarea id="json" rows="15" spellcheck="false" maxlength="20000"></textarea></label>
+        <small id="profileError" role="alert"></small>
+      </section>
+      <section id="voices">
+        <header><div><h2>Voice</h2><small>Listen to a sample before you call.</small></div><button id="preview" disabled>Preview</button></header>
+        <div class="grid">
+          <label><span id="voice-label">Emma’s voice</span><select id="speaker" aria-label="Voice"></select></label>
+          <label>Speech recognition<select id="recognizer"><option value="whistle">Whistle · This PC</option></select></label>
+        </div>
+        <div id="models" hidden>
+          <div class="controls"><span id="model-state" role="status"></span>
+            <button id="load">Load model</button><button id="unload">Unload model</button>
+          </div>
+          <small id="model-info"></small>
+          <details><summary>Try a different line</summary>
+            <input id="sample" aria-label="Preview text" maxlength="300" value="Hi, it's me. This is how I sound on a call. Not bad, right?">
+          </details>
+        </div>
+      </section>
+      <section id="scene">
+        <h2>Who they talk with, and where</h2>
+        <small>Give your character some context for the call.</small>
+        <fieldset id="contextFields" class="grid">
+          <label>User name<input id="person" maxlength="80" placeholder="e.g. Sam Rivera"></label>
+          <label class="full">Relationship between character and user<textarea id="relationship" rows="2" maxlength="630"></textarea></label>
+          <label class="full">Situation<textarea id="situation" rows="3" maxlength="900"></textarea></label>
+        </fieldset>
+      </section>
+      <section id="variables" hidden>
+        <h2>Variables</h2><small>Use a name like {{street}} in the fields above. Its value is filled in when you call.</small>
+        <div id="vars"></div><button id="addVar">Add variable</button>
+      </section>
+      <section id="model">
+        <h2>Model</h2>
+        <p id="health" class="status">Connecting</p>
+        <div id="flow" hidden>
+          <div class="segments" role="group" aria-label="Call flow">
+            <button id="guided" aria-pressed="true">Qwen4 + StateSmith</button><button id="direct" aria-pressed="false">Qwen4 only</button>
+          </div>
+          <p id="flow-info"></p>
+        </div>
+      </section>
+      <section>
+        <label><strong>Notes</strong><small>Private to this browser. Excluded from the conversation.</small>
+          <textarea rows="4" id="notes" maxlength="5000" placeholder="What sounded natural? What would you change?"></textarea>
+        </label><small id="countNotes"></small>
+      </section>
+      <details id="history">
+        <summary>Saved voice clips (<span id="count">0</span>)</summary>
+        <p class="status">Latest 100 caller clips. Stop the mic before playback. Full calls are stored separately on the host.</p>
+        <audio id="playback" controls hidden></audio><div id="clips"></div><button id="clear" hidden>Delete caller clips</button>
+      </details>
+    </article>
+    <section class="trial" id="trial" aria-label="Try a call">
+      <header>
+        <h2>Try</h2>
+        <button class="icon" id="options" aria-label="Call settings" aria-expanded="false" aria-controls="settings">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 7h6m4 0h8M3 17h10m4 0h4"/><circle cx="11" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>
+        </button>
+      </header>
+      <div class="call">
+        <span class="face" id="avatar">E</span>
+        <div><strong id="displayName">Emma</strong><div id="status"><span id="event" role="status">Connecting</span></div></div>
+        <button id="record" aria-label="Start call" title="Start call" disabled>
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor"><path d="M5.7 2.8h3l1.7 5.1-2.3 2.4c1 2.3 3.4 4.7 5.7 5.7l2.4-2.3 5.1 1.7v3a3 3 0 0 1-3 3C10.4 20.6 3.4 13.6 2.7 5.8a3 3 0 0 1 3-3Z"/></svg>
+        </button>
+      </div>
+      <div id="settings" hidden>
+        <div id="intro">Play Sam Rivera in a simulated solar call. Use fictional details.</div>
+        <a href="#voices">Voice &amp; recognition</a><a href="#model">Call flow</a>
+        <button class="link" data-dialog="hardware">PC monitor</button>
+      </div>
+      <div class="tabs" role="group" aria-label="Call view">
+        <button id="transcript" aria-pressed="true">Transcript</button><button id="events" aria-pressed="false">Events</button>
+        <button id="reset" disabled>New call</button>
+      </div>
+      <div id="chat" aria-label="Conversation" aria-live="polite"></div>
+      <div id="eventPanel" hidden><p id="trace"></p><div id="spoken" role="status"></div><div id="eventList"></div></div>
+      <div class="footer">
+        <div class="controls" id="confirm" role="group" aria-label="Are you Sam Rivera?" hidden>
+          <button data-answer="Yes.">Yes, I’m Sam</button><button data-answer="No.">No, I’m not Sam</button>
+        </div>
+        <div class="tools"><button class="link" id="repeat-opening" hidden>Replay greeting</button>
+          <button class="link" id="correct" hidden>Correct last answer</button>
+        </div>
+        <audio id="reply" controls hidden></audio>
+        <p id="clip-error" role="status" hidden></p>
+        <form class="composer">
+          <input id="message" aria-label="Caller reply" placeholder="Type your reply" maxlength="512" autocomplete="off" required>
+          <button id="send" aria-label="Send" disabled><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
+        </form>
+        <label class="capture"><input id="save" type="checkbox" checked>Keep both voices, transcript and logs on the host until deleted</label>
+        <small id="record-status" role="status"></small><small id="saved" role="status"></small>
+      </div>
+    </section>
   </div>
 </main>
+<dialog id="hardware">
+  <header><h2>PC monitor</h2><button class="icon" data-close aria-label="Close">×</button></header>
+  <div id="fleet" aria-label="Live PC statistics" hidden>
+    <header><small id="tick"></small><button id="peaks">Reset peaks</button></header><div id="machines"></div>
+  </div>
+</dialog>
+<dialog id="library">
+  <header><h2>Characters</h2><button class="icon" data-close aria-label="Close">×</button></header>
+  <p>Saved in this browser. Select a character to start a fresh call.</p>
+  <div id="profiles"></div><button id="create" class="dark">New character</button>
+</dialog>
 <script type="module">
+  import { editor } from '/character.js';
+  let studio;
   const $ = (id) => document.getElementById(id);
   const record = $('record'), reset = $('reset'), audio = $('reply'), event = $('event');
   const confirmName = $('confirm');
@@ -226,7 +220,7 @@
     if (context || busy) return;
     free = talk && canCascade;
     if (free) recognizer.value = 'cascade';
-    $('custom').hidden = !free;
+    $('message').placeholder = free ? 'Start a call to type a message' : 'Type your reply';
     $('sales').setAttribute('aria-pressed', String(!free));
     $('talk').setAttribute('aria-pressed', String(free));
     $('intro').textContent = free ? 'Try a voice and prompt with Qwen4. Each mic session starts a fresh conversation.'
@@ -241,8 +235,7 @@
     audio.pause();
     buttons();
   }
-  $('sales').onclick = () => { if (free) { mode(false); send('reset'); } };
-  $('talk').onclick = () => { if (!free) mode(true); };
+
   recognizer.onchange = () => {
     localStorage.setItem('recognizer', recognizer.value);
     buttons();
@@ -313,7 +306,7 @@
     send('repeat_opening');
   };
   let gpu, switching = false, qwenBrain = false;
-  let guided = true, restoreFlow = true, resetting = false;
+  let guided = true, restoreFlow = true, resetting = false, pendingAudio = false;
   function chooseFlow(value) {
     if (context || busy || resetting || !qwenBrain || !opened || !ready) return;
     resetting = true;
@@ -356,6 +349,15 @@
   function renderMachines(rows) {
     latest = rows || [];
     $('fleet').hidden = !latest.length;
+    const title = document.createElement('b');
+    title.textContent = 'Live GPU usage';
+    $('quickStats').replaceChildren(title, ...latest.map(row => {
+      const name = document.createElement('span'), value = document.createElement('i');
+      name.textContent = machineNames[row.role];
+      value.textContent = row.total ? row.load + '% · ' + gib(row.used) + ' GiB' : 'Offline';
+      name.append(value);
+      return name;
+    }));
     if (!latest.length) return;
     const item = (tag, cls, label='') => {
       const el = document.createElement(tag); el.className = cls; el.textContent = label; return el;
@@ -421,6 +423,7 @@
     sources.clear();
     playAt = quietSeconds = 0;
   }
+  let wholeTake = false, lastTake = false;
   function stream(data) {
     if (!output || output.state === 'closed' || !data.byteLength) return;
     const words = new Int16Array(data), samples = output.createBuffer(1, words.length, streamRate);
@@ -428,13 +431,26 @@
     // stall, drain excess queued time there. Preserve short pauses and every
     // frame with speech, including breaths and quiet word endings.
     quietSeconds = words.every(x => Math.abs(x) <= 4) ? quietSeconds + samples.duration : 0;
-    if (quietSeconds > .48 && playAt - output.currentTime > .10) return;
+    if (quietSeconds > .48 && playAt - output.currentTime > .245) return;
     const channel = samples.getChannelData(0);
     for (let i = 0; i < words.length; ++i) channel[i] = words[i] / 32768;
     const src = output.createBufferSource();
     src.buffer = samples;
     src.connect(output.destination);
-    if (playAt < output.currentTime) playAt = output.currentTime + .075;
+    if (wholeTake) {
+      // Cached replies arrive before the room finishes speaking. Schedule
+      // the original take once. The room track is muted for this reply.
+      wholeTake = false;
+      playAt = Math.max(playAt, output.currentTime + .035);
+      send('playout', {event:'take', milliseconds:Math.round(samples.duration * 1000)});
+    } else if (playAt <= output.currentTime) {
+      // Live frames can arrive in bursts through a public tunnel. Build
+      // headroom on start or starvation, never in the middle of a word.
+      if (playAt > 0 && !quietSeconds) {
+        send('playout', {event:'underrun', milliseconds:Math.round((output.currentTime-playAt)*1000)});
+      }
+      playAt = output.currentTime + .24;
+    }
     // A network burst may deliver most of a sentence together. Keep it intact.
     // An interruption clears the scheduled sources, including any queued audio.
     if (playAt - output.currentTime < 15) {
@@ -444,16 +460,28 @@
       if (greetingPending && channel.some(x => Math.abs(x) > .018)) {
         const active = output;
         const at = playAt;
-        src.onended = () => {
-          sources.delete(src);
-          if (active === output && active.state === 'running' && active.currentTime >= at) greetingStarted();
-        };
+        function started() {
+          if (active !== output || !greetingPending || !sources.has(src)) return;
+          if (active.state === 'running' && active.currentTime >= at) greetingStarted();
+          else setTimeout(started, 25);
+        }
+        setTimeout(started, Math.max(1, (at - active.currentTime) * 1000));
       }
       playAt += samples.duration;
     }
   }
 
   function send(action, fields = {}) {
+    if (action === 'reset' && !resetting) {
+      resetting = true;
+      event.textContent = 'Starting a new call';
+      interrupt();
+      buttons();
+    }
+    if (!context && (action === 'text' || action === 'preview')) {
+      pendingAudio = true;
+      buttons();
+    }
     if (save.checked && (action === 'listen' || action === 'text')) fields.archive = 'full-call';
     if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ action, ...fields }));
   }
@@ -488,20 +516,46 @@
         : !loaded && active ? 'Loading replaces ' + active + '.' : '';
     }
     $('direct').disabled = $('guided').disabled = !connected || !opened || busy || !!context || changing || resetting;
-    record.disabled = resetting || busy || !(context || connected && opened && (!ended || free) && !needsLoad);
+    record.disabled = resetting || pendingAudio || busy || !(context || connected && opened && (!ended || free) &&
+      !needsLoad && (!studio || studio.valid()));
+    studio?.lock(busy || !!context || resetting || changing);
+    $('status').classList.toggle('active', !!context);
+    $('message').placeholder = free ? (context ? 'Type a message' : 'Start a call to type a message') : 'Type your reply';
+    $('message').disabled = (free && !context) || (!free && ended);
+    record.title = context ? 'End call' : needsLoad ? 'Load the voice first' : ended && !free ? 'Start a new call' : 'Start call';
+    record.setAttribute('aria-label', record.title);
     $('sales').disabled = $('talk').disabled = speaker.disabled = $('prompt').disabled = resetting || busy || !!context || changing;
     $('record-status').textContent = context && save.checked ? '● Recording this call on the host PC' : '';
     $('repeat-opening').hidden = !context || free || ended || !opened || !opening || !canRepeat;
     $('repeat-opening').disabled = busy || !connected;
     reset.disabled = !connected || resetting;
     record.setAttribute('aria-pressed', String(!!context));
-    $('preview').disabled = busy || !!context || !connected || !opened || !speaker.value || needsLoad;
+    $('preview').disabled = pendingAudio || busy || !!context || !connected || !opened || !speaker.value || needsLoad;
     save.disabled = busy || !!context;
     recognizer.disabled = busy || !!context || free;
     if (ready && (cascade || qwenBrain)) $('health').textContent = (cascade ? 'LiveKit · ' : '') +
       (free ? 'Qwen4 · Free conversation' : qwenBrain ? (guided ? 'Qwen4 + StateSmith' : 'Qwen4 only') : 'Needle + StateSmith');
     for (const b of document.querySelectorAll('[data-cmd="play_clip"]')) b.disabled = busy || !!context || !connected;
-    $('send').disabled = resetting || !connected || !opened || (free ? !context : ended) || (!context && needsLoad);
+    $('send').disabled = pendingAudio || resetting || !connected || !opened || (free ? !context : ended) || (!context && needsLoad);
+  }
+
+  // Preload just the first two public script lines, never caller text.
+  // The server must match the exact PCM before it may skip a transfer.
+  const takes = new Map();
+  let preparing = false;
+  async function prepareTakes() {
+    if (preparing || speaker.value !== 'mika' || free || !canCascade || !crypto.subtle) return;
+    preparing = true;
+    await Promise.all(['hello','intro'].map(async key => {
+      try {
+        const res = await fetch('/takes/' + key);
+        if (!res.ok) return;
+        const data = await res.arrayBuffer();
+        if (data.byteLength < 4800 || data.byteLength > 2880000 || data.byteLength % 2) return;
+        const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', data));
+        takes.set(Array.from(hash, b => b.toString(16).padStart(2,'0')).join(''), data);
+      } catch { /* Socket delivery is still available. */ }
+    }));
   }
 
   async function refresh() {
@@ -520,6 +574,7 @@
         send('voice', {voice: speaker.value});
       }
       setModels(state.models ?? []);
+      void prepareTakes();
       renderMachines(state.machines);
       autoTurn = state.auto;
       const fish = state.atd_download < 100 ? `Downloading Fish ATD (${state.atd_download}%)` : state.atd;
@@ -536,8 +591,26 @@
     const chat = $('chat'), line = document.createElement('p'), name = document.createElement('b');
     name.textContent = `${who} `;
     line.append(name, document.createTextNode(text));
+    if (who === 'You' || who.endsWith(' heard')) {
+      name.textContent = 'You';
+      line.className = 'caller';
+    }
+    if (who === 'Agent') name.textContent = $('agentName').value || $('displayName').textContent;
+    if (who === 'Remembered' || who === 'Cohere recheck' || who === 'Understood as' || who === 'Previous answer corrected') {
+      logEvent(who + ' · ' + text);
+      return;
+    }
     chat.append(line);
     chat.scrollTop = chat.scrollHeight;
+  }
+
+  function logEvent(text) {
+    const row = document.createElement('p'), stamp = document.createElement('b');
+    stamp.textContent = new Date().toLocaleTimeString();
+    row.append(stamp, document.createTextNode(text));
+    const list = $('eventList');
+    list.prepend(row);
+    if (list.childElementCount > 200) list.lastChild.remove();
   }
 
   async function closeMic() {
@@ -551,7 +624,7 @@
     playAt = quietSeconds = 0;
     if (speakerContext && speakerContext.state !== 'closed') await speakerContext.close();
     mic = context = worklet = null;
-    record.textContent = 'Start mic';
+    wholeTake = lastTake = false;
     if (closing && closing.state !== 'closed') await closing.close();
     buttons();
   }
@@ -600,11 +673,11 @@
       };
       greetingPending = needsGreeting && !free;
       send('listen', {save: save.checked && !free, review: save.checked && !free ? 'voice-and-transcript' : '', recognizer: recognizer.value,
-        greet: needsGreeting, chat: free, prompt: free ? $('prompt').value : ''});
+        wholeTakes: true, preloaded: [...takes.keys()], greet: needsGreeting, chat: free, prompt: free ? $('prompt').value : ''});
       context.createMediaStreamSource(mic).connect(worklet);
       worklet.connect(context.destination);
       await context.resume();
-      record.textContent = 'Stop mic';
+      $('transcript').click();
     } catch (error) {
       event.textContent = `Microphone could not start. ${error.message}`;
       await closeMic();
@@ -626,6 +699,8 @@
       return;
     }
     const result = JSON.parse(data);
+    if (['model','status','error','clip_error','archive_error'].includes(result.kind)) logEvent(result.text);
+    if (result.kind === 'interrupt') logEvent('Interrupted playback');
     switch (result.kind) {
       case 'model':
         switching = false;
@@ -633,7 +708,13 @@
         await refresh();
         break;
       case 'speech':
-        $('spoken').textContent = result.voice + (result.fallback ? ' · backup voice' : result.cached ? ' · cached' : ' · generated');
+        lastTake = wholeTake = result.delivery === 'take';
+        $('spoken').textContent = result.voice + (result.fallback ? ' · backup voice' : wholeTake ? ' · cached full take' : result.cached ? ' · cached' : ' · generated');
+        if (result.localTake && takes.has(result.localTake)) {
+          stream(takes.get(result.localTake));
+          $('spoken').textContent += ' · preloaded';
+        }
+        logEvent($('spoken').textContent);
         break;
       case 'archive_error':
         $('record-status').textContent = result.text;
@@ -660,7 +741,7 @@
       case 'opening':
         guided = result.statesmith !== false;
         if (resetting) sessionStorage.setItem('solerFlow', guided ? 'guided' : 'direct');
-        resetting = false;
+        pendingAudio = resetting = false;
         needsGreeting = canRepeat = true;
         $('spoken').textContent = '';
         opened = true;
@@ -669,6 +750,7 @@
         $('chat').replaceChildren();
         $('correct').hidden = true;
         $('saved').textContent = '';
+        $('eventList').replaceChildren();
         opening = result.text;
         if (!free) addLine('Emma', result.text);
         $('trace').textContent = free ? '' : result.state;
@@ -692,6 +774,7 @@
         $('trace').textContent = !guided ? [...speech, reader, 'StateSmith off', t.applied].filter(Boolean).join(' · ') :
           [...speech, reader, `${t.applied} (${v.reason.replaceAll('_', ' ')})`,
           t.before === t.after ? `Waiting at ${t.after}` : `${t.before} → ${t.after}`, v.brain ? '' : t.replySource].filter(Boolean).join(' · ');
+        logEvent($('trace').textContent);
         ended = result.ended;
         const owner = t.after === 'Opening.ASKINGHOMEOWNER';
         const panels = t.after === 'Qualify.ASKINGOWNERSHIP';
@@ -710,8 +793,23 @@
         $('trace').textContent = 'Qwen3-ASR 0.6B · ' + result.model + ' · Open Cascade';
         break;
       case 'listening': automatic = result.auto; streamRate = result.streamRate || 0; break;
-      case 'error': resetting = false; buttons();
-      case 'status': event.textContent = result.text; break;
+      case 'error': pendingAudio = resetting = false; buttons();
+      case 'status':
+        if (pendingAudio && ['Ready', 'Call ended'].includes(result.text)) {
+          pendingAudio = false;
+          buttons();
+        }
+        if (result.text === 'Listening' && lastTake && output && playAt > output.currentTime && sources.size) {
+          const current = output;
+          const until = playAt;
+          const previous = event.textContent;
+          setTimeout(() => {
+            if (current === output && playAt === until && event.textContent === previous) event.textContent = 'Listening';
+          }, (until - output.currentTime) * 1000 + 20);
+          break;
+        }
+        event.textContent = free && result.text === 'Emma is speaking' ? $('displayName').textContent + ' is speaking' : result.text;
+        break;
       case 'atd':
         if (!result.label.startsWith('background_')) event.textContent = `${result.label.replaceAll('_', ' ')} · ${result.milliseconds} ms`;
         break;
@@ -743,7 +841,7 @@
       switching = false;
       streamRate = 0;
       opened = false;
-      resetting = false;
+      pendingAudio = resetting = false;
       restoreFlow = true;
       confirmName.hidden = true;
       void closeMic();
@@ -796,8 +894,17 @@
     }
     input.value = '';
   };
+  studio = editor({
+    available: () => canCascade,
+    updateCall: buttons,
+    changeMode: talk => {
+      mode(talk);
+      if (!talk && opened) send('reset');
+    }
+  });
   connect();
   setInterval(() => { if (!document.hidden) refresh(); }, 2000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 </script>
+</body>
 </html>
