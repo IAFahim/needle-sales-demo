@@ -75,6 +75,8 @@ def prompts():
     for question in questions:
         yield 'Got it, thanks. ' + question
         yield 'Got it, that covers a few of my questions. ' + question
+        for ack in ['Got it. ', 'Thanks. ', 'Okay. ']:
+            yield ack + question
         yield ("Thanks, Sam, and thanks for telling me about the home. "
                "I'm following up about a solar assessment for homes on Maple Court. " + question)
     for name in ['TrueUpExplained', 'BatteryExplained']:
@@ -83,6 +85,8 @@ def prompts():
         yield f'{line} {question}'
     # Booking turns that keep an answer given early or change the day. Only the offered slots.
     day_prompt = 'For this simulation, would Tuesday or Wednesday work for an assessment?'
+    for ack in ['Got it. ', 'Thanks. ', 'Okay. ']:
+        yield ack + day_prompt
     time_prompt = 'We can try 10 AM, noon, 4 PM, or 6 PM Pacific. What exact time works for you?'
     format_prompt = 'Would you prefer a home visit or Google Meet?'
     for said in ['10 AM', 'noon', '4 PM', '6 PM', 'Google Meet', 'a home visit']:
@@ -104,6 +108,9 @@ def prompts():
     yield "That's okay, a rough idea is fine. Is it usually $100 a month or more?"
     yield 'This program is only for PG&E customers. Is PG&E your electric utility?'
     yield 'This simulation only has 10 AM, noon, 4 PM, or 6 PM Pacific. Which of those works best?'
+    yield 'This simulation has Tuesday or Wednesday. Which works better for you?'
+    yield "There's 10 AM, noon, 4 PM, or 6 PM Pacific. Which works best for you?"
+    yield 'Either works. A home visit is in person at the house, and Google Meet is a video call. Which would you prefer?'
     yield f"That's okay, the assessment can go over it. {day_prompt}"
     yield 'No problem. Would Wednesday work instead?'
     yield "That's fine, you don't need to share the number. Is it at least 650? A yes or no is enough."
