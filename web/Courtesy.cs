@@ -42,7 +42,7 @@ static class Courtesy
     // whole turn was small talk.
     public static string Strip(string words, bool greeting)
     {
-        if (Protected(words)) return words;
+        if (Protected(words) || UhHuh.IsMatch(words)) return words;
         var lead = greeting ? LeadingGreeting : Leading;
         var tail = greeting ? TrailingGreeting : Trailing;
         var core = lead.Replace(words.Trim(), "", 1);
@@ -64,8 +64,12 @@ static class Courtesy
         return (words[..match.Index].Trim(), ask.StartsWith("who", StringComparison.Ordinal));
     }
 
+    // "Uh-huh" is a yes, not "uh" followed by "huh?".
+    static readonly Regex UhHuh = Build(@"\A\s*uh[- ]?huh\b");
+
     public static Kind Read(string words, string core)
     {
+        if (UhHuh.IsMatch(words)) return Kind.None;
         if (core.Length > 0)
         {
             if (HoldOn.IsMatch(core)) return Kind.Hold;
