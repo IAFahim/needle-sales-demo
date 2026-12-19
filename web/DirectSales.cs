@@ -53,6 +53,8 @@ sealed partial class Call
         if (words.Length is 0 or > Boundary.MaxChars || trace.Reason == "no_english_speech" || trace.AsrQuality < Boundary.AsrFloor)
             return Reply("Could you say that again?", "Retry audio", false, "Audio check");
 
+        if (RobotQuestion.IsMatch(words))
+            return Reply(Natural.Line("Robot"), "Reply", false, "Phone context", "question");
         if (IsGreeting(words) && history.Count > 0)
             return Reply(Greeting(history), "Reply", false, "Phone context", "greeting");
         // Normalize just the pickup in the model input. Qwen still chooses
@@ -69,6 +71,9 @@ sealed partial class Call
             person = words
         });
         speech = Whitespace.Replace(speech, " ").Trim();
+        if (intent is "who" or "reason" or "upset" or "continue" &&
+            (AskedOrigin.IsMatch(words) || InventedOrigin.IsMatch(speech)))
+            return Reply(Natural.Line("Profile"), "Reply", false, "Phone context", "question");
         if (intent is "who" or "reason" or "upset" && speech.Length <= 300 && speech.IndexOfAny(['<','>','{','}']) < 0)
             return Reply(GiveSpace(Natural.Clean(speech, words, true), intent, history), "Reply", false, llm.Name, intent);
         if (intent is not ("continue" or "end") || speech.Length is 0 or > 440 || speech.IndexOfAny(['<','>','{','}']) >= 0)

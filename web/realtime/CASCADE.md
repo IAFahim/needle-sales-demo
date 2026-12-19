@@ -17,7 +17,7 @@ Both flows retain direct stop, hazard, human request and audio quality checks. N
 - The call is outbound. A greeting or a question about the call does not establish identity. When Emma asks for Sam, try “Speaking” or “It’s me”. Guided mode handles short confirmations locally, even when the model is warming up. Both modes interpret a short yes followed by a known name mishearing in the context of that question. The transcript keeps the original words alongside the interpretation. This is a role-play convenience, unsuitable for identity verification.
 - Ask “What is PG&E?” or break off a question. In guided mode, Emma can answer or wait without spending a qualification step. The ASR transcript stays visible alongside any interpreted answer.
 - When asked about panel ownership, say “They are owned.” When Emma asks about the True-Up, say “No, I meant they are leased.” The next question should be about a battery. **Correct last answer** starts a typed correction. Qwen-only mode also sees the corrected history. Corrections apply one turn back on a live call using typed input or the Cascade mic. A closed call stays closed.
-- If Qwen3-ASR hears a short ambiguous phrase such as “DNA” while checking the utility, the relay can replay that one segment to a warm Cohere worker. Short negative phrases also get a second hearing for missed opt-outs. In that case only a clear opt-out in the second reading can replace the primary transcript. The loopback `SOLER_ASR_URL` must already serve Cohere. During the name question a short fragment can also be rechecked. Only an explicit self-introduction on that same recording can resolve the fragment. The recheck has a 1.5 second deadline. A miss leaves the clarification path intact and saved audio still requires opt-in.
+- If Qwen3-ASR hears a short ambiguous phrase such as “DNA” while checking the utility, the relay can replay that one segment to a warm Cohere worker. Short negative phrases and requests where “start” could be a misheard “stop” also get a second hearing for missed opt-outs. In that case only a clear opt-out in the second reading can replace the primary transcript. The loopback `SOLER_ASR_URL` must already serve Cohere. During the name question a short fragment can also be rechecked. Only an explicit self-introduction on that same recording can resolve the fragment. The recheck has a 1.5 second deadline. A miss leaves the clarification path intact and saved audio still requires opt-in.
 - Edit [natural-lines.json](natural-lines.json) to change guided lines. Rebuild the .NET service and rerun the Mika cache renderer below. The audio cache removes long quiet tails while retaining a margin after speech. Interruption cancels queued Web Audio buffers.
 - A synthetic startup pass prepares Qwen's common yes/no decisions for individual guided questions. The cache is in memory and excludes caller history, booking, amounts, side questions and ambiguous answers. The UI marks cache hits. Set `SOLER_WARM_ANSWERS=0` to skip the startup pass. Qwen-only mode always generates its own reply.
 
@@ -46,7 +46,7 @@ The tool streams PCM at microphone speed through the loopback WebSocket. It chec
 
 ```text
 Browser mic, 16 kHz
-  | authenticated WebSocket
+  | authenticated WebSocket, PCM directly into the LiveKit agent
   v
 Local LiveKit room, Silero VAD, v1-mini turn detection
   |                         |
@@ -101,6 +101,28 @@ sh serve/speech.sh cuda --tts --voice mika --port 8303
 ```
 
 The optional Mika integration uses the original reference inside the Open Cascade checkout. Keep the upstream weights, reference, cache and model environments outside Git. Enable it for private evaluation with `SOLER_MIKA_EVAL=1` and set `SOLER_MIKA_CACHE` to an owner-only cache directory. The stream uses 24 kHz PCM. Fixed lines persist across restarts. Mika voices each sales reply in one take so the delivery can continue naturally across sentences. Free conversation uses the upstream sentence adapter. New utterances stream on first use and are reused within the same call. Only allowlisted script text is persisted. Incomplete audio is discarded. Bump the version in `mika_cache.py` when changing the reference or synthesis settings.
+
+### Rehearsing fixed lines
+
+The browser sends mono PCM directly to the LiveKit agent's audio input. This avoids another compression pass before recognition. LiveKit still handles turns, interruptions and the output audio track. Compare a real microphone replay before and after changing any stage. The [phone benchmark](research/README.md) measures recognizers separately.
+
+A fresh voice generation for each turn can make Emma sound like different speakers. On an idle machine with the Mika worker running, speak two or three adjacent replies together, listen for pauses, and split the take. The caller's words are never part of the script. Only the `pickup` and `panels` groups of prepared lines are supported.
+
+```bash
+cd web/realtime
+trial=$(mktemp -d "$HOME/soler-takes.XXXXXXXX")
+"$SOLER_REALTIME_PYTHON" rehearse.py pickup "$trial/pickup"
+"$SOLER_REALTIME_PYTHON" rehearse.py panels "$trial/panels" --pause
+```
+
+Listen to each `take.wav` and choose the middle of the quiet gap between replies, in seconds. The times below were used for one specific pair of recordings. New takes will have different pauses.
+
+```bash
+"$SOLER_REALTIME_PYTHON" rehearse.py pickup "$trial/pickup" --cuts 3.50
+"$SOLER_REALTIME_PYTHON" rehearse.py panels "$trial/panels" --cuts 1.85 3.91
+```
+
+Listen to the individual `line-*.wav` files before repeating a split command with `--install`. Check that each question is complete, every word matches the script and the pause doesn't cut off a breath. The tool checks the audio format, script and cut levels. It keeps the previous cached clips in the trial folder. A fresh call uses the newly installed clips. Takes stay on the host. A rebuild on another PC uses the same script but won't sound identical.
 
 ### Three-PC readings
 

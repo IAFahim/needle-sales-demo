@@ -8,7 +8,7 @@ from unittest.mock import AsyncMock, patch
 try:
     from livekit import rtc
     from livekit.agents import stt
-    from review_stt import ReviewSTT, ambiguous, corroborates, pcm16
+    from review_stt import Microphone, ReviewSTT, ambiguous, corroborates, pcm16
 except ModuleNotFoundError as exc:
     if exc.name != 'livekit':
         raise
@@ -16,15 +16,34 @@ except ModuleNotFoundError as exc:
 import numpy as np
 
 from mika_cache import trim_pause
+from rehearse import divide
 from server import Conversation
 
 
 class ReviewTests(unittest.IsolatedAsyncioTestCase):
+    def test_rehearsal_boundaries(self):
+        syllable = b'\x11\x20' * 9600
+        pcm = syllable + bytes(9600) + syllable
+        self.assertEqual(b''.join(divide(pcm, [.5], 2)), pcm)
+        for cuts in ([], [.2], [.95], [2]):
+            with self.assertRaises(ValueError):
+                divide(pcm, cuts, 2)
+
     def test_trim_does_not_cut_speech(self):
         a = b'\x11\x20' * 4800
         self.assertEqual(trim_pause(a), a)
         self.assertEqual(trim_pause(a + bytes(48000)), a + bytes(7200))
         self.assertEqual(trim_pause(a + bytes(48000) + a), a + bytes(48000) + a)
+
+    @unittest.skipIf(rtc is None, 'Needs the Open Cascade runtime')
+    async def test_mic_preserves_samples_across_packet_boundaries(self):
+        source = Microphone()
+        pcm = np.linspace(-1, 1, 1421, dtype='<f4')
+        for part in (pcm[:1280], pcm[1280:]):
+            await source.feed(part)
+        frames = [await anext(source) for _ in range(5)]
+        self.assertTrue(all(f.sample_rate == 16000 and f.num_channels == 1 for f in frames))
+        self.assertEqual(b''.join(bytes(f.data) for f in frames), (pcm * 32767).astype('<i2').tobytes())
 
     @unittest.skipIf(rtc is None, 'Needs the Open Cascade runtime')
     def test_only_conservative_second_reads(self):
@@ -33,6 +52,15 @@ class ReviewTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(corroborates('Opening.ASKINGUTILITY', 'Yes.', "No I don't."))
         self.assertFalse(ambiguous('Qualify.ASKINGSOLAR', "I'm not interested."))
         self.assertFalse(ambiguous('Booking.Time', "Not before 6."))
+        phase = 'Qualify.ASKINGSOLAR'
+        for request in ['So you need to start colony.', 'Could you start calling me?']:
+            self.assertTrue(ambiguous(phase, request))
+            self.assertTrue(corroborates(phase, 'So you need to stop calling me.', request))
+            self.assertFalse(corroborates(phase, 'You need to start calling me.', request))
+        self.assertFalse(ambiguous(phase, 'What time does it start?'))
+        self.assertTrue(corroborates(phase, "I don't want to install solar.", "I don't want to store solar."))
+        self.assertFalse(corroborates(phase, "I don't want to install solar.", "I don't have solar yet."))
+        self.assertFalse(corroborates(phase, "I want solar.", "I don't want solar."))
         self.assertTrue(ambiguous('Opening.ASKINGUTILITY', 'DNA.'))
         self.assertTrue(corroborates('Opening.ASKINGUTILITY', 'PDNA, yes.'))
         self.assertFalse(corroborates('Opening.ASKINGUTILITY', 'No, yes.'))

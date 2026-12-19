@@ -1,5 +1,44 @@
 [
   {
+    "name": "A question about Sam is not a self-introduction",
+    "turns": [
+      {"text":"Hi, is it about Sam?","expect":{"after":"Opening.CONFIRMINGNAME","ended":false}}
+    ]
+  },
+  {
+    "name": "A different person on the line",
+    "turns": [
+      {"text":"Yeah, this is Ben. You have the wrong number.","expect":{"ended":true,"replyContains":"sorry"}}
+    ]
+  },
+  {
+    "name": "Answer a source question even when the caller volunteers other details",
+    "turns": [
+      {"text":"Yes this is Sam, we own the home. Where'd you get this number?","expect":{"ended":false,"replyContains":"fictional"}}
+    ]
+  },
+  {
+    "name": "Removal request when Emma is asking about the property",
+    "turns": [
+      {"text":"Yes.","expect":{"after":"Opening.ASKINGHOMEOWNER"}},
+      {"text":"Please take my name off your list.","expect":{"applied":"Stop","ended":true}}
+    ]
+  },
+  {
+    "name": "Be clear when asked about automation",
+    "turns": [
+      {"text":"So, is this a robocall?","expect":{"after":"Opening.CONFIRMINGNAME","ended":false,"replyContains":"AI"}}
+    ]
+  },
+  {
+    "name": "Bare yes is not a bill amount",
+    "turns": [
+      {"text":"Speaking."},{"text":"Yes."},{"text":"Yes."},{"text":"No."},
+      {"text":"Yeah.","expect":{"after":"Qualify.ASKINGBILL","applied":"Clarify","ended":false}},
+      {"text":"Eighty dollars.","expect":{"ended":true}}
+    ]
+  },
+  {
     "name": "A brief affirmative and a misheard name",
     "turns": [
       {"text":"Yep, similar.","expect":{"after":"Opening.ASKINGHOMEOWNER","label":"yes","interpreted":"Yes, this is Sam.","ended":false}}
@@ -64,6 +103,7 @@
       {"text":"Yes.","expect":{"after":"Booking.Day","modelPasses":0,"ended":false}},
       {"text":"Tuesday.","expect":{"after":"Booking.Time","modelPasses":0,"ended":false}},
       {"text":"Six thirty PM.","expect":{"after":"Booking.Format","modelPasses":0,"ended":false}},
+      {"text":"Sorry, is this in person or by phone?","expect":{"after":"Booking.Format","replyContains":"Google Meet","ended":false}},
       {"text":"Google Meet.","expect":{"after":"Booking.Confirm","modelPasses":0,"ended":false,"replyContains":"Tuesday at 6:30 PM"}},
       {"text":"Yes.","expect":{"modelPasses":0,"ended":true,"replyContains":"Tuesday at 6:30 PM"}}
     ]

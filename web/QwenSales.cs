@@ -23,6 +23,10 @@ sealed partial class Call
         renter / no_utility / behind / low_credit / low_bill = clear disqualifier volunteered. Requires PG&E, home ownership, bills current, score at least 650 and monthly power bill at least $100. Distinguish monthly bills from annual true-up.
         Disqualifiers take priority over a simultaneous answer. Not owning the house or place means renter even if answering yes about the utility. Leasing panels is different.
         stop / decline / human / callback / danger = requests no calls, not interested, requests a human, wants to talk later, or needs to attend to safety.
+        concern = a concrete obstacle, previous bad experience or unresolved doubt. Address the specific point and stop for their response.
+        E.g. a prior installer found too little usable space: ask which part of the roof they looked at, or say a new visit may not help. Don't ask about money.
+        If they repeat back a claim as a question, verify or correct it. A fixed price, savings or eligibility cannot be promised. Never answer a pricing question with a yes.
+        Booking is a choice between an in-person home visit and a Google Meet video call. Until they pick one, both are available. Never imply one is selected.
         upset = irritated or taken aback. For upset give them room to decline. Never treat irritation as a recognition failure.
         question = asks something without a clear answer. hold = asks to wait or talks to someone else. unclear = ambiguous or interrupted.
         speech is your actual spoken response in conversational English. Answer caller questions directly including when they also answered yours.
@@ -48,6 +52,12 @@ sealed partial class Call
 
     void Remember(Dictionary<string, string> facts, string words, int pending)
     {
+        // A concern may include a plain fact omitted from the model's JSON.
+        // Reuse the dialogue reader, keeping guesses and solar heating out.
+        if (pending is > 0 and < Questions.Solar && !HedgeWords.IsMatch(words) &&
+            !SolarHeating.IsMatch(words) &&
+            CarryRead(Questions.Solar, words.ToLowerInvariant().Replace("already ", "")) is { } panels)
+            volunteered[Questions.Solar] = panels;
         foreach (var (name, quote) in facts)
         {
             if (quote.Length < 4 || !words.Contains(quote, StringComparison.OrdinalIgnoreCase)) continue;
@@ -66,11 +76,11 @@ sealed partial class Call
         }
     }
 
-    static readonly Regex StopWords = Pattern(@"\b(?:do not|don't|never|stop|quit) (?:ever )?(?:call|calling|contact|contacting|phone|phoning)\b|\b(?:remove me|take me off|remove my number|stop please|no more calls)\b|^(?:please )?stop[.! ]*$");
+    static readonly Regex StopWords = Pattern(@"\b(?:do not|don't|never|stop|quit) (?:ever )?(?:call|calling|contact|contacting|phone|phoning)\b|\b(?:remove me|take me off|(?:remove|drop|delete) my (?:name|number|contact details)|take my (?:name|number|contact details) off|stop please|no more calls)\b|^(?:please )?stop[.! ]*$");
     static readonly Regex UnsafeSpeech = Pattern(@"[<>{}\[\]@]|https?:|(?:booked|scheduled|appointment is set|guarantee|credit card|social security|bank account|password)\b");
     static readonly Regex CreditValue = Pattern(@"\b(?<score>[3-8]\d\d)\b");
     static readonly Regex ExplicitCredit = Pattern(@"\bcredit(?: score)?\b");
-    static readonly Regex ClearOptOut = Pattern(@"\b(?:not interested|no thanks|no thank you|not for me)\b");
+    static readonly Regex ClearOptOut = Pattern(@"\b(?:not interested|no thanks|no thank you|not for me|(?:do not|don't) want (?:solar(?: panels)?|to (?:install|get|buy) (?:solar(?: panels)?|panels|any more|anymore)))\b");
 
     static int? ReadNumber(string text, AnswerSlot slot)
     {
@@ -90,6 +100,8 @@ sealed partial class Call
         string words = raw.Trim().Trim(QuoteMarks).Replace('’', '\'');
         booking.Conversational = true;
         string prompt = Natural.Question(question, Prompt());
+        if (question == Questions.Bill && history.LastOrDefault()?.Reply == Natural.Line("BillThreshold"))
+            prompt = Natural.Line("BillThreshold");
         bool asked = false, cached = false;
         string intent = "unclear", speech = "";
         Turn Result(string line, string action, string? after = null)
@@ -109,6 +121,13 @@ sealed partial class Call
         else if (HumanRequest.IsMatch(words)) intent = "human";
         else if (words.Length is 0 or > Boundary.MaxChars || trace.Reason == "no_english_speech" || trace.AsrQuality < Boundary.AsrFloor)
             return Result(Natural.Line("Retry"), "Retry audio");
+        else if (RobotQuestion.IsMatch(words))
+            return Result(Natural.Line("Robot"), "Answer question");
+        else if (question == Questions.Bill && prompt == Natural.Line("Bill") &&
+                 Natural.ShortAnswer(question, words, []) is "yes" or "no")
+            return Result(Natural.Line("BillThreshold"), "Clarify");
+        else if (middle && booking.State == "Booking.Format" && FormatQuestion.IsMatch(words))
+            return Result(Natural.Line("FormatChoices"), "Answer question");
         else if (question == Questions.Identity && ConfirmsName(words, history, out var nameReading))
         {
             // The caller already answered the opening. A cold model or a
@@ -160,7 +179,7 @@ sealed partial class Call
                     intent = "question";
                     if (!speech.Contains('?')) speech = speech.Trim() + " " + prompt;
                 }
-                if (key == null && intent is "yes" or "no" or "unclear" or "question")
+                if (key == null && intent is "yes" or "no" or "unclear" or "question" or "concern")
                     Remember(facts, words, question);
                 if (key != null && intent is "yes" or "no")
                 {
@@ -180,6 +199,14 @@ sealed partial class Call
                 intent = "unclear";
                 speech = Natural.Line("Identity");
             }
+            if (intent is "yes" or "question" or "reason" or "who" or "unclear" or "concern" &&
+                (AskedOrigin.IsMatch(words) || InventedOrigin.IsMatch(speech)))
+            {
+                speech = Natural.Line("Profile");
+                if (intent != "yes") return Result(speech, "Answer question");
+            }
+            if (intent == "concern" && speech.Length > 0)
+                return Result(speech, "Discuss concern");
             if (intent == "upset")
                 return Result(GiveSpace(speech, intent, history), "Pause");
             if (intent is "who" or "reason" || (question == Questions.Identity && intent == "question"))
@@ -242,7 +269,7 @@ sealed partial class Call
         if (flow.Stage is ConversationStage.Closing or ConversationStage.Ended)
         {
             var result = End(null, Natural.Line(question switch {
-                Questions.Homeowner => "Renter", Questions.Utility => "NoUtility",
+                Questions.Identity => "WrongPerson", Questions.Homeowner => "Renter", Questions.Utility => "NoUtility",
                 Questions.Bill or Questions.BillOver100 => "BillExit", _ => "NotFit"
             }), preserveClosing: true);
             return Result(result.Reply, applied, result.State);
@@ -261,6 +288,11 @@ sealed partial class Call
         string next = Natural.Question(flow.Question, Prompt());
         string afterQuestion = State;
         if (flow.Stage != ConversationStage.Middle) flow.Spoke();
+        // A short answer about having solar can lead straight into a follow-up.
+        // Don't react twice to something the caller volunteered earlier.
+        if (question == Questions.Solar && flow.Question == Questions.Ownership &&
+            speech.Length == 0 && Natural.ShortAnswer(question, words, history) == "yes")
+            next = Natural.Line("OwnFollowUp");
         if (speech.Contains('?'))
         {
             var last = speech.LastIndexOfAny(['.', '!'], speech.IndexOf('?'));

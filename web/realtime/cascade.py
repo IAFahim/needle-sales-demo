@@ -17,7 +17,7 @@ from livekit.agents import StopResponse, room_io, utils
 from websockets.exceptions import ConnectionClosed
 import numpy as np
 
-from review_stt import ReviewSTT, ambiguous, corroborates, second_read
+from review_stt import Microphone, ReviewSTT, ambiguous, corroborates, second_read
 from cascade_lines import scripts, validate
 from speech import spoken_form
 from mika_cache import MikaCache, RoomCache
@@ -257,8 +257,7 @@ class Bridge:
     async def open(self, greet):
         self.service.rooms[self.room_id] = self
         peer, agent = rtc.Room(), rtc.Room()
-        self.source = rtc.AudioSource(16000, 1, queue_size_ms=160)
-        self.cleanup.push_async_callback(self.source.aclose)
+        self.source = Microphone()
         self.cleanup.push_async_callback(peer.disconnect)
         self.cleanup.push_async_callback(agent.disconnect)
 
@@ -273,9 +272,6 @@ class Bridge:
         for room, identity in ((peer, 'caller'), (agent, 'emma')):
             await room.connect(URL, self.service.token(self.room_id, identity),
                                options=rtc.RoomOptions(connect_timeout=6))
-        self.track = rtc.LocalAudioTrack.create_audio_track('microphone', self.source)
-        await peer.local_participant.publish_track(self.track, rtc.TrackPublishOptions(
-            source=rtc.TrackSource.SOURCE_MICROPHONE))
         recognizer = oc.make_stt(self.cfg)
         def retain(text):
             return self.call.save_clips or (self.call.recognizer == 'cascade' and ambiguous(self.call.call.state['state'], text))
@@ -286,6 +282,7 @@ class Bridge:
             turn_handling={'turn_detection': oc.inference.TurnDetector(version='v1-mini'),
                            'endpointing': {'min_delay': .30, 'max_delay': 2.1},
                            'interruption': {'mode': 'vad'}, 'preemptive_generation': {'enabled': self.free}})
+        session.input.audio = self.source
         self.cleanup.push_async_callback(session.aclose)
 
         @session.on('user_state_changed')
@@ -331,7 +328,7 @@ class Bridge:
                        if self.free else Emma(self))
         await session.start(agent=voice_agent, room=agent, record=False,
             room_options=room_io.RoomOptions(participant_identity='caller', text_input=False,
-                                             text_output=False, audio_input=room_io.AudioInputOptions(sample_rate=16000)))
+                                             text_output=False, audio_input=False))
         await self.call.send('listening', auto=True, streamRate=RATE)
         await self.call.send('status', text='Listening')
         if self.free:
@@ -357,8 +354,7 @@ class Bridge:
 
     async def feed(self, pcm):
         if not self.closed and not self.call.ended and pcm.size:
-            frame = rtc.AudioFrame((pcm * 32767).astype('<i2').tobytes(), 16000, 1, len(pcm))
-            await self.source.capture_frame(frame)
+            await self.source.feed(pcm)
 
     async def forward(self, track):
         async with aclosing(rtc.AudioStream(track, capacity=12, sample_rate=RATE, frame_size_ms=40)) as audio:

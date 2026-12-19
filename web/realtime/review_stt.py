@@ -10,18 +10,26 @@ import aiohttp
 import numpy as np
 
 from livekit import rtc
-from livekit.agents import stt
+from livekit.agents import io as voice_io, stt
 
 
 # A second hearing can recover a missed opt-out. A negative answer by
 # itself never ends the call. Require an explicit request in the audio.
 NEGATIVE = re.compile(r"\b(?:no|not|never|stop|remove)\b|n['’]t\b", re.I)
-OPT_OUT = re.compile(r"\b(?:not interested|no thanks|no thank you|stop calling|do not call|don['’]t call|remove my number|take me off)\b", re.I)
+OPT_OUT = re.compile(r"\b(?:not interested|no thanks|no thank you|stop calling|do not call|don['’]t call|remove my (?:name|number)|take (?:me|my name|my number) off)\b", re.I)
+
+
+NO_INSTALL = re.compile(r"\b(?:do not|don['’]t) want to (?:install|get|buy) (?:solar(?: panels)?|panels|any ?more)\b", re.I)
+
+
+# Start/stop can be confused on the phone. A request only triggers
+# a second listen. Only an explicit opt-out can replace the first read.
+REQUEST = re.compile(r"\b(?:need to|please|can you|could you|would you|have to|should|must) (?:start|stop|quit)\b", re.I)
 
 
 def verify_negative(text):
     return (2 <= len(text.split()) <= 10 and not OPT_OUT.search(text)
-            and not re.search(r"[\d@]", text) and bool(NEGATIVE.search(text)))
+            and not re.search(r"[\d@]", text) and bool(NEGATIVE.search(text) or REQUEST.search(text)))
 
 
 RECHECK = {
@@ -48,7 +56,8 @@ def ambiguous(state, text):
 
 def corroborates(state, text, original=''):
     if verify_negative(original):
-        return bool(OPT_OUT.search(text))
+        return bool(OPT_OUT.search(text) or
+                    (re.search(r"\b(?:do not|don['’]t) want\b", original, re.I) and NO_INSTALL.search(text)))
     if state == 'Opening.CONFIRMINGNAME' and not ambiguous(state, original):
         return False
     return state in RECHECK and bool(re.fullmatch(RECHECK[state][1], text.lower().rstrip('!,. ')))
@@ -92,6 +101,27 @@ def pcm16(buffer):
         return bytes(frame.data)
     convert = rtc.AudioResampler(input_rate=frame.sample_rate, output_rate=16000)
     return b''.join(bytes(x.data) for x in convert.push(frame) + convert.flush())
+
+
+class Microphone(voice_io.AudioInput):
+    """Feed the browser's 16 kHz PCM directly to LiveKit's turn detector and STT.
+
+    The socket is already paced by the mic. A second trip through Opus can
+    change short words. Keep at most 320 ms queued and bound a stalled write.
+    """
+    def __init__(self):
+        super().__init__(label='Soler microphone')
+        self.frames = asyncio.Queue(maxsize=16)
+
+    async def feed(self, samples):
+        pcm = (samples * 32767).astype('<i2')
+        async with asyncio.timeout(2):
+            for i in range(0, len(pcm), 320):
+                part = pcm[i:i + 320]
+                await self.frames.put(rtc.AudioFrame(part.tobytes(), 16000, 1, len(part)))
+
+    async def __anext__(self):
+        return await self.frames.get()
 
 
 class ReviewSTT(stt.STT):

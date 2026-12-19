@@ -1,6 +1,6 @@
 # Soler realtime voice
 
-For the three-PC demo, see [Open Cascade with Qwen4](CASCADE.md). Use **Solar assessment** for the guided simulator or **Free conversation** to try a voice prompt. The local GPU controls switch among Mika, Ming and Caramel. The following diagram covers the original recognizers.
+For the three-PC demo, see [Open Cascade with Qwen4](CASCADE.md). Compare [telephone recognition trials](research/README.md) or [record adjacent lines together](CASCADE.md#rehearsing-fixed-lines) to tune the delivery. Use **Solar assessment** for the guided simulator or **Free conversation** to try a voice prompt. The local GPU controls switch among Mika, Ming and Caramel. The following diagram covers the original recognizers.
 
 Play Sam Rivera in a simulated solar call. Choose **Speech recognition** and click **Start mic**. On a fresh call with automatic turn detection, Emma speaks first. The **Record both voices** setting starts on and remembers your last choice in this browser. Switch it off before starting if you do not want to record. You can interrupt Emma, answer with text, or use the confirmation buttons. Stop the microphone before switching recognizers or playing a saved clip.
 
