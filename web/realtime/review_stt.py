@@ -1,30 +1,29 @@
 """Pair short-lived ASR segments with committed turns. Persist only opted-in clips."""
-from collections import deque
 import asyncio
 import io
 import os
 import re
 import wave
+from collections import deque
 
 import aiohttp
 import numpy as np
-
 from livekit import rtc
-from livekit.agents import io as voice_io, stt
-
+from livekit.agents import io as voice_io
+from livekit.agents import stt
 
 # A second hearing can recover a missed opt-out. A negative answer by
 # itself never ends the call. Require an explicit request in the audio.
-NEGATIVE = re.compile(r"\b(?:no|not|never|stop|remove)\b|n['’]t\b", re.I)
-OPT_OUT = re.compile(r"\b(?:not interested|no thanks|no thank you|stop calling|do not call|don['’]t call|remove my (?:name|number)|take (?:me|my name|my number) off)\b", re.I)
+NEGATIVE = re.compile(r"\b(?:no|not|never|stop|remove)\b|n['’]t\b", re.IGNORECASE)
+OPT_OUT = re.compile(r"\b(?:not interested|no thanks|no thank you|stop calling|do not call|don['’]t call|remove my (?:name|number)|take (?:me|my name|my number) off)\b", re.IGNORECASE)
 
 
-NO_INSTALL = re.compile(r"\b(?:do not|don['’]t) want to (?:install|get|buy) (?:solar(?: panels)?|panels|any ?more)\b", re.I)
+NO_INSTALL = re.compile(r"\b(?:do not|don['’]t) want to (?:install|get|buy) (?:solar(?: panels)?|panels|any ?more)\b", re.IGNORECASE)
 
 
 # Start/stop can be confused on the phone. A request only triggers
 # a second listen. Only an explicit opt-out can replace the first read.
-REQUEST = re.compile(r"\b(?:need to|please|can you|could you|would you|have to|should|must) (?:start|stop|quit)\b", re.I)
+REQUEST = re.compile(r"\b(?:need to|please|can you|could you|would you|have to|should|must) (?:start|stop|quit)\b", re.IGNORECASE)
 
 
 def verify_negative(text):
@@ -36,10 +35,10 @@ def verify_negative(text):
 # Check a short positive answer on the original audio before guessing a name.
 WITH_PROVIDER = re.compile(
     r"^(?:(?:yes|yeah|yep|uh|um)[, ]+)*(?:(?:i['’]m|i am|we['’]re|we are) (?:still )?with|"
-    r"(?:i|we) (?:still )?(?:use|have)) p(?:[a-z]{1,9}| [a-z]{2,8}|(?:[. ]*[a-z&]){1,4})[.! ]*$", re.I)
+    r"(?:i|we) (?:still )?(?:use|have)) p(?:[a-z]{1,9}| [a-z]{2,8}|(?:[. ]*[a-z&]){1,4})[.! ]*$", re.IGNORECASE)
 WITH_PGE = re.compile(
     r"^(?:(?:yes|yeah|yep|uh|um)[, ]+)*(?:(?:i['’]m|i am|we['’]re|we are) (?:still )?with|"
-    r"(?:i|we) (?:still )?(?:use|have)) p[. ]*g[. ]*(?:&|and|n)?[. ]*e[.! ]*$", re.I)
+    r"(?:i|we) (?:still )?(?:use|have)) p[. ]*g[. ]*(?:&|and|n)?[. ]*e[.! ]*$", re.IGNORECASE)
 
 
 RECHECK = {
@@ -70,7 +69,7 @@ def ambiguous(state, text):
 def corroborates(state, text, original=''):
     if verify_negative(original):
         return bool(OPT_OUT.search(text) or
-                    (re.search(r"\b(?:do not|don['’]t) want\b", original, re.I) and NO_INSTALL.search(text)))
+                    (re.search(r"\b(?:do not|don['’]t) want\b", original, re.IGNORECASE) and NO_INSTALL.search(text)))
     if state == 'Opening.ASKINGUTILITY' and not OPT_OUT.search(original) and WITH_PROVIDER.fullmatch(original):
         return bool(WITH_PGE.fullmatch(text))
     if state == 'Opening.CONFIRMINGNAME' and not ambiguous(state, original):
@@ -149,16 +148,29 @@ def fresh_pcm(tail, current):
     """Remove a sample-exact shared VAD prefix, never a similar spoken word."""
     if not tail or not current:
         return current
-    # Search at most a second of 16 kHz PCM. Compare a 100 ms anchor,
-    # then insist on an exact, non-constant match all the way to the seam.
-    start = tail.find(current[:3200])
-    overlap = len(tail) - start
-    if (start < 0 or start % 2 or overlap < 3200 or overlap + 3200 > len(current)
-            or tail[start:] != current[:overlap]):
+    # Two pauses can begin with the same 100 ms of silence. Anchor the
+    # search on changing samples, then try candidates longest overlap first.
+    limit = min(len(tail), len(current))
+    if limit < 3200:
         return current
-    if np.ptp(np.frombuffer(current[:overlap], '<i2').astype(np.int32)) < 100:
+    samples = np.frombuffer(current[:limit], '<i2').astype(np.int32)
+    changes = np.flatnonzero(np.abs(samples - samples[0]) >= 50)
+    if not changes.size:
         return current
-    return current[overlap:]
+    offset = max(0, int(changes[0]) * 2 + 2 - 3200)
+    anchor = current[offset:offset + 3200]
+    pos = tail.find(anchor, offset)
+    while pos >= 0:
+        start = pos - offset
+        overlap = len(tail) - start
+        if start % 2 == 0 and tail[start:] == current[:overlap]:
+            # Keep at least 100 ms of fresh audio. Never trim quiet padding
+            # alone, even when it is byte-identical across segments.
+            if overlap + 3200 > len(current) or np.ptp(samples[:overlap // 2]) < 100:
+                return current
+            return current[overlap:]
+        pos = tail.find(anchor, pos + 1)
+    return current
 
 
 class ReviewSTT(stt.STT):

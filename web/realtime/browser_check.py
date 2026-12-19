@@ -3,11 +3,11 @@ import argparse
 import base64
 import json
 import os
-from pathlib import Path
 import shutil
 import time
-from urllib.parse import urlparse
 import wave
+from pathlib import Path
+from urllib.parse import urlparse
 
 from playwright.sync_api import sync_playwright
 
@@ -66,11 +66,13 @@ INJECT = """async b => {
 
 def run(page, args):
     turns, voices, errors, interrupts = [], [], [], []
+    turn_started = None
     page.set_default_timeout(30000)
     page.add_init_script(MIC + ('window.includeSyntheticCaller = true;' if args.mix else ''))
     page.on('pageerror', lambda e: errors.append(str(e)))
 
     def receive(data):
+        nonlocal turn_started
         if not isinstance(data, str):
             return
         obj = json.loads(data)
@@ -78,9 +80,15 @@ def run(page, args):
         if kind == 'turn':
             t = obj['turn']
             turns.append(t)
+            turn_started = time.monotonic()
             print(t['caller'], '→', t['after'], '·', t['reply'], flush=True)
         if kind == 'speech':
             voices.append(obj)
+            if turn_started is not None:
+                t = turns[-1]
+                print('Timing', t['replySource'], '· server turn', t['voice']['milliseconds'],
+                      'ms · reply to first speech event', round(1000 * (time.monotonic() - turn_started)), 'ms')
+                turn_started = None
         if kind == 'interrupt':
             interrupts.append(1)
         if kind in ('error', 'clip_error'):
@@ -104,6 +112,27 @@ def run(page, args):
     assert page.input_value('#recognizer') == 'cascade'
     page.uncheck('#save')
     assert page.evaluate('document.body.scrollWidth <= innerWidth')
+    if args.redial:
+        # Hang up while Emma is speaking. Press call again the instant it is
+        # enabled. A late stop from the first room must not close the second.
+        for i in (1, 2):
+            page.click('#record')
+            wait(lambda i=i: len(voices) == i and page.evaluate('starts.length') == i)
+            wait(lambda: page.inner_text('#event') == 'Emma is speaking')
+            page.wait_for_timeout(300)
+            assert page.evaluate('portTest.stream.getTracks()[0].readyState') == 'live'
+            if i == 1:
+                page.click('#record')
+            else:
+                page.click('#reset')
+            wait(lambda: page.evaluate('portTest.stream.getTracks()[0].readyState') == 'ended')
+            page.wait_for_selector('#record:enabled')
+            assert page.get_attribute('#record', 'aria-pressed') == 'false'
+            assert page.inner_text('#event') not in ('Listening', 'Emma is speaking')
+        assert not turns and not errors, (turns, errors)
+        print('Redial and reset passed with two distinct greetings and two released microphones.')
+        voices.clear()
+        page.evaluate('blocks.length = starts.length = quality.length = 0')
     if args.typed:
         page.fill('#message', 'Yes, sir.')
         page.click('#send')
@@ -119,10 +148,12 @@ def run(page, args):
     page.wait_for_timeout(420)
     path = ['sir', 'stop'] if args.barge else [
         'sir', 'home', 'yes', 'yes', 'panels', 'yes', 'yes', 'day', 'exact', 'video', 'yes']
+    if args.correction:
+        path = path[:8] + ['change', 'hello', 'hello', 'yes', 'yes']
     for i, name in enumerate(path):
         buf = (args.clips / (name + '.wav')).read_bytes()
         page.evaluate(INJECT, base64.b64encode(buf).decode())
-        wait(lambda: len(turns) > i)
+        wait(lambda i=i: len(turns) > i)
         if args.barge and not i:
             wait(lambda: page.inner_text('#event') == 'Emma is speaking')
         else:
@@ -137,7 +168,12 @@ def run(page, args):
     if args.barge:
         assert interrupts and turns[-1]['applied'] == 'Stop'
     else:
-        assert 'Tuesday at 6:30 PM Pacific' in turns[-2]['reply'] and 'Google Meet' in turns[-2]['reply']
+        when = 'Wednesday at 5:30 PM Pacific' if args.correction else 'Tuesday at 6:30 PM Pacific'
+        if args.correction:
+            assert turns[-5]['after'] == 'Booking.Confirm' and when in turns[-5]['reply']
+            assert 'hear me' in turns[-3]['reply']
+            assert turns[-2]['after'] == 'Booking.Confirm' and turns[-2]['applied'] == 'Resume question'
+        assert all(when in t['reply'] and 'Google Meet' in t['reply'] for t in turns[-2:])
         assert turns[-1]['applied'] == 'Simulated confirmation'
     stats = page.evaluate('({quality, starts, count:blocks.length, sampleRateTest})')
     print('Audio', stats, 'preloaded', sum(bool(v.get('localTake')) for v in voices))
@@ -159,8 +195,11 @@ def main():
     parser.add_argument('--password-file', type=Path)
     parser.add_argument('--output', type=Path, help='New WAV for the browser output')
     parser.add_argument('--mix', action='store_true', help='Include the synthetic caller in the saved WAV')
+    parser.add_argument('--redial', action='store_true', help='Hang up during the greeting, redial immediately, then reset')
     parser.add_argument('--typed', action='store_true', help='Type the first answer, play it and reset before the mic call')
-    parser.add_argument('--barge', action='store_true', help='Interrupt the first reply with a stop request')
+    scenario = parser.add_mutually_exclusive_group()
+    scenario.add_argument('--correction', action='store_true', help='Change Tuesday to Wednesday, then check the line before confirming')
+    scenario.add_argument('--barge', action='store_true', help='Interrupt the first reply with a stop request')
     args = parser.parse_args()
     if args.mix and not args.output:
         parser.error('--mix requires --output')

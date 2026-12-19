@@ -84,11 +84,16 @@ export function editor({ changeMode, available, updateCall }) {
   }
   function snapshot() {
     return { ...read(), name: value('name'), introText: value('introText'), notes: value('notes'), image,
-      id: custom ? (selected.id === emma.id ? '' : selected.id) : emma.id, voice: $('speaker').value };
+      id: selected.id, voice: $('speaker').value };
   }
   function notice(text, cls = '') {
     $('notice').textContent = text;
     $('notice').className = cls;
+  }
+  function buttons() {
+    const editable = !locked && (changed || !selected.id);
+    $('saveProfile').disabled = !editable || !!$('profileError').textContent;
+    $('cancel').disabled = !editable;
   }
   function update() {
     const data = snapshot();
@@ -108,10 +113,11 @@ export function editor({ changeMode, available, updateCall }) {
       $('prompt').value = custom ? expand(data) : '';
     } catch (e) { problem = e.message; }
     $('profileError').textContent = problem;
-    $('saveProfile').disabled = !!problem || !changed || locked;
-    $('cancel').disabled = locked;
+    buttons();
     if (problem) notice(problem, 'error');
-    else notice(changed ? 'Unsaved changes' : 'Saved in this browser', changed ? 'changed' : '');
+    else if (changed) notice('Unsaved changes', 'changed');
+    else if (!selected.id) notice('Save to keep this character', 'changed');
+    else notice('Saved in this browser');
     return !problem;
   }
   function edit() {
@@ -129,14 +135,16 @@ export function editor({ changeMode, available, updateCall }) {
     $('json').readOnly = !custom;
     if (raw) $('json').value = JSON.stringify(read(), null, 2);
   }
-  function display(p, free, dirty = false) {
-    custom = free;
-    invalid = false;
+  function display(profile, {data: p = profile, dirty = false, bad = false, json = null, reset = true} = {}) {
+    selected = profile;
+    custom = profile.id !== emma.id;
+    invalid = bad;
     changed = dirty;
     for (const id of ['name', 'introText', 'notes']) $(id).value = p[id];
     image = /^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(p.image) ? p.image : '';
     populate(p);
-    format(false);
+    format(json !== null);
+    if (raw) $('json').value = json;
     $('backchannels').hidden = !custom;
     $('customHint').hidden = custom;
     $('characterFields').disabled = $('contextFields').disabled = !custom;
@@ -144,17 +152,16 @@ export function editor({ changeMode, available, updateCall }) {
       $('speaker').value = p.voice;
       $('speaker').onchange();
     }
-    changeMode(custom);
+    if (reset) changeMode(custom);
     update();
     updateCall();
   }
   function select(p) {
     if (locked || (p.id !== emma.id && !available())) return;
-    if (changed && !window.confirm('Discard your unsaved changes?')) return;
-    selected = p;
+    if ((changed || draft?.dirty) && !window.confirm('Discard all unsaved character changes?')) return;
     draft = null;
     $('library').close();
-    display(p, p.id !== emma.id);
+    display(p);
     window.scrollTo(0, 0);
     if (!p.id) $('name').focus();
   }
@@ -179,21 +186,29 @@ export function editor({ changeMode, available, updateCall }) {
     update();
     updateCall();
   };
-  $('talk').onclick = $('customize').onclick = () => {
-    if (custom || locked || !available()) return;
-    selected = draft || { ...snapshot(), id: '' };
-    display(selected, true, true);
-  };
-  $('sales').onclick = () => {
-    if (locked || !custom) return;
-    draft = snapshot();
-    selected = builtIn();
-    display(selected, false);
-  };
+  // Keep the other mode's saved profile separate from its working copy.
+  function switchMode(free) {
+    if (locked || free === custom || (free && !available())) return;
+    const other = draft;
+    // An untouched copy should follow any later edits to its solar source.
+    draft = custom && !selected.id && !changed && other ? null :
+      { profile: selected, data: snapshot(), dirty: changed, bad: invalid, json: raw ? $('json').value : null };
+    if (other) display(other.profile, other);
+    else if (free) display({ ...draft.data, id: '' });
+    else display(builtIn());
+  }
+  function discardCustom() {
+    const solar = draft;
+    draft = null;
+    if (solar) display(solar.profile, solar);
+    else display(builtIn());
+  }
+  $('talk').onclick = $('customize').onclick = () => switchMode(true);
+  $('sales').onclick = () => switchMode(false);
   $('create').onclick = () => select(blank);
   $('cancel').onclick = () => {
-    if (selected.id) display(selected, selected.id !== emma.id);
-    else { selected = builtIn(); display(selected, false); }
+    if (selected.id) display(selected, { reset: false });
+    else discardCustom();
   };
   $('saveProfile').onclick = () => {
     if (!update() || locked) return;
@@ -221,7 +236,8 @@ export function editor({ changeMode, available, updateCall }) {
         const remove = button('Delete', () => {
           if (!window.confirm('Delete this saved character from this browser?')) return;
           localStorage.setItem(key, JSON.stringify(profiles().filter(e => e.id !== p.id)));
-          if (selected.id === p.id) { selected = builtIn(); display(selected, false); }
+          if (draft?.profile.id === p.id) draft = null;
+          if (selected.id === p.id) discardCustom();
           library();
         });
         remove.disabled = locked;
@@ -288,14 +304,16 @@ export function editor({ changeMode, available, updateCall }) {
   update();
   return {
     valid: () => !$('profileError').textContent,
+    preferredVoice: () => selected.voice,
     lock(active) {
       locked = active;
+      // The first health response populates the voice options after editor startup.
+      if (!selected.voice && $('speaker').value) selected = { ...selected, voice: $('speaker').value };
       $('characterFields').disabled = $('contextFields').disabled = !custom || locked;
       for (const id of ['name','introText','json','addVar','choose','picture','removeImage','customize'])
         $(id).disabled = locked || (id === 'customize' && !available());
       for (const el of $('vars').querySelectorAll('input,button')) el.disabled = locked;
-      $('saveProfile').disabled = locked || !changed || !!$('profileError').textContent;
-      $('cancel').disabled = locked;
+      buttons();
     }
   };
 }

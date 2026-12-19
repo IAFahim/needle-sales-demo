@@ -85,3 +85,19 @@ test('live delivery tolerates a 180 ms stall and reports actual underruns', () =
   frame(999);
   assert.equal(events[0].event, 'underrun');
 });
+
+test('a short network stall reports the audible gap including rebuffering', () => {
+  const { device, frame, scheduled, events } = playback();
+  for (let i = 0; i < 10; ++i) {
+    device.currentTime = .04 * i;
+    frame(300);
+  }
+  device.currentTime = .66;
+  frame(400);
+  const gap = Math.round((scheduled[10] - scheduled[9] - .04) * 1000);
+  assert.equal(gap, 100);
+  assert.equal(events[0].milliseconds, gap);
+  // Bursts after the stall remain contiguous.
+  frame(500);
+  assert.ok(Math.abs(scheduled[11] - scheduled[10] - .04) < 1e-6);
+});

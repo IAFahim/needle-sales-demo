@@ -153,6 +153,50 @@
     ]
   },
   {
+    "name": "A line check cannot answer the homeowner question",
+    "turns": [
+      {"text":"Speaking.","cascade":true},
+      {"text":"Hello?","cascade":true},
+      {"text":"Hello?","cascade":true,"expect":{"replyContains":"hear me"}},
+      {"text":"Yes.","cascade":true,"expect":{"after":"Opening.ASKINGHOMEOWNER","replyContains":"own the place","ended":false}},
+      {"text":"I own the home.","cascade":true,"expect":{"after":"Opening.ASKINGUTILITY"}}
+    ]
+  },
+  {
+    "name": "A corrected day and a format can accompany a time without a line check confirming the visit",
+    "turns": [
+      {"text":"Speaking."},{"text":"I own the home."},{"text":"Yes."},{"text":"Yes."},
+      {"text":"They are owned."},{"text":"Yes."},{"text":"Yes."},
+      {"text":"Tuesday.","cascade":true,"expect":{"after":"Booking.Time"}},
+      {"text":"Wednesday at 5:30 pm on Google Meet.","cascade":true,"expect":{"after":"Booking.Confirm","replyContains":"Wednesday at 5:30 PM Pacific, via Google Meet"}},
+      {"text":"Hello?","cascade":true},
+      {"text":"Hello?","cascade":true,"expect":{"replyContains":"hear me"}},
+      {"text":"Yes.","cascade":true,"expect":{"after":"Booking.Confirm","ended":false,"replyContains":"Wednesday at 5:30 PM Pacific, via Google Meet"}},
+      {"text":"Are you a robot?","expect":{"after":"Booking.Confirm","replyContains":"AI"}},
+      {"text":"Yes.","expect":{"ended":false,"after":"Booking.Confirm","replyContains":"Wednesday at 5:30 PM Pacific, via Google Meet"}},
+      {"text":"Yes.","cascade":true,"expect":{"ended":true,"applied":"Simulated confirmation","replyContains":"Wednesday at 5:30 PM Pacific, via Google Meet"}}
+    ]
+  },
+  {
+    "name": "A time correction before choosing the format updates the readback",
+    "turns": [
+      {"text":"Speaking."},{"text":"I own the home."},{"text":"Yes."},{"text":"Yes."},
+      {"text":"They are owned."},{"text":"Yes."},{"text":"Yes."},
+      {"text":"Tuesday."},{"text":"6 PM.","expect":{"after":"Booking.Format"}},
+      {"text":"Wednesday at 5 PM instead.","cascade":true,"expect":{"after":"Booking.Format","replyContains":"Wednesday at 5 PM"}},
+      {"text":"Google Meet.","expect":{"after":"Booking.Confirm","replyContains":"Wednesday at 5 PM Pacific, via Google Meet"}}
+    ]
+  },
+  {
+    "name": "A current low score overrides a higher past one",
+    "turns": [
+      {"text":"Speaking."},{"text":"I own the home."},{"text":"Yes."},{"text":"No."},
+      {"text":"My bill is $150.","cascade":true},{"text":"Asphalt.","cascade":true},{"text":"Good condition.","cascade":true},
+      {"text":"No."},{"text":"Yes.","expect":{"after":"Qualify.ASKINGCREDIT"}},
+      {"text":"It used to be 710 but now it is 590.","cascade":true,"expect":{"applied":"low_credit","ended":true}}
+    ]
+  },
+  {
     "name": "Owned panels and exact time",
     "turns": [
       {"text":"Yes, sir.","expect":{"after":"Opening.ASKINGHOMEOWNER","modelPasses":0,"ended":false}},

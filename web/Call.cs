@@ -966,8 +966,13 @@ sealed class Booking
     public static bool MentionsTime(string text) => TimeWords.IsMatch(text);
     static readonly Regex Negated = new(@"\b(?:not|don't|no|rather not|instead of)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
-    // A complete literal choice already has an unambiguous route in Hear.
-    // Mixed answers, corrections, questions and uncertainty still go to Qwen.
+    // The caller can give all three fields in one reply. Match only a complete
+    // choice with an explicit AM/PM time. ReadNumber still validates the time.
+    // Questions, caveats, alternatives and mixed intents still go to Qwen.
+    static readonly Regex ExactAppointment = new(
+        @"^(?:(?:tuesday|wednesday)[, ]+)?(?:at )?\d{1,2}(?::\d\d)?\s*[ap]\.?\s?m\.?" +
+        @"(?:[, ]+(?:(?:on |via )?google meet|(?:as )?(?:a )?home visit))?$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
     public bool IsLiteralChoice(string words)
     {
         var value = words.Trim().TrimEnd('.', '!');
@@ -976,7 +981,7 @@ sealed class Booking
         return step switch
         {
             Step.Day => Whole(DayAnywhere) && Day.IsMatch(value),
-            Step.Time => Whole(TimeWords),
+            Step.Time => Whole(TimeWords) || ExactAppointment.IsMatch(value),
             Step.Format => (Whole(RemoteAnywhere) && Remote.IsMatch(value)) ||
                            (Whole(VisitAnywhere) && Visit.IsMatch(value)),
             Step.Confirm => Call.SaysYes(value),
@@ -1015,7 +1020,8 @@ sealed class Booking
         _ => ""
     };
 
-    public (string Text, string Applied, bool Finished, bool Confirmed) Hear(string text, bool safeText, VoiceDecision decision, int? spokenTime = null)
+    public (string Text, string Applied, bool Finished, bool Confirmed) Hear(string text, bool safeText, VoiceDecision decision,
+        int? spokenTime = null, bool canConfirm = true)
     {
         // The day and format steps have no answer slot, so a plain yes reads as unclear there.
         if (safeText && decision.Event == VoiceEvent.Unclear && Call.SaysYes(text)) decision = new(VoiceEvent.Yes, "plain_yes");
@@ -1073,6 +1079,24 @@ sealed class Booking
             var (next, applied, finished, confirmed) = Move(Step.Time, "Day selected");
             return ("Let's go with Tuesday, then. " + next, applied, finished, confirmed);
         }
+        var days = DayAnywhere.Matches(text).Select(m => char.ToLowerInvariant(m.Groups["day"].Value[0]) == 'w' ? "Wednesday" : "Tuesday").Distinct().ToList();
+        string? saidDay = days is [string one] ? one : null;
+        bool visit = VisitAnywhere.IsMatch(text), remote = RemoteAnywhere.IsMatch(text);
+        bool? saidMeet = visit != remote ? remote : null;
+        // A time or format answer can also revise the day. Apply the other
+        // explicit choices before Move consumes the time or format.
+        if (safeText && step is Step.Time or Step.Format && !text.Contains('@') &&
+            !DayConflict.IsMatch(text) && !Negated.IsMatch(TimeBound.Replace(text, " ")) &&
+            (spokenTime is not null || saidMeet is not null || decision.Event == VoiceEvent.Number))
+        {
+            if (saidDay is not null) day = saidDay;
+            if (step == Step.Time && saidMeet is not null) laterMeet = saidMeet;
+            if (step == Step.Format && spokenTime is int at)
+            {
+                minutes = at;
+                if (saidMeet is null) return ($"{Appointment}. " + Prompt, "Time changed", false, false);
+            }
+        }
         // At the read-back: "let me talk to my wife first", a real email, or a change to the day, time or format.
         if (safeText && step == Step.Confirm)
         {
@@ -1083,13 +1107,11 @@ sealed class Booking
             }
             if (EmailChange.IsMatch(text) || text.Contains('@'))
                 return ($"This simulation only uses the sample email, so I won't take a real one. I have {Appointment}, {Format}. Is that correct?", "Sample email kept", false, false);
-            var named = DayAnywhere.Matches(text).Select(m => char.ToLowerInvariant(m.Groups["day"].Value[0]) == 'w' ? "Wednesday" : "Tuesday").Distinct().ToList();
-            string? newDay = named is [string one] && one != day && !NotDay.IsMatch(text) && !NeitherNor.IsMatch(text) ? one : null;
+            string? newDay = saidDay != day && !NotDay.IsMatch(text) && !NeitherNor.IsMatch(text) ? saidDay : null;
             // "Great, but not Tuesday" moves the visit to the other day.
-            if (named is [string only] && only == day && NotThatDay.IsMatch(text)) newDay = day == "Tuesday" ? "Wednesday" : "Tuesday";
+            if (saidDay == day && NotThatDay.IsMatch(text)) newDay = day == "Tuesday" ? "Wednesday" : "Tuesday";
             int? newTime = spokenTime is int at && at != minutes ? at : null;
-            bool visitSaid = VisitAnywhere.IsMatch(text), remoteSaid = RemoteAnywhere.IsMatch(text);
-            bool? newMeet = visitSaid != remoteSaid && remoteSaid != meet ? remoteSaid : null;
+            bool? newMeet = saidMeet != meet ? saidMeet : null;
             if (newDay is not null || newTime is not null || newMeet is not null)
             {
                 if (newDay is not null) day = newDay;
@@ -1189,6 +1211,7 @@ sealed class Booking
             }
             if (step == Step.Confirm && decision.Event == VoiceEvent.Yes)
             {
+                if (!canConfirm) return (Prompt, "Confirm appointment", false, false);
                 step = Step.Complete;
                 return (Conversational ? $"We'll plan on {Appointment}, {Format}. Take care." :
                     $"Confirmed in this simulation for {Appointment}, {Format}. Thanks for trying the demo.", "Simulated confirmation", true, true);
@@ -1199,10 +1222,6 @@ sealed class Booking
         if (safeText && !text.Contains('@') && step is Step.Day or Step.Time or Step.Format && (!Negated.IsMatch(TimeBound.Replace(text, " ")) || NotDay.IsMatch(text)))
         {
             // The answer to this step said in a longer sentence, or answers for the steps after it.
-            var days = DayAnywhere.Matches(text).Select(m => m.Groups["day"].Value.StartsWith('w') || m.Groups["day"].Value.StartsWith('W') ? "Wednesday" : "Tuesday").Distinct().ToList();
-            string? saidDay = days.Count == 1 ? days[0] : null;
-            bool visit = VisitAnywhere.IsMatch(text), remote = RemoteAnywhere.IsMatch(text);
-            bool? saidMeet = visit != remote ? remote : null;
             if (step == Step.Day && NotDay.IsMatch(text) && saidDay is not null)
             {
                 day = saidDay == "Tuesday" ? "Wednesday" : "Tuesday";

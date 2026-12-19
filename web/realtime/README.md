@@ -43,16 +43,21 @@ from os import environ
 for key, line in {
     "sir": "Yes, sir.", "home": "I own the home.", "yes": "Yes.",
     "panels": "They are owned.", "day": "Tuesday.", "exact": "Six thirty in the evening.",
-    "video": "Google Meet.", "stop": "Please do not call again."
+    "video": "Google Meet.", "stop": "Please do not call again.",
+    "change": "Wednesday at five thirty P M on Google Meet.", "hello": "Hello?"
 }.items():
     (Path(environ["CLIPS"]) / (key + ".wav")).write_bytes(spoken_reply(line))
 PY
 node --test playback.test.mjs
 uv run --with playwright python browser_check.py "$CLIPS" --typed --output "$CLIPS/booking.wav"
-uv run --with playwright python browser_check.py "$CLIPS" --barge
+uv run --with playwright python browser_check.py "$CLIPS" --barge --redial
+uv run --with playwright python browser_check.py "$CLIPS" --correction
+uv run --with playwright python studio_check.py
 ```
 
-Use `--origin` for a different server. For an authenticated HTTPS deployment, also supply `--password-file` with a private local file path. Use synthetic clips for public tests. The runner verifies the first reply, voice selection, call outcome and playback continuity. Test the booking with **Tuesday at 6:30 PM Pacific** on Google Meet. The interruption case requires an actual interrupt followed by a stop.
+Use `--origin` for a different server. For an authenticated HTTPS deployment, also supply `--password-file` with a private local file path. Use synthetic clips for public tests. The runner verifies the first reply, voice selection, call outcome and playback continuity. Test the booking with **Tuesday at 6:30 PM Pacific** on Google Meet. The interruption case requires an actual interrupt followed by a stop. With `--redial` the browser also hangs up during the greeting, starts again at the first opportunity, and checks that both microphones close. The correction case changes Tuesday to Wednesday at 5:30 PM on Google Meet. After a connection check, the caller must hear the corrected readback and confirm separately.
+
+`studio_check.py` runs independently of the services with a simulated session at desktop and mobile sizes. It exercises character settings, local drafts, recovery from unavailable speech recognition and voice preferences.
 
 For Mika solar calls, the browser can preload the two fixed opening recordings. Matching the exact PCM lets the server reuse the in-memory copy. Other prepared lines arrive as a single audio buffer. LiveKit still runs interruption detection and records its room track when enabled. Live synthesis and free conversation use the streamed track. With recording enabled, the call events also include browser playback durations and detected buffer underruns. The room track alone cannot establish how the browser sounded.
 

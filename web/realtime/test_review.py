@@ -8,7 +8,15 @@ from unittest.mock import AsyncMock, patch
 try:
     from livekit import rtc
     from livekit.agents import stt
-    from review_stt import Microphone, ReviewSTT, ambiguous, corroborates, fresh_pcm, pcm16
+
+    from review_stt import (
+        Microphone,
+        ReviewSTT,
+        ambiguous,
+        corroborates,
+        fresh_pcm,
+        pcm16,
+    )
 except ModuleNotFoundError as exc:
     if exc.name != 'livekit':
         raise
@@ -17,8 +25,8 @@ import numpy as np
 
 from mika_cache import trim_pause
 from rehearse import divide, script
-from speech import spoken_form
 from server import Conversation
+from speech import spoken_form
 
 
 class ReviewTests(unittest.IsolatedAsyncioTestCase):
@@ -34,6 +42,18 @@ class ReviewTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(fresh_pcm(old + shared, repeat), repeat)
         self.assertEqual(fresh_pcm(old + bytes(4000), bytes(4000) + new), bytes(4000) + new)
         self.assertEqual(fresh_pcm(old + shared, shared), shared)
+
+    def test_repeated_silence_before_shared_syllable(self):
+        def voiced(ms):
+            return np.arange(16 * ms, dtype='<i2').tobytes()
+        silence = bytes(120 * 32)
+        shared = silence + voiced(80) + bytes(500 * 32)
+        previous = voiced(40) + silence + voiced(140) + shared
+        fresh = voiced(450)
+        self.assertEqual(fresh_pcm(previous, shared + fresh), fresh)
+        # Silence on its own is not evidence that a syllable was repeated.
+        self.assertEqual(fresh_pcm(previous, silence + fresh), silence + fresh)
+        self.assertEqual(fresh_pcm(previous, shared), shared)
 
     def test_rehearsal_boundaries(self):
         syllable = b'\x11\x20' * 9600

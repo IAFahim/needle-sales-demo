@@ -99,8 +99,11 @@ sealed partial class Call
 
     static readonly Regex StopWords = Pattern(@"\b(?:do not|don't|never|stop|quit) (?:ever )?(?:call|calling|contact|contacting|phone|phoning)\b|\b(?:remove me|take me off|(?:remove|drop|delete) my (?:name|number|contact details)|take my (?:name|number|contact details) off|stop please|no more calls)\b|^(?:please )?stop[.! ]*$");
     static readonly Regex UnsafeSpeech = Pattern(@"[<>{}\[\]@]|https?:|(?:booked|scheduled|appointment is set|guarantee|credit card|social security|bank account|password)\b");
-    static readonly Regex CreditValue = Pattern(@"\b(?<score>[3-8]\d\d)\b");
-    static readonly Regex StatedScore = Pattern(@"\b(?:my|our) credit(?: score)?(?:'s| is| of|:)? (?:about |around )?(?<score>[3-8]\d\d)\b");
+    // Only a direct answer or an explicit current score can settle this question.
+    // An old score, a dollar amount, or a number in a question isn't evidence.
+    static readonly Regex CreditValue = Pattern(@"(?:^|\b(?:now|currently) )(?:(?:it|mine|my (?:credit )?score)(?:'s| is) )?(?:about |around )?(?<score>[3-8]\d\d)[.! ]*$");
+    static readonly Regex StatedScore = Pattern(@"\b(?:my|our) credit(?: score)?(?:'s| is| of|:)? (?:about |around )?(?<score>[3-8]\d\d)[.! ]*$");
+    static readonly Regex HeardLine = Pattern(LeadIn + @"(?:i can(?: hear you)?|i hear you|loud and clear)(?: now| fine| just fine)?[.!, ]*$");
     static readonly Regex ClearOptOut = Pattern(@"\b(?:not interested|no thanks|no thank you|not for me|(?:do not|don't) want (?:solar(?: panels)?|to (?:install|get|buy) (?:solar(?: panels)?|panels|any more|anymore)))\b");
 
     static int? ReadNumber(string text, AnswerSlot slot)
@@ -119,7 +122,8 @@ sealed partial class Call
         var slot = middle ? booking.Slot : flow.Binding.Slot;
         var (raw, _, trace) = await reader.Read(typed, audio, slot, recognizer);
         string words = raw.Trim().Trim(QuoteMarks).Replace('’', '\'');
-        var scoreMatch = (question == Questions.Credit ? CreditValue : StatedScore).Match(words);
+        var scoreMatch = StatedScore.Match(words);
+        if (!scoreMatch.Success && question == Questions.Credit) scoreMatch = CreditValue.Match(words);
         int? statedScore = scoreMatch.Success ? int.Parse(scoreMatch.Groups["score"].Value) : null;
         booking.Conversational = true;
         string prompt = Natural.Question(question, Prompt());
@@ -153,6 +157,14 @@ sealed partial class Call
         else if (statedScore is < 650 && !words.Contains('?')) intent = "low_credit";
         else if (RobotQuestion.IsMatch(words))
             return Result(Natural.Line("Robot"), "Answer question");
+        // Resume the pending question after a line check. A connection check
+        // must never supply an eligibility answer or confirm a visit.
+        else if ((previous == Natural.Line("Connected") || previous == Natural.Line("CheckLine")) &&
+                 (PlainYes.IsMatch(words) || PlainNo.IsMatch(words) || HeardLine.IsMatch(words)))
+        {
+            intent = "resume";
+            return Result(prompt, "Resume question");
+        }
         // A literal answer to our own short follow-up has a known polarity.
         // Never apply it after an aside, or to an either/or or generated question.
         else if (((checkingSolarUse && question == Questions.Solar && previous == Natural.Line("SolarUse")) ||
@@ -307,8 +319,6 @@ sealed partial class Call
             case "hold": return Result(Natural.Line("Hold"), "Wait");
         }
 
-        if (question == Questions.Credit && statedScore is >= 650 and <= 850 && !words.Contains('?'))
-            intent = "yes";
         if (intent is "renter" or "no_utility" or "low_credit" or "low_bill" or "behind")
             return Exit(intent, intent switch {
                 "renter" => Natural.Line("Renter"),
@@ -316,6 +326,8 @@ sealed partial class Call
                 "low_bill" => Natural.Line("BillExit"),
                 _ => Natural.Line("NotFit")
             });
+        if (question == Questions.Credit && statedScore is >= 650 and <= 850 && intent == "number")
+            intent = "yes";
         if (intent == "partial_solar" && !checkingSolarUse && (question == Questions.Solar ||
             question == Questions.Ownership && beforeSolar != null))
         {
@@ -336,7 +348,9 @@ sealed partial class Call
                 ? words[(move.Index + move.Length)..] : words;
             var minutes = RejectNumber(words) ? null : ReadNumber(InsteadOf.Replace(timeWords, "").Trim(' ', ','), AnswerSlot.TimeOfDay);
             if (minutes is int t && slot == AnswerSlot.TimeOfDay) decision = new(VoiceEvent.Number, "parsed_time", t);
-            var result = booking.Hear(words, true, decision, minutes);
+            // A yes following an aside or a retry isn't consent to the visit.
+            var result = booking.Hear(words, true, decision, minutes,
+                canConfirm: previous?.EndsWith(booking.Prompt, StringComparison.Ordinal) == true);
             string after = booking.State;
             if (result.Finished)
             {

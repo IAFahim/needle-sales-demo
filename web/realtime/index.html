@@ -216,23 +216,40 @@
     $('saved').textContent = '';
   };
   let free = false, opening = '', canCascade = false;
+  function chooseRecognizer() {
+    const preferred = free ? 'cascade' : localStorage.getItem('recognizer');
+    recognizer.value = [...recognizer.options].some(o => o.value === preferred)
+      ? preferred : recognizer.options[0]?.value || '';
+  }
+  function clearTranscript() {
+    $('chat').replaceChildren();
+    $('eventList').replaceChildren();
+    $('message').value = '';
+    $('correct').hidden = true;
+    $('saved').textContent = '';
+    $('trace').textContent = $('spoken').textContent = '';
+    confirmName.hidden = true;
+    audio.pause();
+    audio.hidden = true;
+    if (url) URL.revokeObjectURL(url);
+    url = null;
+    audio.removeAttribute('src');
+  }
   function mode(talk) {
     if (context || busy) return;
-    free = talk && canCascade;
-    if (free) recognizer.value = 'cascade';
+    free = talk;
+    if (!free && !canCascade) recognizer.querySelector('option[value="cascade"]')?.remove();
+    chooseRecognizer();
     $('message').placeholder = free ? 'Start a call to type a message' : 'Type your reply';
     $('sales').setAttribute('aria-pressed', String(!free));
     $('talk').setAttribute('aria-pressed', String(free));
     $('intro').textContent = free ? 'Try a voice and prompt with Qwen4. Each mic session starts a fresh conversation.'
       : 'Play Sam Rivera in a simulated solar call with Emma. Use fictional details.';
     $('voice-label').textContent = free ? 'Voice' : 'Emma’s voice';
-    $('chat').replaceChildren();
-    $('correct').hidden = true;
-    $('trace').textContent = $('spoken').textContent = '';
-    confirmName.hidden = true;
+    clearTranscript();
     if (!free && opening) addLine('Emma', opening);
     needsGreeting = true;
-    audio.pause();
+    if (free) event.textContent = 'Ready';
     buttons();
   }
 
@@ -246,14 +263,14 @@
     lastModels = JSON.stringify(models);
     recognizer.replaceChildren();
     canCascade = models.includes('cascade');
-    $('modes').hidden = !canCascade;
+    $('modes').hidden = !canCascade && !free;
     for (const id of models) recognizer.add(new Option(id === 'cascade'
       ? 'Open Cascade · Qwen3-ASR 0.6B' : id === 'cascade-cohere' ? 'Open Cascade · Cohere Transcribe 2' : names[id] + ' · Windows PC', id));
     recognizer.add(new Option('Whistle · This PC', 'whistle'));
-    const saved = localStorage.getItem('recognizer');
-    if (saved === 'whistle' || models.includes(saved)) recognizer.value = saved;
-    if (free && !canCascade) mode(false);
-    if (free) recognizer.value = 'cascade';
+    // A missed health check must never silently change the character or send
+    // their next turn to the solar flow. Keep the draft until ASR recovers.
+    if (free && !canCascade) recognizer.add(new Option('Open Cascade · Offline', 'cascade'));
+    chooseRecognizer();
   }
   function forgetPlayback() {
     playback.pause();
@@ -294,6 +311,7 @@
   $('history').ontoggle = () => { if ($('history').open) send('clips'); };
   let mic, context, worklet, url, flushAck, ready = false, opened = false, ended = false;
   let autoTurn = false, automatic = false, busy = false;
+  let stopping = false, starting = false, generation = 0;
   let needsGreeting = false, canRepeat = false, greetingPending = false;
   function greetingStarted() {
     if (!greetingPending) return;
@@ -444,12 +462,16 @@
       playAt = Math.max(playAt, output.currentTime + .035);
       send('playout', {event:'take', milliseconds:Math.round(samples.duration * 1000)});
     } else if (playAt <= output.currentTime) {
-      // Live frames can arrive in bursts through a public tunnel. Build
-      // headroom on start or starvation, never in the middle of a word.
-      if (playAt > 0 && !quietSeconds) {
-        send('playout', {event:'underrun', milliseconds:Math.round((output.currentTime-playAt)*1000)});
+      // Start with enough headroom for a tunnel burst. On a short stall
+      // restore at least two frames instead of adding another quarter second
+      // of silence. Measure the gap up to the actual rescheduled frame.
+      const now = output.currentTime;
+      const stalled = playAt > 0 && !quietSeconds;
+      const headroom = stalled ? Math.min(.24, Math.max(.08, now - playAt)) : .24;
+      if (stalled) {
+        send('playout', {event:'underrun', milliseconds:Math.round((now + headroom - playAt)*1000)});
       }
-      playAt = output.currentTime + .24;
+      playAt = now + headroom;
     }
     // A network burst may deliver most of a sentence together. Keep it intact.
     // An interruption clears the scheduled sources, including any queued audio.
@@ -476,6 +498,7 @@
       resetting = true;
       event.textContent = 'Starting a new call';
       interrupt();
+      if (context) void closeMic();
       buttons();
     }
     if (!context && (action === 'text' || action === 'preview')) {
@@ -502,6 +525,11 @@
       (guided ? 'StateSmith guides the questions.' : 'Qwen4 chooses every question and reply.') + ' Switching starts a new call.';
     showRouting();
     const cascade = recognizer.value.startsWith('cascade');
+    const unavailable = free && !canCascade;
+    const changingCall = busy || stopping || resetting;
+    const locked = changingCall || pendingAudio || !!context;
+    const invalid = unavailable || (studio && !studio.valid());
+    $('modes').hidden = !canCascade && !free;
     const managed = gpu?.managed.includes(speaker.value);
     const loaded = gpu?.loaded.includes(speaker.value);
     const changing = switching || !!gpu?.switching;
@@ -510,33 +538,36 @@
     if (managed) {
       const active = gpu.loaded.map(k => Array.from(speaker.options).find(o => o.value === k)?.label).join(', ');
       $('model-state').textContent = changing ? 'Switching voice…' : loaded ? 'Loaded on GPU' : 'Unloaded';
-      $('load').disabled = !connected || changing || loaded || gpu.inUse || !!context;
-      $('unload').disabled = !connected || changing || !loaded || gpu.inUse || !!context;
+      $('load').disabled = !connected || changing || loaded || gpu.inUse || locked;
+      $('unload').disabled = !connected || changing || !loaded || gpu.inUse || locked;
       $('model-info').textContent = changing ? 'First load can take a minute.' : gpu.inUse ? 'Model locked during a call.'
         : !loaded && active ? 'Loading replaces ' + active + '.' : '';
     }
-    $('direct').disabled = $('guided').disabled = !connected || !opened || busy || !!context || changing || resetting;
-    record.disabled = resetting || pendingAudio || busy || !(context || connected && opened && (!ended || free) &&
-      !needsLoad && (!studio || studio.valid()));
-    studio?.lock(busy || !!context || resetting || changing);
+    $('direct').disabled = $('guided').disabled = !connected || !opened || locked || changing;
+    record.disabled = changingCall || pendingAudio || !(context || connected && opened && (!ended || free) &&
+      !needsLoad && !invalid);
+    studio?.lock(locked || changing);
     $('status').classList.toggle('active', !!context);
     $('message').placeholder = free ? (context ? 'Type a message' : 'Start a call to type a message') : 'Type your reply';
-    $('message').disabled = (free && !context) || (!free && ended);
-    record.title = context ? 'End call' : needsLoad ? 'Load the voice first' : ended && !free ? 'Start a new call' : 'Start call';
+    $('message').disabled = invalid || (free && !context) || (!free && ended);
+    record.title = context ? 'End call' : unavailable ? 'Waiting for Open Cascade' : needsLoad ? 'Load the voice first' : ended && !free ? 'Start a new call' : !free && !canRepeat ? 'Resume call' : 'Start call';
     record.setAttribute('aria-label', record.title);
-    $('sales').disabled = $('talk').disabled = speaker.disabled = $('prompt').disabled = resetting || busy || !!context || changing;
+    $('sales').disabled = $('talk').disabled = speaker.disabled = $('prompt').disabled = locked || changing;
+    $('talk').disabled ||= !canCascade;
     $('record-status').textContent = context && save.checked ? '● Recording this call on the host PC' : '';
     $('repeat-opening').hidden = !context || free || ended || !opened || !opening || !canRepeat;
-    $('repeat-opening').disabled = busy || !connected;
-    reset.disabled = !connected || resetting;
+    $('repeat-opening').disabled = changingCall || starting || !connected;
+    reset.disabled = !connected || changingCall;
     record.setAttribute('aria-pressed', String(!!context));
-    $('preview').disabled = pendingAudio || busy || !!context || !connected || !opened || !speaker.value || needsLoad;
-    save.disabled = busy || !!context;
-    recognizer.disabled = busy || !!context || free;
+    $('preview').disabled = locked || !connected || !opened || !speaker.value || needsLoad;
+    save.disabled = locked;
+    recognizer.disabled = locked || free;
     if (ready && (cascade || qwenBrain)) $('health').textContent = (cascade ? 'LiveKit · ' : '') +
       (free ? 'Qwen4 · Free conversation' : qwenBrain ? (guided ? 'Qwen4 + StateSmith' : 'Qwen4 only') : 'Needle + StateSmith');
-    for (const b of document.querySelectorAll('[data-cmd="play_clip"]')) b.disabled = busy || !!context || !connected;
-    $('send').disabled = pendingAudio || resetting || !connected || !opened || (free ? !context : ended) || (!context && needsLoad);
+    if (unavailable) $('health').textContent = 'Open Cascade is offline. Your character will be ready when it reconnects.';
+    for (const b of document.querySelectorAll('[data-cmd="play_clip"]')) b.disabled = locked || !connected;
+    $('send').disabled = pendingAudio || changingCall || starting || invalid || !connected || !opened || (free ? !context : ended) || (!context && needsLoad);
+    for (const b of confirmName.children) b.disabled = $('send').disabled;
   }
 
   // Preload just the first two public script lines, never caller text.
@@ -568,8 +599,8 @@
       $('compare').hidden = !state.samples;
       if (speaker.dataset.options !== JSON.stringify(state.voices)) {
         speaker.dataset.options = JSON.stringify(state.voices);
+        const preferred = speaker.value || studio?.preferredVoice?.() || localStorage.getItem('solerVoice');
         speaker.replaceChildren(...Object.entries(state.voices).map(([id, name]) => new Option(name, id)));
-        const preferred = localStorage.getItem('solerVoice');
         if (Object.hasOwn(state.voices, preferred)) speaker.value = preferred;
         send('voice', {voice: speaker.value});
       }
@@ -614,22 +645,37 @@
   }
 
   async function closeMic() {
+    ++generation;
+    starting = false;
     mic?.getTracks().forEach(track => track.stop());
-    worklet?.disconnect();
+    if (worklet) {
+      worklet.port.onmessage = null;
+      worklet.disconnect();
+    }
     const closing = context;
     const speakerContext = output;
     output = null;
     greetingPending = false;
     sources.clear();
     playAt = quietSeconds = 0;
-    if (speakerContext && speakerContext.state !== 'closed') await speakerContext.close();
     mic = context = worklet = null;
     wholeTake = lastTake = false;
-    if (closing && closing.state !== 'closed') await closing.close();
     buttons();
+    await Promise.all([speakerContext, closing].map(ctx => ctx && ctx.state !== 'closed' && ctx.close()));
+  }
+
+  function endMic() {
+    // Keep the controls locked until the server has left the old room.
+    // Otherwise its late stop frame can tear down a newly opened mic.
+    if (stopping || !context) return;
+    stopping = true;
+    event.textContent = 'Ending call';
+    send('stop');
+    void closeMic();
   }
 
   record.onclick = async () => {
+    const current = generation;
     busy = true;
     buttons();
     try {
@@ -639,56 +685,66 @@
           worklet.port.postMessage('flush');
           setTimeout(resolve, 200);
         });
-        send('stop');
-        await closeMic();
+        if (generation === current) endMic();
         return;
       }
       forgetPlayback();
+      event.textContent = 'Starting microphone';
       automatic = autoTurn;
       if (recognizer.value.startsWith('cascade')) {
         audio.pause();
         audio.hidden = true;
         output = new AudioContext();
         await output.resume();
-        if (free) $('chat').replaceChildren();
+        if (current !== generation) return;
+        if (free) clearTranscript();
       }
       if (!automatic) audio.pause();
-      mic = await navigator.mediaDevices.getUserMedia({ audio: {
+      const granted = await navigator.mediaDevices.getUserMedia({ audio: {
         channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: false,
       } });
+      if (current !== generation) {
+        granted.getTracks().forEach(track => track.stop());
+        return;
+      }
+      mic = granted;
       context = new AudioContext({ sampleRate: 16000 });
       if (context.sampleRate !== 16000) throw new Error('This browser could not create 16 kHz input');
       await context.audioWorklet.addModule('/mic.js');
+      if (current !== generation) return;
       worklet = new AudioWorkletNode(context, 'microphone');
       worklet.port.onmessage = ({ data }) => {
         if (data === 'flushed') flushAck?.();
         else if (data.byteLength && socket.readyState === WebSocket.OPEN) {
           if (socket.bufferedAmount < 512000) socket.send(data);
           else {
-            event.textContent = 'Microphone stream fell behind. Start it again to resume.';
-            send('stop');
-            void closeMic();
+            endMic();
+            logEvent('Microphone stream fell behind. Start it again to resume.');
           }
         }
       };
-      greetingPending = needsGreeting && !free;
-      send('listen', {save: save.checked && !free, review: save.checked && !free ? 'voice-and-transcript' : '', recognizer: recognizer.value,
-        wholeTakes: true, preloaded: [...takes.keys()], greet: needsGreeting, chat: free, prompt: free ? $('prompt').value : ''});
       context.createMediaStreamSource(mic).connect(worklet);
       worklet.connect(context.destination);
       await context.resume();
+      if (current !== generation) return;
+      greetingPending = needsGreeting && !free;
+      starting = true;
+      send('listen', {save: save.checked && !free, review: save.checked && !free ? 'voice-and-transcript' : '', recognizer: recognizer.value,
+        wholeTakes: true, preloaded: [...takes.keys()], greet: needsGreeting, chat: free, prompt: free ? $('prompt').value : ''});
       $('transcript').click();
     } catch (error) {
+      if (current !== generation) return;
       event.textContent = `Microphone could not start. ${error.message}`;
       await closeMic();
     } finally {
-      busy = false;
+      if (current === generation || (!context && !output)) busy = false;
       buttons();
     }
   };
 
   async function receive({ data }) {
     if (data instanceof ArrayBuffer) {
+      if (resetting || stopping) return;
       if (streamRate) return stream(data);
       if (url) URL.revokeObjectURL(url);
       url = URL.createObjectURL(new Blob([data], { type: 'audio/wav' }));
@@ -699,6 +755,8 @@
       return;
     }
     const result = JSON.parse(data);
+    if (resetting && ['turn','speech','dialogue','status'].includes(result.kind)) return;
+    if (stopping && ['speech','status','listening'].includes(result.kind)) return;
     if (['model','status','error','clip_error','archive_error'].includes(result.kind)) logEvent(result.text);
     if (result.kind === 'interrupt') logEvent('Interrupted playback');
     switch (result.kind) {
@@ -746,11 +804,7 @@
         $('spoken').textContent = '';
         opened = true;
         ended = false;
-        confirmName.hidden = true;
-        $('chat').replaceChildren();
-        $('correct').hidden = true;
-        $('saved').textContent = '';
-        $('eventList').replaceChildren();
+        clearTranscript();
         opening = result.text;
         if (!free) addLine('Emma', result.text);
         $('trace').textContent = free ? '' : result.state;
@@ -792,7 +846,12 @@
         addLine(result.role === 'user' ? 'You' : 'Agent', result.text + (result.interrupted ? ' …' : ''));
         $('trace').textContent = 'Qwen3-ASR 0.6B · ' + result.model + ' · Open Cascade';
         break;
-      case 'listening': automatic = result.auto; streamRate = result.streamRate || 0; break;
+      case 'listening':
+        starting = false;
+        automatic = result.auto;
+        streamRate = result.streamRate || 0;
+        buttons();
+        break;
       case 'error': pendingAudio = resetting = false; buttons();
       case 'status':
         if (pendingAudio && ['Ready', 'Call ended'].includes(result.text)) {
@@ -816,6 +875,13 @@
       case 'interrupt': interrupt(); break;
       case 'stop': {
         streamRate = 0;
+        if (stopping) {
+          stopping = false;
+          if (canRepeat) needsGreeting = true;
+          event.textContent = !free && !ended && !canRepeat ? 'Mic off · resume or start a new call' : 'Call ended';
+          buttons();
+          break;
+        }
         // The server can finish before the last words reach the speakers.
         const lastOutput = output;
         const remaining = lastOutput ? playAt - lastOutput.currentTime : 0;
@@ -838,7 +904,7 @@
     };
     socket.onmessage = receive;
     socket.onclose = () => {
-      switching = false;
+      switching = stopping = busy = false;
       streamRate = 0;
       opened = false;
       pendingAudio = resetting = false;
@@ -865,12 +931,7 @@
     audio.pause();
     audio.hidden = true;
     confirmName.hidden = true;
-    if (free) {
-      if (context) send('stop');
-      $('chat').replaceChildren();
-      $('trace').textContent = '';
-      $('spoken').textContent = '';
-    } else send('reset');
+    send('reset');
   };
   confirmName.onclick = (e) => {
     const text = e.target.dataset.answer;
@@ -888,7 +949,9 @@
     e.preventDefault();
     const input = $('message');
     const text = input.value.trim();
+    if ($('send').disabled) return;
     if (text) {
+      audio.pause();
       confirmName.hidden = true;
       send('text', { text });
     }
