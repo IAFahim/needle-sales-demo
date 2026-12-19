@@ -115,6 +115,8 @@ Use these arguments with `sales_simulate` to test correcting an earlier answer. 
 {"replies":["Yes.","Yes.","Yes.","Yes.","They are owned.","I meant they are leased.","Stop calling me."],"voice":"ming"}
 ```
 
+For a synthetic recognition error in `sales_benchmark` or `web/replay.py`, set `"cascade":true` on a text turn. This exercises the same interpretation path as a transcribed microphone turn. It skips the audio detector and recognizer. Verify with [audio replay](CASCADE.md#test-your-own-recordings) too. An `interpreted` expectation checks the reading alongside the original transcript.
+
 Pass `{}` to `sales_benchmark` for the active suite ([Qwen4 cases](qwen-cases.json) in Qwen mode) or send a case with explicit expectations.
 
 ```json

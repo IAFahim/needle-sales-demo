@@ -103,6 +103,38 @@ sealed partial class Call
     static readonly Regex NameSound = Pattern(@"^(?:(?:yes|yeah|yep|yup|uh huh|mm hmm) )+(?:(?:it's|its|it is|this is|i'm|i am) )?(?:similar|(?:sam|some|sum) (?:river|rivera|riviera|ripper))$");
     static readonly Regex PhoneBreaks = Pattern(@"[\s,!.…-]+");
 
+    // For spoken answers only, use the last question as evidence. Keep the
+    // original transcript in Turn.Caller and report the reading separately.
+    // Anchor the whole answer so a correction, relative, refusal or question
+    // cannot disappear behind a leading "yeah".
+    static readonly Regex AskedHome = Pattern(@"\b(?:own|co-own|homeowners?|co-owners?|owners?)\b[^?]*\?\s*$");
+    static readonly Regex AskedPower = Pattern(@"\b(?:pg&e|pacific gas and electric|electric (?:company|utility|bill))\b[^?]*\?\s*$");
+    const string SpokenYes = @"(?:yeah|yes|yep|yup|uh huh|mm hmm)";
+    const string OwnSound = @"(?:i|we) (?:own|won|want|on) (?:it|that|the (?:home|house|place))";
+    static readonly Regex AffirmedOwnership = Pattern(@"^(?:(?:" + SpokenYes + " )+" + OwnSound + "|" + OwnSound + " " + SpokenYes + ")$");
+    static bool OwnershipReply(string words) => !words.Contains('?') &&
+        AffirmedOwnership.IsMatch(PhoneBreaks.Replace(words, " ").Trim());
+
+    // Letter names can be joined into syllables. Require an affirmative
+    // carrier phrase and the sounds of P, G and the end of the acronym.
+    const string PowerSound = @"p(?:ee|i|e)? ?(?:[gj](?:ee|i|e)?|ch(?:i|ee)) *(?:(?:n|en|an|and|&) *(?:e|ee|i|y)?|e|ee)";
+    static readonly Regex WithPower = Pattern(@"^(?:" + SpokenYes + @" )*(?:(?:(?:i'm|i am|we're|we are) (?:still )?with|(?:i|we) (?:still )?(?:use|have)) |" +
+        SpokenYes + " )" + PowerSound + "$");
+    static readonly Regex SpeakingTo = Pattern(@"^(?:" + SpokenYes + @" )+you(?:'re| are| were)? (?:talk|talk it|talking|speaking) to (?:sam|some|sum|same)(?: rivera)?$");
+
+    static string? SpokenAnswer(string words, IReadOnlyList<Turn> history, int? pending = null)
+    {
+        if (words.Contains('?')) return null;
+        var answer = PhoneBreaks.Replace(words, " ").Trim();
+        var last = history.LastOrDefault()?.Reply ?? Natural.Line("Opening");
+        if (pending is null or Questions.Identity && AskedName.IsMatch(last) && SpeakingTo.IsMatch(answer)) return "Yes, this is Sam.";
+        if (pending is null or Questions.Utility && AskedPower.IsMatch(last) && WithPower.IsMatch(answer)) return "Yes, PG&E.";
+        if (pending is null or Questions.Homeowner && AskedHome.IsMatch(last) && !last.Contains("panel", StringComparison.OrdinalIgnoreCase) &&
+            !last.Contains("lease", StringComparison.OrdinalIgnoreCase) && OwnershipReply(words))
+            return "Yes, I own the home.";
+        return null;
+    }
+
     static bool ConfirmsName(string words, IReadOnlyList<Turn> history, out string? interpretation)
     {
         interpretation = null;

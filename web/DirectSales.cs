@@ -57,9 +57,13 @@ sealed partial class Call
             return Reply(Natural.Line("Robot"), "Reply", false, "Phone context", "question");
         if (IsGreeting(words) && history.Count > 0)
             return Reply(Greeting(history), "Reply", false, "Phone context", "greeting");
-        // Normalize just the pickup in the model input. Qwen still chooses
-        // the next question and wording in direct mode.
-        if (ConfirmsName(words, history, out var nameReading) && nameReading != null)
+        // Qwen still chooses the next question and wording in direct mode.
+        if (trace.Input != "Text" && SpokenAnswer(words, history) is string answer)
+        {
+            words = answer;
+            trace = trace with { Interpreted = answer };
+        }
+        else if (ConfirmsName(words, history, out var nameReading) && nameReading != null)
         {
             trace = trace with { Interpreted = nameReading };
             words = nameReading;

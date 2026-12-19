@@ -157,7 +157,7 @@ class Cascade:
         self.server = web.AppRunner(app, access_log=None)
         await self.server.setup()
         await web.TCPSite(self.server, '127.0.0.1', 8302).start()
-        self.vad = await asyncio.to_thread(oc.silero.VAD.load, min_silence_duration=.34, prefix_padding_duration=.42)
+        self.vad = await asyncio.to_thread(oc.silero.VAD.load, min_silence_duration=.34, prefix_padding_duration=.76)
         # Scope LiveKit's default HTTP client to the realtime server's lifetime.
         self.http = utils.http_context.open()
         self.client = await self.http.__aenter__()

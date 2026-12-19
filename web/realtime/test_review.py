@@ -53,6 +53,29 @@ class ReviewTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(b''.join(bytes(f.data) for f in frames), (pcm * 32767).astype('<i2').tobytes())
 
     @unittest.skipIf(rtc is None, 'Needs the Open Cascade runtime')
+    async def test_quiet_mic_with_a_loud_transient(self):
+        source = Microphone()
+        soft = np.full(320, .01, dtype='<f4')
+        loud = np.full(320, -.95, dtype='<f4')
+        await source.feed(np.concatenate([soft, loud, soft]))
+        quiet, transient, after = [await anext(source) for _ in range(3)]
+        self.assertEqual(bytes(quiet.data), (soft * 4 * 32767).astype('<i2').tobytes())
+        self.assertEqual(bytes(transient.data), (loud * 32767).astype('<i2').tobytes())
+        self.assertEqual(bytes(after.data), (soft * 32767).astype('<i2').tobytes())
+
+    @unittest.skipIf(rtc is None, 'Needs the Open Cascade runtime')
+    def test_affirmed_provider_recheck_needs_clear_second_read(self):
+        state = 'Opening.ASKINGUTILITY'
+        for fragment in ["We're still with P G N.", "Yeah, I'm with P Genie.", 'We have PJN.']:
+            self.assertTrue(ambiguous(state, fragment))
+            self.assertTrue(corroborates(state, 'We still use PG&E.', fragment))
+            for alternate in ['Yes.', 'We use another utility.', 'We stopped using PG&E.']:
+                self.assertFalse(corroborates(state, alternate, fragment))
+        for other in ['We use PG&E.', 'We are with Edison.', "I'm with PGN, stop calling.", 'P G N?']:
+            self.assertFalse(ambiguous(state, other))
+        self.assertFalse(ambiguous('Opening.ASKINGHOMEOWNER', "I'm with P Genie."))
+
+    @unittest.skipIf(rtc is None, 'Needs the Open Cascade runtime')
     def test_only_conservative_second_reads(self):
         self.assertTrue(ambiguous('Qualify.ASKINGSOLAR', "I'm not interrupted."))
         self.assertTrue(corroborates('Qualify.ASKINGSOLAR', "I'm not interested.", "I'm not interrupted."))
@@ -101,6 +124,10 @@ class ReviewTests(unittest.IsolatedAsyncioTestCase):
             inner.recognize.return_value = stt.SpeechEvent(type=stt.SpeechEventType.FINAL_TRANSCRIPT,
                 alternatives=[stt.SpeechData(language='en', text=text)])
             await wrapper.recognize([frame])
+        inner.recognize.return_value = stt.SpeechEvent(type=stt.SpeechEventType.FINAL_TRANSCRIPT,
+            alternatives=[stt.SpeechData(language='en', text='...')])
+        bump = await wrapper.recognize([frame])
+        self.assertEqual(bump.alternatives[0].text, '')
         self.assertIsNone(wrapper.segments[0][1])
         with wave.open(io.BytesIO(wrapper.take('Yes, this is Sam.'))) as wav:
             self.assertEqual(wav.getframerate(), 16000)

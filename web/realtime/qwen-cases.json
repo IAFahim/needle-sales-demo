@@ -1,5 +1,35 @@
 [
   {
+    "name": "Contextual speech repair without counting a repeat twice",
+    "turns": [
+      {"text":"Yep, you're talking to some.","cascade":true,"expect":{"after":"Opening.ASKINGHOMEOWNER","interpreted":"Yes, this is Sam."}},
+      {"text":"Yeah, we want it.","cascade":true,"expect":{"after":"Opening.ASKINGUTILITY","interpreted":"Yes, I own the home."}},
+      {"text":"We own it, yeah.","cascade":true,"expect":{"after":"Opening.ASKINGUTILITY","label":"previous_answer","ended":false}},
+      {"text":"We're still with P G N.","cascade":true,"expect":{"after":"Qualify.ASKINGSOLAR","interpreted":"Yes, PG&E."}}
+    ]
+  },
+  {
+    "name": "Spoken letter names run together",
+    "turns": [
+      {"text":"Speaking."},{"text":"I own the home."},
+      {"text":"Yes, we use Pee Gee En Ee.","cascade":true,"expect":{"after":"Qualify.ASKINGSOLAR","interpreted":"Yes, PG&E."}}
+    ]
+  },
+  {
+    "name": "A real denial beats an affirmative lead-in",
+    "turns": [
+      {"text":"Speaking."},
+      {"text":"Yeah, we want it but we rent this house.","cascade":true,"expect":{"ended":true}}
+    ]
+  },
+  {
+    "name": "The utility must be current",
+    "turns": [
+      {"text":"Speaking."},{"text":"Yes."},
+      {"text":"Yeah, we switched to Edison.","cascade":true,"expect":{"ended":true}}
+    ]
+  },
+  {
     "name": "A question about Sam is not a self-introduction",
     "turns": [
       {"text":"Hi, is it about Sam?","expect":{"after":"Opening.CONFIRMINGNAME","ended":false}}

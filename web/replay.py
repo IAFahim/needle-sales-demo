@@ -104,7 +104,8 @@ def replay(client, case, base):
             if ("text" in turn) == ("wav" in turn):
                 raise ReplayError("Each turn needs exactly one text or wav input.")
             if "text" in turn:
-                state = client.request("POST", "/api/chat", {"revision": revision, "text": turn["text"]})
+                state = client.request("POST", "/api/chat", {"revision": revision, "text": turn["text"],
+                                                             "cascade": turn.get("cascade") is True})
             else:
                 query = urlencode({"revision": revision})
                 state = client.request("POST", f"/api/wav?{query}", wav=base / turn["wav"])

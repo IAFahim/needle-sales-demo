@@ -18,7 +18,8 @@ sealed partial class Call
         Volunteered facts: include "facts" with optional keys homeowner, pge, solar, no_solar, owned_panels or leased_panels.
         Each value must be an exact quote from the LATEST caller clearly stating that fact about this house. Omit guesses, questions and bare yes/no.
         Example: a caller mentions having panels when asked about owning the house. Return intent unclear, facts with solar, and a brief question about owning the house. Having solar alone says nothing about home ownership.
-        If a phrase sounds like a transcription error, ask a short checking question using the likely meaning. Don't continue with a guess.
+        On microphone input, consider how the words sound aloud. A clear affirmative plus a near-sounding restatement of the precise thing you asked confirms that answer. Don't ask them to repeat for spelling, accent or a dropped syllable.
+        If the meaning could change the answer, check only the uncertain detail. A contradiction, a different topic, a hedge or a question overrides polite agreement. Never infer a number, a booking, or consent from a sound-alike.
         number = stated amount for a bill or a credit score. booking = proposes or changes appointment details.
         renter / no_utility / behind / low_credit / low_bill = clear disqualifier volunteered. Requires PG&E, home ownership, bills current, score at least 650 and monthly power bill at least $100. Distinguish monthly bills from annual true-up.
         Disqualifiers take priority over a simultaneous answer. Not owning the house or place means renter even if answering yes about the utility. Leasing panels is different.
@@ -50,6 +51,10 @@ sealed partial class Call
     // retains the ordering, exit conditions, numeric cutoffs and booking rules.
     readonly Dictionary<int, VoiceEvent> volunteered = new();
 
+    // Owning the house doesn't imply owning the panels. Check the object
+    // of the quoted claim before using it to skip an ownership question.
+    static readonly Regex BoughtPanels = Pattern(@"\b(?:(?:own|bought|purchased) (?:the |our |my )?(?:solar )?(?:panels|system)|panels (?:are )?(?:ours|owned)|(?:they're|they are) owned)\b");
+
     void Remember(Dictionary<string, string> facts, string words, int pending)
     {
         // A concern may include a plain fact omitted from the model's JSON.
@@ -67,8 +72,10 @@ sealed partial class Call
                 "pge" => (Questions.Utility, VoiceEvent.Yes),
                 "solar" => (Questions.Solar, VoiceEvent.Yes),
                 "no_solar" => (Questions.Solar, VoiceEvent.No),
-                "owned_panels" => (Questions.Ownership, VoiceEvent.Yes),
-                "leased_panels" => (Questions.Ownership, VoiceEvent.No),
+                "owned_panels" when !Negation.IsMatch(words) && (BoughtPanels.IsMatch(quote) || PanelsOwned.IsMatch(quote))
+                    => (Questions.Ownership, VoiceEvent.Yes),
+                "leased_panels" when PanelsLeased.IsMatch(quote) && !Negation.IsMatch(words)
+                    => (Questions.Ownership, VoiceEvent.No),
                 _ => (0, VoiceEvent.Unclear)
             };
             if (topic > pending && pending > 0 && pending <= Questions.Solar)
@@ -79,7 +86,7 @@ sealed partial class Call
     static readonly Regex StopWords = Pattern(@"\b(?:do not|don't|never|stop|quit) (?:ever )?(?:call|calling|contact|contacting|phone|phoning)\b|\b(?:remove me|take me off|(?:remove|drop|delete) my (?:name|number|contact details)|take my (?:name|number|contact details) off|stop please|no more calls)\b|^(?:please )?stop[.! ]*$");
     static readonly Regex UnsafeSpeech = Pattern(@"[<>{}\[\]@]|https?:|(?:booked|scheduled|appointment is set|guarantee|credit card|social security|bank account|password)\b");
     static readonly Regex CreditValue = Pattern(@"\b(?<score>[3-8]\d\d)\b");
-    static readonly Regex ExplicitCredit = Pattern(@"\bcredit(?: score)?\b");
+    static readonly Regex StatedScore = Pattern(@"\b(?:my|our) credit(?: score)?(?:'s| is| of|:)? (?:about |around )?(?<score>[3-8]\d\d)\b");
     static readonly Regex ClearOptOut = Pattern(@"\b(?:not interested|no thanks|no thank you|not for me|(?:do not|don't) want (?:solar(?: panels)?|to (?:install|get|buy) (?:solar(?: panels)?|panels|any more|anymore)))\b");
 
     static int? ReadNumber(string text, AnswerSlot slot)
@@ -98,6 +105,8 @@ sealed partial class Call
         var slot = middle ? booking.Slot : flow.Binding.Slot;
         var (raw, _, trace) = await reader.Read(typed, audio, slot, recognizer);
         string words = raw.Trim().Trim(QuoteMarks).Replace('’', '\'');
+        var scoreMatch = (question == Questions.Credit ? CreditValue : StatedScore).Match(words);
+        int? statedScore = scoreMatch.Success ? int.Parse(scoreMatch.Groups["score"].Value) : null;
         booking.Conversational = true;
         string prompt = Natural.Question(question, Prompt());
         if (question == Questions.Bill && history.LastOrDefault()?.Reply == Natural.Line("BillThreshold"))
@@ -121,6 +130,7 @@ sealed partial class Call
         else if (HumanRequest.IsMatch(words)) intent = "human";
         else if (words.Length is 0 or > Boundary.MaxChars || trace.Reason == "no_english_speech" || trace.AsrQuality < Boundary.AsrFloor)
             return Result(Natural.Line("Retry"), "Retry audio");
+        else if (statedScore is < 650 && !words.Contains('?')) intent = "low_credit";
         else if (RobotQuestion.IsMatch(words))
             return Result(Natural.Line("Robot"), "Answer question");
         else if (question == Questions.Bill && prompt == Natural.Line("Bill") &&
@@ -131,6 +141,18 @@ sealed partial class Call
         else if (middle && booking.IsLiteralChoice(words) &&
                  (slot != AnswerSlot.TimeOfDay || ReadNumber(words, slot) != null))
             intent = booking.State == "Booking.Confirm" ? "yes" : "booking";
+        // A late repeat of the homeowner answer can't confirm the utility.
+        else if (question == Questions.Utility && trace.Input != "Text" && OwnershipReply(words))
+        {
+            intent = "previous_answer";
+            return Result(Natural.Line(history.LastOrDefault()?.Reply == Natural.Line("WhoBills")
+                ? "RetryUtility" : "WhoBills"), "Clarify");
+        }
+        else if (!middle && trace.Input != "Text" && SpokenAnswer(words, history, question) is string reading)
+        {
+            trace = trace with { Interpreted = reading };
+            intent = "yes";
+        }
         else if (question == Questions.Identity && ConfirmsName(words, history, out var nameReading))
         {
             // The caller already answered the opening. A cold model or a
@@ -228,12 +250,8 @@ sealed partial class Call
             case "hold": return Result(Natural.Line("Hold"), "Wait");
         }
 
-        if ((question == Questions.Credit || ExplicitCredit.IsMatch(words)) &&
-            CreditValue.Match(words) is { Success: true } m && int.Parse(m.Groups["score"].Value) is int score && score <= 850)
-        {
-            if (score < 650) intent = "low_credit";
-            else if (question == Questions.Credit) intent = "yes";
-        }
+        if (question == Questions.Credit && statedScore is >= 650 and <= 850 && !words.Contains('?'))
+            intent = "yes";
         if (intent is "renter" or "no_utility" or "low_credit" or "low_bill" or "behind")
             return Exit(intent, intent switch {
                 "renter" => Natural.Line("Renter"),

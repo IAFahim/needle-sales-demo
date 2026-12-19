@@ -41,6 +41,7 @@ class Sample(BaseModel):
 
 
 class Step(BaseModel):
+    cascade: bool = Field(default=False, description="Treat this synthetic text as a microphone transcript.")
     text: str = Field(min_length=1, max_length=512)
     expect: dict[str, bool | str | int] = Field(default_factory=dict)
 
@@ -206,7 +207,7 @@ def sales_benchmark(cases: list[Scenario] | None = None, repeat: int = 1, states
                         failures.append({'case': case.name, 'step': step, 'run': run + 1, 'error': 'Ended early'})
                         break
                     start = time.perf_counter()
-                    state = client.request('POST', '/api/chat', {'revision': state['revision'], 'text': item.text})
+                    state = client.request('POST', '/api/chat', {'revision': state['revision'], 'text': item.text, 'cascade': item.cascade})
                     timings.append(1000 * (time.perf_counter() - start))
                     turn = state['turns'][-1]
                     checks += len(item.expect)

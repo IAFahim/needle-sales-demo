@@ -32,6 +32,16 @@ def verify_negative(text):
             and not re.search(r"[\d@]", text) and bool(NEGATIVE.search(text) or REQUEST.search(text)))
 
 
+# The utility name can come back as fragments or an unrelated proper name.
+# Check a short positive answer on the original audio before guessing a name.
+WITH_PROVIDER = re.compile(
+    r"^(?:(?:yes|yeah|yep|uh|um)[, ]+)*(?:(?:i['’]m|i am|we['’]re|we are) (?:still )?with|"
+    r"(?:i|we) (?:still )?(?:use|have)) p(?:[a-z]{1,9}| [a-z]{2,8}|(?:[. ]*[a-z&]){1,4})[.! ]*$", re.I)
+WITH_PGE = re.compile(
+    r"^(?:(?:yes|yeah|yep|uh|um)[, ]+)*(?:(?:i['’]m|i am|we['’]re|we are) (?:still )?with|"
+    r"(?:i|we) (?:still )?(?:use|have)) p[. ]*g[. ]*(?:&|and|n)?[. ]*e[.! ]*$", re.I)
+
+
 RECHECK = {
     # Short function-word fragments sometimes replace "it's me". Only an
     # explicit self-identification on the same audio can resolve them.
@@ -51,6 +61,9 @@ RECHECK = {
 
 
 def ambiguous(state, text):
+    if (state == 'Opening.ASKINGUTILITY' and not OPT_OUT.search(text)
+            and WITH_PROVIDER.fullmatch(text) and not WITH_PGE.fullmatch(text)):
+        return True
     return verify_negative(text) or (state in RECHECK and bool(re.fullmatch(RECHECK[state][0], text.lower().rstrip('!,. '))))
 
 
@@ -58,6 +71,8 @@ def corroborates(state, text, original=''):
     if verify_negative(original):
         return bool(OPT_OUT.search(text) or
                     (re.search(r"\b(?:do not|don['’]t) want\b", original, re.I) and NO_INSTALL.search(text)))
+    if state == 'Opening.ASKINGUTILITY' and not OPT_OUT.search(original) and WITH_PROVIDER.fullmatch(original):
+        return bool(WITH_PGE.fullmatch(text))
     if state == 'Opening.CONFIRMINGNAME' and not ambiguous(state, original):
         return False
     return state in RECHECK and bool(re.fullmatch(RECHECK[state][1], text.lower().rstrip('!,. ')))
@@ -112,12 +127,18 @@ class Microphone(voice_io.AudioInput):
     def __init__(self):
         super().__init__(label='Soler microphone')
         self.frames = asyncio.Queue(maxsize=16)
+        self.peak = 0.0
 
     async def feed(self, samples):
-        pcm = (samples * 32767).astype('<i2')
         async with asyncio.timeout(2):
-            for i in range(0, len(pcm), 320):
-                part = pcm[i:i + 320]
+            for i in range(0, len(samples), 320):
+                # Give soft consonants a chance to trigger VAD. Limit the gain
+                # before conversion, with immediate attack and slow release.
+                # The caller archive upstream retains the untouched signal.
+                block = samples[i:i + 320]
+                self.peak = max(self.peak * .98, float(np.max(np.abs(block))))
+                gain = max(1., min(4., .25 / max(.001, self.peak)))
+                part = (block * gain * 32767).astype('<i2')
                 await self.frames.put(rtc.AudioFrame(part.tobytes(), 16000, 1, len(part)))
 
     async def __anext__(self):
@@ -153,6 +174,10 @@ class ReviewSTT(stt.STT):
             samples = None
             event = await self.inner.recognize(buffer, language=language, conn_options=conn_options)
         if event.alternatives and (text := event.alternatives[0].text.strip()):
+            # A mic bump can yield only punctuation. Don't spend a turn on it.
+            if not any(c.isalnum() for c in text):
+                event.alternatives[0].text = ''
+                return event
             try:
                 self.segments.append((text, (samples or pcm16(buffer)) if self.retain(text) else None))
             except (TypeError, ValueError, RuntimeError, AttributeError):
